@@ -49,6 +49,7 @@ import { applyExactSizeToSelectedContour, applyInsetContourStyle, createInsetFro
 import { applyPathStyle, cancelPathDrawing, deleteSelectedPathNode, enterPathEdit, exitPathEdit, finishPathDrawing, handlePathKey, insertPathNode, installPathControls, pathArrowGeometry, refreshPathPanel, setPathDefaultMode, setSelectedIncomingSegment, setSelectedNodeType, togglePathClosed } from './tools/path.js';
 import { onScaleBarFieldChanged, placeScaleBarAtCorner, placeScaleBarOnSelectedImages, refreshScaleBarPanel, refreshScaleBarPreview, refreshScaleBarRefList, scaleBarProps } from './tools/scalebar.js';
 import { installLegendPanel } from './tools/legend.js';
+import { installSideLabels } from './tools/side-labels.js';
 import { installQuickFigure } from './ui/quick-figure-dialog.js';
 import { installSeriesMontage } from './ui/series-dialog.js';
 import { installCalibration } from './ui/calibration-panel.js';
@@ -100,6 +101,7 @@ export const MFC = {
 
 window.MFC = MFC;
 installLegendPanel();
+installSideLabels();
 installQuickFigure();
 installSeriesMontage();
 installCalibration();

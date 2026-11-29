@@ -8,7 +8,9 @@
    (black, white or transparent), border (on by default, black) and which image side sizes the box.
    The tool only creates: the result is an ordinary text box (mfcType "text") with no link to the image,
    edited afterwards with the Text panel like any other. The panel's options apply to the next legend
-   and never change an existing text box, so edits (renamed channels, colours) are never overwritten. */
+   and never change an existing text box, so edits (renamed channels, colours) are never overwritten.
+   The panel also makes side labels (js/tools/side-labels.js, PI-T11): channel names and a condition
+   label against a row or a column of panels, which do stay linked to them. */
 
 import { pushHistory } from '../core/history.js';
 import { getPreference } from '../core/preferences.js';
@@ -17,6 +19,7 @@ import { calibrationColours } from '../image/composite-core.js';
 import { attachTextListeners } from './text.js';
 import { refreshLayersPanel } from '../ui/layers.js';
 import { selectedObjects } from '../ui/selection-bar.js';
+import { refreshSideLabelControls } from './side-labels.js';
 
 export const LEGEND_BACKGROUNDS = { black: '#000000', white: '#ffffff', transparent: '' };
 /** The options of the next legend (the panel's choices). */
@@ -128,6 +131,7 @@ export function refreshPanel() {
   document.getElementById('legend-fit').value = legendOptions.fit;
   document.getElementById('legend-add').disabled = !images.length;
   document.getElementById('legend-status').textContent = images.length ? '' : 'Select an image to add its legend.';
+  refreshSideLabelControls();
 }
 
 /** Connects the Channel legend panel's controls (once, when the editor loads). */

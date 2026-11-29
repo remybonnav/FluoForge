@@ -463,6 +463,29 @@ With the tool active, click another image and **Add legend to selected image** a
 
 The tool only creates the legend: the result is an ordinary text box, not linked to the image. Rename the channels, change colours, background or border afterwards with the [Text panel](#13-text-and-captions), like any text; the legend options never change an existing text box, so your edits are kept.
 
+#### Side labels
+
+The **Side labels** part of the same panel labels a row or a column of panels: each panel gets its channel names against one of its sides, as long as that side, and the panels together get one condition label (a treatment or genotype, for example), as long as all of them. Select the panels (a [quick figure](#quick-figure-split-channel-montage) row, a column of a [layout grid](#6-laying-out-panels-with-the-grid-tool), or any panels you placed), choose a **Layout**, and click **Add side labels to selected panels**. Everything is added in one step, which **Undo** takes back.
+
+The four layouts:
+
+| Layout | Channel names | Condition label |
+|---|---|---|
+| **Row: names above, label on the left** | above each panel, in its channel colour on a black band as wide as the panel | on the left, a white box with a black border, turned to read from bottom to top, as tall as the panels |
+| **Row: names below, label on the right** | below each panel, in colour on the page (no band) | on the right, turned to read from top to bottom |
+| **Column: names on the left, label on top** | on the left of each panel, on a black band as tall as the panel, reading from bottom to top | above the column, as wide as the panels |
+| **Column: names on the right, label below** | on the right, reading from top to bottom | below the column |
+
+Change any option below the layout and it becomes **Custom**:
+
+- **Names side** (top, bottom, left, right, or none for no names), **Names band** (black, white, or none: on the page) and **Names read** (bottom to top or top to bottom, for names on the left or right).
+- **Label side** (or none for no condition label), **Label text** ("Condition" by default), **Label fill** (white, black or none), **Label border** and its colour, and **Label reads**.
+- **Gap (mm)**: the space between the panels and their labels (1 mm by default).
+
+A name lists the channels its panel shows, each in its colour (a merge panel lists all of them). On a black band a colour that would not show is written in white. On a white band or on the page only white is written in black: yellow and cyan keep their colour. When the condition label is on the same side as the names, it goes outside them. All the labels of one click have one text size, made smaller when a name or the label would not fit.
+
+The labels stay against their panels: they follow when the panels are moved (dragged, with the arrow keys or by typing a position), resized, cropped (a quick-figure row cropped and laid out again) or swapped in a grid. Rename a channel or change its colour, and its name follows at once. Edit a name's text and your text is kept. Deleting a panel deletes its name, and the condition label shrinks to the panels left. To change the labels of some panels, select them and add side labels again: their old labels are replaced. Copying panels with their labels makes a copy linked to the copied panels; a label copied without its panels is plain text. The labels are ordinary text boxes: font, size and colours can be changed with the [Text panel](#13-text-and-captions). They are exported as text, turned as on the page, in SVG and PDF, and drawn in TIFF and PNG.
+
 ## 14. Cropping an image to a shape
 
 To show an image inside a circle, an ellipse or any closed outline:
