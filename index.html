@@ -15,7 +15,7 @@
 <link rel="icon" href="assets/FluoForge-app-icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/FluoForge-app-icons/apple-touch-icon-180.png">
 <meta name="theme-color" content="#07090C">
-<link rel="stylesheet" href="style.css?v=0.1.55">
+<link rel="stylesheet" href="style.css?v=0.1.56">
 </head>
 <body>
 
@@ -468,6 +468,67 @@
       </label>
       <button id="legend-add" title="Add a channel legend to each selected image">Add legend to selected image</button>
       <p id="legend-status" class="hint" role="status"></p>
+      <h4>Side labels</h4>
+      <p class="hint">Select a row or a column of panels and click <strong>Add side labels to selected panels</strong>: each panel gets its channel names against one side, as long as the panel, and the panels get one condition label, as long as all of them. The labels follow their panels when they are moved, resized or laid out again.</p>
+      <label title="One of the four usual layouts, or Custom when the options below are changed">Layout
+        <select id="side-layout">
+          <option value="row-top-left">Row: names above, label on the left</option>
+          <option value="row-bottom-right">Row: names below, label on the right</option>
+          <option value="column-left-top">Column: names on the left, label on top</option>
+          <option value="column-right-bottom">Column: names on the right, label below</option>
+          <option value="custom">Custom</option>
+        </select>
+      </label>
+      <label title="The side of each panel where its channel names go, or none">Names side
+        <select id="side-name-side">
+          <option value="top">Top</option>
+          <option value="bottom">Bottom</option>
+          <option value="left">Left</option>
+          <option value="right">Right</option>
+          <option value="none">None</option>
+        </select>
+      </label>
+      <label title="The band behind the channel names: black, white, or none (the page)">Names band
+        <select id="side-name-band">
+          <option value="black">Black</option>
+          <option value="white">White</option>
+          <option value="none">None</option>
+        </select>
+      </label>
+      <label title="How names on the left or right are turned: reading from bottom to top, or from top to bottom">Names read
+        <select id="side-name-turn">
+          <option value="up">Bottom to top</option>
+          <option value="down">Top to bottom</option>
+        </select>
+      </label>
+      <label title="The side of the panels where the condition label goes, or none">Label side
+        <select id="side-label-side">
+          <option value="left">Left</option>
+          <option value="right">Right</option>
+          <option value="top">Top</option>
+          <option value="bottom">Bottom</option>
+          <option value="none">None</option>
+        </select>
+      </label>
+      <label title="The condition label's text (for example the treatment or genotype)">Label text <input type="text" id="side-label-text" value="Condition" maxlength="200"></label>
+      <label title="The condition label's box fill: white, black, or none (the page)">Label fill
+        <select id="side-label-fill">
+          <option value="white">White</option>
+          <option value="black">Black</option>
+          <option value="none">None</option>
+        </select>
+      </label>
+      <label title="Draw a border around the condition label's box"><input type="checkbox" id="side-label-border" checked> Label border</label>
+      <label title="Colour of the condition label's border">Label border color <input type="color" id="side-label-border-color" value="#000000"></label>
+      <label title="How a condition label on the left or right is turned: reading from bottom to top, or from top to bottom">Label reads
+        <select id="side-label-turn">
+          <option value="up">Bottom to top</option>
+          <option value="down">Top to bottom</option>
+        </select>
+      </label>
+      <label title="The space between the panels and their labels, in mm">Gap (mm) <input type="number" id="side-gap" value="1" min="0" max="50" step="0.5"></label>
+      <button id="side-add" title="Add channel names and a condition label against the selected panels (replacing the ones they have)">Add side labels to selected panels</button>
+      <p id="side-status" class="hint" role="status"></p>
     </section>
     <section id="panel-annotate" class="panel hidden">
       <h3>Annotate</h3>
@@ -703,14 +764,14 @@
 <script src="assets/vendor/jszip.min.js"></script>
 
 <!-- ======================= APP ======================= -->
-<script src="js/debug.js?v=0.1.55"></script>
-<script src="js/errors.js?v=0.1.55"></script>
-<script src="js/tiff.js?v=0.1.55"></script>
-<script type="module" src="js/app.js?v=0.1.55"></script>
+<script src="js/debug.js?v=0.1.56"></script>
+<script src="js/errors.js?v=0.1.56"></script>
+<script src="js/tiff.js?v=0.1.56"></script>
+<script type="module" src="js/app.js?v=0.1.56"></script>
 <script defer src="assets/vendor/svg2pdf.umd.min.js"></script>
-<script defer src="js/project.js?v=0.1.55"></script>
-<script defer src="js/autosave.js?v=0.1.55"></script>
-<script defer src="js/export.js?v=0.1.55"></script>
-<script defer src="js/main.js?v=0.1.55"></script>
+<script defer src="js/project.js?v=0.1.56"></script>
+<script defer src="js/autosave.js?v=0.1.56"></script>
+<script defer src="js/export.js?v=0.1.56"></script>
+<script defer src="js/main.js?v=0.1.56"></script>
 </body>
 </html>

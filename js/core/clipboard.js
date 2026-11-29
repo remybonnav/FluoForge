@@ -30,6 +30,11 @@ export async function pasteSelection() {
     // An auto-label or ROI label pasted without its image or outline is plain text.
     if (o.mfcAutoLabel && typeof o.mfcAutoLabel === 'object') { if (idMap.has(o.mfcAutoLabel.for)) o.mfcAutoLabel.for = idMap.get(o.mfcAutoLabel.for); else delete o.mfcAutoLabel; }
     if (o.mfcRoiFor && ![...idMap.values()].includes(o.mfcRoiFor)) { delete o.mfcRoiFor; delete o.mfcRoiOffset; }
+    // A side label follows the pasted panels (a condition label those of its panels pasted with it); with none, it is plain text.
+    if (o.mfcSideLabel && typeof o.mfcSideLabel === 'object') {
+      const ids = (Array.isArray(o.mfcSideLabel.for) ? o.mfcSideLabel.for : [o.mfcSideLabel.for]).filter(id => idMap.has(id)).map(id => idMap.get(id));
+      if (!ids.length) delete o.mfcSideLabel; else o.mfcSideLabel.for = Array.isArray(o.mfcSideLabel.for) ? ids : ids[0];
+    }
     // A mark pasted without its image is a free mark.
     if (o.mfcAnnotationFor && ![...idMap.values()].includes(o.mfcAnnotationFor)) { delete o.mfcAnnotationFor; delete o.mfcAnnotationAnchor; }
     // A letter pasted without its panel is plain text (the panel keeps its own letter).

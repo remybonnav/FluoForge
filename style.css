@@ -501,7 +501,7 @@ body:not(.document-open) #side-panel>.panel{display:none;}
 .guides-modal input:focus-visible,.guides-modal select:focus-visible,.guides-modal button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 
 /* Annotate panel and the Text panel's special characters (P3-T8) */
-#panel-annotate h4{font-size:12px;font-weight:600;color:var(--text-dim);margin:12px 0 6px;}
+#panel-annotate h4,#panel-legend h4{font-size:12px;font-weight:600;color:var(--text-dim);margin:12px 0 6px;}
 .annotate-labels{flex-wrap:wrap;}
 .annotate-labels button{flex:1;min-width:92px;}
 #text-special{margin:4px 0 8px;}

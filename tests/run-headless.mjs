@@ -30,6 +30,7 @@ import { runTemplatesModelRegressions } from './templates-model-regression.mjs';
 import { runGuidesModelRegressions } from './guides-model-regression.mjs';
 import { runAnnotateModelRegressions } from './annotate-model-regression.mjs';
 import { runSeriesModelRegressions } from './series-model-regression.mjs';
+import { runSideLabelsModelRegressions } from './side-labels-model-regression.mjs';
 import { runCalibrationModelRegressions } from './calibration-model-regression.mjs';
 import { runVectorModelRegressions } from './vector-model-regression.mjs';
 import { runPdfVectorModelRegressions } from './pdf-vector-model-regression.mjs';
@@ -158,6 +159,7 @@ async function nodeStep(results) {
     'guides-model-regression': runGuidesModelRegressions,
     'annotate-model-regression': runAnnotateModelRegressions,
     'series-model-regression': runSeriesModelRegressions,
+    'side-labels-model-regression': runSideLabelsModelRegressions,
     'calibration-model-regression': runCalibrationModelRegressions,
     'vector-model-regression': runVectorModelRegressions,
     'pdf-vector-model-regression': runPdfVectorModelRegressions,
