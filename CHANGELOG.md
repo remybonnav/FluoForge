@@ -4,6 +4,10 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.56 (2026-11-29)
+
+- **Legends with side labels (PI-T11).** The **Legend** panel has a new **Side labels** section. Select a row or a column of panels and click **Add side labels to selected panels**. Each panel gets its channel names, in their colours, against one side and as long as that side. The panels together get a condition label as long as all of them. Four layouts are ready: a row with the names above on black bands and the label on the left; a row with the names below on the page and the label on the right; a column with the names on the left and the label on top; and a column with the names on the right and the label below. On the left or right the text is turned 90°, reading from bottom to top or from top to bottom. The options set the sides, the band (black, white or none), the label's text, fill and border, the reading direction and the gap. The labels follow their panels when they are moved, resized, cropped or swapped in a grid. Names follow renamed channels and new colours until you edit their text. Deleting a panel deletes its name. The labels are kept in SVG, PDF and TIFF exports and in saved projects and templates. Older versions open these figures with the labels as plain text boxes.
+
 ## v0.1.55 (2026-11-28)
 
 - **Templates that explain themselves (PI-T13).** The **From template** dialog says what a template is and keeps (the layout, styles and labels, with an empty frame for each image; no image data) and gives the three steps to make and reuse one: build a figure, **Save as template**, then **From template ▸ Open a template file…** and drop an image on each empty frame. Each template has a small preview of its page. A template file opened from the dialog is added to the list with its own preview, to check before **Create** opens it. **Save as template** now opens a dialog with the same explanation, a preview of the template and its **Name** (which also names the file). The manual has a new section, "Making and reusing a template", with an example.

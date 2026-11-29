@@ -185,6 +185,21 @@ Its panels are ordinary images with `mfcGridId` (the grid's `mfcId`); the grid's
 
 Not an object of their own: a lettered panel is an image with `mfcLetter`, `{ skip, text }` (`skip`: no letter, and it does not count; `text`: its own letter instead of the automatic one, keeping its place). Its letter is a text box with `mfcLetterFor`, the panel's `mfcId`. Letters are numbered A, B, C… (or a, b, c…, from `docProps.letterStyle`) in reading order over the whole figure, and recomputed while editing; a project opens with the letters it was saved with.
 
+### Side labels (0.1.56, no schema change)
+
+Not an object of their own: a side label is a text box with `mfcSideLabel`, made by the Legend panel's **Side labels** (channel names and a condition label against a row or a column of panels). The text box is complete in itself (text, colours, band or fill, border, angle, place), so a version that does not know the field shows it unchanged, as plain text.
+
+| Field | Meaning |
+|---|---|
+| `kind` | `"name"`: the channel names of one panel; `"condition"`: one label for several panels. |
+| `for` | A name: the panel's `mfcId`. A condition label: the `mfcId`s of its panels. |
+| `side` | `"top"`, `"bottom"`, `"left"` or `"right"`: the side of the panels it is against, as long as that side (of all its panels together, for a condition label). |
+| `turn` | `"up"` (−90°, reading bottom to top) or `"down"` (+90°, top to bottom), for the left and right sides. |
+| `gap`, `size` | The space from the panels and the band's thickness, in document px. A condition label on the names' side also leaves room for their band and gap. |
+| `band`, `text`, `custom` | Names only: `"black"`, `"white"` or `"none"`; the text last filled in from the channels; `true` once the user has edited the text, which is then kept. |
+
+While editing, a label is placed again from its panels whenever they change, and a name is filled again from its panel's channels until `custom`. A label whose panels are all gone is removed; a damaged `mfcSideLabel` is ignored and the text box stays as it is.
+
 ### Empty image frame: `type: "rect"`, `mfcType: "imageFrame"` (0.1.33, no schema change)
 
 The place a [template](#templates-fftemplatejson) keeps for an image. A dashed rectangle of the image's place and size, with the image's `mfcId` and links (`mfcGridId`, `mfcLetter`, `mfcCompareGroup`, `mfcMontageGroup`…), but no source, crop, pixels or file name. Exports leave it out; the figure check lists it. When an image is dropped in, it becomes an image with the same `mfcId`.

@@ -1,0 +1,241 @@
+/*
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Copyright (C) 2026 Remy Bonnavion
+ */
+/* Side labels (PI-T11), made from the Legend panel: select a row or a column of panels and click
+   "Add side labels to selected panels".
+   - Channel names: one text box per panel, against the chosen side, as long as that side: the channels
+     the panel shows, each in its colour, on a black or white band or on the page (no band).
+   - A condition label: one text box for all the selected panels, as long as all of them together, with
+     its own text ("Condition"), box fill and border. On the same side as the names, it goes outside them.
+   On the left or right the text is turned 90° (reading bottom to top or top to bottom).
+   Each label is an ordinary text box with `mfcSideLabel` { kind: "name" | "condition", for (a panel id,
+   or the panels' ids for a condition), side, turn, gap (px), size (the band's thickness, px), band
+   (names), text (names: what was filled in), custom (names: the user's own text) }. Labels follow their
+   panels (syncAttachments: a move, resize, crop, grid or quick-figure layout) and are placed again
+   before every History step, so any other change (typed position, alignment) is followed too. Names are
+   filled again before every History step (renamed channels, new colours) until their text is edited.
+   A deleted panel takes its name with it; a condition label keeps its other panels, or goes with the
+   last one. Adding side labels again to the same panels replaces theirs. */
+
+import { onBeforeHistoryStep, pushHistory } from '../core/history.js';
+import { getPreference } from '../core/preferences.js';
+import { canvas, docProps, documentOpen, registry, takeId } from '../core/state.js';
+import * as S from '../layout/side-labels-model.js';
+import { legendEntries } from './legend.js';
+import { attachTextListeners } from './text.js';
+import { refreshLayersPanel } from '../ui/layers.js';
+import { selectedObjects } from '../ui/selection-bar.js';
+
+/** The panel's choices for the next side labels (the first layout of the example by default). */
+export const sideLabelOptions = S.normalizeOptions({});
+
+const panelType = o => !!(o && ((o.mfcType === 'mfcImage' && registry[o.mfcId]) || o.mfcType === 'mfcVector' || o.mfcType === 'imageFrame'));
+const inGroup = o => !!(o.group && o.group.type !== 'activeSelection');
+/** A panel that can be labelled: an image, a vector panel or an empty frame, not inside a group. */
+export const isPanel = o => panelType(o) && !inGroup(o);
+const hasChannels = o => !!(o && o.mfcType === 'mfcImage' && registry[o.mfcId]);
+export const isSideLabel = o => !!(o && o.type === 'textbox' && o.mfcSideLabel && typeof o.mfcSideLabel === 'object');
+const sideLabels = () => canvas.getObjects().filter(isSideLabel);
+/** The object with this id, also inside a group. */
+function byId(id, list = canvas.getObjects()) {
+  if (!id) return null;
+  for (const o of list) {
+    if (o.mfcId === id) return o;
+    const inner = o.type === 'group' && o.getObjects ? byId(id, o.getObjects()) : null;
+    if (inner) return inner;
+  }
+  return null;
+}
+const mmToPx = mm => (Math.max(0, Number(mm) || 0) / 25.4) * (docProps.dpi || 300);
+
+/** A panel's box on the page, also inside a selection being moved (getCoords would give it in the
+    selection's coordinates there): its corners through its whole transform. */
+function boxOf(o) {
+  const m = o.calcTransformMatrix(), d = o._getNonTransformedDimensions(), w = d.x / 2, h = d.y / 2;
+  const b = fabric.util.makeBoundingBoxFromPoints([[-w, -h], [w, -h], [w, h], [-w, h]].map(([x, y]) => fabric.util.transformPoint(new fabric.Point(x, y), m)));
+  return { left: b.left, top: b.top, width: b.width, height: b.height };
+}
+/** The panels a label belongs to that are still in the figure (a grouped panel still is). */
+function panelsOf(label) {
+  const link = S.readLink(label.mfcSideLabel);
+  return link ? link.ids.map(id => byId(id)).filter(panelType) : [];
+}
+
+/** How bright a colour is (relative luminance, 0 to 1). */
+function luminance(color) {
+  const v = [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16) / 255).map(x => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+}
+/** A name's text and colours: the channels the panel shows, each in its colour. On a black band, a colour
+    that would not show becomes white (as in the legend). On white or on the page (always white) only a
+    white or near-white colour becomes black: yellow and cyan keep their colour, as in the example. */
+function nameContent(panel, band) {
+  const entries = band === 'black' ? legendEntries(panel, 'black')
+    : legendEntries(panel, 'transparent').map(e => ({ ...e, color: /^#[0-9a-f]{6}$/i.test(e.color) && luminance(e.color) > 0.95 ? '#000000' : e.color }));
+  const text = entries.map(e => e.name).join(' '), line = {};
+  let at = 0;
+  for (const e of entries) { for (let k = 0; k < e.name.length; k++) line[at + k] = { fill: e.color }; at += e.name.length + 1; }
+  return { text, styles: text ? { 0: line } : {} };
+}
+const textColourOn = fill => (fill === 'black' ? '#ffffff' : '#000000');
+const textWidth = (text, box, size) => new fabric.Text(text || ' ', { fontFamily: box.fontFamily, fontSize: size, fontWeight: box.fontWeight, fontStyle: box.fontStyle }).width;
+
+/** Puts a label against its panels: its band's place, length and thickness, its angle. */
+export function placeSideLabel(label) {
+  const link = S.readLink(label.mfcSideLabel);
+  if (!link || label.group || label.isEditing) return;
+  const panels = panelsOf(label);
+  if (!panels.length || panels.some(inGroup)) return; // a panel inside a group stays where the group puts it, and so does its label
+  let band;
+  if (link.kind === 'name') band = S.bandBox(boxOf(panels[0]), link.side, link.gap, link.size);
+  else {
+    // Outside the names of these panels on the same side.
+    const ids = new Set(panels.map(p => p.mfcId));
+    const names = sideLabels().map(l => S.readLink(l.mfcSideLabel)).filter(n => n && n.kind === 'name' && n.side === link.side && ids.has(n.ids[0]));
+    band = S.bandBox(S.unionBox(panels.map(boxOf)), link.side, S.conditionOffset(link.gap, names), link.size);
+  }
+  const t = S.textBoxFor(band, link.side, link.turn);
+  label.set({ width: Math.max(1, t.width), mfcBoxHeight: t.height, angle: t.angle, scaleX: 1, scaleY: 1, flipX: false, flipY: false, skewX: 0, skewY: 0 });
+  label.initDimensions();
+  label.setPositionByOrigin(new fabric.Point(t.centerX, t.centerY), 'center', 'center');
+  label.setCoords();
+}
+
+/** Keeps the side labels of a panel against it (called with the panel's other attachments). */
+export function followSideLabels(panel) {
+  if (!panel || !canvas || !panel.mfcId) return;
+  const id = panel.mfcId, mine = sideLabels().filter(l => { const link = S.readLink(l.mfcSideLabel); return link && link.ids.includes(id); });
+  // Names first: a condition label on the same side sits outside them.
+  mine.sort((a, b) => (a.mfcSideLabel.kind === 'name' ? 0 : 1) - (b.mfcSideLabel.kind === 'name' ? 0 : 1)).forEach(placeSideLabel);
+}
+
+/** Before every History step: removes labels whose panels are gone, fills names again, places every label. */
+export function refreshSideLabels() {
+  if (!canvas || !documentOpen) return;
+  for (const label of sideLabels()) {
+    const link = S.readLink(label.mfcSideLabel);
+    const panels = link ? panelsOf(label) : [];
+    if (!link || !panels.length) { if (link) canvas.remove(label); continue; } // a label with no panel left goes; a damaged link stays plain text
+    if (link.kind === 'condition' && panels.length !== link.ids.length) label.mfcSideLabel = { ...label.mfcSideLabel, for: panels.map(p => p.mfcId) };
+    if (link.kind !== 'name' || label.mfcSideLabel.custom || label.isEditing || !hasChannels(panels[0])) continue;
+    if (label.text !== link.text) { label.mfcSideLabel = { ...label.mfcSideLabel, custom: true }; continue; } // the user's own text from now on
+    const content = nameContent(panels[0], link.band);
+    if (!content.text) continue;
+    if (content.text !== label.text || JSON.stringify(content.styles) !== JSON.stringify(label.styles)) {
+      label.set({ text: content.text, styles: content.styles });
+      label.mfcSideLabel = { ...label.mfcSideLabel, text: content.text };
+    }
+  }
+  sideLabels().filter(l => l.mfcSideLabel.kind === 'name').forEach(placeSideLabel);
+  sideLabels().filter(l => l.mfcSideLabel.kind !== 'name').forEach(placeSideLabel);
+}
+
+function makeBox(text, extra) {
+  const box = new fabric.Textbox(text, { fontFamily: getPreference('text.fontFamily'), fontSize: getPreference('text.fontSize'),
+    textAlign: 'center', originX: 'left', originY: 'top' });
+  Object.assign(box, { mfcId: 'txt' + takeId(), mfcType: 'text', mfcVAlign: 'middle', mfcBorderWidth: 0, mfcBorderColor: '#000000' }, extra);
+  attachTextListeners(box);
+  return box;
+}
+
+/** Adds side labels to the panels (default: the selected ones) with the options. One History step.
+    Returns the labels made. Labels of the same kind already on these panels are replaced. */
+export function addSideLabels(panels = selectedObjects(isPanel), options = sideLabelOptions) {
+  const o = S.normalizeOptions(options);
+  panels = panels.filter(isPanel);
+  if (!panels.length) { MFC_UI.toast('Select the panels first (a row or a column): the labels go against them.'); return []; }
+  if (o.nameSide === 'none' && o.labelSide === 'none') { MFC_UI.toast('Choose a side for the channel names or for the condition label.'); return []; }
+  canvas.discardActiveObject(); // page coordinates for every panel
+  const ids = new Set(panels.map(p => p.mfcId)), gap = mmToPx(o.gapMm), made = [];
+  // Replaced: these panels' names, and condition labels over any of them.
+  const old = sideLabels().filter(l => { const link = S.readLink(l.mfcSideLabel); if (!link) return false;
+    return link.kind === 'name' ? o.nameSide !== 'none' && ids.has(link.ids[0]) : o.labelSide !== 'none' && link.ids.some(id => ids.has(id)); });
+  old.forEach(l => canvas.remove(l));
+
+  // One text size for the whole set: the default, smaller when a name or the label would not fit.
+  const base = Math.max(1, getPreference('text.fontSize'));
+  let size = base;
+  const names = [];
+  if (o.nameSide !== 'none') {
+    for (const panel of panels) {
+      if (!hasChannels(panel)) continue;
+      const content = nameContent(panel, o.nameBand);
+      if (!content.text) continue;
+      const box = makeBox(content.text, { styles: content.styles, fill: textColourOn(o.nameBand), backgroundColor: S.BANDS[o.nameBand] });
+      size = Math.min(size, S.fitFontSize(base, textWidth(content.text, box, base), S.lengthAlong(boxOf(panel), o.nameSide)));
+      names.push({ box, panel, text: content.text });
+    }
+  }
+  let condition = null;
+  if (o.labelSide !== 'none') {
+    const text = o.labelText.trim() ? o.labelText : 'Condition';
+    condition = makeBox(text, { fill: textColourOn(o.labelFill), backgroundColor: S.FILLS[o.labelFill] });
+    size = Math.min(size, S.fitFontSize(base, textWidth(text, condition, base), S.lengthAlong(S.unionBox(panels.map(boxOf)), o.labelSide)));
+  }
+  const thickness = S.thicknessFor(size);
+  for (const { box, panel, text } of names) {
+    box.set({ fontSize: size });
+    box.mfcSideLabel = { kind: 'name', for: panel.mfcId, side: o.nameSide, turn: o.nameTurn, gap, size: thickness, band: o.nameBand, text };
+    canvas.add(box); placeSideLabel(box); made.push(box);
+  }
+  if (condition) {
+    condition.set({ fontSize: size });
+    if (o.labelBorder) Object.assign(condition, { mfcBorderWidth: Math.max(1, Math.round(size / 12)), mfcBorderColor: o.labelBorderColor });
+    condition.mfcSideLabel = { kind: 'condition', for: panels.map(p => p.mfcId), side: o.labelSide, turn: o.labelTurn, gap, size: thickness };
+    canvas.add(condition); placeSideLabel(condition); made.push(condition);
+  }
+  if (!made.length) { MFC_UI.toast('None of the selected panels shows a channel to name.'); canvas.requestRenderAll(); return made; }
+  canvas.setActiveObject(made.length > 1 ? new fabric.ActiveSelection(made, { canvas }) : made[0]);
+  canvas.requestRenderAll();
+  pushHistory();
+  refreshLayersPanel();
+  return made;
+}
+
+/** Sets one option of the next side labels. A layout name fills in its sides, bands and turns; any
+    other change makes the layout "custom". */
+export function setSideLabelOption(key, value) {
+  if (key === 'layout') { if (S.PRESETS[value]) Object.assign(sideLabelOptions, S.PRESETS[value]); }
+  else if (key in sideLabelOptions) Object.assign(sideLabelOptions, S.normalizeOptions({ ...sideLabelOptions, [key]: value }));
+  refreshSideLabelControls();
+}
+
+const CONTROLS = { nameSide: 'side-name-side', nameBand: 'side-name-band', nameTurn: 'side-name-turn', labelSide: 'side-label-side', labelText: 'side-label-text',
+  labelFill: 'side-label-fill', labelBorder: 'side-label-border', labelBorderColor: 'side-label-border-color', labelTurn: 'side-label-turn', gapMm: 'side-gap' };
+
+/** Shows the options of the next side labels and whether there are panels to label. */
+export function refreshSideLabelControls() {
+  const layout = document.getElementById('side-layout');
+  if (!layout) return;
+  layout.value = S.presetOf(sideLabelOptions);
+  for (const [key, id] of Object.entries(CONTROLS)) {
+    const el = document.getElementById(id);
+    if (!el || document.activeElement === el && el.type !== 'checkbox' && el.tagName !== 'SELECT') continue;
+    if (el.type === 'checkbox') el.checked = sideLabelOptions[key]; else el.value = sideLabelOptions[key];
+  }
+  const o = sideLabelOptions;
+  document.getElementById('side-name-turn').disabled = !S.isTurned(o.nameSide);
+  document.getElementById('side-name-band').disabled = o.nameSide === 'none';
+  for (const id of ['side-label-text', 'side-label-fill', 'side-label-border']) document.getElementById(id).disabled = o.labelSide === 'none';
+  document.getElementById('side-label-border-color').disabled = o.labelSide === 'none' || !o.labelBorder;
+  document.getElementById('side-label-turn').disabled = !S.isTurned(o.labelSide);
+  const panels = canvas ? selectedObjects(isPanel) : [];
+  document.getElementById('side-add').disabled = !panels.length;
+  document.getElementById('side-status').textContent = panels.length
+    ? `The labels go against the ${panels.length === 1 ? 'selected panel' : `${panels.length} selected panels`}.`
+    : 'Select a row or a column of panels to add side labels.';
+}
+
+/** Connects the Side labels controls and the history hook (once, when the editor loads). */
+export function installSideLabels() {
+  const on = (id, event, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(event, fn); };
+  on('side-layout', 'change', e => setSideLabelOption('layout', e.target.value));
+  for (const [key, id] of Object.entries(CONTROLS)) {
+    if (key === 'labelText') on(id, 'input', e => setSideLabelOption(key, e.target.value));
+    else if (key === 'gapMm') on(id, 'change', e => setSideLabelOption(key, parseFloat(e.target.value)));
+    else on(id, 'change', e => setSideLabelOption(key, e.target.type === 'checkbox' ? e.target.checked : e.target.value));
+  }
+  on('side-add', 'click', () => addSideLabels());
+  onBeforeHistoryStep(refreshSideLabels);
+}
