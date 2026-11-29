@@ -96,3 +96,51 @@ export function readLink(link) {
   if (!(Number.isFinite(link.gap) && link.gap >= 0) || !(Number.isFinite(link.size) && link.size > 0)) return null;
   return { ...link, ids };
 }
+
+// ---- layout previews (PI-T11a) ----
+/** The example the layout previews show: 3 channels and 2 conditions, empty placeholder panels. */
+export const PREVIEW_CHANNELS = [['Ch 1', '#ffff00'], ['Ch 2', '#00ffff'], ['Ch 3', '#ff00ff']];
+export const PREVIEW_CONDITIONS = ['Control', 'Treated'];
+const SIDE_WORDS = { top: 'above', bottom: 'below', left: 'on the left', right: 'on the right' };
+const NAME_WORDS = { top: 'above', bottom: 'below', left: 'on the left of', right: 'on the right of' };
+const READ_WORDS = { up: 'turned to read from bottom to top', down: 'turned to read from top to bottom' };
+
+/** What a layout looks like, in words (for its preview's description and title). */
+export function describeLayout(name) {
+  const p = PRESETS[name];
+  if (!p) return '';
+  const across = !isTurned(p.nameSide);
+  const names = `channel names ${NAME_WORDS[p.nameSide]} each panel, ${p.nameBand === 'none' ? 'on the page (no band)' : `on ${p.nameBand} bands`}${isTurned(p.nameSide) ? `, ${READ_WORDS[p.nameTurn]}` : ''}`;
+  const condition = `condition names ${SIDE_WORDS[p.labelSide]}, in ${p.labelFill === 'none' ? 'no box' : `${p.labelFill} boxes${p.labelBorder ? ' with a border' : ''}`}${isTurned(p.labelSide) ? `, ${READ_WORDS[p.labelTurn]}` : ''}`;
+  return `Example with 3 channels and 2 conditions, each condition a ${across ? 'row' : 'column'} of panels: ${names}; ${condition}.`;
+}
+
+/**
+ * A layout's preview: what its labels look like on 3 channels × 2 conditions of empty panels, placed by
+ * the same bands as real labels. Returns { width, height, items } in preview units, items being
+ * { kind: 'panel' | 'name' | 'condition', left, top, width, height } plus, for labels, { text, angle,
+ * centerX, centerY, fill (band or box, '' for none), border, colour (the text's) }. Null for an unknown layout.
+ */
+export function layoutPreview(name) {
+  const p = PRESETS[name];
+  if (!p) return null;
+  const W = 40, H = 30, gap = 2, g = 2, t = 10, between = 2 * t + 3 * g + 4;
+  const column = isTurned(p.nameSide); // names on the left or right: each condition is a column
+  const items = [];
+  const label = (kind, band, side, turn, text, fill, border, colour) => {
+    const tb = textBoxFor(band, side, turn);
+    items.push({ kind, ...band, text, angle: tb.angle, centerX: tb.centerX, centerY: tb.centerY, fill, border, colour });
+  };
+  PREVIEW_CONDITIONS.forEach((condition, k) => {
+    const panels = PREVIEW_CHANNELS.map((_, i) => (column ? { left: k * (W + between), top: i * (H + gap), width: W, height: H }
+      : { left: i * (W + gap), top: k * (H + between), width: W, height: H }));
+    panels.forEach(b => items.push({ kind: 'panel', ...b }));
+    panels.forEach((b, i) => label('name', bandBox(b, p.nameSide, g, t), p.nameSide, p.nameTurn, PREVIEW_CHANNELS[i][0], BANDS[p.nameBand], false, PREVIEW_CHANNELS[i][1]));
+    const offset = conditionOffset(g, p.labelSide === p.nameSide ? [{ gap: g, size: t }] : []);
+    label('condition', bandBox(unionBox(panels), p.labelSide, offset, t + 2), p.labelSide, p.labelTurn, condition, FILLS[p.labelFill], !!p.labelBorder, p.labelFill === 'black' ? '#ffffff' : '#000000');
+  });
+  // Moved to start at a small margin.
+  const all = unionBox(items), m = 3;
+  for (const it of items) { it.left += m - all.left; it.top += m - all.top; if ('centerX' in it) { it.centerX += m - all.left; it.centerY += m - all.top; } }
+  return { width: all.width + 2 * m, height: all.height + 2 * m, items };
+}

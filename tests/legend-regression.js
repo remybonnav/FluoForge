@@ -106,6 +106,17 @@ async function runLegendRegressions() {
   assert('The size follows the displayed image (scaled to half), not its source pixels', near(boxOf(box).width, shown(second).width) && near(shown(second).width, second.width * saved[0] * 0.5),
     `legend ${boxOf(box).width}, image shown ${shown(second).width}`);
   canvas.remove(box); second.set({ scaleX: saved[0], scaleY: saved[1] }); second.setCoords();
+  // Several images selected together (PI-T11a): each legend goes right above its own image, on the page.
+  if (second !== img) {
+    canvas.discardActiveObject(); canvas.setActiveObject(new fabric.ActiveSelection([img, second], { canvas }));
+    const pair = L.addChannelLegend();
+    const pageBox = o => { const c = fabric.util.transformPoint(new fabric.Point(0, 0), o.calcTransformMatrix()); return { left: c.x - o.width / 2, top: c.y - o.height / 2, width: o.width, height: o.height }; };
+    const placed = pair.map((legend, i) => { const target = [img, second][i], b = pageBox(legend), s = shown(target);
+      return near(b.left, s.left, 1) && near(b.top + b.height, s.top, 1) && near(b.width, s.width, 1); });
+    assert('Two images selected together: one legend each, right above its own image (not off the page)', pair.length === 2 && placed.every(Boolean),
+      pair.map((l, i) => { const b = pageBox(l), s = shown([img, second][i]); return `legend ${b.left.toFixed(0)},${(b.top + b.height).toFixed(0)} image ${s.left.toFixed(0)},${s.top.toFixed(0)}`; }).join(' | '));
+    canvas.discardActiveObject(); pair.forEach(l => canvas.remove(l));
+  }
   const wide = shown(img).width;
   raw.channels.forEach((c, i) => { c.name = ['A very long first channel name', 'Another rather long name', 'Third'][i] || c.name; });
   img.set({ scaleX: img.scaleX * 0.3, scaleY: img.scaleY * 0.3 }); img.setCoords();

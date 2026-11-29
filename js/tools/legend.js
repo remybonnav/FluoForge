@@ -87,6 +87,8 @@ function applyLayout(box, img, fit) {
 
 /** Adds a legend for each image (default: the selected images). Returns the legends made. */
 export function addChannelLegend(images = selectedObjects(isImage)) {
+  // Page coordinates for every image: inside a selection of several, an image's coordinates are the selection's.
+  if (images.some(o => o.group && o.group.type === 'activeSelection')) canvas.discardActiveObject();
   const made = [];
   for (const img of images.filter(isImage)) {
     if (!legendEntries(img).length) { MFC_UI.toast('This image shows no channel: turn one on to make a legend.'); continue; }
