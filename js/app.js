@@ -50,6 +50,7 @@ import { applyPathStyle, cancelPathDrawing, deleteSelectedPathNode, enterPathEdi
 import { onScaleBarFieldChanged, placeScaleBarAtCorner, placeScaleBarOnSelectedImages, refreshScaleBarPanel, refreshScaleBarPreview, refreshScaleBarRefList, scaleBarProps } from './tools/scalebar.js';
 import { installLegendPanel } from './tools/legend.js';
 import { installSideLabels } from './tools/side-labels.js';
+import { installPasteExternal } from './core/paste-external.js';
 import { installQuickFigure } from './ui/quick-figure-dialog.js';
 import { installSeriesMontage } from './ui/series-dialog.js';
 import { installCalibration } from './ui/calibration-panel.js';
@@ -102,6 +103,7 @@ export const MFC = {
 window.MFC = MFC;
 installLegendPanel();
 installSideLabels();
+installPasteExternal(); // Ctrl+V of images and plots copied in other software (PI-T16)
 installQuickFigure();
 installSeriesMontage();
 installCalibration();
