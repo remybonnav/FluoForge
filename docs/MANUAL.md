@@ -123,6 +123,15 @@ Click **Import Image** (you can choose several files at once). Supported formats
 | EPS (`.eps`, `.epsf`, `.epsi`: R, Prism, matplotlib, gnuplot) | A vector panel. See [Vector panels](#vector-panels-svg-pdf-eps-emf-and-wmf). |
 | EMF, WMF (`.emf`, `.emz`, `.wmf`, `.wmz`: Prism, Office, R's devEMF) | A vector panel. See [Vector panels](#vector-panels-svg-pdf-eps-emf-and-wmf). |
 
+**Pasting from other software (Ctrl+V).** What you copy in another application can be pasted straight into the figure with Ctrl+V (Cmd+V on a Mac), as one undo step:
+
+- **A screenshot or a copied picture** (PNG, JPEG…; in a browser, right-click a picture ▸ *Copy image*) becomes an image panel, named "Pasted image.png". It carries no pixel size; enter it by hand to use scale bars.
+- **SVG** copied from a text editor or Inkscape, or **a plot copied from a web page** (an SVG drawn in the page, selected and copied), becomes a vector panel, named "Pasted plot.svg", with the same checks as an imported SVG: an SVG with scripts or links to other files is refused. A plot copied from a page keeps only what its SVG holds; styles the page's own stylesheet gave it are not copied by the browser.
+- **Files copied in a file manager** (TIFF, PDF, EPS, EMF, WMF, SVG, PNG…) are imported as **Import Image** imports them, with their own names.
+- **A link to a picture on a web page** is not downloaded (nothing leaves your browser): copy the picture itself instead.
+
+Browsers give web pages only pictures, text and copied files: a PDF page or an EMF picture copied inside Office or Acrobat (not as a file) cannot be pasted; save it as a file and import it, or copy the file. Objects copied in FluoForge (Ctrl+C) still paste as FluoForge objects; whatever you copied last, in FluoForge or elsewhere, is what Ctrl+V pastes. Plain text copied elsewhere does not replace FluoForge's copy.
+
 **Converting microscope files.** FluoForge comes with a Fiji macro, `tools/Export_for_FluoForge.ijm` (the error shown when you import a CZI, LIF or ND2 file links to it). In Fiji, choose *Plugins ▸ Macros ▸ Run...*, pick the macro, then a folder of microscope files and a folder for the results. It converts every file Bio-Formats can read to OME-TIFF, one file per image (series), keeping the channels, Z slices, time frames, pixel size and channel names; files that already exist are skipped. Bio-Formats keeps the original metadata in the OME-TIFF, including the path of the source file. The macro can also run without a window: `fiji --headless --run Export_for_FluoForge.ijm "input='/data/raw',output='/data/ome'"`. BigTIFF files (the TIFF variant for files over 4 GB) cannot be imported yet.
 
 ### Vector panels: SVG, PDF, EPS, EMF and WMF
@@ -312,7 +321,7 @@ Use the **Select** tool (`V`). Click an object to select it; Shift+click or drag
 - **Snapping**: while you drag, an object snaps to the edges and centre lines of the pages and of the other objects, and to the [guides](#rulers-and-guides). A dashed pink line shows the edge it snapped to. It also snaps to **equal spacing**: the same gap to its neighbour as two other objects of its row or column have, or centred between its two neighbours, with pink markers across the equal gaps. These lines are on screen only and never exported. Hold Alt to move freely. The **Snap** button in the top bar turns snapping on and off. Which edges snap, the snap distance, snapping to guides and to equal spacing are set in [Preferences](#preferences).
 - **Resize / rotate**: drag the handles. Hold Shift while rotating to snap to 45°.
 - **Exact values**: type **X**, **Y**, **W**, **H** and the rotation **∠** in the selection bar (page pixels). With **Ratio** ticked, the height follows the width. **↺ 90° / ↻ 90°** rotate by a quarter turn.
-- **Duplicate** (Ctrl+D), **Copy / Paste** (Ctrl+C / Ctrl+V), **Delete** (Delete or Backspace).
+- **Duplicate** (Ctrl+D), **Copy / Paste** (Ctrl+C / Ctrl+V), **Delete** (Delete or Backspace). Ctrl+V also pastes pictures and plots copied in other software (see [Importing images](#3-importing-images)).
 
 With two or more objects selected, the bar adds **Align** (left, centre, right, top, middle, bottom), **Distribute** (horizontally or vertically) and **Group** (Ctrl+G; Ctrl+Shift+G ungroups):
 
@@ -706,7 +715,7 @@ A preference is **global**: it is saved in this browser and used by every projec
 | Ctrl+Z | Undo |
 | Ctrl+Y or Ctrl+Shift+Z | Redo |
 | Ctrl+D | Duplicate |
-| Ctrl+C / Ctrl+V | Copy / paste |
+| Ctrl+C / Ctrl+V | Copy / paste (Ctrl+V also pastes a picture or a plot copied in another application) |
 | Ctrl+G / Ctrl+Shift+G | Group / ungroup |
 | Menu key or Shift+F10 | The [right-click menu](#the-right-click-menu) of the selection (or of the page) |
 | Ctrl+S | Save project |
