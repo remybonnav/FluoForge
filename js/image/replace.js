@@ -10,7 +10,7 @@
    and their insets show the new image's pixels there; scale bars are recalibrated to the new pixel size.
    A quick-figure row is replaced as a whole: each panel shows its channel of the new file. When channels
    of the new file have the names of the old ones, a dialog offers to keep their settings (LUT, range,
-   gamma, invert, on/off).
+   gamma, invert, despeckle, on/off).
    An empty frame (js/layout/frames.js) is filled the same way: by a file dropped on it, or by Replace
    image… with the frame selected. Frames of one group fill together from one file, each with its channel,
    Z slice or time point; an inset frame fills from its outline. */
@@ -32,7 +32,7 @@ const isImage = o => !!(o && o.mfcType === 'mfcImage' && registry[o.mfcId]);
 const byId = id => canvas.getObjects().find(o => o.mfcId === id) || null;
 const channelName = (c, i) => String((c && c.name) || `Ch ${i + 1}`).trim() || `Ch ${i + 1}`;
 /** The per-channel settings carried over, and how. */
-const CHANNEL_KEYS = ['enabled', 'color', 'min', 'max', 'gamma', 'invert'];
+const CHANNEL_KEYS = ['enabled', 'color', 'min', 'max', 'gamma', 'invert', 'despeckle'];
 
 /** Decodes a file as Import Image does (TIFF, OME-TIFF and ImageJ TIFF, or a browser raster). */
 export async function decodeImageFile(file) {
@@ -74,7 +74,7 @@ export function askCarry(names, fileName) {
     dialog.setAttribute('role', 'dialog'); dialog.setAttribute('aria-modal', 'true'); dialog.setAttribute('aria-labelledby', 'replace-title');
     const title = document.createElement('h2'); title.id = 'replace-title'; title.textContent = 'Keep the channel settings?';
     const text = document.createElement('p');
-    text.textContent = `${fileName} has channels with the same names: ${names.join(', ')}. Keep their LUT, display range, gamma, invert and on/off, or use the new file's own settings?`;
+    text.textContent = `${fileName} has channels with the same names: ${names.join(', ')}. Keep their LUT, display range, gamma, invert, despeckle and on/off, or use the new file's own settings?`;
     const keep = document.createElement('button'); keep.className = 'primary-button'; keep.id = 'replace-keep'; keep.textContent = 'Keep settings';
     keep.title = 'Give the channels of the new file the settings of the channels with the same name';
     const fresh = document.createElement('button'); fresh.id = 'replace-fresh'; fresh.textContent = 'Use the new file\'s';

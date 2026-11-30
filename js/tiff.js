@@ -984,6 +984,32 @@ const MFC_TIFF = (function () {
     return entry.promise;
   }
 
+  /**
+   * A despeckled copy of a displayed plane (PI-T14: composite-core despeckle(), ImageJ's Despeckle), computed
+   * in a worker once and kept for as long as the plane exists. The plane itself is never changed, so turning
+   * despeckle off composites the raw plane again.
+   */
+  const despeckledPlanes = new WeakMap();
+  async function computeDespeckle(data, width, height) {
+    const workers = getPool();
+    if (workers.length) {
+      const plane = data.slice(); // the worker gets a copy: the plane stays shared by the channel and its stack
+      const reply = await ask(workers[0], { type: 'despeckle', plane, width, height }, [plane.buffer]);
+      if (reply.error) throw new Error(reply.error);
+      if (!reply.broken) return reply.plane;
+    }
+    return (await loadCore()).despeckle(data, width, height);
+  }
+  function despeckled(data, width, height) {
+    let entry = despeckledPlanes.get(data);
+    if (!entry || entry.width !== width || entry.height !== height) {
+      entry = { width, height, promise: computeDespeckle(data, width, height) };
+      entry.promise.catch(() => despeckledPlanes.delete(data));
+      despeckledPlanes.set(data, entry);
+    }
+    return entry.promise;
+  }
+
   /** Output size of a composite: `scale` of the region, or an explicit target size. */
   function compositeSize(imgData, scale, region = null, targetWidth = null, targetHeight = null) {
     const area = region || { x: 0, y: 0, width: imgData.width, height: imgData.height };
@@ -999,9 +1025,14 @@ const MFC_TIFF = (function () {
     const { area, width, height } = compositeSize(imgData, scale, region, targetWidth, targetHeight);
     const geometry = `${imgData.width}x${imgData.height}|${area.x},${area.y},${area.width},${area.height}|${width}x${height}`;
     const planeOf = data => ({ key: keyOf(data), data });
+    // A despeckled channel composites its filtered copy (only when shown); the raw plane is left as it is.
+    const filtered = ch => !!(ch.despeckle && ch.enabled && ch.data);
+    const shown = imgData.channels.some(filtered)
+      ? await track(Promise.all(imgData.channels.map(ch => (filtered(ch) ? despeckled(ch.data, imgData.width, imgData.height) : ch.data))))
+      : imgData.channels.map(ch => ch.data);
     const job = { srcW: imgData.width, srcH: imgData.height, region: area, dstW: width, dstH: height, cache,
       brightness: imgData.brightness || 0, contrast: imgData.contrast || 0,
-      channels: imgData.channels.map(ch => ({ ...planeOf(ch.data), enabled: !!ch.enabled, color: ch.color, lut: ch.color === 'file' ? ch.lut || null : null, min: ch.min, max: ch.max,
+      channels: imgData.channels.map((ch, i) => ({ ...planeOf(shown[i]), enabled: !!ch.enabled, color: ch.color, lut: ch.color === 'file' ? ch.lut || null : null, min: ch.min, max: ch.max,
         gamma: Number.isFinite(ch.gamma) && ch.gamma > 0 ? ch.gamma : 1, invert: !!ch.invert,
         bitDepth: ch.bitDepth || (ch.data && ch.data.BYTES_PER_ELEMENT > 1 ? 16 : 8) })),
       alpha: imgData.hasAlpha && imgData.alphaEnabled !== false && imgData.alphaData ? planeOf(imgData.alphaData) : null };

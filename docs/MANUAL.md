@@ -167,7 +167,7 @@ Select an image and click **Replace image…** in the selection bar, or drop an 
 - Inset outlines stay where they are on the page, and their insets show the new image there.
 - Scale bars are recalibrated to the new file's pixel size. If the new file has no pixel size, you are told that the scale bar no longer matches.
 - In a [quick figure](#quick-figure-split-channel-montage), replacing one panel replaces its whole row: each panel shows its channel of the new file, and each merge of some of the channels shows the same channels of the new file (those of the same names, otherwise the same numbers).
-- When channels of the new file have the same names as the old ones, a dialog offers to keep their settings (LUT, display range, gamma, invert, on/off) or to use the new file's own.
+- When channels of the new file have the same names as the old ones, a dialog offers to keep their settings (LUT, display range, gamma, invert, despeckle, on/off) or to use the new file's own.
 
 Dropping several files at once, or dropping a file on the page outside any image, imports them as usual. Undo brings the old image back.
 
@@ -200,6 +200,9 @@ Select an image to show its channels in the **Channels** panel (see the screensh
   Each of the three buttons is one undo step and applies to every selected image, each using its own pixels.
 - **gamma** (0.1 to 5, default 1): bends the display between *min* and *max*. Above 1 the dim parts get darker, below 1 they get brighter. Like *min* and *max*, it only changes how the channel is shown, never the data; report it in your figure legend when it is not 1.
 - **invert**: shows the channel inverted, bright as dark (like *Invert LUT* in Fiji).
+- **despeckle (ImageJ)**: shows and exports the channel through ImageJ's *Process ▸ Noise ▸ Despeckle*: a median of each pixel and its 8 neighbours (3 × 3), with the pixels past the edge taken from the nearest edge pixel. It removes isolated bright or dark pixels, such as camera hot pixels and shot noise. It is exactly ImageJ's filter: the same image gives the same pixels as in ImageJ (for 32-bit images too, NaN pixels included). Like the settings above, it is a display setting, applied to a copy: the raw data stay as read from the file. Turn it off at any time, also after saving and reopening, and the raw pixels come back exactly. Each change is one undo step.
+
+**Despeckle, more.** **Despeckle all channels (ImageJ)**, below the channels, turns it on or off for every channel of the selected images; it shows a dash when only some are on. In a quick figure or a series montage, it reaches the same channel on every panel. It is applied to the plane shown, after a Z projection. Thin structures one pixel wide go too, and the corners of small spots are rounded, as in ImageJ, so use it on images whose detail is larger than that. It changes the pixels of the figure, so it is listed in **Image info** and in the **Figure report** (and its Methods paragraph): say it in your figure legend. The histogram, **Auto** and **Full range** still use the raw data.
 
 **Calibration bar.** The ▮ button on a channel adds a bar showing that channel's colour table from its *min* (bottom) to its *max* (top), with the two values as labels. It stays linked to the channel: change the range, the LUT, the gamma or invert, and the bar follows. Move and resize it like any object; it is saved with the project and exported with the frame and labels as vectors and the gradient as a small image. Add one whenever the colours stand for intensities (viridis, Fire…), so readers can read the values.
 
@@ -208,11 +211,11 @@ Below the channels:
 - **Pixel size (µm/px)**: read from the TIFF when available. Type a value to calibrate an image that has none; scale bars need it.
 - **Z step (µm)** (Z stacks) and **Frame interval (s)** (time series): read from the file (ImageJ `spacing` and `finterval`, OME `PhysicalSizeZ` and `TimeIncrement`). Type a value when the file has none or is wrong; the Z and time labels follow it. Leave the field empty to go back to the file's value. A value typed on one panel of a quick figure or series montage applies to all its panels.
 - **Warnings**: when the pixel size, Z step or frame interval in use is not the one stored in the file, a warning under the field says so and gives the file's value ("Differs from the file: the file says 0.25 s."). **Use file value** puts the file's value back. With several images selected, the warning says how many differ.
-- **Image info**: opens a dialog with what FluoForge found in the selected image's file: format, dimensions, bit depth, channels (colour, display range and where that range came from), Z slices, time frames, Z step and frame interval, pixel size and where each came from (the file or typed by hand), and the raw ImageJ header. For a PDF page imported as an image, it also says which page it came from, that it was rasterised and at what resolution, and repeats the message shown at import. Right-click an image (an inset or a quick-figure panel too) ▸ **Image info…** opens it as well. Press Escape or **Close** to close it.
+- **Image info**: opens a dialog with what FluoForge found in the selected image's file: format, dimensions, bit depth, channels (colour, display range and where that range came from), Z slices, time frames, Z step and frame interval, pixel size and where each came from (the file or typed by hand), whether despeckle is on and for which channels, and the raw ImageJ header. For a PDF page imported as an image, it also says which page it came from, that it was rasterised and at what resolution, and repeats the message shown at import. Right-click an image (an inset or a quick-figure panel too) ▸ **Image info…** opens it as well. Press Escape or **Close** to close it.
 - **Preserve transparency (alpha)**: only for PNGs with transparent areas.
 - **Brightness / Contrast**: a tone curve applied to the whole composite. **Reset** sets both to 0.
 
-**Copying display settings.** To give other images exactly the look of one image, select that image and click **Copy display** in the selection bar (or right-click it and choose **Copy display settings**). Then select the other images and click **Paste display** (or right-click → **Paste display settings**). Each channel gets the copied LUT, *min*, *max*, gamma, invert and on/off, matched by number: channel 1 to channel 1, and so on. Brightness and contrast are copied too; channel names are not. When the images have different numbers of channels, the extra channels are left as they were. A paste is one undo step. With the keyboard, select an image and press the Menu key or Shift+F10 to open the same menu.
+**Copying display settings.** To give other images exactly the look of one image, select that image and click **Copy display** in the selection bar (or right-click it and choose **Copy display settings**). Then select the other images and click **Paste display** (or right-click → **Paste display settings**). Each channel gets the copied LUT, *min*, *max*, gamma, invert, despeckle and on/off, matched by number: channel 1 to channel 1, and so on. Brightness and contrast are copied too; channel names are not. When the images have different numbers of channels, the extra channels are left as they were. A paste is one undo step. With the keyboard, select an image and press the Menu key or Shift+F10 to open the same menu.
 
 **Comparison groups.** When images must be compared (control versus treated, for example), their display has to stay the same. Select them and click **Link** in the selection bar: they become a *comparison group* and take the range (*min*, *max*), LUT and gamma of the first image, channel by number. From then on, changing one of these on any image of the group changes it on all of them, as one undo step: the sliders, typed values, the LUT, gamma, **Auto**, **Full range** and **Reset to file**. On/off, invert, channel names, brightness and contrast stay per image. The Channels panel names the group above the channels, and the Layers panel shows a chain icon on each of its images.
 
@@ -590,8 +593,8 @@ The dialog remembers your choices until you close the page.
 
 **Export ▸ Export panels (zip)** writes `<figure>_panels.zip` with, for every image panel on the pages:
 
-- `<letter>_merge.png`: the panel's crop at source resolution, as displayed (channels, LUTs, ranges, gamma, invert, brightness and contrast);
-- `<letter>_<channel>.png`: each shown channel alone in grey, through its own display range, gamma and invert.
+- `<letter>_merge.png`: the panel's crop at source resolution, as displayed (channels, LUTs, ranges, gamma, invert, despeckle, brightness and contrast);
+- `<letter>_<channel>.png`: each shown channel alone in grey, through its own display range, gamma, invert and despeckle.
 
 The letter is the one- or two-letter label (`A`, `b`, `(c)`) nearest the panel's top-left corner; panels without one are named `panel-1`, `panel-2`, … Each PNG records the pixel size when it is set. The zip also holds `figure-report.json` and a `README.txt` describing each file. Crop-to-shape masks are not applied to these PNGs.
 
@@ -616,7 +619,7 @@ Browsers allow copying pictures only on `https://` and `localhost` pages, so a F
 - the source file: name, SHA-256 checksum (the same one the project uses to store it), format, dimensions, channels, Z slices, time frames, bit depth, and pixel size with where it came from;
 - the crop, in source pixels (and in µm when the pixel size is set), and the shape of a crop-to-shape mask;
 - the Z projection (maximum or mean of all slices, or the single slice) and the time frame;
-- every channel: name, whether it is shown, LUT, display minimum and maximum, gamma and invert;
+- every channel: name, whether it is shown, LUT, display minimum and maximum, gamma, invert and despeckle (ImageJ's Despeckle, a 3 × 3 median);
 - brightness and contrast, rotation and flip;
 - the printed size in mm and the effective resolution: source pixels per printed inch, against the document DPI, and the size in pixels the export writes. A panel below the document DPI is flagged (exports never enlarge images, so such a panel prints with its own pixels).
 

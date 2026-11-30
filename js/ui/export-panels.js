@@ -91,7 +91,7 @@ export async function buildPanelsZip() {
       taken.add(name);
       zip.file(name, await png(await MFC_TIFF.composite(grey, 1, region, w, h), um)); files.push(name);
       readme.push(`${name}: channel ${index + 1} "${channel.name}" in grey, display range ${channel.min} to ${channel.max}` +
-        (channel.gamma && channel.gamma !== 1 ? `, gamma ${channel.gamma}` : '') + (channel.invert ? ', inverted' : ''));
+        (channel.gamma && channel.gamma !== 1 ? `, gamma ${channel.gamma}` : '') + (channel.invert ? ', inverted' : '') + (channel.despeckle ? ', despeckled (ImageJ Despeckle, 3 x 3 median)' : ''));
     }
   }
   zip.file('figure-report.json', toJSON(buildReport())); files.push('figure-report.json');

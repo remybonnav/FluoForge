@@ -205,6 +205,14 @@ export async function runMigrationRegressions() {
   assert('8→9: only the number changes (panel letters are an addition; a typed "A" stays ordinary text) and the input is untouched',
     v9.schema === 9 && v8state.schema === 8 && JSON.stringify({ ...v9, schema: 8 }) === JSON.stringify(v8state) && !('mfcLetterFor' in v9.objects[1]));
 
+  // --- schema-9-to-10.js alone --------------------------------------------------------------
+  const { migrate: m910 } = await import(pathToFileURL(join(ROOT, 'js/migrations/schema-9-to-10.js')).href);
+  const v9state = deepFrozen({ schema: 9, docProps: { pages: 1, dpi: 300 }, nextId: 12, objects: [
+    { type: 'image', mfcType: 'mfcImage', mfcId: 'a', display: { channels: [{ enabled: true, color: 'green', min: 0, max: 4095, name: 'GFP', gamma: 1, invert: false }] } }] });
+  const v10 = m910(v9state);
+  assert('9→10: only the number changes (a channel without despeckle is shown raw, as schema 9 always drew it) and the input is untouched',
+    v10.schema === 10 && v9state.schema === 9 && JSON.stringify({ ...v10, schema: 9 }) === JSON.stringify(v9state) && !('despeckle' in v10.objects[0].display.channels[0]));
+
   assert('Migrations use no browser objects', !/\b(window|document|fabric|MFC\w*)\b/.test(files.map(f => readFileSync(join(ROOT, 'js/migrations', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n')));
 
   // --- The fixture library ------------------------------------------------------------------

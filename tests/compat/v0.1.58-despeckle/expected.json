@@ -1,0 +1,61 @@
+{
+  "fixture": "v0.1.58-despeckle",
+  "project": "project.fluoforge",
+  "recordedBy": {
+    "appVersion": "0.1.58",
+    "commit": "working tree",
+    "how": "opened despeckle-fixture.fluoforge"
+  },
+  "summary": {
+    "docProps": {
+      "name": "despeckle fixture",
+      "width": 120,
+      "height": 80,
+      "unit": "mm",
+      "dpi": 300
+    },
+    "pages": 1,
+    "objectCount": 1,
+    "objects": [
+      {
+        "type": "image",
+        "mfcType": "mfcImage",
+        "mfcId": "img1",
+        "left": 80,
+        "top": 80,
+        "width": 64,
+        "height": 48,
+        "scaleX": 1,
+        "scaleY": 1,
+        "angle": 0,
+        "flipX": false,
+        "flipY": false,
+        "originX": "left",
+        "originY": "top",
+        "opacity": 1,
+        "visible": true,
+        "fill": "rgb(0,0,0)",
+        "strokeWidth": 0,
+        "mfcFileName": "speckled-2ch.tif",
+        "cropX": 0,
+        "cropY": 0,
+        "channels": [
+          {
+            "enabled": true,
+            "color": "grey",
+            "min": 0,
+            "max": 4000
+          },
+          {
+            "enabled": true,
+            "color": "red",
+            "min": 0,
+            "max": 4000
+          }
+        ],
+        "brightness": 0,
+        "contrast": 0
+      }
+    ]
+  }
+}

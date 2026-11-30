@@ -26,6 +26,7 @@ const isFloatData = data => data instanceof Float32Array || data instanceof Floa
 /** What a channel's min and max may be: the data type's range for integers (min < max by 1). */
 const typeRange = ch => (isFloatData(ch.data) ? { lo: -Infinity, hi: Infinity, gap: 1e-6 } : { lo: 0, hi: ch.bitDepth > 8 ? 65535 : 255, gap: 1 });
 const rangeValues = ch => [ch.min, ch.max, ch.fileMin, ch.fileMax].filter(Number.isFinite);
+const DESPECKLE_TITLE = "Despeckle this channel: show and export it through ImageJ's Despeckle (Process ▸ Noise ▸ Despeckle, a 3 × 3 median), which removes isolated bright or dark pixels and gives the same pixels as ImageJ. It is applied to a copy: the raw data is not changed, and turning it off gives back the raw pixels.";
 
 /** The log-scale histogram behind a channel's sliders, with the display range shaded. */
 function drawHistogram(row, hist, limits, ch) {
@@ -60,6 +61,7 @@ export function refreshChannelPanel() {
   const calibBox = document.getElementById('channel-calibration');
   const alphaBox = document.getElementById('channel-alpha');
   const toneBox = document.getElementById('channel-tone');
+  const despeckleSection = document.getElementById('channel-despeckle');
 
   refreshStackControls(images);
   if (!images.length) {
@@ -67,6 +69,7 @@ export function refreshChannelPanel() {
     nameEl.textContent = '';
     calibBox.classList.add('hidden');
     alphaBox.classList.add('hidden');
+    despeckleSection.classList.add('hidden');
     toneBox.classList.add('hidden');
     return;
   }
@@ -98,6 +101,9 @@ export function refreshChannelPanel() {
     alpha.checked = withAlpha[0].alphaEnabled !== false;
     alpha.indeterminate = !withAlpha.every(r => (r.alphaEnabled !== false) === alpha.checked);
   }
+
+  despeckleSection.classList.remove('hidden');
+  refreshDespeckleAll(images);
 
   toneBox.classList.remove('hidden');
   document.getElementById('ch-brightness').value = entry.rawImage.brightness || 0;
@@ -145,6 +151,9 @@ export function refreshChannelPanel() {
             title="Gamma for this channel's display (1 = linear). Above 1 darkens the dim parts, below 1 brightens them. The raw data is not changed.">
           <label class="ch-invert-label" title="Invert this channel's display: bright becomes dark (like Invert LUT in Fiji). The raw data is not changed."><input type="checkbox" class="ch-invert" ${ch.invert ? 'checked' : ''}> invert</label>
         </div>
+        <div class="range-row ch-despeckle-row">
+          <label class="ch-despeckle-label" title="${DESPECKLE_TITLE}"><input type="checkbox" class="ch-despeckle" ${ch.despeckle ? 'checked' : ''}> despeckle (ImageJ)</label>
+        </div>
       `;
     row.querySelector('.ch-name').textContent = ch.name + (peers.length > 1 ? ' ×' + peers.length : '');
     const toggle = row.querySelector('.ch-toggle');
@@ -152,6 +161,9 @@ export function refreshChannelPanel() {
     const gammaInput = row.querySelector('.ch-gamma'), invertBox = row.querySelector('.ch-invert');
     if (peers.length > 1 && !peers.every(p => gammaOf(p) === gammaOf(ch))) gammaInput.title += ' The selected images use different values.';
     invertBox.indeterminate = !peers.every(p => !!p.invert === !!ch.invert);
+    const despeckleBox = row.querySelector('.ch-despeckle');
+    despeckleBox.indeterminate = !peers.every(p => !!p.despeckle === !!ch.despeckle);
+    despeckleBox.setAttribute('aria-label', 'Despeckle ' + ch.name);
     const lutButton = row.querySelector('.ch-lut');
     showLut(lutButton, ch, peers.length > 1 && !peers.every(p => p.color === ch.color && p.lut === ch.lut));
     listEl.appendChild(row);
@@ -255,6 +267,8 @@ export function refreshChannelPanel() {
     gammaInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); gammaInput.blur(); } });
     // Invert is per image, except across the panels of a montage (propagate reaches only those).
     invertBox.addEventListener('change', (e) => { peers.forEach(p => { p.invert = e.target.checked; }); propagate(images, idx, ['invert']); commitImages(withMontageMembers(images)); });
+    // Despeckle too (PI-T14): a display setting of this channel, applied to a copy of its plane.
+    despeckleBox.addEventListener('change', (e) => { setDespeckle(images, [idx], e.target.checked); refreshDespeckleAll(images); });
     minInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); minInput.blur(); } });
     maxInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); maxInput.blur(); } });
   });
@@ -481,3 +495,38 @@ function openLutPicker(button, ch, choose) {
   button.setAttribute('aria-expanded', 'true');
   (options.find(o => o.dataset.lut === ch.color) || options[0]).focus();
 }
+
+// ---- despeckle (PI-T14) ----
+/**
+ * Turns despeckle on or off for channels `indexes` of `images` (every channel when null), and for the same
+ * channels of the other panels of their montages, as one History step. Returns the images changed.
+ */
+export function setDespeckle(images, indexes, on) {
+  if (!images.length) return [];
+  const count = Math.max(...images.map(img => registry[img.mfcId].rawImage.channels.length));
+  const list = indexes || Array.from({ length: count }, (_, i) => i);
+  for (const idx of list) {
+    for (const img of images) { const ch = registry[img.mfcId].rawImage.channels[idx]; if (ch) ch.despeckle = !!on; }
+    propagate(images, idx, ['despeckle']); // the other panels of a montage are views of the same image
+  }
+  const changed = withMontageMembers(images);
+  commitImages(changed);
+  return changed;
+}
+
+/** The image-wide box: on when every channel of the selected images is despeckled, mixed when some are. */
+function refreshDespeckleAll(images) {
+  const box = document.getElementById('ch-despeckle-all');
+  if (!box) return;
+  const channels = images.flatMap(img => registry[img.mfcId].rawImage.channels);
+  const on = channels.filter(ch => ch.despeckle).length;
+  box.checked = channels.length > 0 && on === channels.length;
+  box.indeterminate = on > 0 && on < channels.length;
+}
+
+document.getElementById('ch-despeckle-all')?.addEventListener('change', (e) => {
+  const images = selectedImages();
+  if (!images.length) return;
+  setDespeckle(images, null, e.target.checked);
+  refreshChannelPanel();
+});
