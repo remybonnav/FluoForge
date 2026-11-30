@@ -73,6 +73,24 @@ async function runLinkedPanelsRegressions() {
     const probe = (() => { const x = (bb.left + bb.width / 2) * v[0] + v[4], y = (bb.top - 3 / v[0]) * v[3] + v[5]; return { x, y, w: canvas().getWidth(), h: canvas().getHeight(), ratio, vpt: v.slice(), bb, px: [...ctx.getImageData(Math.round(x * ratio), Math.round(y * ratio), 1, 1).data] }; })();
     assert('…and the other members get an amber dashed outline on the canvas', amber, JSON.stringify(probe));
 
+    // PI-T10b: several linked images selected together keep their badges in their own corners (inside a
+    // selection of several, an image's own bounding box is relative to the selection, not the page).
+    const pageBoxes = new Map([raster, c1, c2].map(o => [o.mfcId, o.getBoundingRect(true, true)])); // taken while none is in a selection
+    const insideBox = (b, x) => { const r = b.getBoundingClientRect(), u = canvas().upperCanvasEl.getBoundingClientRect(), k = u.width / canvas().getWidth(), vt = canvas().viewportTransform;
+      const L = u.left + (x.left * vt[0] + vt[4]) * k, T = u.top + (x.top * vt[3] + vt[5]) * k, R = L + x.width * vt[0] * k, B = T + x.height * vt[3] * k;
+      return r.left >= L - 1 && r.right <= R + 1 && r.top >= T - 1 && r.bottom <= B + 1 && r.left > (L + R) / 2 && r.top < (T + B) / 2; };
+    for (const chosen of [[c1, c2], [raster, c1, c2]]) {
+      await select(...chosen);
+      assert(`${chosen.length} linked images selected together: every badge is in the top-right corner of its own image`,
+        badges().length === 3 && badges().every(b => insideBox(b, pageBoxes.get(b.dataset.id))),
+        badges().map(b => `${b.dataset.id} at ${b.style.left},${b.style.top}`).join(' | '));
+    }
+    await select(raster, c1);
+    const outlined = (() => { const bb2 = pageBoxes.get(c2.mfcId), vt = canvas().viewportTransform, r2 = canvas().lowerCanvasEl.width / canvas().getWidth();
+      return [...Array(20).keys()].some(i => [-1, 0, 1].some(dy => { const x = (bb2.left + bb2.width * (i + 0.5) / 20) * vt[0] + vt[4], y = (bb2.top - 3 / vt[0]) * vt[3] + vt[5] + dy;
+        const p = ctx.getImageData(Math.round(x * r2), Math.round(y * r2), 1, 1).data; return p[0] > 220 && p[0] - p[2] > 90 && p[1] < 215; })); })();
+    assert('…and the member left out of the selection is still outlined at its place', outlined);
+
     // ---- a quick figure and insets ----
     // The quick figure (a series montage is linked the same way: views of one image).
     const montage = images().find(o => o.mfcMontageGroup);
