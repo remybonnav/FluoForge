@@ -4,7 +4,7 @@
  */
 /* Figure report ("Methods and adjustments"): for every image panel of the figure, where it came from
    (file name, SHA-256, dimensions, bit depth, pixel size) and what was done to it (crop in source
-   pixels, Z projection, channel LUTs and display ranges, gamma, brightness and contrast), with its
+   pixels, Z projection, channel LUTs and display ranges, gamma, despeckle, brightness and contrast), with its
    printed size and effective resolution at the document's DPI. Written as JSON, Markdown and CSV, with
    a paragraph for a Methods section. SVG and PDF exports embed the JSON (js/export.js).
    The report has no date in it, so the same figure always gives the same report.
@@ -113,7 +113,9 @@ function panelEntry(image, number, pages) {
       channel: i + 1, name: c.name, shown: c.enabled !== false,
       lut: c.color === FILE_LUT ? 'From file' : c.color,
       min: round(c.min, 6), max: round(c.max, 6),
-      gamma: Number.isFinite(c.gamma) && c.gamma > 0 ? round(c.gamma, 4) : 1, invert: !!c.invert
+      gamma: Number.isFinite(c.gamma) && c.gamma > 0 ? round(c.gamma, 4) : 1, invert: !!c.invert,
+      // PI-T14: shown and exported through ImageJ's Despeckle (a 3 × 3 median) of a copy of the plane; the raw data are unchanged.
+      despeckle: !!c.despeckle
     })),
     brightness: raw.brightness || 0, contrast: raw.contrast || 0,
     rotationDeg: round(parts.angle, 2), flipped: (matrix[0] * matrix[3] - matrix[1] * matrix[2]) < 0,
@@ -185,7 +187,7 @@ export function methodsParagraph(report) {
     const projection = projectionText(p.projection);
     if (projection) text += `, as a ${projection}`.replace('as a Z slice', 'showing Z slice').replace('as a time frame', 'at time frame');
     const shown = p.channels.filter(c => c.shown).map(c => `${c.name} in ${c.lut} (display range ${c.min}–${c.max}` +
-      (c.gamma !== 1 ? `, gamma ${c.gamma}` : '') + (c.invert ? ', inverted' : '') + ')');
+      (c.gamma !== 1 ? `, gamma ${c.gamma}` : '') + (c.invert ? ', inverted' : '') + (c.despeckle ? ', despeckled' : '') + ')');
     text += shown.length ? `; ${list(shown)}` : '; no channel shown';
     if (p.brightness || p.contrast) text += `; brightness ${signed(p.brightness)} and contrast ${signed(p.contrast)} applied to the composite`;
     parts.push(text + '.');
@@ -193,6 +195,11 @@ export function methodsParagraph(report) {
   const gamma = panels.some(p => p.channels.some(c => c.shown && c.gamma !== 1));
   parts.push(`Display ranges were applied as linear scaling between the minimum and maximum${gamma ? ', with the gamma stated' : ''}, to the whole image.` +
     ` Panels were exported at ${report.figure.dpi} dpi from the source pixels, averaged where a panel is printed smaller than its source region and never enlarged.`);
+  // PI-T14: despeckle changes the pixels shown, so the paragraph says how and that the data were not.
+  const despeckled = panels.filter(p => p.channels.some(c => c.shown && c.despeckle));
+  if (despeckled.length)
+    parts.push('Channels marked despeckled were shown through ImageJ\'s Despeckle filter (a 3 × 3 median; Process > Noise > Despeckle), applied to the displayed plane' +
+      (despeckled.some(p => p.projection && p.projection.mode !== 'slice') ? ' (after the Z projection)' : '') + '; the raw data were not changed.');
   return parts.join(' ');
 }
 
@@ -226,8 +233,9 @@ export function toMarkdown(report) {
         (p.belowDocumentDpi ? ', below the document DPI' : '')]
     ];
     lines.push(mdRow(['Property', 'Value']), mdRow(['---', '---']), ...rows.map(mdRow), '');
-    lines.push(mdRow(['Channel', 'Name', 'Shown', 'LUT', 'Min', 'Max', 'Gamma', 'Invert']), mdRow(Array(8).fill('---')));
-    for (const c of p.channels) lines.push(mdRow([c.channel, mdEscape(c.name), c.shown ? 'yes' : 'no', mdEscape(c.lut), c.min, c.max, c.gamma, c.invert ? 'yes' : 'no']));
+    lines.push(mdRow(['Channel', 'Name', 'Shown', 'LUT', 'Min', 'Max', 'Gamma', 'Invert', 'Despeckle']), mdRow(Array(9).fill('---')));
+    for (const c of p.channels) lines.push(mdRow([c.channel, mdEscape(c.name), c.shown ? 'yes' : 'no', mdEscape(c.lut), c.min, c.max, c.gamma, c.invert ? 'yes' : 'no',
+      c.despeckle ? 'yes (3 × 3 median)' : 'no']));
     lines.push('');
   }
   if (report.checkDismissals) {
@@ -242,7 +250,7 @@ export const CSV_COLUMNS = ['panel', 'page', 'inset', 'file', 'sha256', 'format'
   'size_z', 'size_t', 'bit_depth', 'sample_type', 'pixel_size_um', 'pixel_size_source', 'crop_x', 'crop_y', 'crop_width', 'crop_height',
   'shape_mask', 'z_mode', 'z_first', 'z_last', 'frame', 'brightness', 'contrast', 'rotation_deg', 'flipped', 'printed_width_mm',
   'printed_height_mm', 'effective_ppi_x', 'effective_ppi_y', 'exported_width_px', 'exported_height_px', 'document_dpi',
-  'channel', 'channel_name', 'shown', 'lut', 'min', 'max', 'gamma', 'invert'];
+  'channel', 'channel_name', 'shown', 'lut', 'min', 'max', 'gamma', 'invert', 'despeckle'];
 
 /** RFC 4180 field. Text from files that a spreadsheet would read as a formula is prefixed with '. */
 function csvField(value, text) {
@@ -261,7 +269,7 @@ export function toCSV(report) {
       [p.pixelSizeSource, 1], [p.crop.x], [p.crop.y], [p.crop.width], [p.crop.height], [p.shapeMask, 1], [z ? z.mode : ''],
       [z ? z.firstSlice : ''], [z ? z.lastSlice : ''], [z ? z.frame : ''], [p.brightness], [p.contrast], [p.rotationDeg], [p.flipped],
       [p.printed.widthMm], [p.printed.heightMm], [p.effectivePpi.x], [p.effectivePpi.y], [p.exportedPx.width], [p.exportedPx.height],
-      [report.figure.dpi], [c.channel], [c.name, 1], [c.shown], [c.lut, 1], [c.min], [c.max], [c.gamma], [c.invert]];
+      [report.figure.dpi], [c.channel], [c.name, 1], [c.shown], [c.lut, 1], [c.min], [c.max], [c.gamma], [c.invert], [c.despeckle]];
     rows.push(cells.map(([v, text]) => csvField(v, text)).join(','));
   }
   return rows.join('\r\n') + '\r\n';

@@ -3,7 +3,7 @@
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* Copy and paste display settings between images (selection bar and the image context menu).
-   What is copied: each channel's on/off, LUT, min, max, gamma and invert, and the image's
+   What is copied: each channel's on/off, LUT, min, max, gamma, invert and despeckle, and the image's
    brightness and contrast. Pasting matches channels by number (channel 1 to channel 1, ...);
    extra channels on either side are left as they are. One paste is one History step.
    The copied settings live in memory only, for this tab. */
@@ -26,7 +26,7 @@ export function displaySettingsOf(img) {
     fileName: img.mfcFileName || '',
     brightness: raw.brightness || 0, contrast: raw.contrast || 0,
     channels: raw.channels.map(ch => ({ enabled: !!ch.enabled, color: ch.color, lut: ch.color === FILE_LUT ? ch.lut || null : null,
-      min: ch.min, max: ch.max, gamma: Number.isFinite(ch.gamma) && ch.gamma > 0 ? ch.gamma : 1, invert: !!ch.invert }))
+      min: ch.min, max: ch.max, gamma: Number.isFinite(ch.gamma) && ch.gamma > 0 ? ch.gamma : 1, invert: !!ch.invert, despeckle: !!ch.despeckle }))
   };
 }
 
@@ -54,7 +54,7 @@ export function pasteDisplaySettings(images = selectedImages(), settings = copie
       if (!s) return;
       // A "From file" LUT goes with its table; a channel without one keeps its own colour.
       if (s.color !== FILE_LUT || s.lut) { ch.color = s.color; if (s.color === FILE_LUT) ch.lut = s.lut; }
-      ch.enabled = s.enabled; ch.gamma = s.gamma; ch.invert = s.invert;
+      ch.enabled = s.enabled; ch.gamma = s.gamma; ch.invert = s.invert; ch.despeckle = !!s.despeckle;
       // Integer data keeps a range its type can hold (8-bit: 0..255).
       const ceiling = ch.data instanceof Float32Array || ch.data instanceof Float64Array ? Infinity : ch.bitDepth > 8 ? 65535 : 255;
       const floor = Number.isFinite(ceiling) ? 0 : -Infinity;

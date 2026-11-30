@@ -4,6 +4,10 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.58 (2026-11-30)
+
+- **Despeckle that can be undone at any time (PI-T14).** Each channel in the **Channels** panel has a **despeckle (ImageJ)** box, and **Despeckle all channels (ImageJ)** does it for every channel of the selected images. It is ImageJ's own *Process ▸ Noise ▸ Despeckle* (a 3 × 3 median, edge pixels repeated), giving the same pixels as ImageJ 1.54p, also for 32-bit images with NaN. It is a display setting applied to a copy: the raw data stay as read from the file, and turning it off, also after saving and reopening, gives back the exact raw pixels. Exports (SVG, PDF, TIFF, PNG and the panel PNGs) use it. **Image info** and the **Figure report** (JSON, Markdown, CSV and the Methods paragraph) say it was applied, and to which channels. Copy and paste of display settings, **Replace image…**, templates and quick-figure rows keep it. The project format moves to schema 10: versions 0.1.5 to 0.1.57 open such a figure with "some content may not display" and show the channels raw.
+
 ## v0.1.57 (2026-11-29)
 
 - **Side labels, clearer (PI-T11a).** The two kinds of side labels are now called **channel name** and **condition name** everywhere in the Legend panel (they were "Names" and "Label"). The **Layout** menu is now four buttons with their full names. Pointing at one (or moving to it with Tab) shows a small example of that layout: 3 channels and 2 conditions, with empty placeholder panels, the channel names Ch 1 to Ch 3 and the conditions Control and Treated. A line says when the options are **Custom**.

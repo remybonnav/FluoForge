@@ -74,7 +74,7 @@ registerAction({ id: 'copy-display', group: 'display', menu: 'default', option: 
   applies: ctx => ctx.images.length > 0,
   enabled: ctx => ctx.images.length === 1,
   label: 'Copy display settings',
-  title: 'Copy the LUTs, ranges, gamma and invert of this image\'s channels, and its brightness and contrast',
+  title: 'Copy the LUTs, ranges, gamma, invert and despeckle of this image\'s channels, and its brightness and contrast',
   run: ctx => copyDisplaySettings(ctx.images) });
 registerAction({ id: 'paste-display', group: 'display', menu: 'default', option: 'Paste display settings',
   applies: ctx => ctx.images.length > 0,

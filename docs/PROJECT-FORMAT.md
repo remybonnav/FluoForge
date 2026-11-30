@@ -82,7 +82,7 @@ Fields used by every type:
 | `width`, `height`, `cropX`, `cropY` | The visible region, in working pixels. |
 | `workingScale` | Working pixels per source pixel (below 1 for images over 2048 px, which are previewed at reduced size). |
 | `mfcRawWidth`, `mfcRawHeight` | The source size in pixels. |
-| `display.channels[]` | Per channel: `enabled`, `color`, `min`, `max` (display range in raw values), `name`; since schema 2 `gamma` (display gamma, 0.1 to 5, default 1) and `invert` (inverted display, default false); since schema 3 `lut`. `color` is one of the 8 single colours (`grey`, `red`, `green`, `blue`, `cyan`, `magenta`, `yellow`, `orange`), since schema 3 also `viridis`, `cividis`, `magma`, `inferno`, `fire`, `grey-inverted`, or `file`. `lut` holds the 768 bytes (256 × R, G, B interleaved, base64) of a LUT read from the image file that matches none of the library; it is kept whichever `color` is shown, and used when `color` is `file`. |
+| `display.channels[]` | Per channel: `enabled`, `color`, `min`, `max` (display range in raw values), `name`; since schema 2 `gamma` (display gamma, 0.1 to 5, default 1) and `invert` (inverted display, default false); since schema 3 `lut`; since schema 10 `despeckle`. `color` is one of the 8 single colours (`grey`, `red`, `green`, `blue`, `cyan`, `magenta`, `yellow`, `orange`), since schema 3 also `viridis`, `cividis`, `magma`, `inferno`, `fire`, `grey-inverted`, or `file`. `lut` holds the 768 bytes (256 × R, G, B interleaved, base64) of a LUT read from the image file that matches none of the library; it is kept whichever `color` is shown, and used when `color` is `file`. `despeckle: true` (written only when on) shows and exports the channel through ImageJ's Process ▸ Noise ▸ Despeckle (a 3 × 3 median, edge pixels repeated), computed on a copy of the displayed plane; the raw data are never changed, and a channel without it is shown raw. |
 | `display.brightness`, `display.contrast` | The tone curve on the composite (0 = none). |
 | `display.alphaEnabled` | Keep PNG transparency. |
 | `display.voxelSizeUm` | Pixel size in µm (null when unknown). |
@@ -206,7 +206,7 @@ The place a [template](#templates-fftemplatejson) keeps for an image. A dashed r
 
 | Field | Meaning |
 |---|---|
-| `mfcFrameDisplay` | Optional: the channel settings of the image it stood for, `{ channels: [{ name, enabled, color, lut?, min, max, gamma, invert }], brightness, contrast }`, offered again for channels of the same name. |
+| `mfcFrameDisplay` | Optional: the channel settings of the image it stood for, `{ channels: [{ name, enabled, color, lut?, min, max, gamma, invert, despeckle? }], brightness, contrast }`, offered again for channels of the same name. |
 | `mfcFrameGroup` | Optional: frames of one group are filled together from one file. |
 | `mfcFrameChannel`, `mfcFrameGrey` | Optional: the channel the frame shows (from 0; −1 for all, a merge), in grey. |
 | `mfcFrameT`, `mfcFrameZ` | Optional: the frame's position in a time or Z strip (from 0); the group's frames are spread from the file's first plane to its last. |
@@ -251,7 +251,8 @@ Schemas:
 | 6 | 0.1.25: split-channel montages (Quick figure): images and text boxes may carry the `mfcMontage…` fields (section 4). An addition, so `schema-5-to-6.js` only changes the number. |
 | 7 | 0.1.26: the layout grid (section 4), a new object type, with `mfcGridId` on its panels and labels. An addition (the former one-shot grid saved no object), so `schema-6-to-7.js` only changes the number. |
 | 8 | 0.1.28: a layout grid's `mfcGrid` has `labelGap` and `rowLabelTurn`. New grids have both `true`; `schema-7-to-8.js` writes `false` for both into every existing grid (also inside groups), which is how schema-7 grids were laid out, so they stay as they were. |
-| 9 | The current state format, since 0.1.29: panel letters (section 4): `mfcLetter` on images, `mfcLetterFor` on text boxes and `docProps.letterStyle`. An addition, so `schema-8-to-9.js` only changes the number. |
+| 9 | 0.1.29: panel letters (section 4): `mfcLetter` on images, `mfcLetterFor` on text boxes and `docProps.letterStyle`. An addition, so `schema-8-to-9.js` only changes the number. |
+| 10 | The current state format, since 0.1.58: an image channel may carry `despeckle: true` (ImageJ's Despeckle, applied to a copy for display and export). A channel without it is shown raw, which is how every schema-9 figure was drawn, so `schema-9-to-10.js` only changes the number. |
 
 ## 7. Legacy formats
 
@@ -278,6 +279,7 @@ A project whose `manifest.version` or `schema` is higher than this version knows
 |---|---|---|
 | before 2026-11-17 | v0.18, v0.19 | Manifest version 2: JSON, gzip or zip with `images/` (section 7). Exact dates are in the history of the earlier repository, which is not part of this one. |
 | before 2026-11-17 | by v0.22 | Manifest version 3 with `versions/`, `sources/` and states of schema 1. |
+| 2026-11-30 | 0.1.58 | Schema 10: an image channel may carry `despeckle: true` (`schema-9-to-10.js`). 0.1.5 to 0.1.57 open such a project with "some content may not display" and show the channel raw. |
 | 2026-11-25 | 0.1.34 | No schema change: `docProps` may hold `guides` (`[{ axis: "v" \| "h", pos }]`, in document px: a vertical guide at x = pos on every page, a horizontal one at y = pos) and `layoutGuides` (`{ marginMm, columns }`: margin guides, and whether the journal preset's column guides show). Older versions open such a project unchanged and ignore them. |
 | 2026-11-25 | 0.1.33 | No schema change: a figure may hold empty image frames (`imageFrame`, from a template), and grid labels may carry `mfcFrameSeriesLabel`. Older versions open such a figure and show the frames as dashed rectangles. Templates (`.fftemplate.json`) are a new, separate file. |
 | 2026-11-17 | 0.1.0 | Repository restarted; format 3, schema 1 unchanged. Files named `.mfcproj.zip`. |

@@ -34,7 +34,8 @@ export function displaySettings(display) {
   if (!display || !Array.isArray(display.channels)) return null;
   return {
     channels: display.channels.map(c => ({ name: c.name ?? null, enabled: c.enabled !== false, color: c.color ?? null, min: c.min, max: c.max,
-      gamma: Number.isFinite(c.gamma) && c.gamma > 0 ? c.gamma : 1, invert: !!c.invert, ...(c.lut ? { lut: c.lut } : {}) })),
+      gamma: Number.isFinite(c.gamma) && c.gamma > 0 ? c.gamma : 1, invert: !!c.invert, ...(c.lut ? { lut: c.lut } : {}),
+      ...(c.despeckle ? { despeckle: true } : {}) })),
     brightness: display.brightness || 0, contrast: display.contrast || 0
   };
 }

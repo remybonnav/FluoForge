@@ -11,9 +11,10 @@
                                       { id, miss: [keys] } when a plane without data is not cached.
      { id, type: 'project', zs, mode } replies { id, plane } (transferred): a Z projection.
      { id, type: 'histogram', plane }  replies { id, histogram } (counts transferred): planeHistogram().
+     { id, type: 'despeckle', plane, width, height } replies { id, plane } (transferred): despeckle().
    Resampled planes of preview jobs (job.cache) are kept, least recently used first out, up to
    CACHE_BYTES, so a change of display settings sends no pixel data at all. */
-import { compositeImage, resamplePlane, projectPlanes, planeHistogram } from './composite-core.js';
+import { compositeImage, resamplePlane, projectPlanes, planeHistogram, despeckle } from './composite-core.js';
 
 const CACHE_BYTES = 384 * 1024 * 1024;
 const cache = new Map();
@@ -57,6 +58,9 @@ self.onmessage = ({ data: message }) => {
       else self.postMessage({ id: message.id, rgba: result.rgba, ms: performance.now() - started }, [result.rgba.buffer]);
     } else if (message.type === 'project') {
       const plane = projectPlanes(message.zs, message.mode);
+      self.postMessage({ id: message.id, plane }, [plane.buffer]);
+    } else if (message.type === 'despeckle') {
+      const plane = despeckle(message.plane, message.width, message.height);
       self.postMessage({ id: message.id, plane }, [plane.buffer]);
     } else if (message.type === 'histogram') {
       const histogram = planeHistogram(message.plane);

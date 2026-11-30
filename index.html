@@ -15,7 +15,7 @@
 <link rel="icon" href="assets/FluoForge-app-icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/FluoForge-app-icons/apple-touch-icon-180.png">
 <meta name="theme-color" content="#07090C">
-<link rel="stylesheet" href="style.css?v=0.1.57">
+<link rel="stylesheet" href="style.css?v=0.1.58">
 </head>
 <body>
 
@@ -313,6 +313,11 @@
 
       <div id="channel-alpha" class="hidden">
         <label><input type="checkbox" id="ch-alpha-toggle" checked> Preserve transparency (alpha)</label>
+      </div>
+
+      <div id="channel-despeckle" class="hidden">
+        <label title="Despeckle every channel of the selected images: show and export them through ImageJ's Despeckle (Process ▸ Noise ▸ Despeckle, a 3 × 3 median), which gives the same pixels as ImageJ. It is applied to a copy: the raw data is not changed, and turning it off gives back the raw pixels. Each channel also has its own despeckle box above."><input type="checkbox" id="ch-despeckle-all"> Despeckle all channels (ImageJ)</label>
+        <p class="hint">Display only: the raw data stay as read from the file. Listed in Image info and the figure report.</p>
       </div>
 
       <div id="channel-tone" class="hidden">
@@ -764,14 +769,14 @@
 <script src="assets/vendor/jszip.min.js"></script>
 
 <!-- ======================= APP ======================= -->
-<script src="js/debug.js?v=0.1.57"></script>
-<script src="js/errors.js?v=0.1.57"></script>
-<script src="js/tiff.js?v=0.1.57"></script>
-<script type="module" src="js/app.js?v=0.1.57"></script>
+<script src="js/debug.js?v=0.1.58"></script>
+<script src="js/errors.js?v=0.1.58"></script>
+<script src="js/tiff.js?v=0.1.58"></script>
+<script type="module" src="js/app.js?v=0.1.58"></script>
 <script defer src="assets/vendor/svg2pdf.umd.min.js"></script>
-<script defer src="js/project.js?v=0.1.57"></script>
-<script defer src="js/autosave.js?v=0.1.57"></script>
-<script defer src="js/export.js?v=0.1.57"></script>
-<script defer src="js/main.js?v=0.1.57"></script>
+<script defer src="js/project.js?v=0.1.58"></script>
+<script defer src="js/autosave.js?v=0.1.58"></script>
+<script defer src="js/export.js?v=0.1.58"></script>
+<script defer src="js/main.js?v=0.1.58"></script>
 </body>
 </html>
