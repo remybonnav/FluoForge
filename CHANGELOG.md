@@ -4,6 +4,10 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.61 (2026-11-30)
+
+- **Pasting images and plots from other software (PI-T16).** Ctrl+V now also pastes what another application copied, as one undo step: a screenshot or a copied picture (PNG, JPEG…) becomes an image panel; SVG copied from a text editor or Inkscape, or a plot copied from a web page, becomes a vector panel, with the same checks as an imported SVG; files copied in a file manager (TIFF, PDF, EPS, EMF, WMF…) are imported as Import Image imports them. A link to a picture on the web is not downloaded: a message says to copy the picture itself. Objects copied in FluoForge still paste as before: Ctrl+V pastes whatever was copied last, in FluoForge or elsewhere. Browsers do not give web pages a PDF page or an EMF picture copied inside another program (only as a file), so those are imported from a file.
+
 ## v0.1.60 (2026-11-30)
 
 - Fixed (PI-T10b): with several linked images selected together, their chain badges were drawn toward the top-left of the canvas instead of in each image's top-right corner. They now stay on their images.

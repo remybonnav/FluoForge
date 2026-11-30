@@ -69,6 +69,7 @@
     { "name": "v0.1.58", "kind": "release", "what": "reference figure saved by FluoForge 0.1.58 (schema 10)" },
     { "name": "v0.1.58-despeckle", "kind": "feature", "what": "a 2-channel 16-bit image with speckles, channel 1 despeckled (PI-T14: display.channels[0].despeckle, ImageJ's Despeckle on a copy), saved by FluoForge 0.1.58 (schema 10)" },
     { "name": "v0.1.59", "kind": "release", "what": "reference figure saved by FluoForge 0.1.59 (schema 10)" },
-    { "name": "v0.1.60", "kind": "release", "what": "reference figure saved by FluoForge 0.1.60 (schema 10)" }
+    { "name": "v0.1.60", "kind": "release", "what": "reference figure saved by FluoForge 0.1.60 (schema 10)" },
+    { "name": "v0.1.61", "kind": "release", "what": "reference figure saved by FluoForge 0.1.61 (schema 10)" }
   ]
 }

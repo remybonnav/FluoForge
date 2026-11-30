@@ -636,7 +636,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     else if (ctrl && e.key.toLowerCase() === 'd') { e.preventDefault(); MFC.duplicateSelection(); }
     else if (ctrl && e.shiftKey && e.key.toLowerCase() === 'c') { e.preventDefault(); import(new URL('js/ui/copy-external.js', document.baseURI).href).then(m => m.showCopyDialog()); }
     else if (ctrl && e.key.toLowerCase() === 'c') { MFC.copySelection(); }
-    else if (ctrl && e.key.toLowerCase() === 'v') { MFC.pasteSelection(); }
+    else if (ctrl && e.key.toLowerCase() === 'v') { /* js/core/paste-external.js: the paste event decides, FluoForge objects or another application's copy (PI-T16) */ }
     else if (ctrl && e.key.toLowerCase() === 'g' && e.shiftKey) { e.preventDefault(); MFC.ungroupSelection(); }
     else if (ctrl && e.key.toLowerCase() === 'g') { e.preventDefault(); MFC.groupSelection(); }
     else if (ctrl && e.key.toLowerCase() === 's') { e.preventDefault(); MFC_PROJECT.saveProject(false); }
