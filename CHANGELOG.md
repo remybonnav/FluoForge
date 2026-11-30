@@ -4,6 +4,10 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.60 (2026-11-30)
+
+- Fixed (PI-T10b): with several linked images selected together, their chain badges were drawn toward the top-left of the canvas instead of in each image's top-right corner. They now stay on their images.
+
 ## v0.1.59 (2026-11-30)
 
 - Fixed (PI-T10a): on screens whose pixel ratio is not 1, such as a Windows laptop with its display scaled to 125 % or 150 %, or with browser zoom, the dashed outlines around linked images were drawn too small and shifted toward the top-left, away from their images. Guides and snap guides were shifted the same way. They now land on what they mark at any display scaling and browser zoom.
