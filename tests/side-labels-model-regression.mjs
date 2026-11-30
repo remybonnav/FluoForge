@@ -72,6 +72,27 @@ export async function runSideLabelsModelRegressions() {
   assert('A condition link: its panels', same(S.readLink({ kind: 'condition', for: ['img3', 7, '', 'img4'], side: 'left', turn: 'down', gap: 0, size: 38 }).ids, ['img3', 'img4']));
   assert('Damaged links are not side labels', [null, 'x', { ...name, kind: 'other' }, { ...name, for: ['img3'] }, { ...name, side: 'middle' }, { ...name, turn: 'left' },
     { ...name, gap: -1 }, { ...name, size: 0 }, { ...name, gap: 'NaN' }, { kind: 'condition', for: [], side: 'top', turn: 'up', gap: 1, size: 2 }].every(l => S.readLink(l) === null));
+
+  // ---- layout previews (PI-T11a) ----
+  const layouts = Object.keys(P).map(k => [k, S.layoutPreview(k)]);
+  assert('Each layout has a preview of 3 channels × 2 conditions: 6 empty panels, 6 channel names, 2 condition names',
+    layouts.every(([, v]) => v.items.filter(i => i.kind === 'panel').length === 6 && v.items.filter(i => i.kind === 'name').map(i => i.text).join() === 'Ch 1,Ch 2,Ch 3,Ch 1,Ch 2,Ch 3' &&
+      v.items.filter(i => i.kind === 'condition').map(i => i.text).join() === 'Control,Treated') && S.layoutPreview('nothing') === null);
+  const inside = v => v.items.every(i => i.left >= 0 && i.top >= 0 && i.left + i.width <= v.width + 1e-9 && i.top + i.height <= v.height + 1e-9);
+  assert('Everything in a preview is inside it', layouts.every(([, v]) => inside(v)));
+  const rowPrev = S.layoutPreview('row-top-left'), colPrev = S.layoutPreview('column-right-bottom');
+  const panelsOf = v => v.items.filter(i => i.kind === 'panel');
+  assert('A row layout: each condition is a row of 3 panels; a column layout: a column of 3', new Set(panelsOf(rowPrev).slice(0, 3).map(p => p.top)).size === 1 && new Set(panelsOf(colPrev).slice(0, 3).map(p => p.left)).size === 1);
+  const n0 = rowPrev.items.find(i => i.kind === 'name'), p0 = panelsOf(rowPrev)[0], c0 = rowPrev.items.find(i => i.kind === 'condition');
+  assert('Row, names above: the first name is above its panel, as wide, on black, not turned; the condition on the left, as tall as the row, turned −90° in a white box with a border',
+    n0.top + n0.height < p0.top && n0.width === p0.width && n0.fill === '#000000' && n0.angle === 0 && n0.colour === '#ffff00' &&
+    c0.left + c0.width < p0.left && c0.height === p0.height && c0.angle === -90 && c0.fill === '#ffffff' && c0.border && c0.colour === '#000000');
+  const nr = colPrev.items.find(i => i.kind === 'name'), pr = panelsOf(colPrev)[0], cr = colPrev.items.find(i => i.kind === 'condition');
+  assert('Column, names on the right: turned +90°, as tall as the panel; the condition below, horizontal',
+    nr.left > pr.left + pr.width && nr.height === pr.height && nr.angle === 90 && cr.top > Math.max(...panelsOf(colPrev).slice(0, 3).map(p => p.top + p.height)) && cr.angle === 0);
+  assert('Row, names below: no band', S.layoutPreview('row-bottom-right').items.filter(i => i.kind === 'name').every(i => i.fill === ''));
+  assert('Each layout is described in words', S.describeLayout('row-top-left') === 'Example with 3 channels and 2 conditions, each condition a row of panels: channel names above each panel, on black bands; condition names on the left, in white boxes with a border, turned to read from bottom to top.' &&
+    /column of panels: channel names on the right of each panel, on black bands, turned to read from top to bottom; condition names below/.test(S.describeLayout('column-right-bottom')) && S.describeLayout('x') === '');
   return checks;
 }
 

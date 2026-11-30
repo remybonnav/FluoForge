@@ -3,7 +3,7 @@
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* PI-T11: legends with side labels.
-   - The four layouts of the example, each made from the Legend panel (its Layout menu and its "Add side
+   - The four layouts of the example, each made from the Legend panel (its Layout buttons and its "Add side
      labels to selected panels" button): two quick-figure rows of 4 channels and two grid columns of 2;
      each label's side, length, gap, angle (−90° bottom to top, +90° top to bottom), band, fill, border
      and colours (yellow and cyan keep their colour on the page, a white channel turns black);
@@ -12,7 +12,9 @@
    - one History step; undo; a deleted panel takes its name, the condition label shrinks; adding again
      replaces; copy and paste; a damaged link stays plain text;
    - SVG (rotated text in its colours), PDF (rotated text, pixels) and TIFF (pixels) exports; save and reopen;
-   - the controls: titles, keyboard, the layout menu and Custom, four themes. */
+   - the controls: titles, keyboard, the layout buttons and Custom, four themes;
+   - PI-T11a: the wording (channel name, condition name), the layout buttons and the example each shows
+     when pointed at or focused (3 channels × 2 conditions of placeholder panels, labels as the layout). */
 async function runSideLabelsRegressions() {
   const checks = [];
   const assert = (name, ok, detail) => { if (!ok) throw new Error(name + (detail != null ? ': ' + detail : '')); checks.push(name); };
@@ -124,11 +126,22 @@ async function runSideLabelsRegressions() {
   const mm = MFC.getDocProps().dpi / 25.4;
 
   // ---- The Legend panel ----
-  const panel = $('panel-legend'), add = $('side-add'), layout = $('side-layout');
+  const panel = $('panel-legend'), add = $('side-add'), layoutButtons = [...document.querySelectorAll('.side-layout-btn')];
+  // The layout chosen: the pressed button's, or "custom" when none is.
+  const layout = { get value() { const b = layoutButtons.find(x => x.getAttribute('aria-pressed') === 'true'); return b ? b.dataset.sideLayout : 'custom'; } };
+  const pickLayout = name => layoutButtons.find(b => b.dataset.sideLayout === name).click();
+  const labelText = id => $(id).closest('label').textContent.trim();
   MFC.setTool('select'); canvas.discardActiveObject(); MFC.setTool('legend');
-  assert('The Legend panel has a Side labels section: the layout menu with the four layouts and Custom, and the button',
-    !panel.classList.contains('hidden') && /Side labels/.test(panel.textContent) && [...layout.options].map(o => o.value).join() === 'row-top-left,row-bottom-right,column-left-top,column-right-bottom,custom' &&
-    add.textContent === 'Add side labels to selected panels');
+  assert('The Legend panel has a Side labels section: four layout buttons with their full names, and the button',
+    !panel.classList.contains('hidden') && /Side labels/.test(panel.textContent) && layoutButtons.map(b => b.dataset.sideLayout).join() === 'row-top-left,row-bottom-right,column-left-top,column-right-bottom' &&
+    layoutButtons.map(b => b.textContent).join('|') === 'Row: channel names above, condition name on the left|Row: channel names below, condition name on the right|Column: channel names on the left, condition name on top|Column: channel names on the right, condition name below' &&
+    add.textContent === 'Add side labels to selected panels', layoutButtons.map(b => b.textContent).join('|'));
+  assert('The two kinds of labels are called channel name and condition name (no "Names" or "Label" alone)',
+    /channel name/.test(panel.querySelector('#side-layouts-title').closest('section').textContent) && /Two kinds of side labels: a channel name .* and one condition name/.test(panel.textContent.replace(/\s+/g, ' ')) &&
+    ['side-name-side', 'side-name-band', 'side-name-turn'].every(id => /^Channel name /.test(labelText(id))) &&
+    ['side-label-side', 'side-label-text', 'side-label-fill', 'side-label-border', 'side-label-border-color', 'side-label-turn'].every(id => /^Condition name/.test(labelText(id))) &&
+    ![...panel.querySelectorAll('label')].some(l => /^(Names|Label) /.test(l.textContent.trim())),
+    ['side-name-side', 'side-label-side', 'side-label-text', 'side-label-border'].map(labelText).join('|'));
   assert('With no panel selected, the button is off and the status says what to do', add.disabled && /Select a row or a column of panels/.test($('side-status').textContent));
   assert('The first layout is chosen: names above on a black band, the label on the left, white with a border, "Condition", 1 mm',
     layout.value === 'row-top-left' && $('side-name-side').value === 'top' && $('side-name-band').value === 'black' && $('side-label-side').value === 'left' &&
@@ -153,7 +166,7 @@ async function runSideLabelsRegressions() {
   assert('They are ordinary text boxes (Text panel), selected after adding', names.concat(cond).every(t => t.type === 'textbox' && t.mfcType === 'text') && canvas.getActiveObjects().length === 5);
 
   // ---- Layout 2: row, names below on the page, label on the right ----
-  choose('side-layout', 'row-bottom-right');
+  pickLayout('row-bottom-right');
   assert('Choosing a layout sets its options: names below, no band, label on the right reading top to bottom',
     $('side-name-side').value === 'bottom' && $('side-name-band').value === 'none' && $('side-label-side').value === 'right' && $('side-label-turn').value === 'down' && $('side-name-turn').disabled);
   choose('side-label-text', 'x');
@@ -166,7 +179,7 @@ async function runSideLabelsRegressions() {
     condB && condB.text === 'x' && condB.mfcSideLabel.side === 'right' && condB.angle === 90 && !misplaced(condB) && near(labelBox(condB).height, union(B).height), misplaced(condB));
 
   // ---- Layout 3: column, names on the left, label on top ----
-  choose('side-layout', 'column-left-top');
+  pickLayout('column-left-top');
   select(colC.panels()); add.click();
   const C = colC.panels(), namesC = C.map(nameOf), condC = conditionOf(C[0]);
   assert('Column, names on the left: each on a black band as tall as its panel, turned to read bottom to top', namesC.every((n, i) => n && n.mfcSideLabel.side === 'left' && n.angle === -90 && !misplaced(n) &&
@@ -174,7 +187,7 @@ async function runSideLabelsRegressions() {
   assert('The condition label is on top, horizontal, as wide as the column', condC && condC.mfcSideLabel.side === 'top' && condC.angle === 0 && !misplaced(condC) && near(labelBox(condC).width, union(C).width), misplaced(condC));
 
   // ---- Layout 4: column, names on the right, label below ----
-  choose('side-layout', 'column-right-bottom');
+  pickLayout('column-right-bottom');
   select(colD.panels()); add.click();
   const D = colD.panels(), namesD = D.map(nameOf), condD = conditionOf(D[0]);
   assert('Column, names on the right: each on a black band as tall as its panel, turned to read top to bottom', namesD.every((n, i) => n && n.mfcSideLabel.side === 'right' && n.angle === 90 && !misplaced(n) &&
@@ -184,8 +197,9 @@ async function runSideLabelsRegressions() {
 
   // ---- Custom, same side, replacing ----
   choose('side-name-band', 'white');
-  assert('Changing an option makes the layout Custom', layout.value === 'custom');
-  choose('side-layout', 'column-left-top'); choose('side-label-side', 'left'); choose('side-label-text', 'WT');
+  assert('Changing an option makes the layout Custom: no layout button is pressed and a line says so', layout.value === 'custom' && /Custom/.test($('side-layout-custom').textContent));
+  pickLayout('column-left-top');
+  assert('…choosing a layout again presses its button and clears the line', layout.value === 'column-left-top' && $('side-layout-custom').textContent === ''); choose('side-label-side', 'left'); choose('side-label-text', 'WT');
   const count = sideLabels().length;
   select(colC.panels()); add.click();
   const condC2 = conditionOf(C[0]);
@@ -353,12 +367,46 @@ async function runSideLabelsRegressions() {
   const tplLabels = tpl.objects.filter(o => o.mfcSideLabel);
   assert('Save as template keeps the 16 labels, each linked to the empty frames of its panels', tplLabels.length === 16 && tplLabels.every(o => [].concat(o.mfcSideLabel.for).every(id => frameIds.has(id))));
 
-  // ---- Controls: titles, keyboard, themes ----
+  // ---- The layout examples (PI-T11a) ----
   MFC.setTool('legend');
-  const ids = ['side-layout', 'side-name-side', 'side-name-band', 'side-name-turn', 'side-label-side', 'side-label-text', 'side-label-fill', 'side-label-border', 'side-label-border-color', 'side-label-turn', 'side-gap', 'side-add'];
-  const own = ids.map($);
+  const preview = $('side-layout-preview'), SM = await import(new URL('js/layout/side-labels-model.js', document.baseURI).href);
+  assert('No example is shown until a layout button is pointed at', preview.hidden);
+  const rotation = g => { const m = (g.getAttribute('transform') || '').match(/rotate\((-?[\d.]+)/); return m ? Number(m[1]) : 0; };
+  const examples = [];
+  for (const button of layoutButtons) {
+    const name = button.dataset.sideLayout, p = SM.PRESETS[name];
+    button.dispatchEvent(new MouseEvent('mouseenter'));
+    const svg = preview.querySelector('svg'), groups = kind => [...preview.querySelectorAll(`g[data-kind="${kind}"]`)];
+    const names = groups('name'), conds = groups('condition'), r = preview.getBoundingClientRect(), br = button.getBoundingClientRect();
+    const nameAngle = p.nameSide === 'left' || p.nameSide === 'right' ? (p.nameTurn === 'down' ? 90 : -90) : 0, condAngle = p.labelSide === 'left' || p.labelSide === 'right' ? (p.labelTurn === 'down' ? 90 : -90) : 0;
+    const bands = names.map(g => g.querySelector('rect')?.getAttribute('fill') || 'none');
+    examples.push({ name, ok: !preview.hidden && preview.dataset.layout === name && svg && preview.querySelectorAll('rect[data-kind="panel"]').length === 6 &&
+      names.map(g => g.textContent).join() === 'Ch 1,Ch 2,Ch 3,Ch 1,Ch 2,Ch 3' && conds.map(g => g.textContent).join() === 'Control,Treated' &&
+      names.every(g => rotation(g) === nameAngle) && conds.every(g => rotation(g) === condAngle) &&
+      bands.every(f => f === (p.nameBand === 'black' ? '#000000' : 'none')) && conds.every(g => g.querySelector('rect').getAttribute('fill') === '#ffffff' && g.querySelector('rect').getAttribute('stroke') === '#000000') &&
+      names.slice(0, 3).map(g => g.querySelector('text').getAttribute('fill')).join() === '#ffff00,#00ffff,#ff00ff' &&
+      preview.querySelector('.side-layout-caption').textContent === SM.describeLayout(name) && button.getAttribute('aria-describedby') === 'side-layout-preview' &&
+      r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && (r.right <= br.left || r.top >= br.bottom),
+      detail: `${!preview.hidden} ${names.map(g => g.textContent + '@' + rotation(g)).join(' ')} ${conds.map(g => g.textContent + '@' + rotation(g)).join(' ')} ${bands.join()} ${Math.round(r.left)},${Math.round(r.top)} vs button ${Math.round(br.left)},${Math.round(br.top)}` });
+    button.dispatchEvent(new MouseEvent('mouseleave'));
+    examples.push({ name: name + ' (left)', ok: preview.hidden && !button.hasAttribute('aria-describedby'), detail: 'still shown' });
+  }
+  assert('Pointing at a layout button shows its example next to it, on screen: 6 placeholder panels, Ch 1 to Ch 3 and Control and Treated, bands, boxes and turns as the layout; it goes when the pointer leaves',
+    examples.every(e => e.ok), examples.filter(e => !e.ok).map(e => e.name + ': ' + e.detail).join(' | '));
+  assert('The examples are drawn with text only: the panels are empty placeholders, no image', !preview.querySelector('image') && layoutButtons.every(b => { b.dispatchEvent(new MouseEvent('mouseenter')); const none = !preview.querySelector('image, foreignObject'); b.dispatchEvent(new MouseEvent('mouseleave')); return none; }));
+  layoutButtons[2].focus(); await frame();
+  const byKeyboard = !preview.hidden && preview.dataset.layout === 'column-left-top';
+  layoutButtons[2].dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  const escaped = preview.hidden;
+  layoutButtons[2].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); layoutButtons[2].click(); layoutButtons[2].blur();
+  assert('From the keyboard: Tab to a layout button shows its example, Esc hides it, Enter chooses the layout', byKeyboard && escaped && preview.hidden && layout.value === 'column-left-top', `${byKeyboard} ${escaped} ${layout.value}`);
+  assert('Each layout button says what its layout does in its title', layoutButtons.every(b => /channel names .*; condition names /.test(b.title)), layoutButtons[0].title);
+
+  // ---- Controls: titles, keyboard, themes ----
+  const ids = ['side-name-side', 'side-name-band', 'side-name-turn', 'side-label-side', 'side-label-text', 'side-label-fill', 'side-label-border', 'side-label-border-color', 'side-label-turn', 'side-gap', 'side-add'];
+  const own = [...layoutButtons, ...ids.map($)];
   assert('Every side label control has a title (its own or its label\'s)', own.every(c => (c.title || c.closest('[title]')?.title || '').length > 10));
-  choose('side-layout', 'row-bottom-right'); select(canvas.getObjects().filter(o => o.mfcType === 'mfcImage').slice(0, 1));
+  pickLayout('row-bottom-right'); select(canvas.getObjects().filter(o => o.mfcType === 'mfcImage').slice(0, 1));
   const focusable = async el => { el.focus(); if (document.activeElement !== el) { await frame(); el.focus(); await frame(); } return document.activeElement === el; };
   const focused = []; for (const el of own.filter(e => !e.disabled)) focused.push(await focusable(el));
   assert('The controls take keyboard focus and are in the Tab order', focused.length >= 10 && focused.every(Boolean) && own.every(c => c.tabIndex >= 0), focused.join());
@@ -369,10 +417,12 @@ async function runSideLabelsRegressions() {
   const savedTheme = document.documentElement.dataset.theme, ratios = [];
   for (const theme of ['light', 'sage', 'dark', 'slate']) {
     document.documentElement.dataset.theme = theme;
-    for (const el of [layout, $('side-label-text'), add, heading, layout.closest('label'), $('side-status')]) ratios.push(ratio(getComputedStyle(el).color, opaque(el)));
+    layoutButtons[0].dispatchEvent(new MouseEvent('mouseenter'));
+    for (const el of [...layoutButtons, $('side-label-text'), add, heading, $('side-layouts-title'), $('side-label-text').closest('label'), $('side-status'), preview.querySelector('.side-layout-caption')]) ratios.push(ratio(getComputedStyle(el).color, opaque(el)));
+    layoutButtons[0].dispatchEvent(new MouseEvent('mouseleave'));
   }
   if (savedTheme) document.documentElement.dataset.theme = savedTheme; else delete document.documentElement.dataset.theme;
-  assert('The section is readable in all four themes (contrast ≥ 4.5)', ratios.every(x => x >= 4.5), ratios.map(x => x.toFixed(1)).join());
+  assert('The section, the pressed layout button and the example\'s description are readable in all four themes (contrast ≥ 4.5)', ratios.every(x => x >= 4.5), ratios.map(x => x.toFixed(1)).join());
   MFC.setTool('select');
   return checks;
 }

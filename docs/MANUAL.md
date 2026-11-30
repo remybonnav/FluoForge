@@ -451,7 +451,7 @@ Choose **Text** (`T`) and click where the label should go, including on top of a
 
 ### Channel legend
 
-Choose **Legend** (`L`) to open the **Channel legend** panel, select an image and click **Add legend to selected image**: a text box lists the image's shown channels, each name in its channel's colour (for example **FLAG** in green and **WGA** in red). The colour is the channel's colour table at its maximum, so a green channel is written in pure green and a viridis channel in yellow. Hidden channels are left out. Select several images to add a legend to each. Choosing the tool adds nothing by itself; the button is greyed out until an image is selected.
+Choose **Legend** (`L`) to open the **Channel legend** panel, select an image and click **Add legend to selected image**: a text box lists the image's shown channels, each name in its channel's colour (for example **FLAG** in green and **WGA** in red). The colour is the channel's colour table at its maximum, so a green channel is written in pure green and a viridis channel in yellow. Hidden channels are left out. Select several images to add a legend to each: each legend goes right above its own image. Choosing the tool adds nothing by itself; the button is greyed out until an image is selected.
 
 While the tool is active, the **Channel legend** panel sets up the next legend:
 
@@ -465,26 +465,31 @@ The tool only creates the legend: the result is an ordinary text box, not linked
 
 #### Side labels
 
-The **Side labels** part of the same panel labels a row or a column of panels: each panel gets its channel names against one of its sides, as long as that side, and the panels together get one condition label (a treatment or genotype, for example), as long as all of them. Select the panels (a [quick figure](#quick-figure-split-channel-montage) row, a column of a [layout grid](#6-laying-out-panels-with-the-grid-tool), or any panels you placed), choose a **Layout**, and click **Add side labels to selected panels**. Everything is added in one step, which **Undo** takes back.
+The **Side labels** part of the same panel adds two kinds of labels to a row or a column of panels:
+
+- a **channel name** against one side of each panel, as long as that side: the channels the panel shows, each in its colour;
+- one **condition name** for all the selected panels (a treatment or genotype, for example), as long as all of them together.
+
+Select the panels (a [quick figure](#quick-figure-split-channel-montage) row, a column of a [layout grid](#6-laying-out-panels-with-the-grid-tool), or any panels you placed), click one of the four **Layout** buttons, and click **Add side labels to selected panels**. Everything is added in one step, which **Undo** takes back. Pointing at a layout button (or moving to it with Tab) shows a small example: 3 channels and 2 conditions, with empty placeholder panels, the channel names Ch 1, Ch 2 and Ch 3, and the conditions Control and Treated.
 
 The four layouts:
 
-| Layout | Channel names | Condition label |
+| Layout | Channel names | Condition name |
 |---|---|---|
-| **Row: names above, label on the left** | above each panel, in its channel colour on a black band as wide as the panel | on the left, a white box with a black border, turned to read from bottom to top, as tall as the panels |
-| **Row: names below, label on the right** | below each panel, in colour on the page (no band) | on the right, turned to read from top to bottom |
-| **Column: names on the left, label on top** | on the left of each panel, on a black band as tall as the panel, reading from bottom to top | above the column, as wide as the panels |
-| **Column: names on the right, label below** | on the right, reading from top to bottom | below the column |
+| **Row: channel names above, condition name on the left** | above each panel, in its channel colour on a black band as wide as the panel | on the left, a white box with a black border, turned to read from bottom to top, as tall as the panels |
+| **Row: channel names below, condition name on the right** | below each panel, in colour on the page (no band) | on the right, turned to read from top to bottom |
+| **Column: channel names on the left, condition name on top** | on the left of each panel, on a black band as tall as the panel, reading from bottom to top | above the column, as wide as the panels |
+| **Column: channel names on the right, condition name below** | on the right, reading from top to bottom | below the column |
 
-Change any option below the layout and it becomes **Custom**:
+Change any option below the layout buttons and no button stays chosen; a line says the options are **Custom**:
 
-- **Names side** (top, bottom, left, right, or none for no names), **Names band** (black, white, or none: on the page) and **Names read** (bottom to top or top to bottom, for names on the left or right).
-- **Label side** (or none for no condition label), **Label text** ("Condition" by default), **Label fill** (white, black or none), **Label border** and its colour, and **Label reads**.
+- **Channel name side** (top, bottom, left, right, or none for no channel names), **Channel name band** (black, white, or none: on the page) and **Channel name reads** (bottom to top or top to bottom, for channel names on the left or right).
+- **Condition name side** (or none for no condition name), **Condition name** (its text, "Condition" by default), **Condition name fill** (white, black or none), **Condition name border** and its colour, and **Condition name reads**.
 - **Gap (mm)**: the space between the panels and their labels (1 mm by default).
 
-A name lists the channels its panel shows, each in its colour (a merge panel lists all of them). On a black band a colour that would not show is written in white. On a white band or on the page only white is written in black: yellow and cyan keep their colour. When the condition label is on the same side as the names, it goes outside them. All the labels of one click have one text size, made smaller when a name or the label would not fit.
+A channel name lists the channels its panel shows, each in its colour (a merge panel lists all of them). On a black band a colour that would not show is written in white. On a white band or on the page only white is written in black: yellow and cyan keep their colour. When the condition name is on the same side as the channel names, it goes outside them. All the labels of one click have one text size, made smaller when a channel name or the condition name would not fit.
 
-The labels stay against their panels: they follow when the panels are moved (dragged, with the arrow keys or by typing a position), resized, cropped (a quick-figure row cropped and laid out again) or swapped in a grid. Rename a channel or change its colour, and its name follows at once. Edit a name's text and your text is kept. Deleting a panel deletes its name, and the condition label shrinks to the panels left. To change the labels of some panels, select them and add side labels again: their old labels are replaced. Copying panels with their labels makes a copy linked to the copied panels; a label copied without its panels is plain text. The labels are ordinary text boxes: font, size and colours can be changed with the [Text panel](#13-text-and-captions). They are exported as text, turned as on the page, in SVG and PDF, and drawn in TIFF and PNG.
+The labels stay against their panels: they follow when the panels are moved (dragged, with the arrow keys or by typing a position), resized, cropped (a quick-figure row cropped and laid out again) or swapped in a grid. Rename a channel or change its colour, and its channel name follows at once. Edit a channel name's text and your text is kept. Deleting a panel deletes its channel name, and the condition name shrinks to the panels left. To change the labels of some panels, select them and add side labels again: their old labels are replaced. Copying panels with their labels makes a copy linked to the copied panels; a label copied without its panels is plain text. The labels are ordinary text boxes: font, size and colours can be changed with the [Text panel](#13-text-and-captions). They are exported as text, turned as on the page, in SVG and PDF, and drawn in TIFF and PNG.
 
 ## 14. Cropping an image to a shape
 
