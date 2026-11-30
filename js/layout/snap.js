@@ -141,7 +141,7 @@ export function drawSnapGuides(ctx) {
   if (!guides) return;
   const vpt = canvas.viewportTransform, w = canvas.getWidth(), h = canvas.getHeight();
   ctx.save();
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.setTransform(canvas.getRetinaScaling(), 0, 0, canvas.getRetinaScaling(), 0, 0); // CSS px → canvas px (PI-T10a)
   ctx.strokeStyle = '#e0368f'; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
   ctx.beginPath();
   if (guides.x !== null) { const x = Math.round(guides.x * vpt[0] + vpt[4]) + 0.5; ctx.moveTo(x, 0); ctx.lineTo(x, h); }

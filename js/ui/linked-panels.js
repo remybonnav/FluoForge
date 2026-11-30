@@ -57,9 +57,11 @@ export function drawLinkHighlight(ctx) {
   const { groups, members, selected } = linkedHighlight();
   placeBadges(groups, members);
   if (!members.size) return;
-  const vpt = canvas.viewportTransform;
+  // Document → canvas pixels: the zoom and pan, then the screen's pixel ratio (Windows display scaling,
+  // browser zoom), by which Fabric sizes the canvas (PI-T10a: without it the outlines shrank by that ratio).
+  const vpt = canvas.viewportTransform, r = canvas.getRetinaScaling();
   ctx.save();
-  ctx.setTransform(vpt[0], vpt[1], vpt[2], vpt[3], vpt[4], vpt[5]);
+  ctx.setTransform(vpt[0] * r, vpt[1] * r, vpt[2] * r, vpt[3] * r, vpt[4] * r, vpt[5] * r);
   ctx.strokeStyle = LINK_OUTLINE; ctx.lineWidth = 2 / vpt[0]; ctx.setLineDash([6 / vpt[0], 4 / vpt[0]]);
   members.forEach(m => {
     if (selected.has(m) || !m.visible || !m.canvas) return; // the selection has its own border
