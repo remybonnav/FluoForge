@@ -15,6 +15,12 @@ import { allImages, groupLabel, groupMembers, groupOf, montageMembers, montageOf
 import { LAYER_ICONS } from './layers.js';
 
 export const LINK_OUTLINE = '#f0a020'; // amber: unlike the selection's accent blue, seen on white and dark pages
+/** An image's box on the page. Its full transform includes the selection or group it is in: inside a selection
+    of several, getBoundingRect gives coordinates relative to the selection (PI-T10b: the badges went to the corner). */
+function pageBox(o) {
+  const m = o.calcTransformMatrix(), d = o._getNonTransformedDimensions(), w = d.x / 2, h = d.y / 2;
+  return fabric.util.makeBoundingBoxFromPoints([[-w, -h], [w, -h], [w, h], [-w, h]].map(([x, y]) => fabric.util.transformPoint(new fabric.Point(x, y), m)));
+}
 const fileOf = img => (img && registry[img.mfcId] && registry[img.mfcId].rawImage.fileName) || (img && img.mfcFileName) || 'an image';
 
 /** The link groups of `obj`: [{ key, kind: 'comparison' | 'montage' | 'series' | 'insets', name, members: [images] }]. */
@@ -65,7 +71,7 @@ export function drawLinkHighlight(ctx) {
   ctx.strokeStyle = LINK_OUTLINE; ctx.lineWidth = 2 / vpt[0]; ctx.setLineDash([6 / vpt[0], 4 / vpt[0]]);
   members.forEach(m => {
     if (selected.has(m) || !m.visible || !m.canvas) return; // the selection has its own border
-    const b = m.getBoundingRect(true, true), pad = 3 / vpt[0];
+    const b = pageBox(m), pad = 3 / vpt[0];
     ctx.strokeRect(b.left - pad, b.top - pad, b.width + 2 * pad, b.height + 2 * pad);
   });
   ctx.restore();
@@ -101,7 +107,7 @@ function placeBadges(groups, members) {
     const title = `${m.mfcFileName || 'Image'}: linked in ${names.join('; ')}`;
     if (badge.title !== title) { badge.title = title; badge.setAttribute('aria-label', title); }
     badge.dataset.id = m.mfcId;
-    const b = m.getBoundingRect(true, true);
+    const b = pageBox(m);
     const right = (b.left + b.width) * vpt[0] + vpt[4], top = b.top * vpt[3] + vpt[5];
     badge.style.left = Math.round((right - 30) * k) + 'px'; // inside the top-right corner, clear of the resize handle
     badge.style.top = Math.round((top + 10) * k) + 'px';
