@@ -59,6 +59,9 @@ export function imageInfoRows(raw, img = null) {
   rows.push(['Pixel size', raw.voxelSizeUm != null ? raw.voxelSizeUm + ' µm/px' : 'Not set']);
   rows.push(['Pixel size source', pixelSizeSource(raw, info)]);
   if (info && info.layoutNote) rows.push(['Note', info.layoutNote]);
+  // PI-T14: despeckle changes the pixels shown and exported (not the raw data), so it is stated here.
+  const despeckled = raw.channels.map((c, i) => (c.despeckle ? String(c.name || `Ch ${i + 1}`) : null)).filter(Boolean);
+  rows.push(['Despeckle', despeckled.length ? `ImageJ's Despeckle (3 × 3 median) on ${despeckled.join(', ')}, for display and export only; the raw data are unchanged` : 'Off']);
   // A PDF page imported as an image (PI-T8): where it came from, and the message shown then.
   const r = img && img.mfcRasterised && typeof img.mfcRasterised === 'object' ? img.mfcRasterised : null;
   if (r) {

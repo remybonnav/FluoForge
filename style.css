@@ -343,7 +343,10 @@ body:not(.document-open) #side-panel>.panel{display:none;}
 .copy-out-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 .ch-display-row{margin-top:2px;}
 .ch-display-row input.ch-gamma{width:58px;}
-.ch-invert-label{display:inline-flex;align-items:center;gap:4px;margin-left:auto;flex-shrink:0;white-space:nowrap;font-size:11px;color:var(--text-dim);cursor:pointer;}
+.ch-invert-label,.ch-despeckle-label{display:inline-flex;align-items:center;gap:4px;margin-left:auto;flex-shrink:0;white-space:nowrap;font-size:11px;color:var(--text-dim);cursor:pointer;}
+.ch-despeckle-row{margin-top:2px;}
+#channel-despeckle{margin-top:8px;}
+.ch-despeckle-label{margin-left:0;}
 
 /* ---------------- toast ---------------- */
 #toast{

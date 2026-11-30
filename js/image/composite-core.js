@@ -115,6 +115,84 @@ export function projectPlanes(zs, mode) {
   return out;
 }
 
+// ---- Despeckle (PI-T14) ----
+// ImageJ's Process ▸ Noise ▸ Despeckle, reproduced exactly (checked against ImageJ 1.54p, whose bytecode
+// was read for it; tests/despeckle-model-regression.mjs compares with outputs recorded from ImageJ):
+// - the menu command is RankFilters("despeckle"), which RankFilters.showDialog turns into MEDIAN with
+//   radius 1. Radius 1 is the 3 × 3 square (makeLineRadii: r² = 1² + 1 = 2, so the diagonals are in);
+// - pixels beyond the edge repeat the nearest edge pixel (readLineToCacheOrPad);
+// - 8- and 16-bit images: the median of the 9 values (RankFilters.getMedian);
+// - 32-bit float images: RankFilters.getNaNAwareMedian, with the pixel's own value as its guess: NaN values
+//   are left out (infinities are kept). With n values left and half = ⌊n / 2⌋: if more than half are
+//   above the guess, the result is the (n − half)-th smallest; if more than half are below, the
+//   (half + 1)-th smallest; otherwise the guess itself. So a NaN pixel stays NaN, an odd n gives the
+//   median, and an even n gives one of the two middle values (or the pixel's own, between them).
+
+// The median-of-9 exchange network (Paeth; as Devillard's opt_med9): 19 pairs (a, b), each put in order,
+// after which the middle value v[4] is the median. Integers only: a NaN would stop the network from sorting.
+const NETWORK9 = [1, 2, 4, 5, 7, 8, 0, 1, 3, 4, 6, 7, 1, 2, 4, 5, 7, 8, 0, 3, 5, 8, 4, 7, 3, 6, 1, 4, 2, 5, 4, 7, 4, 2, 6, 4, 4, 2];
+
+/**
+ * ImageJ's Despeckle (see above) of a plane of w × h pixels. Returns a new plane of the same type: the
+ * input is never changed.
+ */
+export function despeckle(plane, w, h) {
+  const out = new (plane.constructor)(plane.length);
+  if (!(w > 0 && h > 0) || plane.length < w * h) { out.set(plane); return out; }
+  const v = new Float64Array(9), float = isFloatPlane(plane);
+  for (let y = 0; y < h; y++) {
+    const up = (y > 0 ? y - 1 : 0) * w, mid = y * w, down = (y < h - 1 ? y + 1 : y) * w;
+    for (let x = 0; x < w; x++) {
+      const l = x > 0 ? x - 1 : 0, r = x < w - 1 ? x + 1 : x;
+      v[0] = plane[up + l]; v[1] = plane[up + x]; v[2] = plane[up + r];
+      v[3] = plane[mid + l]; v[4] = plane[mid + x]; v[5] = plane[mid + r];
+      v[6] = plane[down + l]; v[7] = plane[down + x]; v[8] = plane[down + r];
+      if (float) { out[mid + x] = nanAwareMedian(v, plane[mid + x]); continue; }
+      for (let k = 0; k < NETWORK9.length; k += 2) {
+        const a = NETWORK9[k], b = NETWORK9[k + 1];
+        if (v[a] > v[b]) { const t = v[a]; v[a] = v[b]; v[b] = t; }
+      }
+      out[mid + x] = v[4];
+    }
+  }
+  return out;
+}
+/** RankFilters.getNaNAwareMedian of 9 values (rows top to bottom, each left to right, as ImageJ reads its
+    kernel) with the guess `own` (the pixel's value): see above. */
+const aboveBuf = new Float64Array(9), belowBuf = new Float64Array(9);
+function nanAwareMedian(v, own) {
+  let n = 0, above = 0, below = 0;
+  for (let i = 0; i < 9; i++) {
+    const x = v[i];
+    if (Number.isNaN(x)) continue;
+    n++;
+    if (x > own) aboveBuf[above++] = x; else if (x < own) belowBuf[below++] = x;
+  }
+  if (n === 0) return NaN;
+  const half = n >> 1;
+  if (above > half) return findNthLowestNumber(aboveBuf, above, above - half - 1);
+  if (below > half) return findNthLowestNumber(belowBuf, below, half);
+  return own;
+}
+/** RankFilters.findNthLowestNumber: Wirth's selection of the n-th lowest (0-based) of buf[0 .. length),
+    step for step as ImageJ does it, so even which of two equal values (0 and −0) is returned is the same. */
+function findNthLowestNumber(buf, length, n) {
+  let l = 0, m = length - 1, med = buf[n];
+  while (l < m) {
+    let i = l, j = m;
+    do {
+      while (buf[i] < med) i++;
+      while (med < buf[j]) j--;
+      const t = buf[j]; buf[j] = buf[i]; buf[i] = t;
+      i++; j--;
+    } while (j >= n && i <= n);
+    if (j < n) l = i;
+    if (n < i) m = j;
+    med = buf[n];
+  }
+  return med;
+}
+
 /**
  * How each output column (or row) samples the source along one axis.
  * Returns { averaging, first[], count[], index[], weight[] }: output position k reads

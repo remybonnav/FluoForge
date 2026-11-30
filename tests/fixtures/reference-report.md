@@ -25,11 +25,11 @@ Figure panels were assembled in FluoForge {{version}} (4 image panels from 2 sou
 | Printed size | 40.64 × 30.48 mm |
 | Effective resolution | 200 × 200 ppi (document 300 dpi; exported as 320 × 240 px), below the document DPI |
 
-| Channel | Name | Shown | LUT | Min | Max | Gamma | Invert |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Ch 1 | yes | grey | 0 | 60000 | 1 | no |
-| 2 | Ch 2 | yes | red | 0 | 50000 | 1 | no |
-| 3 | Ch 3 | yes | green | 0 | 60000 | 1 | no |
+| Channel | Name | Shown | LUT | Min | Max | Gamma | Invert | Despeckle |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Ch 1 | yes | grey | 0 | 60000 | 1 | no | no |
+| 2 | Ch 2 | yes | red | 0 | 50000 | 1 | no | no |
+| 3 | Ch 3 | yes | green | 0 | 60000 | 1 | no | no |
 
 ## Panel 2: reference-raster.png
 
@@ -50,11 +50,11 @@ Figure panels were assembled in FluoForge {{version}} (4 image panels from 2 sou
 | Printed size | 18.97 × 14.22 mm |
 | Effective resolution | 214.3 × 214.3 ppi (document 300 dpi; exported as 160 × 120 px), below the document DPI |
 
-| Channel | Name | Shown | LUT | Min | Max | Gamma | Invert |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Red | yes | red | 0 | 255 | 1 | no |
-| 2 | Green | yes | green | 0 | 255 | 1 | no |
-| 3 | Blue | yes | blue | 0 | 255 | 1 | no |
+| Channel | Name | Shown | LUT | Min | Max | Gamma | Invert | Despeckle |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Red | yes | red | 0 | 255 | 1 | no | no |
+| 2 | Green | yes | green | 0 | 255 | 1 | no | no |
+| 3 | Blue | yes | blue | 0 | 255 | 1 | no | no |
 
 ## Panel 3: reference-cells.tif
 
@@ -75,11 +75,11 @@ Figure panels were assembled in FluoForge {{version}} (4 image panels from 2 sou
 | Printed size | 20.32 × 15.8 mm |
 | Effective resolution | 75 × 75 ppi (document 300 dpi; exported as 60 × 47 px), below the document DPI |
 
-| Channel | Name | Shown | LUT | Min | Max | Gamma | Invert |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Ch 1 | yes | grey | 0 | 60000 | 1 | no |
-| 2 | Ch 2 | yes | red | 0 | 50000 | 1 | no |
-| 3 | Ch 3 | yes | green | 0 | 60000 | 1 | no |
+| Channel | Name | Shown | LUT | Min | Max | Gamma | Invert | Despeckle |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Ch 1 | yes | grey | 0 | 60000 | 1 | no | no |
+| 2 | Ch 2 | yes | red | 0 | 50000 | 1 | no | no |
+| 3 | Ch 3 | yes | green | 0 | 60000 | 1 | no | no |
 
 ## Panel 4: reference-cells.tif
 
@@ -100,8 +100,8 @@ Figure panels were assembled in FluoForge {{version}} (4 image panels from 2 sou
 | Printed size | 15.24 × 15.24 mm |
 | Effective resolution | 300 × 300 ppi (document 300 dpi; exported as 180 × 180 px) |
 
-| Channel | Name | Shown | LUT | Min | Max | Gamma | Invert |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Ch 1 | yes | grey | 0 | 60000 | 1 | no |
-| 2 | Ch 2 | yes | red | 0 | 50000 | 1 | no |
-| 3 | Ch 3 | yes | green | 0 | 60000 | 1 | no |
+| Channel | Name | Shown | LUT | Min | Max | Gamma | Invert | Despeckle |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Ch 1 | yes | grey | 0 | 60000 | 1 | no | no |
+| 2 | Ch 2 | yes | red | 0 | 50000 | 1 | no | no |
+| 3 | Ch 3 | yes | green | 0 | 60000 | 1 | no | no |
