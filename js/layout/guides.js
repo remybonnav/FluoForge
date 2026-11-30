@@ -82,7 +82,7 @@ function drawGuides(ctx) {
     ctx.stroke();
   };
   ctx.save();
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.setTransform(canvas.getRetinaScaling(), 0, 0, canvas.getRetinaScaling(), 0, 0); // CSS px → canvas px, as the rulers (PI-T10a)
   ctx.lineWidth = 1;
   layoutGuideLines().forEach(g => line(g, LAYOUT_COLOUR, [6, 4]));
   manualGuides().forEach((g, i) => { if (!(dragging && dragging.index === i)) line(g, GUIDE_COLOUR, []); });
