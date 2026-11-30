@@ -4,6 +4,11 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.57 (2026-11-29)
+
+- **Side labels, clearer (PI-T11a).** The two kinds of side labels are now called **channel name** and **condition name** everywhere in the Legend panel (they were "Names" and "Label"). The **Layout** menu is now four buttons with their full names. Pointing at one (or moving to it with Tab) shows a small example of that layout: 3 channels and 2 conditions, with empty placeholder panels, the channel names Ch 1 to Ch 3 and the conditions Control and Treated. A line says when the options are **Custom**.
+- Fixed: with several images selected, **Add legend to selected image** put the legends far outside the page. Each legend now goes right above its own image.
+
 ## v0.1.56 (2026-11-29)
 
 - **Legends with side labels (PI-T11).** The **Legend** panel has a new **Side labels** section. Select a row or a column of panels and click **Add side labels to selected panels**. Each panel gets its channel names, in their colours, against one side and as long as that side. The panels together get a condition label as long as all of them. Four layouts are ready: a row with the names above on black bands and the label on the left; a row with the names below on the page and the label on the right; a column with the names on the left and the label on top; and a column with the names on the right and the label below. On the left or right the text is turned 90°, reading from bottom to top or from top to bottom. The options set the sides, the band (black, white or none), the label's text, fill and border, the reading direction and the gap. The labels follow their panels when they are moved, resized, cropped or swapped in a grid. Names follow renamed channels and new colours until you edit their text. Deleting a panel deletes its name. The labels are kept in SVG, PDF and TIFF exports and in saved projects and templates. Older versions open these figures with the labels as plain text boxes.

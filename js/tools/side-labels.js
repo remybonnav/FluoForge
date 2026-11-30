@@ -145,7 +145,7 @@ export function addSideLabels(panels = selectedObjects(isPanel), options = sideL
   const o = S.normalizeOptions(options);
   panels = panels.filter(isPanel);
   if (!panels.length) { MFC_UI.toast('Select the panels first (a row or a column): the labels go against them.'); return []; }
-  if (o.nameSide === 'none' && o.labelSide === 'none') { MFC_UI.toast('Choose a side for the channel names or for the condition label.'); return []; }
+  if (o.nameSide === 'none' && o.labelSide === 'none') { MFC_UI.toast('Choose a side for the channel names or for the condition name.'); return []; }
   canvas.discardActiveObject(); // page coordinates for every panel
   const ids = new Set(panels.map(p => p.mfcId)), gap = mmToPx(o.gapMm), made = [];
   // Replaced: these panels' names, and condition labels over any of them.
@@ -204,11 +204,59 @@ export function setSideLabelOption(key, value) {
 const CONTROLS = { nameSide: 'side-name-side', nameBand: 'side-name-band', nameTurn: 'side-name-turn', labelSide: 'side-label-side', labelText: 'side-label-text',
   labelFill: 'side-label-fill', labelBorder: 'side-label-border', labelBorderColor: 'side-label-border-color', labelTurn: 'side-label-turn', gapMm: 'side-gap' };
 
+// ---- layout buttons and their previews (PI-T11a) ----
+const SVG = 'http://www.w3.org/2000/svg';
+const svgEl = (name, attrs) => { const el = document.createElementNS(SVG, name); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v)); return el; };
+/** A layout's example drawn as SVG: 3 channels × 2 conditions of empty placeholder panels with their labels. */
+export function layoutPreviewElement(name, scale = 1.6) {
+  const p = S.layoutPreview(name);
+  if (!p) return null;
+  const svg = svgEl('svg', { viewBox: `0 0 ${p.width} ${p.height}`, width: Math.round(p.width * scale), height: Math.round(p.height * scale), 'aria-hidden': 'true', class: 'side-layout-svg' });
+  svg.append(svgEl('rect', { x: 0, y: 0, width: p.width, height: p.height, fill: '#ffffff' })); // the page, white in every theme
+  for (const it of p.items) {
+    if (it.kind === 'panel') { svg.append(svgEl('rect', { x: it.left, y: it.top, width: it.width, height: it.height, fill: '#e3e6eb', stroke: '#8a919c', 'stroke-width': 0.6, 'stroke-dasharray': '2 1.5', 'data-kind': 'panel' })); continue; }
+    const turned = Math.abs(it.angle) === 90, w = turned ? it.height : it.width, h = turned ? it.width : it.height;
+    const g = svgEl('g', { transform: `rotate(${it.angle} ${it.centerX} ${it.centerY})`, 'data-kind': it.kind });
+    if (it.fill || it.border) g.append(svgEl('rect', { x: it.centerX - w / 2, y: it.centerY - h / 2, width: w, height: h, fill: it.fill || 'none', ...(it.border ? { stroke: '#000000', 'stroke-width': 0.6 } : {}) }));
+    const text = svgEl('text', { x: it.centerX, y: it.centerY, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 6, 'font-family': 'Liberation Sans, Arial, sans-serif', fill: it.colour });
+    text.textContent = it.text;
+    g.append(text);
+    svg.append(g);
+  }
+  return svg;
+}
+/** Shows a layout's example next to its button (on hover or keyboard focus). */
+function showLayoutPreview(button) {
+  const box = document.getElementById('side-layout-preview'), name = button.dataset.sideLayout, svg = layoutPreviewElement(name);
+  if (!box || !svg) return;
+  const caption = document.createElement('p');
+  caption.className = 'side-layout-caption';
+  caption.textContent = S.describeLayout(name);
+  box.replaceChildren(svg, caption);
+  box.dataset.layout = name;
+  box.hidden = false;
+  button.setAttribute('aria-describedby', 'side-layout-preview');
+  // On the left of the button (the inspector is on the right), else below it; inside the window.
+  const r = button.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
+  let left = r.left - w - 10, top = r.top + r.height / 2 - h / 2;
+  if (left < 8) { left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)); top = r.bottom + 6; }
+  top = Math.max(8, Math.min(top, window.innerHeight - h - 8));
+  box.style.left = `${Math.round(left)}px`; box.style.top = `${Math.round(top)}px`;
+}
+function hideLayoutPreview() {
+  const box = document.getElementById('side-layout-preview');
+  if (box) { box.hidden = true; box.replaceChildren(); delete box.dataset.layout; }
+  document.querySelectorAll('.side-layout-btn').forEach(b => b.removeAttribute('aria-describedby'));
+}
+
 /** Shows the options of the next side labels and whether there are panels to label. */
 export function refreshSideLabelControls() {
-  const layout = document.getElementById('side-layout');
-  if (!layout) return;
-  layout.value = S.presetOf(sideLabelOptions);
+  const buttons = document.querySelectorAll('.side-layout-btn');
+  if (!buttons.length) return;
+  if (document.getElementById('panel-legend')?.classList.contains('hidden')) hideLayoutPreview(); // the tool was left while an example showed
+  const preset = S.presetOf(sideLabelOptions);
+  buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sideLayout === preset)));
+  document.getElementById('side-layout-custom').textContent = preset === 'custom' ? 'Custom: the options below no longer match one of these layouts.' : '';
   for (const [key, id] of Object.entries(CONTROLS)) {
     const el = document.getElementById(id);
     if (!el || document.activeElement === el && el.type !== 'checkbox' && el.tagName !== 'SELECT') continue;
@@ -230,7 +278,15 @@ export function refreshSideLabelControls() {
 /** Connects the Side labels controls and the history hook (once, when the editor loads). */
 export function installSideLabels() {
   const on = (id, event, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(event, fn); };
-  on('side-layout', 'change', e => setSideLabelOption('layout', e.target.value));
+  document.querySelectorAll('.side-layout-btn').forEach(button => {
+    button.title = S.describeLayout(button.dataset.sideLayout).replace(/^Example with 3 channels and 2 conditions, each condition a (row|column) of panels: /, '');
+    button.addEventListener('click', () => setSideLabelOption('layout', button.dataset.sideLayout));
+    button.addEventListener('mouseenter', () => showLayoutPreview(button));
+    button.addEventListener('focus', () => showLayoutPreview(button));
+    button.addEventListener('mouseleave', hideLayoutPreview);
+    button.addEventListener('blur', hideLayoutPreview);
+    button.addEventListener('keydown', e => { if (e.key === 'Escape') hideLayoutPreview(); });
+  });
   for (const [key, id] of Object.entries(CONTROLS)) {
     if (key === 'labelText') on(id, 'input', e => setSideLabelOption(key, e.target.value));
     else if (key === 'gapMm') on(id, 'change', e => setSideLabelOption(key, parseFloat(e.target.value)));
