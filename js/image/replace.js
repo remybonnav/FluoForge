@@ -165,6 +165,7 @@ function afterNewSource(images, raw, keep) {
 export async function replaceImage(img, file, { carry = 'ask' } = {}) {
   if (!isImage(img)) throw new Error('Select an image (or an empty frame) to replace.');
   if (img.group && img.group.type !== 'activeSelection') throw new Error(`${img.mfcFileName || 'The image'} is inside a group: ungroup it first.`);
+  if (registry[img.mfcId].rawImage.view3d) throw new Error(`${img.mfcFileName || 'The image'} is a 3D view: replace the image of its Z stack panel, then add a 3D view of it again.`);
   canvas.discardActiveObject();
   const raw = await decodeImageFile(file);
   const sourceId = await MFC_PROJECT.registerSource(file, raw);

@@ -70,6 +70,8 @@
     { "name": "v0.1.58-despeckle", "kind": "feature", "what": "a 2-channel 16-bit image with speckles, channel 1 despeckled (PI-T14: display.channels[0].despeckle, ImageJ's Despeckle on a copy), saved by FluoForge 0.1.58 (schema 10)" },
     { "name": "v0.1.59", "kind": "release", "what": "reference figure saved by FluoForge 0.1.59 (schema 10)" },
     { "name": "v0.1.60", "kind": "release", "what": "reference figure saved by FluoForge 0.1.60 (schema 10)" },
-    { "name": "v0.1.61", "kind": "release", "what": "reference figure saved by FluoForge 0.1.61 (schema 10)" }
+    { "name": "v0.1.61", "kind": "release", "what": "reference figure saved by FluoForge 0.1.61 (schema 10)" },
+    { "name": "v0.1.62", "kind": "release", "what": "reference figure saved by FluoForge 0.1.62 (schema 11)" },
+    { "name": "v0.1.62-view3d", "kind": "feature", "what": "a 2-channel, 8-slice 16-bit Z stack (0.5 µm/px, Z step 2 µm) and its 3D view, maximum intensity, turned 35° and tilted 15°, zoom 120 %, panned (3, −2) px (PI-T15: display.view3d with a rotation quaternion, rendered from the raw planes, depth to scale), saved by FluoForge 0.1.62 (schema 11)" }
   ]
 }

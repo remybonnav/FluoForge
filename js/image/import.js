@@ -12,6 +12,7 @@ import { refreshScaleBarRefList } from '../tools/scalebar.js';
 import { updateCalibrationBarsForImage } from '../tools/calibration-bar.js';
 import { addVectorToCanvas } from './vector.js';
 import { isEPSFile, isMetafileFile, isPDFFile, isSVGFile } from './vector-model.js';
+import { syncAttachments } from '../tools/inset.js';
 
 // Microscope formats a browser cannot read: Fiji (Bio-Formats) converts them to OME-TIFF.
 export const MICROSCOPE_FORMATS = /\.(czi|lif|lof|nd2|oib|oif|vsi|ims|dv|r3d|zvi|sld|lei|mvd2)$/i;
@@ -130,6 +131,9 @@ async function compositeInto(fabricImg, fullRes) {
   }
 }
 
+/** Shows `pictureCanvas` on the panel in place of its composite, keeping its crop and size (a 3D view's live picture, PI-T15). */
+export function showPicture(fabricImg, pictureCanvas) { applyComposite(fabricImg, pictureCanvas); }
+
 function applyComposite(fabricImg, newCanvas) {
   const curScaleX = fabricImg.scaleX, curScaleY = fabricImg.scaleY;
   const curWidth = fabricImg.width, curHeight = fabricImg.height;
@@ -146,6 +150,21 @@ function applyComposite(fabricImg, newCanvas) {
   fabricImg.width = curWidth; fabricImg.height = curHeight;
   fabricImg.cropX = curCropX; fabricImg.cropY = curCropY;
   fabricImg.scaleX = curScaleX; fabricImg.scaleY = curScaleY;
+  // A 3D view (PI-T15) whose frame changed size (its Width or Height): it shows the whole new frame, at the same
+  // print scale and centre, and what is attached to it follows.
+  const raw = registry[fabricImg.mfcId] && registry[fabricImg.mfcId].rawImage;
+  if (raw && raw.stack && raw.view3d) {
+    const geometry = `${raw.width}x${raw.height}`;
+    if (fabricImg.__view3dGeometry && fabricImg.__view3dGeometry !== geometry) {
+      const centre = fabricImg.getCenterPoint();
+      fabricImg.set({ width: newCanvas.width, height: newCanvas.height, cropX: 0, cropY: 0, mfcRawWidth: raw.width, mfcRawHeight: raw.height });
+      fabricImg.setPositionByOrigin(centre, 'center', 'center');
+      fabricImg.setCoords();
+      fabricImg.__view3dGeometry = geometry;
+      syncAttachments(fabricImg);
+    }
+    fabricImg.__view3dGeometry = geometry;
+  }
   fabricImg.setCoords();
   canvas.requestRenderAll();
 }

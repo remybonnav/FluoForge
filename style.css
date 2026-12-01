@@ -292,6 +292,27 @@ body:not(.document-open) #side-panel>.panel{display:none;}
 .link-badge{position:absolute;display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;
   background:var(--panel);color:var(--text);border:2px solid #f0a020;box-shadow:0 1px 4px rgba(0,0,0,.35);pointer-events:auto;cursor:default;}
 .link-badge svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
+/* 3D views (PI-T15): the cube badge that starts navigation, the live viewer over the panel and its toolbar. */
+.view3d-badges{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:3;}
+.view3d-badge{position:absolute;display:flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;border-radius:6px;
+  background:var(--panel);color:var(--text);border:2px solid var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.35);pointer-events:auto;cursor:pointer;}
+.view3d-badge:hover{background:var(--accent-dim);}
+.view3d-badge svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;}
+.view3d-nav-clip{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:4;}
+.view3d-nav{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:auto;background:#000;}
+.view3d-nav-canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none;outline:none;}
+.view3d-nav-canvas:active{cursor:grabbing;}
+.view3d-nav-canvas:focus-visible{outline:none;}
+.view3d-nav-bar{position:absolute;display:flex;gap:4px;align-items:center;padding:3px;border-radius:6px;background:var(--panel);
+  border:1px solid var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:auto;white-space:nowrap;}
+.view3d-nav-bar button{padding:3px 8px;font-size:12px;width:auto;}
+.view3d-nav-bar button.primary{background:var(--accent-dim);border-color:var(--accent);font-weight:650;}
+#channel-view3d .view3d-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;margin:6px 0;}
+#channel-view3d .view3d-fields label{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:12px;margin:0;}
+#channel-view3d .view3d-fields input.rv-input{width:64px;text-align:right;color:var(--text);font-size:11px;background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:2px 4px;}
+#channel-view3d .view3d-buttons{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 6px;}
+#channel-view3d .view3d-buttons button{width:auto;padding:3px 8px;font-size:12px;}
+#ch-view3d-navigate{width:100%;margin:6px 0 2px;}
 .layer-row .layer-diverged{color:var(--danger);font-weight:700;padding:0 3px;}
 .layer-row .layer-diverged:hover{color:var(--danger);background:var(--accent-dim);border-radius:4px;}
 .channel-compare{margin-bottom:8px;}

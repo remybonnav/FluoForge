@@ -248,6 +248,46 @@ Time series also get a **frame** slider. Colours, display ranges and channel tog
 
 Each image (and each inset) keeps its own Z display. The choice is listed in the History panel, saved with the project and used when exporting. TIFFs without an ImageJ header or OME-XML still open with one channel per page.
 
+### 3D view of a Z stack
+
+Select a Z stack and click **Add 3D view** (Channels panel, under the Z display). A new panel appears to the right of the stack: the whole stack in 3D in a black frame, turned 30° and tilted 20° so that its depth shows, zoomed so that all of it fits. It is a view of the same file (stored once in the project) and is linked to the stack panel in a comparison group, so their ranges, LUTs and gamma stay the same. Adding it is one undo step.
+
+**Turning, zooming and panning.** Click the cube badge in the panel's top-left corner, or **Turn, zoom and pan** in the 3D view section. A live viewer covers the panel, outlined, with a toolbar above it. The mouse now moves the stack inside its frame, as in a 3D program, and nothing else on the page:
+
+- **drag**: turn it freely in any direction (the point under the pointer follows it);
+- **mouse wheel** or trackpad **pinch**: zoom in or out about the pointer;
+- **right-drag**, middle-drag or **Shift+drag**: pan;
+- **keys**: arrows turn by 5°, Shift+arrows pan, **+** and **−** zoom, **Home** goes back to where you started;
+- **toolbar**: **Reset** (turned 30°, tilted 20°, all of it fitted), **Front** (looking along Z: the maximum projection), **Top**, **Side** and **Done**.
+
+**Esc**, **Enter**, **Done** or a click outside the panel keeps the view, as one undo step. While you navigate, the panel and the page do not move or zoom, and shortcuts such as Delete do nothing to the figure. The Channels panel stays usable: the viewer follows a new display range, colour or channel choice, and the fields of its 3D view section. The panel's frame stays the same; only what is inside it changes.
+
+The viewer uses the graphics card (WebGL2, built into current browsers) and redraws as you move. When it cannot keep up, it draws more coarsely while you move and sharp again when you stop. For a very large stack (more than about 256 MB for all channels) it uses a copy averaged over 2 × 2 pixels or more, for the viewer only. When you finish, the panel shows the viewer's picture at once, then the exact render described below, which replaces it a moment later.
+
+**Without a graphics card.** On a computer without one (a virtual machine, a remote desktop), or in a browser with WebGL turned off, the processor draws the viewer instead, and a message says so the first time. Everything works the same way, only coarser: it uses a copy of the stack averaged to at most 256 pixels across (for the viewer only), draws a smaller picture while you move so it keeps up (roughly 10 to 15 pictures a second), and a sharp one when you stop, up to 1024 pixels across. The panel and every export are not affected: they always use the exact render. If the graphics card is there but the browser does not use it, turning on its hardware acceleration (in Chrome: Settings ▸ System ▸ "Use graphics acceleration when available") gives the faster viewer.
+
+When a 3D view is selected, the **3D view** section of the Channels panel sets:
+
+- **Rendering**: **Maximum intensity** shows the brightest value along each line of sight, a maximum projection seen from any side. **Blending** composites the stack from front to back like semi-transparent sheets, so what is in front hides what is behind. A value's opacity follows its channel's display range: below *min* it is transparent, and at or above *max* one slice thickness of it has the **opacity** you set (50 % by default), whatever the angle. Changing a channel's range draws the view again.
+- **Turn**, **Tilt** and **Roll** (degrees) and **Zoom** (%): the view as numbers, applied in that order. Turn is about the vertical axis (positive brings the right side toward you), then tilt is about the horizontal axis (positive brings the top toward you), then roll is in the frame (positive turns the picture clockwise). At 100 % zoom, one source pixel is one pixel of the view. Typing a value changes the view (one undo step), and the fields follow while you navigate.
+- **Reset**, **Front**, **Top** and **Side**: the toolbar's views. **Fit** zooms so that the whole stack fits, centred, keeping the angles. A fitted view stays fitted when its Z step or pixel size changes.
+- **Width** and **Height** (px): the frame's size, by default the stack's plane size. This is the view's size at full resolution in exports; the panel on the page grows or shrinks with it, around its centre.
+- **opacity** for blending, and **time frame** for time series.
+
+**Depth to scale.** The slices are drawn *Z step ÷ pixel size* pixels apart, from the Z step and pixel size the panel uses (from the file, or typed in the Channels panel), so depth, width and height are on the same scale; the section says how many pixels per slice. If either value is missing, the slices are drawn 1 px apart, the section says the depth is not to scale, and the figure check warns. Each panel keeps its own Z step, so type it on the 3D view itself.
+
+**Scale bars** on a 3D view follow its zoom. The view is an orthographic projection (no perspective), so a scale bar holds for lengths parallel to the view. On a view seen at an angle, lengths at a slant and depths look shorter, and the figure check notes it when such a view has a scale bar. The Front, Top and Side views have none of that.
+
+**How the page and exports are drawn.** The panel and every export use the exact render. It is computed in your browser, on the processor, from the stack's raw planes at full resolution, never from the screen or the viewer, so the same settings give the same pixels on every computer. Each line of sight is sampled where it crosses the planes of voxels it runs across most (the slices, when seen mostly face-on), with bilinear interpolation in each plane. Seen from the front at 100 %, this is exactly the maximum projection. A large stack takes a few seconds. For a 1024 × 1024 view of one channel of 1024 × 1024 pixels and 60 slices, on one processor core of a recent laptop, it takes about:
+
+- 1.5 s from the front;
+- 3 s turned 30°;
+- 5 to 6 s from the side or the top.
+
+Channels are computed side by side in up to 4 background workers.
+
+The figure report and **Image info** say which panels are 3D views and how: rendering, turn, tilt, roll, zoom, pan, size, opacity, slices, Z step, pixel size and whether the depth is to scale. **Duplicate** gives a second 3D view to turn apart, for example to show two sides. A series montage, **Replace image…** and another 3D view are made from the stack panel, not from a 3D view. An inset of a 3D view is not available: zoom into the view, or into a duplicate of it.
+
 ### Series montage (a strip or grid of slices or frames)
 
 **Series** in the top bar turns the selected Z stack or time series into a strip or grid of panels, one per chosen slice or frame. The dialog asks for:

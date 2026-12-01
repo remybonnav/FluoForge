@@ -9,6 +9,7 @@ import { canvas, currentTool, documentOpen, registry, takeId } from '../core/sta
 import { zoomLevel } from '../core/zoom.js';
 import { canvasBounds } from './inset.js';
 import { toHexColor } from './text.js';
+import { shownPixelSizeUm } from '../image/calibration.js';
 import { applyLockState } from '../ui/locks.js';
 import { refreshSelectionBar, selectedObjects } from '../ui/selection-bar.js';
 
@@ -36,7 +37,7 @@ export function refreshScaleBarRefList() {
 export function computeScaleBarPxLength(refObj, entry, lengthUm) {
   // pixel length at native resolution, then convert to on-canvas pixels via the
   // reference image's current display scale (composite-canvas px -> document px)
-  const nativePxLen = lengthUm / entry.rawImage.voxelSizeUm;
+  const nativePxLen = lengthUm / shownPixelSizeUm(entry.rawImage); // a 3D view's pixels are its zoom's (PI-T15)
   const compositeToNativeRatio = 1 / entry.workingScale;
   return (nativePxLen / compositeToNativeRatio) * refObj.scaleX;
 }
@@ -197,7 +198,7 @@ export function refreshScaleBarPreview() {
     if (!entry || !entry.rawImage.voxelSizeUm) { uncalibrated++; return; }
     // Inside a multi-selection an image's own scale is relative to the selection.
     const scale = fabric.util.qrDecompose(img.calcTransformMatrix()).scaleX;
-    const px = form.lengthUm / entry.rawImage.voxelSizeUm * entry.workingScale * scale;
+    const px = form.lengthUm / shownPixelSizeUm(entry.rawImage) * entry.workingScale * scale;
     const g = buildScaleBarGroup(px, form.thickness, form.color, form.showLabel, form.lengthUm, null);
     delete g.mfcId; delete g.mfcType;
     g.set({ selectable: false, evented: false, excludeFromExport: true, objectCaching: false, opacity: 0.85 });
@@ -242,7 +243,7 @@ export function refreshScaleBarPanel() {
   setValue('sb-margin', p.marginPct);
   const lines = bars.slice(0, 4).map(bar => {
     const q = scaleBarProps(bar), img = canvas.getObjects().find(o => o.mfcId === bar.mfcAttachedTo);
-    const entry = img && registry[img.mfcId], voxel = entry && entry.rawImage.voxelSizeUm;
+    const entry = img && registry[img.mfcId], voxel = entry && shownPixelSizeUm(entry.rawImage);
     const parts = [q.lengthUm != null ? `<strong>${q.lengthUm} µm</strong>` : '<strong>length not recorded</strong>'];
     if (img) parts.push('on ' + escapeHtml(img.mfcFileName || 'image'));
     if (voxel) parts.push(`pixel size ${Math.round(voxel * 10000) / 10000} µm/px`);

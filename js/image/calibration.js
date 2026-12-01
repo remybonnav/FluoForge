@@ -26,5 +26,15 @@ export const frameIntervalOf = img => positive(img && img.mfcTimeIntervalS) ?? f
 /** The pixel size the image uses, in µm/px, or null. */
 export const pixelSizeOf = img => positive(rawOf(img) && rawOf(img).voxelSizeUm);
 
+/**
+ * µm per pixel of what an image (its rawImage) shows: its pixel size, divided by the zoom for a 3D view (PI-T15:
+ * true of lengths parallel to the screen, the view being orthographic); null when no pixel size is set.
+ */
+export function shownPixelSizeUm(raw) {
+  const um = positive(raw && raw.voxelSizeUm);
+  if (!um) return null;
+  return raw.view3d && raw.stack && raw.view3dInfo && raw.view3dInfo.zoom > 0 ? um / raw.view3dInfo.zoom : um;
+}
+
 /** The values the image uses now: { pixelSizeUm, zStepUm, frameIntervalS }. */
 export const currentCalibration = img => ({ pixelSizeUm: pixelSizeOf(img), zStepUm: zStepOf(img), frameIntervalS: frameIntervalOf(img) });

@@ -19,6 +19,7 @@ import { onMouseDown as annotateDown, onMouseMove as annotateMove, onMouseUp as 
 import { refreshLayersPanel } from '../ui/layers.js';
 import { isTransformLocked } from '../ui/locks.js';
 import { drawLinkHighlight } from '../ui/linked-panels.js';
+import { placeView3DBadges } from '../image/view3d-navigate.js';
 import { onSelectionChanged, refreshSelectionBar } from '../ui/selection-bar.js';
 import { installImageMenu } from '../image/display-settings.js';
 import { onObjectModified as onLettersModified, onObjectRemoved as onLettersRemoved } from '../layout/letters.js';
@@ -113,6 +114,7 @@ export function init() {
   canvas.on('mouse:up', clearSnapGuides);
   canvas.on('after:render', opt => drawSnapGuides(opt && opt.ctx ? opt.ctx : canvas.getContext()));
   canvas.on('after:render', opt => drawLinkHighlight(opt && opt.ctx ? opt.ctx : canvas.getContext())); // linked panels (PI-T10)
+  canvas.on('after:render', placeView3DBadges); // the cube badges of 3D views, and the viewer over the one being turned (PI-T15)
   canvas.on('mouse:dblclick', onCanvasDoubleClick);
 
   canvas.on('object:moving', (e) => {

@@ -17,6 +17,7 @@ import { pushHistory } from '../core/history.js';
 import { panelGeometry } from './figure-report.js';
 import { DEFAULT_PRESET, findingKey, runChecks, summarize } from '../image/figure-check-rules.js';
 import { fontRangeText, presetLimits } from '../core/journal-presets.js';
+import { matrixOf } from '../image/volume-model.js';
 
 const TEXT_TYPES = ['text', 'textbox', 'i-text'];
 const SAMPLE_LIMIT = 4_000_000; // pixels counted per channel before sampling every n-th row and column
@@ -107,6 +108,9 @@ export function buildCheckContext() {
       brightness: raw.brightness || 0, contrast: raw.contrast || 0, compareGroup: Number.isInteger(obj.mfcCompareGroup) ? obj.mfcCompareGroup : null,
       effectivePpi: Math.min(geometry.ppiX, geometry.ppiY), enlarged: Math.min(geometry.ppiX, geometry.ppiY) < dpi - 0.05,
       rasterised: obj.mfcRasterised && typeof obj.mfcRasterised === 'object' ? { from: String(obj.mfcRasterised.from || 'pdf'), page: obj.mfcRasterised.page, dpi: obj.mfcRasterised.dpi } : null,
+      view3d: raw.view3d && raw.stack && raw.view3dInfo ? { toScale: !!raw.view3dInfo.toScale, zStepUm: raw.view3dInfo.zStepUm ?? null, pixelSizeUm: raw.view3dInfo.pixelSizeUm ?? null,
+        turned: !matrixOf(raw.view3dInfo.rotation).every(v => v === 0 || Math.abs(v) === 1), // not a view along an axis
+        turn: raw.view3dInfo.turn, tilt: raw.view3dInfo.tilt, roll: raw.view3dInfo.roll } : null,
       channels: raw.channels.map((c, index) => ({ index, name: c.name, enabled: c.enabled !== false, color: c.color, lut: c.color === 'file' ? c.lut || null : null,
         min: c.min, max: c.max, gamma: c.gamma, invert: !!c.invert,
         ...(c.enabled !== false && c.data ? clippedFractions(c.data, raw.width, geometry.region, c.min, c.max) : { saturated: 0, black: 0 }) }))
