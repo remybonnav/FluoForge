@@ -1101,6 +1101,37 @@ const MFC_TIFF = (function () {
     return raw.view3dInfo;
   }
 
+  // ---- the 3D viewer of browsers without WebGL2 (PI-T15; js/image/volume-cpu.js) ----
+  // Its smaller copy of the stack goes to each worker once (a second slot there, so the exact render's volume
+  // stays), and every picture is split into one band of rows per worker; on the main thread when there are none.
+  const viewerInWorker = new Map();
+  /** The viewer's picture: `region` [x, y, w, h] of the frame drawn at `size` [w', h'], RGBA rows from the top. */
+  function viewerPicture(volume, display, view, region, size) {
+    return track((async () => {
+      const M = await loadVolume(), workers = getPool(), [w, h] = size;
+      if (workers.length) {
+        const rgba = new Uint8ClampedArray(w * h * 4);
+        let broken = false;
+        await Promise.all(M.rowBands(h, workers.length).map(async (rows, i) => {
+          const worker = workers[i];
+          for (let attempt = 0; attempt < 2; attempt++) {
+            const send = viewerInWorker.get(worker) !== volume.key;
+            viewerInWorker.set(worker, volume.key);
+            const reply = await ask(worker, { type: 'viewer3d', volumeKey: volume.key, volume: send ? volume : undefined, display, view, region, size, rows });
+            if (reply.missing) { viewerInWorker.delete(worker); continue; } // the worker let it go (unused for a minute)
+            if (reply.error) throw new Error(reply.error);
+            if (reply.broken) { broken = true; return; }
+            rgba.set(reply.rgba, rows[0] * w * 4);
+            return;
+          }
+          throw new Error('The worker did not keep the 3D viewer\'s volume');
+        }));
+        if (!broken) return rgba;
+      }
+      return M.viewerRows(volume, display, view, region, size);
+    })());
+  }
+
   /** Output size of a composite: `scale` of the region, or an explicit target size. */
   function compositeSize(imgData, scale, region = null, targetWidth = null, targetHeight = null) {
     const area = region || { x: 0, y: 0, width: imgData.width, height: imgData.height };
@@ -1265,6 +1296,7 @@ const MFC_TIFF = (function () {
     workingScale,
     selectPlane,
     ensureView3D,
+    viewerPicture,
     loadVolume,
     stackDimensions,
     Z_MODES,

@@ -4,7 +4,8 @@
  */
 /* 3D views of a Z stack (PI-T15), the pure part: the camera and the CPU renderer. No DOM, so the same code runs
    in Node (tests/volume-render-regression.mjs), in the compositing workers and on the main thread; the WebGL
-   viewer (js/image/volume-gl.js) takes its geometry from viewGeometry() here, so both follow one rule.
+   viewer (js/image/volume-gl.js) takes its geometry from viewGeometry() here, so both follow one rule, and the
+   viewer of browsers without WebGL2 (js/image/volume-cpu.js) draws with renderView() itself (viewerRows()).
 
    The volume is in source pixels: a plane is `width` × `height`, and slice k sits at depth (k + 0.5) × spacing,
    spacing being the Z step divided by the pixel size, so the depth is to scale. The camera is orthographic:
@@ -156,6 +157,13 @@ export function viewGeometry({ dims, voxel = [1, 1, 1], rotation, zoom, pan = [0
   return { dims: dims.slice(), axis, b1, b2, forward: D[axis] > 0, p1: across(b1), p2: across(b2), step: 1 / ad[axis] };
 }
 
+/** The geometry for drawing the frame pixels `region` [x, y, w, h] as `size` [W', H'] pixels: output pixel (x', y')
+    looks where frame position (x + (x' + 0.5)·w / W', y + (y' + 0.5)·h / H') does (as the WebGL viewer's fragments). */
+function inRegion(geo, [rx, ry, rw, rh], [w, h]) {
+  const kx = rw / w, ky = rh / h, at = p => ({ g: p.g, f: p.f + rx * p.fu + ry * p.fv, fu: p.fu * kx, fv: p.fv * ky });
+  return { ...geo, p1: at(geo.p1), p2: at(geo.p2) };
+}
+
 /** The pixels u in [0, out) where base + u·step stays inside [lo, hi]: [first, last] (empty when first > last). */
 function span(base, step, lo, hi, out) {
   if (step === 0) return base >= lo && base <= hi ? [0, out - 1] : [1, 0];
@@ -168,18 +176,23 @@ function span(base, step, lo, hi, out) {
  * rotation, zoom (a number), pan, frame [W, H], mode, min, max, opacity }. `rows` [r0, r1): only those rows of the
  * frame (the workers render bands). Returns the rows' values, W per row: 'max' keeps the planes' type (integers
  * rounded), 'blend' gives a Float32Array.
+ * The viewer without WebGL (js/image/volume-cpu.js) also passes: `voxel` (source pixels per voxel, its smaller copy
+ * of a large stack; default [1, 1, spacing]), `region` [x, y, w, h] of the frame drawn at `size` [W', H'] (the
+ * output is then W' × H', as the WebGL viewer draws a cropped panel), and `integer` (float planes holding integer
+ * data: 'max' rounds and misses are 0, as for the integer planes themselves).
  * The loops run along the frame's rows: for each row, march plane by march plane in front-to-back order, over the
  * pixels whose rays cross that plane inside the volume; each pixel so sees its samples in ray order, and the
  * memory is read along rows of the planes.
  */
 export function renderView(planes, width, height, options = {}, rows = null) {
   const { spacing = 1, mode = 'max', min = 0, max = 1, opacity = 0.5 } = options;
-  const frame = options.frame || [width, height], [Wf, Hf] = frame;
-  const geo = viewGeometry({ dims: [width, height, planes.length], voxel: [1, 1, spacing], rotation: options.rotation, zoom: options.zoom, pan: options.pan || [0, 0], frame });
+  const frame = options.frame || [width, height], [Wf, Hf] = options.size || frame;
+  let geo = viewGeometry({ dims: [width, height, planes.length], voxel: options.voxel || [1, 1, spacing], rotation: options.rotation, zoom: options.zoom, pan: options.pan || [0, 0], frame });
+  if (options.size) geo = inRegion(geo, options.region || [0, 0, frame[0], frame[1]], options.size);
   const r0 = rows ? rows[0] : 0, r1 = rows ? rows[1] : Hf;
-  const blend = mode === 'blend', floatIn = isFloatArray(planes[0]), floatOut = blend || floatIn;
+  const blend = mode === 'blend', floatIn = isFloatArray(planes[0]), rounded = !blend && (options.integer ?? !floatIn);
   const out = blend ? new Float32Array(Wf * (r1 - r0)) : new (planes[0].constructor)(Wf * (r1 - r0));
-  const empty = floatOut ? NaN : 0, range = max - min || 1, exponent = geo.step / spacing, stop = 1 / 4096;
+  const empty = rounded ? 0 : NaN, range = max - min || 1, exponent = geo.step / spacing, stop = 1 / 4096;
   const na = geo.dims[geo.axis], n1 = geo.dims[geo.b1], n2 = geo.dims[geo.b2], last1 = n1 - 1, last2 = n2 - 1;
   const { g: g1, f: f1, fu: fu1, fv: fv1 } = geo.p1, { g: g2, f: f2, fu: fu2, fv: fv2 } = geo.p2;
   const face = geo.axis === 2, forward = geo.forward;
@@ -236,7 +249,7 @@ export function renderView(planes, width, height, options = {}, rows = null) {
       }
     }
     const o = (v - r0) * Wf;
-    for (let u = 0; u < Wf; u++) out[o + u] = !seen[u] ? empty : blend ? colour[u] : floatOut ? best[u] : Math.round(best[u]);
+    for (let u = 0; u < Wf; u++) out[o + u] = !seen[u] ? empty : blend ? colour[u] : rounded ? Math.round(best[u]) : best[u];
   }
   return out;
 }
@@ -251,5 +264,63 @@ export function resolveCamera(view, { width, height, sizeZ, spacing }) {
 export function rowBands(rows, count) {
   const n = Math.max(1, Math.min(rows, count)), out = [];
   for (let i = 0; i < n; i++) out.push([Math.round(i * rows / n), Math.round((i + 1) * rows / n)]);
+  return out;
+}
+
+// ---- the viewer without WebGL (js/image/volume-cpu.js): its smaller copy and its pictures ----
+/**
+ * The viewer's copy of a stack: spec { key, width, height, sizeZ, spacing, channels: [{ planes, integer }] }, every
+ * f × f pixels of fz slices averaged into one voxel (NaN left out; NaN where all are). Returns { key, dims, voxel
+ * (source pixels a voxel spans), spacing, channels (Float32Array planes per channel), integer (per channel) }.
+ */
+export function reduceVolume({ key, width, height, sizeZ, spacing, channels }, { f = 1, fz = 1 } = {}) {
+  const nx = Math.ceil(width / f), ny = Math.ceil(height / f), nz = Math.ceil(sizeZ / fz);
+  const copies = channels.map(ch => {
+    if (f === 1 && fz === 1) return ch.planes.map(p => new Float32Array(p));
+    const planes = [], sum = new Float64Array(nx * ny), count = new Uint32Array(nx * ny);
+    for (let z = 0; z < nz; z++) {
+      sum.fill(0); count.fill(0);
+      for (let dz = 0; dz < fz && z * fz + dz < sizeZ; dz++) {
+        const p = ch.planes[z * fz + dz];
+        for (let y = 0; y < height; y++) {
+          const row = Math.floor(y / f) * nx, src = y * width;
+          for (let x = 0; x < width; x++) { const v = p[src + x]; if (v === v) { const i = row + Math.floor(x / f); sum[i] += v; count[i]++; } }
+        }
+      }
+      planes.push(Float32Array.from(sum, (s, i) => (count[i] ? s / count[i] : NaN)));
+    }
+    return planes;
+  });
+  return { key, dims: [nx, ny, nz], voxel: [width / nx, height / ny, spacing * sizeZ / nz], spacing, channels: copies, integer: channels.map(ch => !!ch.integer) };
+}
+
+/**
+ * Rows [r0, r1) of the viewer's picture without WebGL, from a reduceVolume() copy: RGBA, size[0] pixels a row.
+ * display: the channels shown, [{ index, min, max, gamma, invert, lut (256 × 3) }]; view: { rotation, zoom, pan,
+ * frame, mode, opacity }; `region` [x, y, w, h] of the frame drawn at `size` [w', h']. Each channel is rendered as
+ * renderView() does and coloured as the page is (composite-core.js: (v − min) / (max − min) clamped, NaN as below
+ * min, then gamma, then invert, rounded as a Uint8ClampedArray; its LUT; the channels added, clamped at 255). So
+ * without averaging (f = fz = 1) the picture of the whole frame is the page's picture of the exact render.
+ */
+export function viewerRows(volume, display, view, region, size, rows = null) {
+  const [r0, r1] = rows || [0, size[1]], n = size[0] * (r1 - r0), sum = new Uint16Array(n * 3), level = new Uint8ClampedArray(1);
+  for (const ch of display) {
+    const planes = volume.channels[ch.index];
+    if (!planes) continue;
+    const values = renderView(planes, volume.dims[0], volume.dims[1], { spacing: volume.spacing, voxel: volume.voxel, integer: volume.integer[ch.index],
+      rotation: view.rotation, zoom: view.zoom, pan: view.pan, frame: view.frame, region, size, mode: view.mode, min: ch.min, max: ch.max, opacity: view.opacity }, [r0, r1]);
+    const lut = ch.lut, min = ch.min, range = (ch.max - ch.min) || 1, g = ch.gamma > 0 && Number.isFinite(ch.gamma) ? ch.gamma : 1, invert = !!ch.invert;
+    for (let i = 0; i < n; i++) {
+      let norm = (values[i] - min) / range;
+      if (!(norm > 0)) norm = 0; else if (norm > 1) norm = 1;
+      if (g !== 1) norm = Math.pow(norm, g);
+      if (invert) norm = 1 - norm;
+      level[0] = norm * 255;
+      const l = level[0] * 3, o = i * 3;
+      sum[o] += lut[l]; sum[o + 1] += lut[l + 1]; sum[o + 2] += lut[l + 2];
+    }
+  }
+  const out = new Uint8ClampedArray(n * 4);
+  for (let i = 0, o = 0; i < n; i++, o += 4) { out[o] = sum[i * 3]; out[o + 1] = sum[i * 3 + 1]; out[o + 2] = sum[i * 3 + 2]; out[o + 3] = 255; }
   return out;
 }

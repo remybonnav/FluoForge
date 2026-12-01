@@ -16,14 +16,19 @@
                                       rows of a 3D view of one channel (js/image/volume-model.js renderView). The
                                       worker keeps the last volume it was sent (its Z planes) for a minute, so the
                                       next camera of the same view sends none; without it, it replies { id, missing }.
+     { id, type: 'viewer3d', volumeKey, volume?, display, view, region, size, rows } replies { id, rgba } (transferred):
+                                      rows of the 3D viewer's picture without WebGL (volume-model.js viewerRows), from
+                                      its smaller copy of the stack, kept apart from the volume above (a second slot)
+                                      for a minute as well; without it, { id, missing }.
    Resampled planes of preview jobs (job.cache) are kept, least recently used first out, up to
    CACHE_BYTES, so a change of display settings sends no pixel data at all. */
 import { compositeImage, resamplePlane, projectPlanes, planeHistogram, despeckle } from './composite-core.js';
-import { renderView } from './volume-model.js';
+import { renderView, viewerRows } from './volume-model.js';
 
 const CACHE_BYTES = 384 * 1024 * 1024;
 const cache = new Map();
 let volume = null, volumeTimer = 0; // the 3D view volume last sent: { key, planes }
+let viewer = null, viewerTimer = 0; // the 3D viewer's copy last sent (volume-model.js reduceVolume)
 let cachedBytes = 0;
 
 function remember(key, value) {
@@ -72,6 +77,13 @@ self.onmessage = ({ data: message }) => {
       volumeTimer = setTimeout(() => { volume = null; }, 60000);
       const out = renderView(volume.planes, message.width, message.height, message.options, message.rows);
       self.postMessage({ id: message.id, out }, [out.buffer]);
+    } else if (message.type === 'viewer3d') {
+      if (message.volume) viewer = message.volume;
+      if (!viewer || viewer.key !== message.volumeKey) { self.postMessage({ id: message.id, missing: true }); return; }
+      clearTimeout(viewerTimer);
+      viewerTimer = setTimeout(() => { viewer = null; }, 60000);
+      const rgba = viewerRows(viewer, message.display, message.view, message.region, message.size, message.rows);
+      self.postMessage({ id: message.id, rgba }, [rgba.buffer]);
     } else if (message.type === 'despeckle') {
       const plane = despeckle(message.plane, message.width, message.height);
       self.postMessage({ id: message.id, plane }, [plane.buffer]);

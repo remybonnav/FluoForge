@@ -10,7 +10,10 @@
      transparent, the front hides the back, and the same depth lets the same light through face-on and from the side;
    - reproducible: the same input gives the same bytes; bands of rows rendered apart and put together give the whole;
    - rotations: turn, tilt and roll to a quaternion and back; the presets are exact; settings normalised (and the
-     first PI-T15 build's axis and angle read as the same rotation); slice spacing from the Z step and pixel size.
+     first PI-T15 build's axis and angle read as the same rotation); slice spacing from the Z step and pixel size;
+   - the viewer without WebGL2: a region of the frame drawn at any size is that part of the view; its smaller copy
+     averages blocks of voxels (NaN left out); without averaging its picture is the page's colours of the exact
+     render, value for value (both renderings, gamma, invert, channels added and clamped), in bands too.
    Run alone: node tests/volume-render-regression.mjs */
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -153,6 +156,53 @@ export async function runVolumeRenderRegressions() {
     assert('Settings of the first PI-T15 build (an axis and an angle) are read as the same rotation', same(legacyY.rotation, q({ turn: 30 })) && same(legacyX.rotation, q({ tilt: -25 })));
     const a = V.sliceSpacing(2, 0.5), b = V.sliceSpacing(null, 0.5), c = V.sliceSpacing(2, 0);
     assert('Slice spacing: Z step ÷ pixel size when both are set (to scale), else 1 px (not to scale)', a.spacing === 4 && a.toScale && b.spacing === 1 && !b.toScale && !c.toScale);
+  }
+
+  // ---- the viewer without WebGL2 (js/image/volume-cpu.js) ----
+  {
+    const W = 23, H = 13, planes = stack(Uint16Array, W, H, 5, 4096);
+    const o = { rotation: q({ turn: 31, tilt: -17, roll: 8 }), spacing: 2.5, zoom: 0.8, pan: [1.5, -2], frame: [W, H] };
+    let worst = 0;
+    const near = (a, b) => {
+      if (a.length !== b.length) return false;
+      for (let i = 0; i < a.length; i++) worst = Math.max(worst, Number.isNaN(a[i]) && Number.isNaN(b[i]) ? 0 : Number.isNaN(a[i]) || Number.isNaN(b[i]) ? Infinity : Math.abs(a[i] - b[i]));
+      return worst <= 1e-3;
+    };
+    const fl = [Float32Array.from({ length: W * H * 5 }, () => random() * 1000)].flatMap(a => [0, 1, 2, 3, 4].map(z => a.subarray(z * W * H, (z + 1) * W * H)));
+    const whole = V.renderView(fl, W, H, o), part = V.renderView(fl, W, H, { ...o, region: [4, 3, 11, 7], size: [11, 7] });
+    assert('A region of the frame drawn at its own size is that part of the whole view', near(part, Float32Array.from({ length: 77 }, (_, i) => whole[(3 + Math.floor(i / 11)) * W + 4 + (i % 11)])), worst);
+    const larger = V.renderView(fl, W, H, { ...o, size: [2 * W, 2 * H] }), zoomed = V.renderView(fl, W, H, { ...o, frame: [2 * W, 2 * H], zoom: 2 * o.zoom });
+    assert('…and the whole frame drawn twice as large is the same view at twice the zoom in a frame twice the size', near(larger, zoomed), worst);
+    const nan = NaN, slice = v => Float32Array.from(v);
+    const small = V.reduceVolume({ key: 'k', width: 5, height: 3, sizeZ: 3, spacing: 2, channels: [{ planes: [
+      slice([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]), slice([nan, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, nan]), slice([100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])], integer: false }] },
+    { f: 2, fz: 2 });
+    const [z0, z1] = small.channels[0];
+    assert('The viewer\'s smaller copy averages blocks of f × f pixels and fz slices (NaN left out, NaN where all are; the last blocks smaller); its voxels span the source pixels they average',
+      same(small.dims, [3, 2, 2]) && same(small.voxel, [5 / 3, 3 / 2, 3]) && z0[0] === Math.fround((1 + 2 + 6 + 7 + 2 + 6 + 7) / 7) && z0[2] === 7.5 && z0[5] === 15 &&
+      z1[0] === 100 / 4 && z1[5] === 0 && Number.isNaN(V.reduceVolume({ key: 'n', width: 2, height: 1, sizeZ: 1, spacing: 1, channels: [{ planes: [slice([nan, nan])] }] }, { f: 2, fz: 1 }).channels[0][0][0]),
+      JSON.stringify([...z0, ...z1]));
+    // Without averaging, the picture is what the page shows of the exact render: composite-core's levels, the LUTs, added.
+    const lutA = Uint8Array.from({ length: 768 }, (_, i) => (i % 3 === 0 ? Math.floor(i / 3) : 0)), lutB = Uint8Array.from({ length: 768 }, () => Math.floor(random() * 256));
+    const second = stack(Uint16Array, W, H, 5, 4096), floats = fl.map(p => p.map(v => v * 4));
+    for (const [data, integer] of [[[planes, second], true], [[planes, floats], false]]) {
+      const display = [{ index: 0, min: 200, max: 3000, gamma: 1, invert: false, lut: lutA }, { index: 1, min: 500, max: 3600, gamma: 0.6, invert: true, lut: lutB }];
+      const volume = V.reduceVolume({ key: 'v', width: W, height: H, sizeZ: 5, spacing: o.spacing, channels: data.map((p, c) => ({ planes: p, integer: c === 0 || integer })) }, { f: 1, fz: 1 });
+      for (const mode of ['max', 'blend']) {
+        const view = { ...o, mode, opacity: 0.4 }, got = V.viewerRows(volume, display, view, [0, 0, W, H], [W, H]);
+        const sum = new Uint16Array(W * H * 3);
+        display.forEach(ch => {
+          const exact = V.renderView(data[ch.index], W, H, { ...view, min: ch.min, max: ch.max });
+          const levels = exact instanceof Float32Array ? C.floatLevels(exact, ch) : Array.from(exact, v => C.levelTable(ch, 16)[v]);
+          for (let i = 0; i < W * H; i++) for (let k = 0; k < 3; k++) sum[i * 3 + k] += ch.lut[levels[i] * 3 + k];
+        });
+        const expected = Uint8ClampedArray.from({ length: W * H * 4 }, (_, i) => (i % 4 === 3 ? 255 : sum[Math.floor(i / 4) * 3 + (i % 4)]));
+        if (!same(got, expected)) throw new Error(`The viewer's picture (${mode}, ${integer ? 'integer' : 'float'} data) is not the page's colours of the exact render`);
+        const bands = [V.viewerRows(volume, display, view, [0, 0, W, H], [W, H], [0, 5]), V.viewerRows(volume, display, view, [0, 0, W, H], [W, H], [5, H])];
+        if (!same(got, Uint8ClampedArray.from([...bands[0], ...bands[1]]))) throw new Error(`The viewer's picture (${mode}) in bands differs`);
+      }
+    }
+    assert('Without averaging, the viewer\'s picture is the page\'s colours of the exact render, value for value (maximum and blending, integer and float data, gamma, invert, channels added and clamped), in bands of rows too', true);
   }
   return checks;
 }

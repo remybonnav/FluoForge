@@ -13,20 +13,23 @@
      Home: the starting view; Esc, Enter, Done or a click outside the panel: finish. The Channels panel stays
      usable (ranges, colours, channels shown and the 3D view section's fields): the viewer follows it.
    Finishing keeps the new view as one History step. The panel shows the viewer's last picture at once, then the
-   exact render (from the raw planes on the CPU, as every export) when it is ready. Without WebGL2 the view is set
-   with the fields of the 3D view section instead. */
+   exact render (from the raw planes on the CPU, as every export) when it is ready. Without WebGL2 (no graphics
+   card) the viewer is drawn by the processor instead (js/image/volume-cpu.js): from a smaller copy of the stack,
+   coarse while the view moves (its size follows how long a picture takes), sharp when it stops. */
 
 import { canvas, registry } from '../core/state.js';
 import { pushHistory } from '../core/history.js';
 import { channelLUT } from './luts.js';
 import { VolumeViewer, webgl2Available } from './volume-gl.js';
+import { CPU_VIEWER, CpuVolumeViewer } from './volume-cpu.js';
 import { VIEW3D_PRESETS, ZOOM_MAX, ZOOM_MIN, eulerOf, fitZoom, normalizeView3D, quatAxisAngle, quatFromEuler, quatMultiply } from './volume-model.js';
 
 const rawOf = img => (img && registry[img.mfcId] ? registry[img.mfcId].rawImage : null);
 const isView = img => { const raw = rawOf(img); return !!(raw && raw.stack && raw.view3d); };
 const CUBE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 20 7.2v9.6L12 21.2 4 16.8V7.2z"/><path d="M4 7.2 12 11.6 20 7.2M12 11.6v9.6"/></svg>';
 const listeners = new Set();
-let session = null, layer = null, cached = null, releaseTimer = 0;
+let session = null, layer = null, cached = null, releaseTimer = 0, toldCpu = false;
+const CPU_FRAME_MS = 70; // the processor's picture while the view moves: about 14 a second
 let hooks = { applied: null, showPicture: null, recomposite: null, refresh: null };
 
 /** Connects what navigation calls back (js/image/view3d.js): a view got a new camera, show a picture on a panel, render it exactly, refresh the controls. */
@@ -86,14 +89,21 @@ export function placeView3DBadges() {
 export function clearView3DBadges() { if (layer) layer.replaceChildren(); }
 
 // ---- the viewer ----
-/** The viewer, kept for a minute after navigation so turning the same view again starts at once. */
+/**
+ * The viewer, kept for a minute after navigation so turning the same view again starts at once: WebGL2 when the
+ * browser has it, else the processor's.
+ */
 function viewerFor() {
   clearTimeout(releaseTimer);
-  if (cached && !cached.viewer.lost) return cached;
+  const gpu = webgl2Available();
+  if (cached && !cached.viewer.lost && !cached.viewer.cpu === gpu) return cached;
   if (cached) cached.viewer.dispose();
-  const el = document.createElement('canvas');
-  el.className = 'view3d-nav-canvas';
-  cached = { el, viewer: new VolumeViewer(el) };
+  const make = cpu => {
+    const el = document.createElement('canvas');
+    el.className = 'view3d-nav-canvas';
+    return { el, viewer: cpu ? new CpuVolumeViewer(el) : new VolumeViewer(el) };
+  };
+  try { cached = make(!gpu); } catch (error) { if (!gpu) throw error; cached = make(true); } // WebGL2 was there, but not for this canvas
   return cached;
 }
 function releaseLater() {
@@ -174,11 +184,36 @@ function draw(time) {
   }
   if (s.last && s.moving) { const dt = time - s.last; s.quality = dt > 45 ? Math.max(0.25, s.quality * 0.8) : dt < 22 ? Math.min(1, s.quality * 1.15) : s.quality; }
   s.last = time;
+  if (s.viewer.cpu) { drawOnCpu(s); return; }
   const q = s.moving ? s.quality : 1, dpr = window.devicePixelRatio || 1;
   const w = Math.max(1, Math.min(2048, Math.round(s.img.width * s.scale * dpr * q))), h = Math.max(1, Math.min(2048, Math.round(s.img.height * s.scale * dpr * q)));
   if (s.el.width !== w || s.el.height !== h) { s.el.width = w; s.el.height = h; }
   s.region = regionOf(s.img, s.raw);
   s.viewer.draw({ ...s.camera, mode: s.view.mode, opacity: s.view.opacity }, s.region, w, h);
+  listeners.forEach(fn => fn(s.camera));
+}
+/**
+ * The processor's picture: one at a time (a move during one draws again after it). While the view moves (and for
+ * the first picture) its size follows how long the last one took (CPU_FRAME_MS); once it stops, the panel's size
+ * on screen (at most CPU_VIEWER.largest pixels across).
+ */
+function drawOnCpu(s) {
+  if (s.busy) { s.again = true; return; }
+  const coarse = s.moving || !s.viewer.drawn, q = coarse ? s.cpuQuality : 1, dpr = window.devicePixelRatio || 1;
+  const fullW = s.img.width * s.scale * dpr, fullH = s.img.height * s.scale * dpr, k = Math.min(1, CPU_VIEWER.largest / Math.max(fullW, fullH)) * q;
+  const w = Math.max(1, Math.round(fullW * k)), h = Math.max(1, Math.round(fullH * k)), started = performance.now();
+  s.region = regionOf(s.img, s.raw);
+  s.busy = true; s.again = false;
+  s.viewer.draw({ ...s.camera, mode: s.view.mode, opacity: s.view.opacity }, s.region, w, h).then(drew => {
+    if (session !== s) return;
+    s.busy = false;
+    if (drew && coarse) s.cpuQuality = Math.min(1, Math.max(0.08, q * Math.sqrt(CPU_FRAME_MS / Math.max(1, performance.now() - started))));
+    if (s.again || (coarse && !s.moving)) schedule(); // stopped: the sharp picture
+  }, error => {
+    if (session !== s) return;
+    finishNavigation();
+    MFC_ERRORS.report(error, { title: 'Could not draw the 3D view' });
+  });
   listeners.forEach(fn => fn(s.camera));
 }
 function moved() { const s = session; s.changed = true; s.moving = true; clearTimeout(s.idle); s.idle = setTimeout(() => { if (session === s) { s.moving = false; schedule(); } }, 180); schedule(); }
@@ -279,19 +314,20 @@ export function syncNavigation(camera, view) {
 export function refreshNavigationDisplay() { if (session) { session.viewer.setDisplay(displayOf(session.raw, session.view.mode)); schedule(); } }
 
 /**
- * Starts navigating the 3D view `img`. Resolves once the viewer shows it; refuses (with a message) without
- * WebGL2. Only one view at a time: another one being navigated finishes first.
+ * Starts navigating the 3D view `img`. Resolves once the viewer is over it (without WebGL2, drawn by the processor,
+ * with a message the first time). Only one view at a time: another one being navigated finishes first.
  */
 export async function startNavigation(img) {
   if (!isView(img)) return false;
   if (session) { if (session.img === img) return true; finishNavigation(); }
-  if (!webgl2Available()) {
-    MFC_UI.toast('This browser cannot draw 3D (no WebGL2): set the view with Turn, Tilt, Roll and Zoom in the 3D view section of the Channels panel.');
-    return false;
-  }
   const raw = rawOf(img), info = raw.view3dInfo || await MFC_TIFF.ensureView3D(raw);
   if (!canvas.contains(img, true) || rawOf(img) !== raw) return false;
   const { el, viewer } = viewerFor();
+  if (viewer.cpu) viewer.clear();
+  if (viewer.cpu && !toldCpu) {
+    toldCpu = true;
+    MFC_UI.toast('This browser has no WebGL2 (no graphics card, or WebGL turned off): the 3D view is drawn by the processor while you move it, coarser and slower. The panel and exports are not affected.');
+  }
   uploadVolume(viewer, raw, info);
   const view = normalizeView3D(raw.view3d);
   viewer.setDisplay(displayOf(raw, view.mode));
@@ -300,7 +336,8 @@ export async function startNavigation(img) {
   const box = document.createElement('div');
   box.className = 'view3d-nav';
   el.tabIndex = 0;
-  el.title = 'Drag to turn · right-drag or Shift+drag to pan · wheel to zoom · arrows turn, Shift+arrows pan, + and − zoom, Home goes back · Esc or Enter to finish';
+  el.title = 'Drag to turn · right-drag or Shift+drag to pan · wheel to zoom · arrows turn, Shift+arrows pan, + and − zoom, Home goes back · Esc or Enter to finish' +
+    (viewer.cpu ? ' (drawn by the processor: no WebGL2 in this browser)' : '');
   el.setAttribute('role', 'application');
   el.setAttribute('aria-label', '3D view being turned. ' + el.title);
   box.append(el);
@@ -315,7 +352,8 @@ export async function startNavigation(img) {
   root.append(box, bar);
   canvas.wrapperEl.append(root);
   session = { img, raw, info, view, el, viewer, root, box, bar, start: { rotation: info.rotation, zoom: info.zoom, pan: info.pan.slice(), frame: info.frame.slice() },
-    camera: { rotation: info.rotation, zoom: info.zoom, pan: info.pan.slice(), frame: info.frame.slice() }, changed: false, quality: 1, moving: false, matrix: [1, 0, 0, 1, 0, 0], scale: 1, region: regionOf(img, raw) };
+    camera: { rotation: info.rotation, zoom: info.zoom, pan: info.pan.slice(), frame: info.frame.slice() }, changed: false, quality: 1, cpuQuality: 0.4, busy: false, again: false,
+    moving: false, matrix: [1, 0, 0, 1, 0, 0], scale: 1, region: regionOf(img, raw) };
   // The panel's handles would sit over the viewer: hidden while navigating.
   session.controls = { hasControls: img.hasControls, hasBorders: img.hasBorders };
   img.hasControls = false; img.hasBorders = false;
@@ -333,6 +371,16 @@ export async function startNavigation(img) {
   if (hooks.refresh) hooks.refresh();
   await new Promise(r => requestAnimationFrame(() => r()));
   return true;
+}
+
+/** The CPU viewer's canvas drawn where its region is in a `w` × `h` picture of the whole frame (the panel shows only that part). */
+function cpuSnapshot(s, w, h) {
+  const picture = document.createElement('canvas'), [rx, ry, rw, rh] = s.region, [W, H] = s.camera.frame;
+  picture.width = w; picture.height = h;
+  const g = picture.getContext('2d');
+  g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+  g.drawImage(s.el, rx * w / W, ry * h / H, rw * w / W, rh * h / H);
+  return picture;
 }
 
 /**
@@ -361,9 +409,12 @@ export function finishNavigation({ keep = true } = {}) {
     // The viewer's picture on the panel at once (its preview size), then the exact render, which replaces it.
     const entry = registry[s.img.mfcId], w = Math.max(1, Math.round(s.raw.width * entry.workingScale)), h = Math.max(1, Math.round(s.raw.height * entry.workingScale));
     const img = s.img, viewer = s.viewer;
+    // The processor's viewer keeps its last picture (of the panel's part of the frame) on its canvas: that, at once.
+    const snapshot = viewer.cpu && viewer.drawn && hooks.showPicture ? cpuSnapshot(s, w, h) : null;
     MFC_TIFF.track((async () => {
       try {
-        if (w <= 4096 && h <= 4096 && hooks.showPicture) {
+        if (snapshot) { if (canvas.contains(img, true) && rawOf(img) === s.raw) hooks.showPicture(img, snapshot); }
+        else if (!viewer.cpu && w <= 4096 && h <= 4096 && hooks.showPicture) {
           const pixels = await viewer.pixels({ ...c, mode: s.view.mode, opacity: s.view.opacity }, w, h), picture = document.createElement('canvas');
           picture.width = w; picture.height = h; picture.getContext('2d').putImageData(new ImageData(pixels, w, h), 0, 0);
           if (canvas.contains(img, true) && rawOf(img) === s.raw) hooks.showPicture(img, picture);

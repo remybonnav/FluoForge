@@ -9,7 +9,9 @@
    - navigation: the cube badge (or "Turn, zoom and pan") puts a live WebGL viewer over the panel; drag turns,
      the wheel zooms, right-drag pans, keys too; none of it moves the panel, zooms the page or reaches the figure's
      shortcuts; Esc (or a click outside) keeps the new view in one History step; the viewer's picture matches the
-     exact render to rounding; without WebGL2 navigation is refused with a message;
+     exact render to rounding; without WebGL2 the processor draws the viewer (a message says so once): it turns,
+     sharpens when it stops, its picture without averaging is the exact render's, byte for byte (in the workers
+     and without them), and Esc keeps the view, which the panel then shows exactly;
    - acceptance: the front view renders the maximum projection (the same exported pixels); other views are
      reproducible (the same bytes after other views, after save and reopen, with or without workers); exports
      are rendered from source data (equal to an independent render of the raw planes, not the smaller preview);
@@ -297,12 +299,53 @@ async function runView3DRegressions() {
     document.querySelectorAll('.recovery-modal').forEach(m => m.remove());
     assert('Reopened: the 3D view, rendered again from the raw planes, exports the same bytes', view3d() && close(info().turn, 25, 1e-6) && info().zoom === 0.9 && equal((await page()).bytes, saved0.bytes));
 
-    // ---- without WebGL2; refusals; controls ----
-    const getContext = HTMLCanvasElement.prototype.getContext;
+    // ---- without WebGL2: the processor draws the viewer ----
+    const CPU = await import(new URL('js/image/volume-cpu.js', document.baseURI).href);
+    const getContext = HTMLCanvasElement.prototype.getContext, limits = { ...CPU.CPU_VIEWER };
     HTMLCanvasElement.prototype.getContext = function (type, ...rest) { return type === 'webgl2' ? null : getContext.call(this, type, ...rest); };
-    let started;
-    try { started = await NAV.startNavigation(view3d()); } finally { HTMLCanvasElement.prototype.getContext = getContext; }
-    assert('Without WebGL2, navigation is refused with a message pointing to the section\'s fields', started === false && !NAV.isNavigating() && /no WebGL2/.test(toasts.at(-1)) && /Turn, Tilt, Roll and Zoom/.test(toasts.at(-1)));
+    try {
+      select(view3d());
+      const cpuSteps = MFC.getHistory().index, cpuBefore = info().rotation;
+      const started = await NAV.startNavigation(view3d());
+      await idle(); await idle();
+      const cpuEl = document.querySelector('.view3d-nav-canvas'), shown = () => getContext.call(cpuEl, '2d').getImageData(0, 0, cpuEl.width, cpuEl.height).data;
+      const lit = data => { let n = 0; for (let i = 0; i < data.length; i += 4) if (data[i] + data[i + 1] + data[i + 2] > 0) n++; return n; };
+      const r2 = document.querySelector('.view3d-nav').getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+      assert('Without WebGL2 navigation still starts: the processor draws the viewer (a 2D canvas), a message says so, and the viewer\'s title too',
+        started === true && NAV.isNavigating(view3d()) && cpuEl && !!getContext.call(cpuEl, '2d') && /no WebGL2/.test(toasts.at(-1)) && /drawn by the processor/.test(toasts.at(-1)) &&
+        /drawn by the processor/.test(cpuEl.title), toasts.at(-1));
+      assert('…sharp once it stops: the panel\'s size on screen (at most 1024 px across), showing the stack', Math.abs(cpuEl.width - Math.min(1024, r2.width * dpr)) <= 2 && lit(shown()) > cpuEl.width * cpuEl.height * 0.05,
+        `${cpuEl.width}×${cpuEl.height} for ${r2.width}×${r2.height}, ${lit(shown())} lit`);
+      const sharp = shown().slice(), cx2 = r2.left + r2.width / 2, cy2 = r2.top + r2.height / 2;
+      const cpuPointer = (type, x, y) => cpuEl.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y, pointerId: 9, bubbles: true, cancelable: true }));
+      cpuPointer('pointerdown', cx2, cy2); for (let i = 1; i <= 5; i++) { cpuPointer('pointermove', cx2 + i * 6, cy2 + i * 2); await frame(); } cpuPointer('pointerup', cx2 + 30, cy2 + 10);
+      await new Promise(r => setTimeout(r, 400)); await idle(); await idle();
+      assert('Dragging turns it, and it draws the turned view', !equal(NAV.navigationCamera().rotation, cpuBefore) && $('ch-view3d-turn').value !== '25' && !equal(shown(), sharp) && lit(shown()) > 0);
+      NAV.finishNavigation({ keep: false });
+      // Without averaging (limits raised), its picture of the whole frame is the page's picture of the exact render, byte for byte.
+      Object.assign(CPU.CPU_VIEWER, { maxSide: 4096, voxels: 1e9, largest: 4096 });
+      await NAV.startNavigation(view3d()); await idle();
+      const cpuEl2 = document.querySelector('.view3d-nav-canvas');
+      cpuEl2.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+      cpuEl2.dispatchEvent(new KeyboardEvent('keydown', { key: '+', bubbles: true, cancelable: true }));
+      await frame();
+      const cam = NAV.navigationCamera(), inWorkers = await NAV.navigationPicture(W, H);
+      MFC_TIFF.useWorker = false;
+      const onMain = await NAV.navigationPicture(W, H);
+      MFC_TIFF.useWorker = true;
+      const cpuRaw = { ...raw(), channels: raw().channels.map(c => ({ ...c })), view3d: { ...raw().view3d, rotation: cam.rotation, zoom: cam.zoom, pan: cam.pan } };
+      await MFC_TIFF.ensureView3D(cpuRaw);
+      const cpuExact = pixelsOf(await MFC_TIFF.composite(cpuRaw, 1));
+      assert('Without averaging, the processor\'s picture is the exact render\'s, byte for byte (in the workers and without them)', equal(inWorkers, cpuExact) && equal(onMain, cpuExact),
+        (() => { let d = 0; for (let i = 0; i < cpuExact.length; i++) if (inWorkers[i] !== cpuExact[i]) d++; return d + ' bytes differ'; })());
+      await new Promise(r => setTimeout(r, 300)); await idle();
+      cpuEl2.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      await idle();
+      assert('Esc keeps the view in one History step, and the panel then shows its exact render', !NAV.isNavigating() && MFC.getHistory().index === cpuSteps + 1 && equal(info().rotation, cam.rotation) &&
+        info().zoom === cam.zoom && equal(raw().channels[0].data, cpuRaw.channels[0].data) && equal(raw().channels[1].data, cpuRaw.channels[1].data));
+    } finally { HTMLCanvasElement.prototype.getContext = getContext; Object.assign(CPU.CPU_VIEWER, limits); MFC_TIFF.useWorker = true; }
+
+    // ---- refusals; controls ----
     assert('A series montage of a 3D view is refused (make it from the stack)', /is a 3D view/.test(SERIES.seriesRefusal(view3d(), 'z') || ''));
     let refused = '';
     try { await (await import(new URL('js/image/replace.js', document.baseURI).href)).replaceImage(view3d(), tiff, { carry: false }); } catch (e) { refused = e.message; }
