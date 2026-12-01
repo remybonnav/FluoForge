@@ -15,6 +15,7 @@ import { withMontageMembers } from '../image/comparison.js';
 import { currentCalibration, fileCalibration } from '../image/calibration.js';
 import { differenceWarning, positive, sameValue, showNumber } from '../image/calibration-model.js';
 import { refreshChannelPanel, resetPixelSize } from '../image/channels.js';
+import { calibrationChanged } from '../image/view3d.js';
 import { selectedObjects } from './selection-bar.js';
 
 const FIELDS = {
@@ -78,9 +79,14 @@ export function applyCalibration(field, value) {
     if (v == null || sameValue(v, fileCalibration(img)[key])) delete img[prop];
     else img[prop] = v;
   }
-  pushHistory(); // re-fills the Z and time labels
-  canvas.requestRenderAll();
-  refreshChannelPanel(); // the Z line, the fields and the warnings
+  const done = () => {
+    pushHistory(); // re-fills the Z and time labels
+    canvas.requestRenderAll();
+    refreshChannelPanel(); // the Z line, the fields and the warnings
+  };
+  // A 3D view's depth follows its Z step (PI-T15): the step is recorded once it shows its new size.
+  const views = calibrationChanged(images);
+  if (views) views.then(done); else done();
 }
 
 /** Connects the Z step and frame interval fields and the "Use file value" buttons (once). */

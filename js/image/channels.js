@@ -15,6 +15,7 @@ import { fileCalibration, zStepOf } from './calibration.js';
 import { refreshCalibration } from '../ui/calibration-panel.js';
 import { autoRange, logBins, sliderLimits } from './composite-core.js';
 import { divergedChannels, groupLabel, groupMembers, groupOf, matchGroup, onComparisonChange, propagate, withGroupMembers, withMontageMembers } from './comparison.js';
+import { calibrationChanged, isView3D, refreshView3DControls } from './view3d.js';
 
 // ---- channel panel ----
 // With several images selected, the panel shows the first one and every edit is
@@ -64,6 +65,7 @@ export function refreshChannelPanel() {
   const despeckleSection = document.getElementById('channel-despeckle');
 
   refreshStackControls(images);
+  refreshView3DControls(images); // a 3D view's own section, and "Add 3D view" for one Z stack (PI-T15)
   if (!images.length) {
     listEl.innerHTML = '<p class="hint">Select an image to edit its channels.</p>';
     nameEl.textContent = '';
@@ -305,7 +307,8 @@ onComparisonChange(() => refreshChannelPanel());
 /** Z / time controls: shown when a selected image is a Z stack or time series. */
 export function refreshStackControls(images) {
   const box = document.getElementById('channel-stack');
-  const stacked = images.map(img => registry[img.mfcId].rawImage).filter(r => r.stack);
+  // A 3D view shows its stack in its own section (js/image/view3d.js), not as a projection or a slice.
+  const stacked = images.filter(img => !isView3D(img)).map(img => registry[img.mfcId].rawImage).filter(r => r.stack);
   box.classList.toggle('hidden', !stacked.length);
   if (!stacked.length) return;
   const raw = stacked[0], st = raw.stack;
@@ -334,7 +337,7 @@ export function refreshStackControls(images) {
  * `commit` records an undo step; without it (slider dragging) only the preview updates.
  */
 export async function applyStackPlane(change, commit) {
-  const images = selectedImages().filter(img => registry[img.mfcId].rawImage.stack);
+  const images = selectedImages().filter(img => registry[img.mfcId].rawImage.stack && !isView3D(img));
   if (!images.length) return;
   // The settings change at once (so the controls and history see them); the planes follow when
   // a projection, computed off the main thread, is ready.
@@ -369,8 +372,10 @@ export function applyPixelSize(value) {
     registry[img.mfcId].rawImage.voxelSizeUm = (isFinite(v) && v > 0) ? v : null;
     updateScaleBarsForImage(img);
   });
-  refreshChannelPanel();
-  canvas.fire('object:modified', { target: canvas.getActiveObject() });
+  // A 3D view's depth follows (PI-T15): the step is recorded once it shows its new size.
+  const done = () => { refreshChannelPanel(); canvas.fire('object:modified', { target: canvas.getActiveObject() }); };
+  const views = calibrationChanged(images);
+  if (views) views.then(done); else done();
 }
 
 /** "Use file value": every selected image gets the pixel size stored in its file again (P3-T9a). */
@@ -381,8 +386,9 @@ export function resetPixelSize() {
     registry[img.mfcId].rawImage.voxelSizeUm = fileCalibration(img).pixelSizeUm;
     updateScaleBarsForImage(img);
   });
-  refreshChannelPanel();
-  canvas.fire('object:modified', { target: canvas.getActiveObject() });
+  const done = () => { refreshChannelPanel(); canvas.fire('object:modified', { target: canvas.getActiveObject() }); };
+  const views = calibrationChanged(images);
+  if (views) views.then(done); else done();
 }
 
 export function applyAlphaToggle(enabled) {

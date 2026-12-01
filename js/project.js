@@ -6,7 +6,7 @@
    The file format is described in docs/PROJECT-FORMAT.md. */
 const MFC_PROJECT = (() => {
   const FORMAT = 3;   // manifest.version
-  const SCHEMA = 10;   // state.schema written by captureState; equals CURRENT_SCHEMA in js/migrations/index.js
+  const SCHEMA = 11;   // state.schema written by captureState; equals CURRENT_SCHEMA in js/migrations/index.js
   // Migrations are ES modules (pure functions on JSON), loaded the first time a project is opened.
   const MIGRATIONS_URL = new URL('migrations/index.js', document.currentScript?.src || new URL('js/', document.baseURI)).href;
   let migrations = null;
@@ -85,6 +85,12 @@ const MFC_PROJECT = (() => {
       // Which TIFF decoder made the channels: reopening uses the same one (schema 5).
       if (raw.sourceFormat === 'tiff') json.display.decoder = raw.decoder === 2 ? 2 : 1;
       if (raw.stack) Object.assign(json.display, { zMode: raw.zMode, zIndex: raw.zIndex, tIndex: raw.tIndex });
+      // A 3D view of the stack (schema 11): its settings; its planes are rendered again from the raw planes.
+      // rotation: a unit quaternion [x, y, z, w]; zoom: null when fitted to the frame; frame: null for the plane's size.
+      if (raw.stack && raw.view3d) {
+        const v = raw.view3d;
+        json.display.view3d = { mode: v.mode, rotation: v.rotation.slice(), zoom: v.zoom ?? null, pan: v.pan.slice(), frame: v.frame ? v.frame.slice() : null, opacity: v.opacity, tIndex: v.tIndex };
+      }
     }
     if (obj.clipPath) json.clipPath = serializeObject(obj.clipPath);
     if (obj.ffUnknownFields) for (const [key, value] of Object.entries(obj.ffUnknownFields)) if (!(key in json)) json[key] = copy(value);
@@ -137,6 +143,9 @@ const MFC_PROJECT = (() => {
         // Despeckle is written only when on (schema 10), so it comes from the state alone: the decoded file's
         // channel may be the very object an image just imported has edited.
         channels: original.channels.map((channel, i) => ({ ...channel, ...json.display.channels[i], despeckle: json.display.channels[i]?.despeckle === true })) };
+      // A 3D view (schema 11): its settings checked and complete, and the Z step the image uses: typed on it
+      // (mfcZStepUm), else the file's.
+      if (raw.view3d) raw.view3d = { ...(await MFC_TIFF.loadVolume()).normalizeView3D(raw.view3d), zStepUm: Number(json.mfcZStepUm) > 0 ? Number(json.mfcZStepUm) : null };
       await MFC_TIFF.selectPlane(raw); // Z slice / projection and time frame saved with the object
       const workingScale = json.workingScale || MFC_TIFF.workingScale(raw.width, raw.height);
       obj = new fabric.Image(forExport ? document.createElement('canvas') : await MFC_TIFF.composite(raw, workingScale, null, null, null, { cache: true }), options);

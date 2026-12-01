@@ -126,7 +126,8 @@ async function runDespeckleRegressions() {
     (methods.match(/, despeckled\)/g) || []).length === 3 && /ImageJ's Despeckle filter \(a 3 × 3 median; Process > Noise > Despeckle\)/.test(methods) && /the raw data were not changed/.test(methods), methods);
   const md = REPORT.toMarkdown(report), csv = REPORT.toCSV(report).trim().split('\r\n');
   assert('Figure report (Markdown): a Despeckle column, "yes (3 × 3 median)"', /\| Invert \| Despeckle \|/.test(md) && (md.match(/\| no \| yes \(3 × 3 median\) \|/g) || []).length === 3);
-  assert('Figure report (CSV): a despeckle column, true', csv[0].endsWith(',invert,despeckle') && csv.slice(1).every(line => line.endsWith(',false,true')));
+  const despeckleColumn = csv[0].split(',').indexOf('despeckle');
+  assert('Figure report (CSV): a despeckle column, true', csv[0].split(',')[despeckleColumn - 1] === 'invert' && csv.slice(1).every(line => line.split(',')[despeckleColumn] === 'true' && line.split(',')[despeckleColumn - 1] === 'false'));
   const infoRows = () => Object.fromEntries(INFO.imageInfoRows(raw(), img()));
   assert('Image info: a Despeckle row naming the channels', infoRows().Despeckle === "ImageJ's Despeckle (3 × 3 median) on Red, Green, Blue, for display and export only; the raw data are unchanged", infoRows().Despeckle);
   const embedded = JSON.parse((await MFC_EXPORT.buildSVG()).svg.match(/<metadata id="fluoforge-report">([^<]*)<\/metadata>/)[1]);
@@ -162,7 +163,7 @@ async function runDespeckleRegressions() {
 
   // ---- save and reopen ----
   const state = MFC_PROJECT.captureState(), savedChannels = state.objects.find(o => o.mfcType === 'mfcImage').display.channels;
-  assert('Saved as schema 10, with despeckle: true on channel 1 only (absent when off)', state.schema === 10 && savedChannels[0].despeckle === true && !('despeckle' in savedChannels[1]) && !('despeckle' in savedChannels[2]));
+  assert('Saved (schema 10 or later), with despeckle: true on channel 1 only (absent when off)', state.schema >= 10 && savedChannels[0].despeckle === true && !('despeckle' in savedChannels[1]) && !('despeckle' in savedChannels[2]));
   const next = MFC_PROJECT.prepareSave(true, 'despeckle'), archive = await MFC_PROJECT.buildArchive(next); await MFC_PROJECT.commitSave(next);
   await MFC_PROJECT.loadProject(new File([archive], 'despeckle.fluoforge')); await MFC_TIFF.whenIdle();
   document.querySelectorAll('.recovery-modal').forEach(m => m.remove());

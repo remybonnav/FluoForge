@@ -872,6 +872,7 @@ const MFC_TIFF = (function () {
   async function selectPlane(raw) {
     const stack = raw && raw.stack;
     if (!stack) return raw;
+    if (raw.view3d) { await ensureView3D(raw); return raw; } // a 3D view renders its planes instead (PI-T15)
     if (!Z_MODES[raw.zMode]) raw.zMode = stack.sizeZ > 1 ? 'max' : 'slice';
     raw.zIndex = Math.min(Math.max(0, raw.zIndex | 0), stack.sizeZ - 1);
     raw.tIndex = Math.min(Math.max(0, raw.tIndex | 0), stack.sizeT - 1);
@@ -1010,6 +1011,127 @@ const MFC_TIFF = (function () {
     return entry.promise;
   }
 
+  // ---- 3D views of a Z stack (PI-T15; js/image/volume-model.js) ----
+  // A 3D view is an image whose `view3d` settings ({ mode, rotation, zoom, pan, frame, opacity, tIndex }, plus the
+  // typed Z step `zStepUm` at run time) turn its stack's raw planes into one rendered plane per channel, the
+  // frame's size. Those planes are rendered at full resolution from the raw planes, in the compositing workers
+  // (each keeps the one channel volume it last rendered, so a new camera sends no pixels; a large stack's channel
+  // goes to fewer workers), and kept on the stack by their settings; the image's width and height are the frame's.
+  const VOLUME_URL = new URL('image/volume-model.js', SCRIPT_URL).href;
+  let volumePromise = null;
+  const loadVolume = () => (volumePromise ||= import(VOLUME_URL));
+  const VIEW_CACHE_SIZE = 12, VOLUME_COPIES_BYTES = 512 * 1024 * 1024;
+  const viewTickets = new WeakMap(), volumeKeys = new WeakMap(), volumeInWorker = new Map();
+  let nextVolumeKey = 1;
+
+  /** One band of rows of a channel's view, rendered by `worker` (which gets the volume if it does not have it). */
+  async function renderBand3D(worker, zs, message) {
+    let key = volumeKeys.get(zs);
+    if (!key) { key = 'v' + nextVolumeKey++; volumeKeys.set(zs, key); }
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const send = volumeInWorker.get(worker) !== key;
+      volumeInWorker.set(worker, key);
+      const reply = await ask(worker, { ...message, type: 'render3d', volumeKey: key, planes: send ? zs : undefined });
+      if (reply.missing) { volumeInWorker.delete(worker); continue; } // the worker let it go (unused for a minute)
+      return reply;
+    }
+    return { error: 'The worker did not keep the volume' };
+  }
+
+  /** The rendered plane of channel c of `stack` for these settings, from the raw planes; cached on the stack. */
+  function renderChannel3D(M, stack, c, settings, width, height) {
+    const zs = stack.planes[c][settings.tIndex], blend = settings.mode === 'blend';
+    const key = [c, settings.tIndex, settings.mode, settings.rotation.join(','), settings.zoom, settings.pan.join(','), settings.frame.join('x'), settings.spacing,
+      blend ? [settings.min, settings.max, settings.opacity].join(',') : ''].join('|');
+    stack.views3d ||= new Map();
+    const hit = stack.views3d.get(key);
+    if (hit) { stack.views3d.delete(key); stack.views3d.set(key, hit); return hit; } // most recently used last
+    const job = (async () => {
+      const [Wf, Hf] = settings.frame;
+      const options = { spacing: settings.spacing, rotation: settings.rotation, zoom: settings.zoom, pan: settings.pan, frame: settings.frame,
+        mode: settings.mode, min: settings.min, max: settings.max, opacity: settings.opacity };
+      const workers = getPool();
+      if (workers.length) {
+        // Channels spread over the workers; a channel gets more than one when there are workers to spare and its
+        // volume is small enough to be copied to each.
+        const volumeBytes = zs.length * zs[0].byteLength, channels = Math.max(1, stack.sizeC);
+        const share = Math.max(1, Math.min(Math.floor(workers.length / channels), Math.floor(VOLUME_COPIES_BYTES / channels / volumeBytes)));
+        const data = blend ? new Float32Array(Wf * Hf) : new (zs[0].constructor)(Wf * Hf);
+        let broken = false;
+        await Promise.all(M.rowBands(Hf, share).map(async (rows, i) => {
+          const reply = await renderBand3D(workers[(c * share + i) % workers.length], zs, { width, height, options, rows });
+          if (reply.error) throw new Error(reply.error);
+          if (reply.broken) { broken = true; return; }
+          data.set(reply.out, rows[0] * Wf);
+        }));
+        if (!broken) return { data, width: Wf, height: Hf };
+      }
+      return { data: M.renderView(zs, width, height, options), width: Wf, height: Hf };
+    })();
+    stack.views3d.set(key, job);
+    job.catch(() => stack.views3d.delete(key));
+    while (stack.views3d.size > VIEW_CACHE_SIZE) stack.views3d.delete(stack.views3d.keys().next().value);
+    return job;
+  }
+
+  /**
+   * Points a 3D view's channels at their rendered planes and sets its width and height (the frame's). Each channel
+   * is rendered from its raw planes; blending also from its display range. Only the latest call for an image
+   * changes it. Returns what the view is (also kept as raw.view3dInfo): { spacing, toScale, mode, opacity, tIndex,
+   * rotation, turn, tilt, roll, zoom, fitted, pan, frame, zStepUm, pixelSizeUm }.
+   */
+  async function ensureView3D(raw) {
+    const stack = raw.stack, M = await loadVolume();
+    const v = M.normalizeView3D(raw.view3d), zStepUm = raw.view3d.zStepUm ?? null;
+    const tIndex = Math.min(v.tIndex, stack.sizeT - 1);
+    const { spacing, toScale } = M.sliceSpacing(zStepUm ?? stack.zStepUm, raw.voxelSizeUm);
+    const source = raw.stackSize || { width: raw.width, height: raw.height };
+    raw.stackSize = source; // the stack's own plane size (raw.width and height become the frame's)
+    const camera = M.resolveCamera(v, { width: source.width, height: source.height, sizeZ: stack.sizeZ, spacing });
+    const ticket = (viewTickets.get(raw) || 0) + 1;
+    viewTickets.set(raw, ticket);
+    const views = await track(Promise.all(raw.channels.map((ch, c) => (c < stack.sizeC
+      ? renderChannel3D(M, stack, c, { ...camera, mode: v.mode, opacity: v.opacity, tIndex, spacing, min: ch.min, max: ch.max }, source.width, source.height) : null))));
+    if (viewTickets.get(raw) === ticket) {
+      raw.width = camera.frame[0]; raw.height = camera.frame[1];
+      raw.channels.forEach((ch, c) => { if (views[c]) ch.data = views[c].data; });
+      raw.view3dInfo = { spacing, toScale, mode: v.mode, opacity: v.opacity, tIndex, ...camera, ...M.eulerOf(camera.rotation), fitted: v.zoom == null,
+        zStepUm: zStepUm ?? stack.zStepUm ?? null, pixelSizeUm: raw.voxelSizeUm ?? null };
+    }
+    return raw.view3dInfo;
+  }
+
+  // ---- the 3D viewer of browsers without WebGL2 (PI-T15; js/image/volume-cpu.js) ----
+  // Its smaller copy of the stack goes to each worker once (a second slot there, so the exact render's volume
+  // stays), and every picture is split into one band of rows per worker; on the main thread when there are none.
+  const viewerInWorker = new Map();
+  /** The viewer's picture: `region` [x, y, w, h] of the frame drawn at `size` [w', h'], RGBA rows from the top. */
+  function viewerPicture(volume, display, view, region, size) {
+    return track((async () => {
+      const M = await loadVolume(), workers = getPool(), [w, h] = size;
+      if (workers.length) {
+        const rgba = new Uint8ClampedArray(w * h * 4);
+        let broken = false;
+        await Promise.all(M.rowBands(h, workers.length).map(async (rows, i) => {
+          const worker = workers[i];
+          for (let attempt = 0; attempt < 2; attempt++) {
+            const send = viewerInWorker.get(worker) !== volume.key;
+            viewerInWorker.set(worker, volume.key);
+            const reply = await ask(worker, { type: 'viewer3d', volumeKey: volume.key, volume: send ? volume : undefined, display, view, region, size, rows });
+            if (reply.missing) { viewerInWorker.delete(worker); continue; } // the worker let it go (unused for a minute)
+            if (reply.error) throw new Error(reply.error);
+            if (reply.broken) { broken = true; return; }
+            rgba.set(reply.rgba, rows[0] * w * 4);
+            return;
+          }
+          throw new Error('The worker did not keep the 3D viewer\'s volume');
+        }));
+        if (!broken) return rgba;
+      }
+      return M.viewerRows(volume, display, view, region, size);
+    })());
+  }
+
   /** Output size of a composite: `scale` of the region, or an explicit target size. */
   function compositeSize(imgData, scale, region = null, targetWidth = null, targetHeight = null) {
     const area = region || { x: 0, y: 0, width: imgData.width, height: imgData.height };
@@ -1022,6 +1144,7 @@ const MFC_TIFF = (function () {
    * resampled planes in the worker (previews), so the next display change is fast.
    */
   async function composite(imgData, scale, region = null, targetWidth = null, targetHeight = null, { cache = false } = {}) {
+    if (imgData.view3d && imgData.stack) await ensureView3D(imgData); // its planes, rendered from the raw planes (PI-T15)
     const { area, width, height } = compositeSize(imgData, scale, region, targetWidth, targetHeight);
     const geometry = `${imgData.width}x${imgData.height}|${area.x},${area.y},${area.width},${area.height}|${width}x${height}`;
     const planeOf = data => ({ key: keyOf(data), data });
@@ -1172,6 +1295,9 @@ const MFC_TIFF = (function () {
     stats, // counters for the tests: planes copied to the worker, composites by where they ran
     workingScale,
     selectPlane,
+    ensureView3D,
+    viewerPicture,
+    loadVolume,
     stackDimensions,
     Z_MODES,
     COLOR_PRESETS,

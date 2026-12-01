@@ -16,6 +16,7 @@ import { selectedObjects } from '../ui/selection-bar.js';
 import { followPanel } from '../layout/letters.js';
 import { followAutoLabels } from './annotate.js';
 import { followSideLabels } from './side-labels.js';
+import { shownPixelSizeUm } from '../image/calibration.js';
 
 // ---- inset tool (draw an outline on an image, then "Create Inset" duplicates that
 // region as a separate, independently-editable image kept in sync with the outline) ----
@@ -82,13 +83,23 @@ export function makeInsetContour(left, top, width, height, sourceImg) {
   return rect;
 }
 
+/** An inset of a 3D view would not follow the view when it is turned (PI-T15): refused, with what to do instead. */
+function refusedFor3DView(sourceImg) {
+  const raw = sourceImg && registry[sourceImg.mfcId] && registry[sourceImg.mfcId].rawImage;
+  if (!(raw && raw.stack && raw.view3d)) return false;
+  MFC_UI.toast('An inset of a 3D view is not available: zoom into the view itself (its cube badge), or duplicate it (Ctrl+D) and zoom the copy.');
+  return true;
+}
+
 export function startInsetDrag(pointer, sourceImg) {
+  if (refusedFor3DView(sourceImg)) return;
   const rect = makeInsetContour(pointer.x, pointer.y, 1, 1, sourceImg);
   insetDrag = { rect, startX: pointer.x, startY: pointer.y };
 }
 
 /** Places an outline of exactly the typed size, centered on the click and kept inside the image where possible. */
 export function placeFixedInsetContour(pointer, sourceImg) {
+  if (refusedFor3DView(sourceImg)) return;
   const { width, height } = readInsetFixedSize();
   const b = canvasBounds(sourceImg);
   const clamp = (v, min, max) => max < min ? min : Math.min(Math.max(v, min), max);
@@ -178,6 +189,7 @@ export function createInsetFromContour(contourRect) {
     MFC_UI.toast('Could not find the source image for this outline.');
     return;
   }
+  if (refusedFor3DView(srcImg)) return;
 
   // The contour stores its source region in source-image pixel coordinates.
   syncInsetFromContour(contourRect);
@@ -279,7 +291,7 @@ export function updateInsetReadout(contour) {
     const r = contourSourceRegion(contour, src);
     const nw = Math.max(0, r.right - r.left) / entry.workingScale, nh = Math.max(0, r.bottom - r.top) / entry.workingScale;
     text += ` · ${Math.round(nw)} × ${Math.round(nh)} px of the source image`;
-    const voxel = entry.rawImage.voxelSizeUm;
+    const voxel = shownPixelSizeUm(entry.rawImage);
     if (voxel) text += ` · ${round(nw * voxel)} × ${round(nh * voxel)} µm`;
   }
   el.textContent = text;

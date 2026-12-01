@@ -1,0 +1,108 @@
+{
+  "fixture": "v0.1.62-view3d",
+  "project": "project.fluoforge",
+  "recordedBy": {
+    "appVersion": "0.1.62",
+    "commit": "working tree",
+    "how": "opened view3d-fixture.fluoforge"
+  },
+  "summary": {
+    "docProps": {
+      "name": "3d view fixture",
+      "width": 240,
+      "height": 110,
+      "unit": "px",
+      "dpi": 300
+    },
+    "pages": 1,
+    "objectCount": 2,
+    "objects": [
+      {
+        "type": "image",
+        "mfcType": "mfcImage",
+        "mfcId": "img1",
+        "left": 10,
+        "top": 20,
+        "width": 80,
+        "height": 60,
+        "scaleX": 1,
+        "scaleY": 1,
+        "angle": 0,
+        "flipX": false,
+        "flipY": false,
+        "originX": "left",
+        "originY": "top",
+        "opacity": 1,
+        "visible": true,
+        "fill": "rgb(0,0,0)",
+        "strokeWidth": 0,
+        "mfcFileName": "shell-and-bars.tif",
+        "cropX": 0,
+        "cropY": 0,
+        "channels": [
+          {
+            "enabled": true,
+            "color": "grey",
+            "min": 0,
+            "max": 4000
+          },
+          {
+            "enabled": true,
+            "color": "red",
+            "min": 0,
+            "max": 4000
+          }
+        ],
+        "voxelSizeUm": 0.5,
+        "brightness": 0,
+        "contrast": 0,
+        "zMode": "max",
+        "zIndex": 3,
+        "tIndex": 0
+      },
+      {
+        "type": "image",
+        "mfcType": "mfcImage",
+        "mfcId": "img2",
+        "left": 98,
+        "top": 20,
+        "width": 80,
+        "height": 60,
+        "scaleX": 1,
+        "scaleY": 1,
+        "angle": 0,
+        "flipX": false,
+        "flipY": false,
+        "originX": "left",
+        "originY": "top",
+        "opacity": 1,
+        "visible": true,
+        "fill": "rgb(0,0,0)",
+        "strokeWidth": 0,
+        "mfcFileName": "shell-and-bars.tif",
+        "cropX": 0,
+        "cropY": 0,
+        "channels": [
+          {
+            "enabled": true,
+            "color": "grey",
+            "min": 0,
+            "max": 4000
+          },
+          {
+            "enabled": true,
+            "color": "red",
+            "min": 0,
+            "max": 4000
+          }
+        ],
+        "voxelSizeUm": 0.5,
+        "brightness": 0,
+        "contrast": 0,
+        "zMode": "max",
+        "zIndex": 3,
+        "tIndex": 0
+      }
+    ]
+  }
+}
