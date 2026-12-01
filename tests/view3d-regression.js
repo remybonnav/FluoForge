@@ -9,9 +9,10 @@
    - navigation: the cube badge (or "Turn, zoom and pan") puts a live WebGL viewer over the panel; drag turns,
      the wheel zooms, right-drag pans, keys too; none of it moves the panel, zooms the page or reaches the figure's
      shortcuts; Esc (or a click outside) keeps the new view in one History step; the viewer's picture matches the
-     exact render to rounding; without WebGL2 the processor draws the viewer (a message says so once): it turns,
-     sharpens when it stops, its picture without averaging is the exact render's, byte for byte (in the workers
-     and without them), and Esc keeps the view, which the panel then shows exactly;
+     exact render to rounding (in a browser without WebGL2, such as Firefox on the CI's machines, that viewer is the
+     processor's, compared without averaging); without WebGL2 the processor draws the viewer (a message says so
+     once): it turns, sharpens when it stops, its picture without averaging is the exact render's, byte for byte
+     (in the workers and without them), and Esc keeps the view, which the panel then shows exactly;
    - acceptance: the front view renders the maximum projection (the same exported pixels); other views are
      reproducible (the same bytes after other views, after save and reopen, with or without workers); exports
      are rendered from source data (equal to an independent render of the raw planes, not the smaller preview);
@@ -29,6 +30,8 @@ async function runView3DRegressions() {
   const V = await import(new URL('js/image/volume-model.js', document.baseURI).href);
   const V3 = await import(new URL('js/image/view3d.js', document.baseURI).href);
   const NAV = await import(new URL('js/image/view3d-navigate.js', document.baseURI).href);
+  const GL = await import(new URL('js/image/volume-gl.js', document.baseURI).href);
+  const CPU = await import(new URL('js/image/volume-cpu.js', document.baseURI).href);
   const REPORT = await import(new URL('js/ui/figure-report.js', document.baseURI).href);
   const INFO = await import(new URL('js/ui/image-info.js', document.baseURI).href);
   const PANELS = await import(new URL('js/ui/export-panels.js', document.baseURI).href);
@@ -118,6 +121,10 @@ async function runView3DRegressions() {
       /Turn, zoom and pan this 3D view/.test(badges[0].title) && !canvas.upperCanvasEl.contains(badges[0]));
 
     // ---- navigation ----
+    // A browser without WebGL2 (Firefox on the CI's machines) navigates with the processor's viewer: without averaging
+    // there (its limits raised until the picture below is taken), so that picture is compared at the stack's resolution.
+    const gpu = GL.webgl2Available(), cpuLimits = { ...CPU.CPU_VIEWER };
+    if (!gpu) Object.assign(CPU.CPU_VIEWER, { maxSide: 4096, voxels: 1e9, largest: 4096 });
     const page0 = { zoom: MFC.getZoomLevel(), left: view3d().left, top: view3d().top, scale: view3d().scaleX }, before = { rotation: info().rotation, zoom: info().zoom }, navSteps = MFC.getHistory().index;
     badges[0].click();
     for (let i = 0; i < 100 && !document.querySelector('.view3d-nav'); i++) await frame();
@@ -153,14 +160,15 @@ async function runView3DRegressions() {
       views().length === 2 && view3d().left === page0.left && MFC.getHistory().index === navSteps && !equal(NAV.navigationCamera().rotation, turnedAgain));
     // The viewer's picture of the whole frame against the exact render of the same camera (on the CPU, from the raw planes).
     const live = NAV.navigationCamera(), picture = await NAV.navigationPicture(W, H);
+    Object.assign(CPU.CPU_VIEWER, cpuLimits);
     const exactRaw = { ...raw(), channels: raw().channels.map(c => ({ ...c })), view3d: { ...raw().view3d, rotation: live.rotation, zoom: live.zoom, pan: live.pan } };
     await MFC_TIFF.ensureView3D(exactRaw);
     const exact = pixelsOf(await MFC_TIFF.composite(exactRaw, 1));
     let sum = 0, big = 0;
     for (let i = 0; i < exact.length; i += 4) for (let c = 0; c < 3; c++) { const d = Math.abs(exact[i + c] - picture[i + c]); sum += d; if (d > 24) big++; }
     const mean = sum / (exact.length * 0.75), share = big / (exact.length * 0.75);
-    assert('The viewer\'s picture is the exact render to rounding: the same camera, sampling and colours (mean difference under 1 level of 255, under 0.5 % of values off by more than 24)',
-      mean < 1 && share < 0.005, `mean ${mean.toFixed(3)}, ${(share * 100).toFixed(3)} % off`);
+    assert('The viewer\'s picture is the exact render to rounding: the same camera, sampling and colours (mean difference under 1 level of 255, under 0.5 % of values off by more than 24)' +
+      (gpu ? '' : ' (no WebGL2 in this browser: the processor\'s viewer)'), mean < 1 && share < 0.005, `mean ${mean.toFixed(3)}, ${(share * 100).toFixed(3)} % off`);
     el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     await idle();
     const kept = info();
@@ -300,7 +308,6 @@ async function runView3DRegressions() {
     assert('Reopened: the 3D view, rendered again from the raw planes, exports the same bytes', view3d() && close(info().turn, 25, 1e-6) && info().zoom === 0.9 && equal((await page()).bytes, saved0.bytes));
 
     // ---- without WebGL2: the processor draws the viewer ----
-    const CPU = await import(new URL('js/image/volume-cpu.js', document.baseURI).href);
     const getContext = HTMLCanvasElement.prototype.getContext, limits = { ...CPU.CPU_VIEWER };
     HTMLCanvasElement.prototype.getContext = function (type, ...rest) { return type === 'webgl2' ? null : getContext.call(this, type, ...rest); };
     try {
@@ -311,9 +318,11 @@ async function runView3DRegressions() {
       const cpuEl = document.querySelector('.view3d-nav-canvas'), shown = () => getContext.call(cpuEl, '2d').getImageData(0, 0, cpuEl.width, cpuEl.height).data;
       const lit = data => { let n = 0; for (let i = 0; i < data.length; i += 4) if (data[i] + data[i + 1] + data[i + 2] > 0) n++; return n; };
       const r2 = document.querySelector('.view3d-nav').getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
-      assert('Without WebGL2 navigation still starts: the processor draws the viewer (a 2D canvas), a message says so, and the viewer\'s title too',
-        started === true && NAV.isNavigating(view3d()) && cpuEl && !!getContext.call(cpuEl, '2d') && /no WebGL2/.test(toasts.at(-1)) && /drawn by the processor/.test(toasts.at(-1)) &&
-        /drawn by the processor/.test(cpuEl.title), toasts.at(-1));
+      // The message comes once a page: at the first navigation when the browser itself has no WebGL2.
+      const told = toasts.filter(t => /no WebGL2/.test(t));
+      assert('Without WebGL2 navigation still starts: the processor draws the viewer (a 2D canvas), a message says so (once), and the viewer\'s title too',
+        started === true && NAV.isNavigating(view3d()) && cpuEl && !!getContext.call(cpuEl, '2d') && told.length === 1 && /drawn by the processor/.test(told[0]) &&
+        /drawn by the processor/.test(cpuEl.title), told.join(' | '));
       assert('…sharp once it stops: the panel\'s size on screen (at most 1024 px across), showing the stack', Math.abs(cpuEl.width - Math.min(1024, r2.width * dpr)) <= 2 && lit(shown()) > cpuEl.width * cpuEl.height * 0.05,
         `${cpuEl.width}×${cpuEl.height} for ${r2.width}×${r2.height}, ${lit(shown())} lit`);
       const sharp = shown().slice(), cx2 = r2.left + r2.width / 2, cy2 = r2.top + r2.height / 2;
