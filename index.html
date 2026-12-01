@@ -282,38 +282,45 @@
           <input type="range" id="ch-tframe" min="1" max="1" step="1" value="1">
           <input type="number" class="rv-input" id="ch-tframe-val" min="1" max="1" step="1" value="1">
         </div>
-        <button type="button" id="ch-add-view3d" class="hidden" title="Add a 3D view of this Z stack next to it: the stack turned by an angle, by maximum intensity or blending, its depth to scale from the Z step and pixel size. It is a view of the same file, linked to this panel's display (one undo step).">Add 3D view</button>
+        <button type="button" id="ch-add-view3d" class="hidden" title="Add a 3D view of this Z stack next to it: the whole stack in a black frame, to turn, zoom and pan freely (its cube badge), by maximum intensity or blending, its depth to scale from the Z step and pixel size. It is a view of the same file, linked to this panel's display (one undo step).">Add 3D view</button>
         <hr style="border-color:var(--border);margin:10px 0;">
       </div>
       <div id="channel-view3d" class="hidden" role="group" aria-labelledby="ch-view3d-title">
         <h3 id="ch-view3d-title">3D view</h3>
         <p class="hint" id="ch-view3d-info" role="status"></p>
-        <label title="Maximum intensity: the brightest value along each line of sight, as a maximum projection seen at an angle. Blending: alpha compositing from front to back, so what is in front hides what is behind; values below a channel's min are transparent.">Rendering
+        <label title="Maximum intensity: the brightest value along each line of sight, as a maximum projection seen from any side. Blending: alpha compositing from front to back, so what is in front hides what is behind; values below a channel's min are transparent.">Rendering
           <select id="ch-view3d-mode">
             <option value="max">Maximum intensity</option>
             <option value="blend">Blending</option>
           </select>
         </label>
-        <label title="The axis the stack turns about: vertical (it turns left or right) or horizontal (it tilts up or down)">Turn about
-          <select id="ch-view3d-axis">
-            <option value="y">Vertical axis</option>
-            <option value="x">Horizontal axis</option>
-          </select>
-        </label>
-        <div class="range-row">
-          <label class="hint" for="ch-view3d-angle-val">angle °</label>
-          <input type="range" id="ch-view3d-angle" min="-180" max="180" step="1" value="30" aria-label="Angle of the 3D view, degrees" title="The angle the stack is turned by, −180° to 180°. At 0° the view is the maximum intensity projection; positive angles turn the right side (or the bottom) toward you.">
-          <input type="number" class="rv-input" id="ch-view3d-angle-val" min="-180" max="180" step="0.1" value="30" title="The angle in degrees, −180 to 180 (0.1° steps)">
+        <button type="button" id="ch-view3d-navigate" class="primary-button" aria-pressed="false" title="Turn, zoom and pan the view with the mouse, as in a 3D program (the same as its cube badge): drag to turn, wheel to zoom, right-drag or Shift+drag to pan; arrows turn, Shift+arrows pan, + and − zoom. Esc, Enter or a click outside the panel keeps the view (one undo step).">Turn, zoom and pan</button>
+        <div class="view3d-fields">
+          <label title="Turn about the vertical axis, −180° to 180°: positive brings the right side toward you">Turn °<input type="number" class="rv-input" id="ch-view3d-turn" min="-180" max="180" step="0.1" value="30"></label>
+          <label title="Tilt about the horizontal axis, −90° to 90° (after the turn): positive brings the top toward you">Tilt °<input type="number" class="rv-input" id="ch-view3d-tilt" min="-180" max="180" step="0.1" value="20"></label>
+          <label title="Roll in the screen (after the turn and tilt), −180° to 180°: positive turns the picture clockwise">Roll °<input type="number" class="rv-input" id="ch-view3d-roll" min="-180" max="180" step="0.1" value="0"></label>
+          <label title="Zoom, in percent: 100 % shows one source pixel per pixel of the view">Zoom %<input type="number" class="rv-input" id="ch-view3d-zoom" min="1" max="10000" step="any" value="100"></label>
+        </div>
+        <div class="view3d-buttons" role="group" aria-label="Views">
+          <button type="button" id="ch-view3d-reset" title="Turned 30°, tilted 20°, the whole stack in the frame">Reset</button>
+          <button type="button" id="ch-view3d-front" title="Look along Z, the whole stack in the frame: the maximum projection (slice 1 in front)">Front</button>
+          <button type="button" id="ch-view3d-top" title="Look down from the top edge (tilt 90°): X across, the depth up the frame">Top</button>
+          <button type="button" id="ch-view3d-side" title="Look from the right side (turn 90°): the depth across, Y down">Side</button>
+          <button type="button" id="ch-view3d-fit" title="Zoom so the whole stack fits the frame, centred (the angles stay)">Fit</button>
+        </div>
+        <div class="view3d-fields">
+          <label title="Width of the view in pixels (its export at full resolution); the panel on the page grows or shrinks with it">Width px<input type="number" class="rv-input" id="ch-view3d-width" min="16" max="8192" step="1"></label>
+          <label title="Height of the view in pixels (its export at full resolution); the panel on the page grows or shrinks with it">Height px<input type="number" class="rv-input" id="ch-view3d-height" min="16" max="8192" step="1"></label>
         </div>
         <div class="range-row" id="ch-view3d-opacity-row">
           <label class="hint" for="ch-view3d-opacity-val">opacity %</label>
-          <input type="range" id="ch-view3d-opacity" min="1" max="100" step="1" value="50" aria-label="Opacity of the blending, percent" title="How opaque the brightest values are when blending (values at or above a channel's max). Lower lets you see deeper into the stack.">
-          <input type="number" class="rv-input" id="ch-view3d-opacity-val" min="1" max="100" step="1" value="50" title="Opacity of the brightest values, 1 to 100 %">
+          <input type="range" id="ch-view3d-opacity" min="1" max="100" step="1" value="50" aria-label="Opacity of the blending, percent" title="How opaque one slice's thickness of the brightest values is when blending (values at or above a channel's max). Lower lets you see deeper into the stack.">
+          <input type="number" class="rv-input" id="ch-view3d-opacity-val" min="1" max="100" step="1" value="50" title="Opacity of one slice's thickness of the brightest values, 1 to 100 %">
         </div>
-        <div class="range-row" id="ch-view3d-frame-row">
-          <label class="hint" for="ch-view3d-frame-val">frame</label>
-          <input type="range" id="ch-view3d-frame" min="1" max="1" step="1" value="1" aria-label="Time frame of the 3D view" title="The time frame shown in 3D">
-          <input type="number" class="rv-input" id="ch-view3d-frame-val" min="1" max="1" step="1" value="1" title="The time frame shown in 3D">
+        <div class="range-row" id="ch-view3d-time-row">
+          <label class="hint" for="ch-view3d-time-val">time frame</label>
+          <input type="range" id="ch-view3d-time" min="1" max="1" step="1" value="1" aria-label="Time frame of the 3D view" title="The time frame shown in 3D">
+          <input type="number" class="rv-input" id="ch-view3d-time-val" min="1" max="1" step="1" value="1" title="The time frame shown in 3D">
         </div>
         <hr style="border-color:var(--border);margin:10px 0;">
       </div>

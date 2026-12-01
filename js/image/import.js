@@ -131,6 +131,9 @@ async function compositeInto(fabricImg, fullRes) {
   }
 }
 
+/** Shows `pictureCanvas` on the panel in place of its composite, keeping its crop and size (a 3D view's live picture, PI-T15). */
+export function showPicture(fabricImg, pictureCanvas) { applyComposite(fabricImg, pictureCanvas); }
+
 function applyComposite(fabricImg, newCanvas) {
   const curScaleX = fabricImg.scaleX, curScaleY = fabricImg.scaleY;
   const curWidth = fabricImg.width, curHeight = fabricImg.height;
@@ -147,7 +150,7 @@ function applyComposite(fabricImg, newCanvas) {
   fabricImg.width = curWidth; fabricImg.height = curHeight;
   fabricImg.cropX = curCropX; fabricImg.cropY = curCropY;
   fabricImg.scaleX = curScaleX; fabricImg.scaleY = curScaleY;
-  // A 3D view (PI-T15) whose size changed (a new angle, axis or depth): it shows the whole new view, at the same
+  // A 3D view (PI-T15) whose frame changed size (its Width or Height): it shows the whole new frame, at the same
   // print scale and centre, and what is attached to it follows.
   const raw = registry[fabricImg.mfcId] && registry[fabricImg.mfcId].rawImage;
   if (raw && raw.stack && raw.view3d) {

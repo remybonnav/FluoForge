@@ -62,9 +62,10 @@ export function imageInfoRows(raw, img = null) {
   // PI-T15: a 3D view of the stack: how it is rendered, its size and its depth scale.
   const v = raw.view3d && raw.stack ? raw.view3dInfo : null;
   if (v) {
-    const turn = `${v.mode === 'blend' ? `Blending (opacity ${Math.round(v.opacity * 100)} %)` : 'Maximum intensity'}, ${v.angle}° about the ${v.axis === 'x' ? 'horizontal' : 'vertical'} axis` +
+    const turn = `${v.mode === 'blend' ? `Blending (opacity ${Math.round(v.opacity * 100)} %)` : 'Maximum intensity'}, turned ${Math.round(v.turn * 10) / 10}°, tilted ${Math.round(v.tilt * 10) / 10}°` +
+      `${Math.abs(v.roll) >= 0.05 ? `, rolled ${Math.round(v.roll * 10) / 10}°` : ''}, zoom ${Math.round(v.zoom * 1000) / 10} %${v.fitted ? ' (fitted)' : ''}` +
       (raw.stack.sizeT > 1 ? `, time frame ${v.tIndex + 1} of ${raw.stack.sizeT}` : '');
-    rows.push(['3D view', `${turn}; shown ${raw.width} × ${raw.height} px`]);
+    rows.push(['3D view', `${turn}; ${v.frame[0]} × ${v.frame[1]} px, black where no slice is seen`]);
     rows.push(['3D depth', v.toScale ? `To scale: ${Math.round(v.spacing * 1000) / 1000} px per slice (Z step ${v.zStepUm} µm ÷ pixel size ${v.pixelSizeUm} µm/px)`
       : 'Not to scale: the Z step or pixel size is not set, so slices are drawn 1 px apart']);
   }

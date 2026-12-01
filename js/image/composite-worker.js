@@ -12,15 +12,18 @@
      { id, type: 'project', zs, mode } replies { id, plane } (transferred): a Z projection.
      { id, type: 'histogram', plane }  replies { id, histogram } (counts transferred): planeHistogram().
      { id, type: 'despeckle', plane, width, height } replies { id, plane } (transferred): despeckle().
-     { id, type: 'render3d', slices, along, band, options } replies { id, out } (transferred): a band of a 3D
-                                      view (js/image/volume-model.js renderBand).
+     { id, type: 'render3d', volumeKey, planes?, width, height, options, rows } replies { id, out } (transferred):
+                                      rows of a 3D view of one channel (js/image/volume-model.js renderView). The
+                                      worker keeps the last volume it was sent (its Z planes) for a minute, so the
+                                      next camera of the same view sends none; without it, it replies { id, missing }.
    Resampled planes of preview jobs (job.cache) are kept, least recently used first out, up to
    CACHE_BYTES, so a change of display settings sends no pixel data at all. */
 import { compositeImage, resamplePlane, projectPlanes, planeHistogram, despeckle } from './composite-core.js';
-import { renderBand } from './volume-model.js';
+import { renderView } from './volume-model.js';
 
 const CACHE_BYTES = 384 * 1024 * 1024;
 const cache = new Map();
+let volume = null, volumeTimer = 0; // the 3D view volume last sent: { key, planes }
 let cachedBytes = 0;
 
 function remember(key, value) {
@@ -63,7 +66,11 @@ self.onmessage = ({ data: message }) => {
       const plane = projectPlanes(message.zs, message.mode);
       self.postMessage({ id: message.id, plane }, [plane.buffer]);
     } else if (message.type === 'render3d') {
-      const out = renderBand(message.slices, message.along, message.band, message.options);
+      if (message.planes) volume = { key: message.volumeKey, planes: message.planes };
+      if (!volume || volume.key !== message.volumeKey) { self.postMessage({ id: message.id, missing: true }); return; }
+      clearTimeout(volumeTimer);
+      volumeTimer = setTimeout(() => { volume = null; }, 60000);
+      const out = renderView(volume.planes, message.width, message.height, message.options, message.rows);
       self.postMessage({ id: message.id, out }, [out.buffer]);
     } else if (message.type === 'despeckle') {
       const plane = despeckle(message.plane, message.width, message.height);

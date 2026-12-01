@@ -2,65 +2,116 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  * Copyright (C) 2026 Remy Bonnavion
  */
-/* 3D views of a Z stack (PI-T15), the pure part: no DOM, so the same code runs in Node (tests/volume-render-
-   regression.mjs), in the compositing workers and on the main thread.
+/* 3D views of a Z stack (PI-T15), the pure part: the camera and the CPU renderer. No DOM, so the same code runs
+   in Node (tests/volume-render-regression.mjs), in the compositing workers and on the main thread; the WebGL
+   viewer (js/image/volume-gl.js) takes its geometry from viewGeometry() here, so both follow one rule.
 
-   A 3D view is an orthographic projection of one channel's Z planes (one time frame), turned by an angle about
-   the vertical axis ('y': the stack turns left or right) or the horizontal axis ('x': it tilts up or down).
-   The volume is in source pixels: a plane is `width` × `height`, and slice i sits at depth (i + 0.5) × spacing,
-   spacing being the Z step divided by the pixel size, so the depth is to scale. Positive angles turn the right
-   side ('y') or the bottom ('x') of the stack toward the viewer; at 0° slice 1 is in front.
+   The volume is in source pixels: a plane is `width` × `height`, and slice k sits at depth (k + 0.5) × spacing,
+   spacing being the Z step divided by the pixel size, so the depth is to scale. The camera is orthographic:
+     - `rotation`, a unit quaternion [x, y, z, w], turns the volume (about its centre) into view space: x to the
+       right, y down, t away from the viewer. At the identity the view is the plane as usual, slice 1 in front;
+     - the view is a `frame` of W × H pixels, black where no ray meets the volume; `zoom` frame pixels per source
+       pixel, `pan` (source pixels) moves the content: frame pixel (u, v) looks along the ray through
+       sx = (u + 0.5 − W/2) / zoom − pan[0], sy = (v + 0.5 − H/2) / zoom − pan[1].
+   In the user's words the rotation is turn (about the vertical axis), tilt (about the horizontal axis) and roll
+   (in the screen): R = Rz(roll) · Rx(tilt) · Ry(turn). A positive turn brings the right side toward the viewer,
+   a positive tilt the top.
 
-   Each output pixel is a ray through the volume, sampled where it crosses the volume's planes, with linear
-   interpolation between the two nearest values:
-     - mostly face-on (|cos| ≥ |sin|): where it crosses each slice, between neighbouring pixels of that slice;
-     - mostly edge-on: where it crosses each column of pixels (each row for 'x'), between neighbouring slices.
-   At 0° every ray meets each slice exactly on a pixel, so the maximum view is the maximum intensity projection
-   itself, value for value; at 180° its mirror image. At ±90° the view is the side of the stack, its slices
-   `spacing` pixels apart, filled in between by interpolation.
+   Sampling (the same on the CPU and in WebGL): every ray goes along the view direction; of the volume's three
+   axes the one the ray runs along most (in voxels) is the "march" axis, and the ray is sampled where it crosses
+   each plane of voxel centres across it, by bilinear interpolation in that plane (edge pixels repeat to the
+   volume's faces). So at the identity, zoom 1 and no pan, every ray meets each slice exactly on a pixel, and the
+   maximum view is the maximum intensity projection itself, value for value.
    Rendering:
      - 'max': the largest sample (maximum intensity). Integer data keeps its type (rounded); NaN is skipped.
      - 'blend': alpha compositing, front to back, over black: a sample v has opacity
-       opacity × clamp((v − min) / (max − min)), min and max being the channel's display range, so what is
-       below min is transparent. The result, Σ T·α·v (T the light still passing), is a float plane.
-   Rays that miss the volume (the corners of a turned stack) are 0 for integer data and NaN for float data.
-
-   For the workers the volume is cut into bands across the rotation: rows for 'y', columns for 'x'. A band holds
-   every slice's part in a "canonical" layout, [b × along + a]: `a` runs along the turned axis (x for 'y', y for
-   'x') and `b` across it, so the same loop renders both axes. Bands render independently; put together they
-   are exactly the whole render. */
+       a = opacity × clamp((v − min) / (max − min)) per slice thickness (corrected for the distance between
+       samples: 1 − (1 − a)^(step / spacing)), min and max being the channel's display range, so what is below
+       min is transparent. The result, Σ T·a·v (T the light still passing), is a float plane.
+   Rays that miss the volume are 0 for integer data and NaN (black) for float data. */
 
 export const VIEW3D_MODES = { max: 'Maximum intensity', blend: 'Blending' };
-export const VIEW3D_AXES = { y: 'vertical axis', x: 'horizontal axis' };
-export const DEFAULT_VIEW3D = { mode: 'max', axis: 'y', angle: 30, opacity: 0.5, tIndex: 0 };
+export const ZOOM_MIN = 0.01, ZOOM_MAX = 100, FRAME_MIN = 16, FRAME_MAX = 8192;
+/** The views of the toolbar: turn, tilt and roll in degrees. */
+export const VIEW3D_PRESETS = {
+  reset: { turn: 30, tilt: 20, roll: 0 },
+  front: { turn: 0, tilt: 0, roll: 0 },
+  top: { turn: 0, tilt: 90, roll: 0 },
+  side: { turn: 90, tilt: 0, roll: 0 }
+};
 
 const isFloatArray = a => a instanceof Float32Array || a instanceof Float64Array;
+const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+const RAD = Math.PI / 180;
 
-/** A view's settings, complete and in range: mode, axis, angle (−180 to 180°, 0.1° steps), opacity (0.01 to 1), tIndex. */
-export function normalizeView3D(v = {}) {
-  let angle = Number(v.angle);
-  angle = Number.isFinite(angle) ? ((angle % 360) + 540) % 360 - 180 : DEFAULT_VIEW3D.angle; // into [-180, 180)
-  if (angle === -180) angle = 180;
-  angle = Math.round(angle * 10) / 10;
-  const opacity = Number(v.opacity);
-  return {
-    mode: VIEW3D_MODES[v.mode] ? v.mode : DEFAULT_VIEW3D.mode,
-    axis: VIEW3D_AXES[v.axis] ? v.axis : DEFAULT_VIEW3D.axis,
-    angle: Object.is(angle, -0) ? 0 : angle,
-    opacity: Number.isFinite(opacity) ? Math.min(1, Math.max(0.01, Math.round(opacity * 100) / 100)) : DEFAULT_VIEW3D.opacity,
-    tIndex: Number.isInteger(v.tIndex) && v.tIndex >= 0 ? v.tIndex : 0
-  };
+// ---- rotations ----
+/** A unit quaternion [x, y, z, w] with w ≥ 0 (q and −q are the same rotation), or null. */
+export function normalizeQuat(q) {
+  if (!Array.isArray(q) || q.length !== 4 || !q.every(Number.isFinite)) return null;
+  const n = Math.hypot(q[0], q[1], q[2], q[3]);
+  if (!(n > 1e-12)) return null;
+  const s = (q[3] < 0 ? -1 : 1) / (Math.abs(n - 1) < 1e-12 ? 1 : n); // a unit quaternion is kept as it is (saving and reopening change no bit)
+  return q.map(v => (v * s === 0 ? 0 : v * s)); // no −0
+}
+/** cos and sin of half an angle in degrees, exact at multiples of 90° (so the axis views are exact). */
+function half(deg) {
+  const a = (((deg % 360) + 360) % 360) / 2;
+  if (a === 0) return [1, 0];
+  if (a === 45) return [Math.SQRT1_2, Math.SQRT1_2];
+  if (a === 90) return [0, 1];
+  if (a === 135) return [-Math.SQRT1_2, Math.SQRT1_2];
+  return [Math.cos(a * RAD), Math.sin(a * RAD)];
+}
+/** The rotation of `deg` degrees about a unit axis [x, y, z]. */
+export function quatAxisAngle(axis, deg) { const [c, s] = half(deg); return normalizeQuat([axis[0] * s, axis[1] * s, axis[2] * s, c]); }
+/** a ⊗ b: the rotation b, then a. */
+export function quatMultiply(a, b) {
+  const [ax, ay, az, aw] = a, [bx, by, bz, bw] = b;
+  return normalizeQuat([aw * bx + ax * bw + ay * bz - az * by, aw * by - ax * bz + ay * bw + az * bx, aw * bz + ax * by - ay * bx + az * bw, aw * bw - ax * bx - ay * by - az * bz]);
+}
+/** The rotation R = Rz(roll) · Rx(tilt) · Ry(turn) (degrees) as a quaternion. */
+export function quatFromEuler({ turn = 0, tilt = 0, roll = 0 } = {}) {
+  return quatMultiply(quatAxisAngle([0, 0, 1], roll), quatMultiply(quatAxisAngle([1, 0, 0], tilt), quatAxisAngle([0, 1, 0], turn)));
+}
+/** The 3 × 3 matrix of a rotation, row-major, entries within 1e-12 of 0 or ±1 made exact (so the axis views are). */
+export function matrixOf(q) {
+  const [x, y, z, w] = normalizeQuat(q) || [0, 0, 0, 1];
+  const m = [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w),
+    2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w),
+    2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)];
+  return m.map(v => (Math.abs(v) < 1e-12 ? 0 : Math.abs(v - 1) < 1e-12 ? 1 : Math.abs(v + 1) < 1e-12 ? -1 : v));
+}
+/** Turn, tilt and roll (degrees) of a rotation, as quatFromEuler takes them (tilt in −90…90). */
+export function eulerOf(q) {
+  const m = matrixOf(q), deg = v => { const d = v / RAD; return Math.abs(d) < 1e-9 ? 0 : d; };
+  const tilt = Math.asin(clamp(m[7], -1, 1));
+  if (Math.abs(Math.cos(tilt)) < 1e-9) return { turn: 0, tilt: deg(tilt), roll: deg(Math.atan2(m[3], m[0])) };
+  return { turn: deg(Math.atan2(-m[6], m[8])), tilt: deg(tilt), roll: deg(Math.atan2(-m[1], m[4])) };
 }
 
-/** cos and sin of an angle in degrees, exact at multiples of 90° (so 0°, 90° and 180° views are exact). */
-export function trig(angleDeg) {
-  const a = ((angleDeg % 360) + 360) % 360;
-  if (a === 0) return { cos: 1, sin: 0 };
-  if (a === 90) return { cos: 0, sin: 1 };
-  if (a === 180) return { cos: -1, sin: 0 };
-  if (a === 270) return { cos: 0, sin: -1 };
-  const r = angleDeg * Math.PI / 180;
-  return { cos: Math.cos(r), sin: Math.sin(r) };
+// ---- settings ----
+/**
+ * A view's settings, complete and in range: { mode, rotation, zoom (null: fit the frame), pan, frame (null: the
+ * stack's plane size), opacity (0.01 to 1), tIndex }. Settings saved by the first PI-T15 build ({ axis, angle })
+ * become the same rotation.
+ */
+export function normalizeView3D(v = {}) {
+  let rotation = normalizeQuat(v.rotation);
+  if (!rotation && Number.isFinite(Number(v.angle)) && v.angle !== null) {
+    const angle = Number(v.angle);
+    rotation = v.axis === 'x' ? quatFromEuler({ tilt: -angle }) : quatFromEuler({ turn: angle }); // 'x': the bottom came toward the viewer
+  }
+  const zoom = Number(v.zoom), opacity = Number(v.opacity);
+  const pan = Array.isArray(v.pan) && v.pan.length === 2 && v.pan.every(n => Number.isFinite(Number(n)) && n !== null) ? v.pan.map(n => clamp(Number(n), -1e6, 1e6) || 0) : [0, 0];
+  const frame = Array.isArray(v.frame) && v.frame.length === 2 && v.frame.every(n => Number.isInteger(n) && n >= FRAME_MIN && n <= FRAME_MAX) ? [v.frame[0], v.frame[1]] : null;
+  return {
+    mode: VIEW3D_MODES[v.mode] ? v.mode : 'max',
+    rotation: rotation || quatFromEuler(VIEW3D_PRESETS.reset),
+    zoom: v.zoom !== null && v.zoom !== undefined && zoom > 0 ? clamp(zoom, ZOOM_MIN, ZOOM_MAX) : null,
+    pan, frame,
+    opacity: Number.isFinite(opacity) && v.opacity !== null ? Math.min(1, Math.max(0.01, Math.round(opacity * 100) / 100)) : 0.5,
+    tIndex: Number.isInteger(v.tIndex) && v.tIndex >= 0 ? v.tIndex : 0
+  };
 }
 
 /**
@@ -73,119 +124,132 @@ export function sliceSpacing(zStepUm, pixelSizeUm) {
   return { spacing: 1, toScale: false };
 }
 
-/** The length of the view along the turned axis: along·|cos| + depth·|sin|, at least 1 (exactly `along` at 0° and 180°). */
-export function outLength(along, sizeZ, spacing, angle) {
-  const { cos, sin } = trig(angle);
-  return Math.max(1, Math.ceil(along * Math.abs(cos) + sizeZ * spacing * Math.abs(sin) - 1e-6));
-}
-
-/** The view's size in pixels: { width, height }. */
-export function viewSize({ width, height, sizeZ, spacing, axis = 'y', angle = 0 }) {
-  return axis === 'x' ? { width, height: outLength(height, sizeZ, spacing, angle) } : { width: outLength(width, sizeZ, spacing, angle), height };
-}
-
-/** The output pixels j in [0, out) whose position base + j × step lies in [lo, hi]: [first, last], or null. */
-function span(base, step, lo, hi, out) {
-  if (step === 0) return base >= lo && base <= hi ? [0, out - 1] : null;
-  const a = (lo - base) / step, b = (hi - base) / step;
-  const first = Math.max(0, Math.ceil(Math.min(a, b) - 1e-9)), last = Math.min(out - 1, Math.floor(Math.max(a, b) + 1e-9));
-  return first <= last ? [first, last] : null;
+/** The zoom at which the whole turned volume just fits the frame (exactly 1 for the front view of a frame the plane's size). */
+export function fitZoom({ width, height, sizeZ, spacing = 1 }, rotation, frame) {
+  const m = matrixOf(rotation), e = [width / 2, height / 2, sizeZ * spacing / 2];
+  const hx = Math.abs(m[0]) * e[0] + Math.abs(m[1]) * e[1] + Math.abs(m[2]) * e[2];
+  const hy = Math.abs(m[3]) * e[0] + Math.abs(m[4]) * e[1] + Math.abs(m[5]) * e[2];
+  return clamp(Math.min(frame[0] / (2 * hx), frame[1] / (2 * hy)), ZOOM_MIN, ZOOM_MAX);
 }
 
 /**
- * Renders a band. `slices`: one array per slice, each `band` × `along` values in the canonical layout.
- * options: { spacing, angle, mode, min, max, opacity }. Returns the band's view, `band` × outLength values,
- * canonical: [b × out + j]. 'max' keeps the slices' type (integers rounded); 'blend' gives a Float32Array.
- * The loops run along rows: for each row, slice by slice (or column by column) in front-to-back order, over the
- * output pixels whose rays cross that slice (or column); each output pixel so sees its samples in ray order.
- * Along a row a sample's place is linear in j: base + j × step (pixel-centre units in the slice, or slice-centre
- * units in the column), exact at 0° and 180°, where step is ±1 and base a whole number.
+ * How rays cross the volume, for the CPU renderer and the WebGL viewer alike. `dims` [nx, ny, nz] voxels of
+ * `voxel` [vx, vy, vz] source pixels each (the CPU: [width, height, sizeZ] and [1, 1, spacing]; the viewer's
+ * smaller copy of a large stack has bigger voxels). Returns, in voxel index units (voxel i's centre at i):
+ *   axis (0, 1, 2: the march axis x, y, z), b1 and b2 (the two others), forward (the front is plane 0),
+ *   p1, p2: { g, f, fu, fv }: at frame position (uc, vc) (pixel centres at + 0.5) the ray crosses march plane k at
+ *     coordinate f + uc·fu + vc·fv + k·g along b1 (p1) and b2 (p2);
+ *   step: source pixels between two samples along a ray.
  */
-export function renderBand(slices, along, band, { spacing = 1, angle = 0, mode = 'max', min = 0, max = 1, opacity = 0.5 } = {}) {
-  const n = slices.length, { cos, sin } = trig(angle), out = outLength(along, n, spacing, angle);
-  const blend = mode === 'blend', type = slices[0] ? slices[0].constructor : Float32Array;
-  const floatOut = blend || isFloatArray(slices[0]);
-  const result = blend ? new Float32Array(band * out) : new type(band * out);
-  const empty = floatOut ? NaN : 0, range = max - min || 1, faceOn = Math.abs(cos) >= Math.abs(sin);
-  const ca = along / 2, cz = n * spacing / 2, stop = 1 / 4096, u0 = 0.5 - out / 2;
-  // The order of the samples along a ray, front first (see the header).
-  const count = faceOn ? n : along, forward = faceOn ? cos > 0 : sin < 0;
-  const best = new Float64Array(out), seen = new Uint8Array(out), colour = new Float64Array(out), light = new Float64Array(out);
-  const column = new Float64Array(n);
-  // Where along a ray the samples lie: in the slice (p, pixel units) when face-on, in the column (q, slice units) when edge-on.
-  const step = faceOn ? 1 / cos : 1 / (sin * spacing), len = faceOn ? along : n;
-  for (let b = 0; b < band; b++) {
-    const row = b * along;
-    best.fill(-Infinity); seen.fill(0); colour.fill(0); light.fill(1);
-    for (let s = 0; s < count; s++) {
-      const k = forward ? s : count - 1 - s;
-      let data, off, base;
-      if (faceOn) { data = slices[k]; off = row; base = ca + (u0 - ((k + 0.5) * spacing - cz) * sin) / cos - 0.5; }
-      else { for (let i = 0; i < n; i++) column[i] = slices[i][row + k]; data = column; off = 0; base = (cz + (u0 - (k + 0.5 - ca) * cos) / sin) / spacing - 0.5; }
-      const js = span(base, step, -0.5, len - 0.5, out);
-      if (!js) continue;
-      for (let j = js[0]; j <= js[1]; j++) {
-        if (blend && light[j] < stop) continue; // this ray is already opaque
-        const p = base + j * step;
-        if (p < -0.5 || p > len - 0.5) continue;
-        const i0 = Math.floor(p);
-        let v;
-        if (i0 < 0) v = data[off];
-        else if (i0 >= len - 1) v = data[off + len - 1];
-        else {
-          const f = p - i0, v0 = data[off + i0];
-          if (f === 0) v = v0;
-          else { const v1 = data[off + i0 + 1]; v = v0 === v0 && v1 === v1 ? v0 + (v1 - v0) * f : f < 0.5 ? v0 : v1; } // next to NaN: the nearer value
-        }
-        if (v !== v) continue; // NaN: no data
-        seen[j] = 1;
-        if (blend) {
-          let t = (v - min) / range;
-          t = t < 0 ? 0 : t > 1 ? 1 : t;
-          const alpha = opacity * t;
-          if (alpha > 0) { colour[j] += light[j] * alpha * v; light[j] *= 1 - alpha; }
-        } else if (v > best[j]) best[j] = v;
-      }
-    }
-    const o = b * out;
-    for (let j = 0; j < out; j++) result[o + j] = !seen[j] ? empty : blend ? colour[j] : floatOut ? best[j] : Math.round(best[j]);
-  }
-  return result;
+export function viewGeometry({ dims, voxel = [1, 1, 1], rotation, zoom, pan = [0, 0], frame }) {
+  const m = matrixOf(rotation);
+  const r0 = [m[0], m[1], m[2]], r1 = [m[3], m[4], m[5]], r2 = [m[6], m[7], m[8]]; // view axes in volume space
+  const B = dims.map(n => n / 2 - 0.5), A0 = r0.map((v, i) => v / voxel[i]), A1 = r1.map((v, i) => v / voxel[i]), D = r2.map((v, i) => v / voxel[i]);
+  const ad = D.map(Math.abs);
+  const axis = ad[2] >= ad[0] && ad[2] >= ad[1] ? 2 : ad[0] >= ad[1] ? 0 : 1;
+  const [b1, b2] = axis === 2 ? [0, 1] : axis === 0 ? [1, 2] : [0, 2];
+  const ox = -frame[0] / 2 / zoom - pan[0], oy = -frame[1] / 2 / zoom - pan[1];
+  const across = b => {
+    const g = D[b] / D[axis], Eu = A0[b] - A0[axis] * g, Ev = A1[b] - A1[axis] * g, E = B[b] - B[axis] * g;
+    return { g, fu: Eu / zoom, fv: Ev / zoom, f: E + Eu * ox + Ev * oy };
+  };
+  return { dims: dims.slice(), axis, b1, b2, forward: D[axis] > 0, p1: across(b1), p2: across(b2), step: 1 / ad[axis] };
 }
 
-/** The canonical band [b0, b1) of a plane: rows of the plane for 'y', columns (transposed) for 'x'. */
-export function bandOfPlane(plane, width, height, axis, b0, b1) {
-  if (axis !== 'x') return plane.slice(b0 * width, b1 * width);
-  const out = new (plane.constructor)((b1 - b0) * height);
-  for (let b = b0; b < b1; b++) for (let y = 0; y < height; y++) out[(b - b0) * height + y] = plane[y * width + b];
+/** The pixels u in [0, out) where base + u·step stays inside [lo, hi]: [first, last] (empty when first > last). */
+function span(base, step, lo, hi, out) {
+  if (step === 0) return base >= lo && base <= hi ? [0, out - 1] : [1, 0];
+  const a = (lo - base) / step, b = (hi - base) / step;
+  return [Math.max(0, Math.ceil(Math.min(a, b) - 1e-9)), Math.min(out - 1, Math.floor(Math.max(a, b) + 1e-9))];
+}
+
+/**
+ * Renders a view of one channel. `planes`: its Z planes (width × height each, one time frame). options: { spacing,
+ * rotation, zoom (a number), pan, frame [W, H], mode, min, max, opacity }. `rows` [r0, r1): only those rows of the
+ * frame (the workers render bands). Returns the rows' values, W per row: 'max' keeps the planes' type (integers
+ * rounded), 'blend' gives a Float32Array.
+ * The loops run along the frame's rows: for each row, march plane by march plane in front-to-back order, over the
+ * pixels whose rays cross that plane inside the volume; each pixel so sees its samples in ray order, and the
+ * memory is read along rows of the planes.
+ */
+export function renderView(planes, width, height, options = {}, rows = null) {
+  const { spacing = 1, mode = 'max', min = 0, max = 1, opacity = 0.5 } = options;
+  const frame = options.frame || [width, height], [Wf, Hf] = frame;
+  const geo = viewGeometry({ dims: [width, height, planes.length], voxel: [1, 1, spacing], rotation: options.rotation, zoom: options.zoom, pan: options.pan || [0, 0], frame });
+  const r0 = rows ? rows[0] : 0, r1 = rows ? rows[1] : Hf;
+  const blend = mode === 'blend', floatIn = isFloatArray(planes[0]), floatOut = blend || floatIn;
+  const out = blend ? new Float32Array(Wf * (r1 - r0)) : new (planes[0].constructor)(Wf * (r1 - r0));
+  const empty = floatOut ? NaN : 0, range = max - min || 1, exponent = geo.step / spacing, stop = 1 / 4096;
+  const na = geo.dims[geo.axis], n1 = geo.dims[geo.b1], n2 = geo.dims[geo.b2], last1 = n1 - 1, last2 = n2 - 1;
+  const { g: g1, f: f1, fu: fu1, fv: fv1 } = geo.p1, { g: g2, f: f2, fu: fu2, fv: fv2 } = geo.p2;
+  const face = geo.axis === 2, forward = geo.forward;
+  // Edge-on (march along x or y): the sample's plane is a slice b2 = z; along b1 the index steps by s1, along k by sK.
+  const sK = geo.axis === 0 ? 1 : width, s1 = geo.axis === 0 ? width : 1;
+  const best = new Float64Array(Wf), seen = new Uint8Array(Wf), colour = new Float64Array(Wf), light = new Float64Array(Wf);
+  for (let v = r0; v < r1; v++) {
+    const vc = v + 0.5, c1 = f1 + vc * fv1 + 0.5 * fu1, c2 = f2 + vc * fv2 + 0.5 * fu2; // at pixel u: c + u·fu (+ k·g)
+    best.fill(-Infinity); seen.fill(0); colour.fill(0); light.fill(1);
+    for (let s = 0; s < na; s++) {
+      const k = forward ? s : na - 1 - s, base1 = c1 + k * g1, base2 = c2 + k * g2;
+      const [a1, z1] = span(base1, fu1, -0.5, n1 - 0.5, Wf);
+      if (a1 > z1) continue;
+      const [a2, z2] = span(base2, fu2, -0.5, n2 - 0.5, Wf);
+      const first = Math.max(a1, a2), lastU = Math.min(z1, z2);
+      const plane = face ? planes[k] : null, kOff = k * sK;
+      for (let u = first; u <= lastU; u++) {
+        if (blend && light[u] < stop) continue; // this ray is opaque
+        const p = base1 + u * fu1, q = base2 + u * fu2;
+        let i0 = ((p + 1) | 0) - 1, j0 = ((q + 1) | 0) - 1; // floor: p and q are at least −0.5
+        const fp = p - i0, fq = q - j0;
+        let i1 = i0 + 1, j1 = j0 + 1;
+        if (i0 < 0) i0 = 0; else if (i0 > last1) i0 = last1;
+        if (i1 > last1) i1 = last1; else if (i1 < 0) i1 = 0;
+        if (j0 < 0) j0 = 0; else if (j0 > last2) j0 = last2;
+        if (j1 > last2) j1 = last2; else if (j1 < 0) j1 = 0;
+        let val;
+        if (fp === 0 && fq === 0) val = face ? plane[j0 * width + i0] : planes[j0][kOff + i0 * s1]; // on a voxel centre
+        else {
+          let v00, v10, v01, v11;
+          if (face) {
+            const a = j0 * width, b = j1 * width;
+            v00 = plane[a + i0]; v10 = plane[a + i1]; v01 = plane[b + i0]; v11 = plane[b + i1];
+          } else {
+            const lower = planes[j0], upper = planes[j1], x0 = kOff + i0 * s1, x1 = kOff + i1 * s1;
+            v00 = lower[x0]; v10 = lower[x1]; v01 = upper[x0]; v11 = upper[x1];
+          }
+          if (!floatIn || (v00 === v00 && v10 === v10 && v01 === v01 && v11 === v11)) {
+            const top = v00 + (v10 - v00) * fp, bottom = v01 + (v11 - v01) * fp;
+            val = top + (bottom - top) * fq;
+          } else val = fq < 0.5 ? (fp < 0.5 ? v00 : v10) : (fp < 0.5 ? v01 : v11); // next to NaN: the nearest value
+        }
+        if (val !== val) continue; // NaN: no data
+        seen[u] = 1;
+        if (blend) {
+          let t = (val - min) / range;
+          t = t < 0 ? 0 : t > 1 ? 1 : t;
+          let alpha = opacity * t;
+          if (alpha > 0) {
+            if (exponent !== 1) alpha = 1 - Math.pow(1 - alpha, exponent);
+            colour[u] += light[u] * alpha * val; light[u] *= 1 - alpha;
+          }
+        } else if (val > best[u]) best[u] = val;
+      }
+    }
+    const o = (v - r0) * Wf;
+    for (let u = 0; u < Wf; u++) out[o + u] = !seen[u] ? empty : blend ? colour[u] : floatOut ? best[u] : Math.round(best[u]);
+  }
   return out;
 }
 
-/** Puts a rendered canonical band [b0, b1) into the view `view` (viewWidth wide). */
-export function placeBand(view, viewWidth, bandOut, axis, b0, b1, out) {
-  if (axis !== 'x') { view.set(bandOut, b0 * out); return; }
-  for (let b = b0; b < b1; b++) for (let j = 0; j < out; j++) view[j * viewWidth + b] = bandOut[(b - b0) * out + j];
+/** The camera of a view with everything resolved: { rotation, zoom, pan, frame } (zoom null fits the frame). */
+export function resolveCamera(view, { width, height, sizeZ, spacing }) {
+  const v = normalizeView3D(view), frame = v.frame || [width, height];
+  return { rotation: v.rotation, zoom: v.zoom ?? fitZoom({ width, height, sizeZ, spacing }, v.rotation, frame), pan: v.pan, frame };
 }
 
-/**
- * The whole view of one channel: `planes` are its Z planes (width × height each). options as renderBand plus
- * `axis`. Returns { data, width, height }. The workers render the same bands; this is the main-thread path.
- */
-export function renderVolume(planes, width, height, options = {}) {
-  const axis = options.axis === 'x' ? 'x' : 'y', along = axis === 'x' ? height : width, across = axis === 'x' ? width : height;
-  const size = viewSize({ width, height, sizeZ: planes.length, spacing: options.spacing ?? 1, axis, angle: options.angle ?? 0 });
-  const out = axis === 'x' ? size.height : size.width;
-  const blend = options.mode === 'blend';
-  const view = blend ? new Float32Array(size.width * size.height) : new (planes[0].constructor)(size.width * size.height);
-  const slices = planes.map(p => bandOfPlane(p, width, height, axis, 0, across));
-  placeBand(view, size.width, renderBand(slices, along, across, options), axis, 0, across, out);
-  return { data: view, width: size.width, height: size.height };
-}
-
-/** Bands of at most `maxBytes` of input each (all slices of a band together): [[b0, b1], …] across `across`. */
-export function bands(across, along, sizeZ, bytesPerValue, maxBytes = 64 * 1024 * 1024) {
-  const perB = Math.max(1, along * sizeZ * bytesPerValue), step = Math.max(1, Math.floor(maxBytes / perB));
-  const out = [];
-  for (let b = 0; b < across; b += step) out.push([b, Math.min(across, b + step)]);
+/** Bands of rows [[r0, r1], …] splitting `rows` into `count` near-equal parts. */
+export function rowBands(rows, count) {
+  const n = Math.max(1, Math.min(rows, count)), out = [];
+  for (let i = 0; i < n; i++) out.push([Math.round(i * rows / n), Math.round((i + 1) * rows / n)]);
   return out;
 }

@@ -17,6 +17,7 @@ import { buildReport, panelGeometry, toJSON } from './figure-report.js';
 import { pngWithPhys } from '../image/raster-encoders.js';
 import { absoluteBox } from './figure-check.js';
 import { pageIndexForBox } from '../core/pages.js';
+import { shownPixelSizeUm } from '../image/calibration.js';
 
 const LABEL = /^\(?[A-Za-z]{1,2}\)?$/;
 const safe = text => String(text || '').normalize('NFKD').replace(/[^\w.-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60) || 'channel';
@@ -77,7 +78,7 @@ export async function buildPanelsZip() {
   const letters = panelLetters(list), zip = new JSZip(), files = [], readme = ['FluoForge ' + MFC.getAppVersion() + ': image panels of "' + (MFC.getDocProps().name || 'figure') + '"', ''];
   for (const image of list) {
     const raw = registry[image.mfcId].rawImage, { region } = panelGeometry(image);
-    const w = Math.max(1, Math.round(region.width)), h = Math.max(1, Math.round(region.height)), um = raw.voxelSizeUm || null, letter = safe(letters.get(image.mfcId));
+    const w = Math.max(1, Math.round(region.width)), h = Math.max(1, Math.round(region.height)), um = shownPixelSizeUm(raw), letter = safe(letters.get(image.mfcId));
     const merge = await MFC_TIFF.composite(raw, 1, region, w, h);
     const mergeName = `${letter}_merge.png`;
     zip.file(mergeName, await png(merge, um)); files.push(mergeName);

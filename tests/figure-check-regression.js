@@ -85,10 +85,18 @@ async function runFigureCheckRegressions() {
     all[0].severity === 'error' && all.map(f => f.severity).join().replace(/(error,)+/, '').indexOf('error') < 0 && all.at(-1).severity === 'info' &&
     all.every(f => f.key === R.findingKey(f)) && all[0].key === 'comparison-group:g1,g2:1');
   assert('Every rule is a function of the context only: the same context gives the same findings',
-    JSON.stringify(R.runChecks(ctx({ images: [a, merged] }))) === JSON.stringify(R.runChecks(ctx({ images: [a, merged] }))) && R.RULES.length === 14);
+    JSON.stringify(R.runChecks(ctx({ images: [a, merged] }))) === JSON.stringify(R.runChecks(ctx({ images: [a, merged] }))) && R.RULES.length === 15);
   assert('3D view: a view whose depth is not to scale is a warning naming what is missing; to scale, nothing (PI-T15)',
     rules(R.view3dDepthRule, ctx({ images: [img('v', { view3d: { toScale: false, zStepUm: 2, pixelSizeUm: null } }), img('w', { view3d: { toScale: true, zStepUm: 2, pixelSizeUm: 0.5 } }), img('n')] })).join() === 'view3d-depth:warning:v' &&
     /its pixel size is not set/.test(R.view3dDepthRule(ctx({ images: [img('v', { view3d: { toScale: false, zStepUm: 2, pixelSizeUm: null } })] }))[0].message));
+  {
+    const turned = img('t', { view3d: { toScale: true, turned: true, turn: 30, tilt: 20, roll: 0 } }), front = img('f', { view3d: { toScale: true, turned: false, turn: 0, tilt: 0, roll: 0 } });
+    const bars = [{ id: 'b1', attachedTo: 't', page: 0, box: { left: 0, top: 0, width: 5, height: 2 } }, { id: 'b2', attachedTo: 'f', page: 0, box: { left: 0, top: 0, width: 5, height: 2 } }];
+    const found = R.view3dScaleBarRule(ctx({ images: [turned, front, img('n')], scaleBars: bars }));
+    assert('3D view: a scale bar on a view seen at an angle is info (it holds for lengths parallel to the view); on a front, top or side view, or without a bar, nothing (PI-T15)',
+      found.map(f => `${f.rule}:${f.severity}:${f.objects.join()}`).join() === 'view3d-scale-bar:info:t' && /turned 30°, tilted 20°/.test(found[0].message) &&
+      !R.view3dScaleBarRule(ctx({ images: [turned], scaleBars: [] })).length);
+  }
   assert('Rasterised: a PDF page imported as an image is info, naming its page and dpi (P3-T10)',
     rules(R.rasterisedRule, ctx({ images: [img('r', { rasterised: { from: 'pdf', page: 2, dpi: 300 } }), img('n')] })).join() === 'rasterised:info:r' &&
     /page 2 of a PDF, rasterised at 300 dpi: it is an image, not vector/.test(R.rasterisedRule(ctx({ images: [img('r', { rasterised: { from: 'pdf', page: 2, dpi: 300 } })] }))[0].message));
