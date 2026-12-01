@@ -107,6 +107,7 @@ export function buildCheckContext() {
       brightness: raw.brightness || 0, contrast: raw.contrast || 0, compareGroup: Number.isInteger(obj.mfcCompareGroup) ? obj.mfcCompareGroup : null,
       effectivePpi: Math.min(geometry.ppiX, geometry.ppiY), enlarged: Math.min(geometry.ppiX, geometry.ppiY) < dpi - 0.05,
       rasterised: obj.mfcRasterised && typeof obj.mfcRasterised === 'object' ? { from: String(obj.mfcRasterised.from || 'pdf'), page: obj.mfcRasterised.page, dpi: obj.mfcRasterised.dpi } : null,
+      view3d: raw.view3d && raw.stack && raw.view3dInfo ? { toScale: !!raw.view3dInfo.toScale, zStepUm: raw.view3dInfo.zStepUm ?? null, pixelSizeUm: raw.view3dInfo.pixelSizeUm ?? null } : null,
       channels: raw.channels.map((c, index) => ({ index, name: c.name, enabled: c.enabled !== false, color: c.color, lut: c.color === 'file' ? c.lut || null : null,
         min: c.min, max: c.max, gamma: c.gamma, invert: !!c.invert,
         ...(c.enabled !== false && c.data ? clippedFractions(c.data, raw.width, geometry.region, c.min, c.max) : { saturated: 0, black: 0 }) }))

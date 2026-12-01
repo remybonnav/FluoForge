@@ -12,9 +12,12 @@
      { id, type: 'project', zs, mode } replies { id, plane } (transferred): a Z projection.
      { id, type: 'histogram', plane }  replies { id, histogram } (counts transferred): planeHistogram().
      { id, type: 'despeckle', plane, width, height } replies { id, plane } (transferred): despeckle().
+     { id, type: 'render3d', slices, along, band, options } replies { id, out } (transferred): a band of a 3D
+                                      view (js/image/volume-model.js renderBand).
    Resampled planes of preview jobs (job.cache) are kept, least recently used first out, up to
    CACHE_BYTES, so a change of display settings sends no pixel data at all. */
 import { compositeImage, resamplePlane, projectPlanes, planeHistogram, despeckle } from './composite-core.js';
+import { renderBand } from './volume-model.js';
 
 const CACHE_BYTES = 384 * 1024 * 1024;
 const cache = new Map();
@@ -59,6 +62,9 @@ self.onmessage = ({ data: message }) => {
     } else if (message.type === 'project') {
       const plane = projectPlanes(message.zs, message.mode);
       self.postMessage({ id: message.id, plane }, [plane.buffer]);
+    } else if (message.type === 'render3d') {
+      const out = renderBand(message.slices, message.along, message.band, message.options);
+      self.postMessage({ id: message.id, out }, [out.buffer]);
     } else if (message.type === 'despeckle') {
       const plane = despeckle(message.plane, message.width, message.height);
       self.postMessage({ id: message.id, plane }, [plane.buffer]);

@@ -1,9 +1,9 @@
 {
   "about": "Hashes of the functions that define the saved format (tests/migrations-regression.mjs). Changing one needs a migration, or an explanation in the pull request and node tests/migrations-regression.mjs --update-lock.",
-  "schema": 10,
+  "schema": 11,
   "functions": {
-    "serializeObject": "7bd3851c08872ade60a8f9cb2f1d1ed23bf0c80449aa26fc12ea3487b022839b",
-    "restoreObject": "655e4f917009d973d75f9c1e160b5b152694afbf5a72d66658655d17706b4a73",
+    "serializeObject": "0cc4cff7a7323e2da6e5ca2f67373d75bb8f8e26c81ff8d1be789d60565ce00f",
+    "restoreObject": "df90522c665e7212fda4fedd2d7f7e2c7197340a6b74b07aa1368d5ccc9984b1",
     "captureState": "e36490dd8b7a635bb97bb179af2c253af26cefe842f133f7d47caadc9c7a4942"
   }
 }

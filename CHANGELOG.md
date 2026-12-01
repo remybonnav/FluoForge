@@ -4,6 +4,11 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.62 (2026-12-01)
+
+- **A 3D view of a Z stack (PI-T15).** Select a Z stack and click **Add 3D view** (Channels panel): a new panel shows the whole stack turned by an angle (−180° to 180°) about the vertical or horizontal axis, by **maximum intensity** (at 0° exactly the maximum projection) or **blending** (front-to-back alpha compositing, values below a channel's min transparent, with an opacity setting). The depth is to scale: slices are drawn Z step ÷ pixel size pixels apart; when either is missing the panel says the depth is not to scale and the figure check warns. The view is computed in the browser on the processor from the stack's raw planes, so the same settings always give the same pixels, and exports render it from the raw planes, never from the screen preview. It is a view of the same file, linked to the stack panel in a comparison group. The figure report and Image info say how each 3D view was made. The project format moves to schema 11: versions 0.1.5 to 0.1.61 open such a figure with "some content may not display".
+- Fixed: an export of an image shown on screen at reduced size (images larger than 2048 px) could be shifted by one pixel when its size in source pixels came out a hair below a whole number.
+
 ## v0.1.61 (2026-11-30)
 
 - **Pasting images and plots from other software (PI-T16).** Ctrl+V now also pastes what another application copied, as one undo step: a screenshot or a copied picture (PNG, JPEG…) becomes an image panel; SVG copied from a text editor or Inkscape, or a plot copied from a web page, becomes a vector panel, with the same checks as an imported SVG; files copied in a file manager (TIFF, PDF, EPS, EMF, WMF…) are imported as Import Image imports them. A link to a picture on the web is not downloaded: a message says to copy the picture itself. Objects copied in FluoForge still paste as before: Ctrl+V pastes whatever was copied last, in FluoForge or elsewhere. Browsers do not give web pages a PDF page or an EMF picture copied inside another program (only as a file), so those are imported from a file.

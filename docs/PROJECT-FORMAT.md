@@ -87,6 +87,7 @@ Fields used by every type:
 | `display.alphaEnabled` | Keep PNG transparency. |
 | `display.voxelSizeUm` | Pixel size in µm (null when unknown). |
 | `display.zMode`, `zIndex`, `tIndex` | Stacks only: `"max"`, `"mean"` or `"slice"`, and the slice and frame shown. |
+| `display.view3d` | Since schema 11, stacks only: the image is a 3D view of its stack, `{ mode: "max" \| "blend", axis: "y" \| "x", angle, opacity, tIndex }`: maximum intensity or blending (front-to-back alpha compositing, opacity × the value normalised by the channel's display range), turned `angle` degrees (−180 to 180) about the vertical (`y`) or horizontal (`x`) axis, time frame `tIndex`. Its planes are not saved: they are rendered again from the source's raw planes (orthographic projection, linear interpolation), the depth scaled by the Z step (the image's `mfcZStepUm`, else the file's) over the pixel size (`voxelSizeUm`). Its `width` and `height` (and crop) are in the rendered view's pixels. `zMode` and `zIndex` are kept, so an older version shows the stack's projection instead. |
 | `display.decoder` | Since schema 5, TIFF sources only: the TIFF decoder that made the channels, used again when the project opens. `1`: how every version up to 0.1.9 read a TIFF (no OME-XML; RGB pages give their first sample only; 16-bit samples read as unsigned; other bit depths read as 8- or 16-bit). `2` (0.1.10): OME-XML dimensions, names, colours and pixel size; RGB pages as three channels; float, signed and packed samples. `display.channels` lists the channels that decoder produces, so the two are never mixed. Missing means 1. |
 | `filters` | Fabric image filters, when any. |
 | `mfcIsInset`, `mfcInsetSourceId`, `mfcInsetContourId` | For an inset: it is a view of image `mfcInsetSourceId`, through outline `mfcInsetContourId`. |
@@ -252,7 +253,8 @@ Schemas:
 | 7 | 0.1.26: the layout grid (section 4), a new object type, with `mfcGridId` on its panels and labels. An addition (the former one-shot grid saved no object), so `schema-6-to-7.js` only changes the number. |
 | 8 | 0.1.28: a layout grid's `mfcGrid` has `labelGap` and `rowLabelTurn`. New grids have both `true`; `schema-7-to-8.js` writes `false` for both into every existing grid (also inside groups), which is how schema-7 grids were laid out, so they stay as they were. |
 | 9 | 0.1.29: panel letters (section 4): `mfcLetter` on images, `mfcLetterFor` on text boxes and `docProps.letterStyle`. An addition, so `schema-8-to-9.js` only changes the number. |
-| 10 | The current state format, since 0.1.58: an image channel may carry `despeckle: true` (ImageJ's Despeckle, applied to a copy for display and export). A channel without it is shown raw, which is how every schema-9 figure was drawn, so `schema-9-to-10.js` only changes the number. |
+| 10 | 0.1.58: an image channel may carry `despeckle: true` (ImageJ's Despeckle, applied to a copy for display and export). A channel without it is shown raw, which is how every schema-9 figure was drawn, so `schema-9-to-10.js` only changes the number. |
+| 11 | The current state format, since 0.1.62: an image of a Z stack may carry `display.view3d`, a 3D view of the stack (PI-T15). A schema-10 figure has none, so `schema-10-to-11.js` only changes the number. |
 
 ## 7. Legacy formats
 
@@ -279,6 +281,7 @@ A project whose `manifest.version` or `schema` is higher than this version knows
 |---|---|---|
 | before 2026-11-17 | v0.18, v0.19 | Manifest version 2: JSON, gzip or zip with `images/` (section 7). Exact dates are in the history of the earlier repository, which is not part of this one. |
 | before 2026-11-17 | by v0.22 | Manifest version 3 with `versions/`, `sources/` and states of schema 1. |
+| 2026-12-01 | 0.1.62 | Schema 11: an image of a Z stack may carry `display.view3d`, a 3D view of its stack (`schema-10-to-11.js`). 0.1.5 to 0.1.61 open such a project with "some content may not display" and show the stack's maximum projection in the view's frame instead. |
 | 2026-11-30 | 0.1.58 | Schema 10: an image channel may carry `despeckle: true` (`schema-9-to-10.js`). 0.1.5 to 0.1.57 open such a project with "some content may not display" and show the channel raw. |
 | 2026-11-25 | 0.1.34 | No schema change: `docProps` may hold `guides` (`[{ axis: "v" \| "h", pos }]`, in document px: a vertical guide at x = pos on every page, a horizontal one at y = pos) and `layoutGuides` (`{ marginMm, columns }`: margin guides, and whether the journal preset's column guides show). Older versions open such a project unchanged and ignore them. |
 | 2026-11-25 | 0.1.33 | No schema change: a figure may hold empty image frames (`imageFrame`, from a template), and grid labels may carry `mfcFrameSeriesLabel`. Older versions open such a figure and show the frames as dashed rectangles. Templates (`.fftemplate.json`) are a new, separate file. |

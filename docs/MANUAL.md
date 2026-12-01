@@ -248,6 +248,23 @@ Time series also get a **frame** slider. Colours, display ranges and channel tog
 
 Each image (and each inset) keeps its own Z display. The choice is listed in the History panel, saved with the project and used when exporting. TIFFs without an ImageJ header or OME-XML still open with one channel per page.
 
+### 3D view of a Z stack
+
+Select a Z stack and click **Add 3D view** (Channels panel, under the Z display). A new panel appears to the right of the stack: the whole stack seen in 3D, turned by an angle, at the same print scale. It is a view of the same file (stored once in the project) and is linked to the stack panel in a comparison group, so their ranges, LUTs and gamma stay the same. Adding it is one undo step.
+
+When a 3D view is selected, the **3D view** section of the Channels panel sets:
+
+- **Rendering**: **Maximum intensity** shows the brightest value along each line of sight, a maximum projection seen at an angle; at 0° it is exactly the maximum intensity projection. **Blending** composites the slices from front to back like semi-transparent sheets, so what is in front hides what is behind. A value's opacity follows its channel's display range: below *min* it is transparent, at or above *max* it has the **opacity** you set (50 % by default). Changing a channel's range draws the view again.
+- **Turn about**: the **vertical axis** (the stack turns left or right; positive angles bring its right side toward you) or the **horizontal axis** (it tilts; positive angles bring its bottom toward you).
+- **angle**: −180° to 180°. At 0° slice 1 is in front; at 180° you see the stack from behind; at ±90° you see its side.
+- **frame**: for time series, the time point shown.
+
+**Depth to scale.** The slices are drawn *Z step ÷ pixel size* pixels apart, from the Z step and pixel size the panel uses (from the file, or typed in the Channels panel), so depth and width are on the same scale; the section says how many pixels per slice. If either value is missing, the slices are drawn 1 px apart, the section says the depth is not to scale, and the figure check warns. Scale bars on a 3D view measure lengths across the view (it is an orthographic projection: no perspective).
+
+**How it is computed.** In your browser, from the stack's raw planes at full resolution, on the processor (not the graphics card, whose results vary between computers), so the same settings always give the same pixels. Each line of sight is sampled where it crosses the slices (or, seen more from the side, the columns of pixels), with linear interpolation between neighbouring values. Exports render the view from the raw planes, never from the screen preview. The view's size follows its angle: width × |cos| + depth × |sin|. Changing the angle or the Z step resizes the panel around its centre at the same print scale, and removes its crop. A large stack takes a moment to draw: a channel of 1024 × 1024 pixels and 60 slices takes about 1 second of computing seen mostly face-on and about 5 seconds seen from the side (on a recent laptop), shared between up to 4 background workers. While you drag the angle slider the view follows as fast as it can be drawn (the last angle wins); a typical 512 × 512 × 30 stack follows smoothly.
+
+The figure report and **Image info** say which panels are 3D views and how: rendering, axis, angle, opacity, slices, Z step, pixel size and whether the depth is to scale. A series montage, **Replace image…** and another 3D view are made from the stack panel, not from a 3D view.
+
 ### Series montage (a strip or grid of slices or frames)
 
 **Series** in the top bar turns the selected Z stack or time series into a strip or grid of panels, one per chosen slice or frame. The dialog asks for:

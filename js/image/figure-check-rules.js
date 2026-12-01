@@ -11,6 +11,7 @@
        images: [{ id, name, page, box: {left, top, width, height}, inset, insetContour,
                   pixelSizeUm, brightness, contrast, compareGroup, effectivePpi, enlarged,
                   rasterised (null, or { from: 'pdf', page, dpi }: a PDF page imported as an image, P3-T10),
+                  view3d (null, or { toScale, zStepUm, pixelSizeUm }: a 3D view of a Z stack, PI-T15),
                   channels: [{ index, name, enabled, color, lut, min, max, gamma, saturated, black }] }],
        scaleBars: [{ id, attachedTo, page, box }],
        texts: [{ id, text, page, box, minPt, maxPt }],
@@ -153,6 +154,13 @@ export function rasterisedRule(ctx) {
     'To keep a plot vector in SVG and PDF export, export it as SVG and import that instead.'));
 }
 
+/** A 3D view whose depth is not to scale: its Z step or pixel size is not set (PI-T15). */
+export function view3dDepthRule(ctx) {
+  return ctx.images.filter(onPage).filter(image => image.view3d && !image.view3d.toScale).map(image => finding('view3d-depth', 'warning', [image.id],
+    `${label(image)} is a 3D view whose depth is not to scale: ${image.view3d.zStepUm ? 'its pixel size' : 'its Z step'} is not set, so its slices are drawn 1 px apart. ` +
+    'Set the Z step and pixel size in the Channels panel.'));
+}
+
 /** Text smaller or larger than the preset's limits at print size. */
 export function textSizeRule(ctx) {
   const p = ctx.preset || DEFAULT_PRESET;
@@ -181,7 +189,7 @@ export function emptyFrameRule(ctx) {
 }
 
 export const RULES = [comparisonRule, scaleBarRule, redGreenRule, channelLabelRule, clippingRule, resolutionRule, textSizeRule,
-  insetOutlineRule, pixelSizeRule, adjustmentRule, pasteboardRule, emptyFrameRule, rasterisedRule];
+  insetOutlineRule, pixelSizeRule, adjustmentRule, pasteboardRule, emptyFrameRule, rasterisedRule, view3dDepthRule];
 
 export const findingKey = f => f.rule + ':' + f.objects.join(',') + (f.detail != null ? ':' + f.detail : '');
 

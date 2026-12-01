@@ -872,6 +872,7 @@ const MFC_TIFF = (function () {
   async function selectPlane(raw) {
     const stack = raw && raw.stack;
     if (!stack) return raw;
+    if (raw.view3d) { await ensureView3D(raw); return raw; } // a 3D view renders its planes instead (PI-T15)
     if (!Z_MODES[raw.zMode]) raw.zMode = stack.sizeZ > 1 ? 'max' : 'slice';
     raw.zIndex = Math.min(Math.max(0, raw.zIndex | 0), stack.sizeZ - 1);
     raw.tIndex = Math.min(Math.max(0, raw.tIndex | 0), stack.sizeT - 1);
@@ -1010,6 +1011,80 @@ const MFC_TIFF = (function () {
     return entry.promise;
   }
 
+  // ---- 3D views of a Z stack (PI-T15; js/image/volume-model.js) ----
+  // A 3D view is an image whose `view3d` settings ({ mode, axis, angle, opacity, tIndex }, plus the typed Z step
+  // `zStepUm` at run time) turn its stack's raw planes into one rendered plane per channel. Those planes are
+  // rendered at full resolution from the raw planes, in the compositing workers band by band (at most 64 MB of
+  // input per band), and kept on the stack by their settings; the image's width and height are the view's.
+  const VOLUME_URL = new URL('image/volume-model.js', SCRIPT_URL).href;
+  let volumePromise = null;
+  const loadVolume = () => (volumePromise ||= import(VOLUME_URL));
+  const VIEW_CACHE_SIZE = 12;
+  const viewTickets = new WeakMap();
+
+  /** The rendered plane of channel c of `stack` for these settings, from the raw planes; cached on the stack. */
+  function renderChannel3D(M, stack, c, settings, width, height) {
+    const zs = stack.planes[c][settings.tIndex];
+    const key = [c, settings.tIndex, settings.mode, settings.axis, settings.angle, settings.spacing,
+      settings.mode === 'blend' ? [settings.min, settings.max, settings.opacity].join(',') : ''].join('|');
+    stack.views3d ||= new Map();
+    const hit = stack.views3d.get(key);
+    if (hit) { stack.views3d.delete(key); stack.views3d.set(key, hit); return hit; } // most recently used last
+    const job = (async () => {
+      const axis = settings.axis, along = axis === 'x' ? height : width, across = axis === 'x' ? width : height;
+      const size = M.viewSize({ width, height, sizeZ: zs.length, spacing: settings.spacing, axis, angle: settings.angle });
+      const out = axis === 'x' ? size.height : size.width;
+      const options = { spacing: settings.spacing, angle: settings.angle, mode: settings.mode, min: settings.min, max: settings.max, opacity: settings.opacity };
+      const workers = getPool();
+      if (workers.length) {
+        const view = settings.mode === 'blend' ? new Float32Array(size.width * size.height) : new (zs[0].constructor)(size.width * size.height);
+        const list = M.bands(across, along, zs.length, zs[0].BYTES_PER_ELEMENT);
+        let broken = false;
+        await Promise.all(workers.map(async (worker, w) => {
+          for (let i = w; i < list.length && !broken; i += workers.length) {
+            const [b0, b1] = list[i], slices = zs.map(p => M.bandOfPlane(p, width, height, axis, b0, b1));
+            const reply = await ask(worker, { type: 'render3d', slices, along, band: b1 - b0, options }, slices.map(s => s.buffer));
+            if (reply.error) throw new Error(reply.error);
+            if (reply.broken) { broken = true; return; }
+            M.placeBand(view, size.width, reply.out, axis, b0, b1, out);
+          }
+        }));
+        if (!broken) return { data: view, width: size.width, height: size.height };
+      }
+      return M.renderVolume(zs, width, height, { ...options, axis });
+    })();
+    stack.views3d.set(key, job);
+    job.catch(() => stack.views3d.delete(key));
+    while (stack.views3d.size > VIEW_CACHE_SIZE) stack.views3d.delete(stack.views3d.keys().next().value);
+    return job;
+  }
+
+  /**
+   * Points a 3D view's channels at their rendered planes and sets its width and height (the view's). Each channel
+   * is rendered from its raw planes; blending also from its display range. Only the latest call for an image
+   * changes it. Returns the view's { spacing, toScale } (also kept as raw.view3dInfo).
+   */
+  async function ensureView3D(raw) {
+    const stack = raw.stack, M = await loadVolume();
+    const settings = { ...M.normalizeView3D(raw.view3d), zStepUm: raw.view3d.zStepUm ?? null };
+    settings.tIndex = Math.min(settings.tIndex, stack.sizeT - 1);
+    const { spacing, toScale } = M.sliceSpacing(settings.zStepUm ?? stack.zStepUm, raw.voxelSizeUm);
+    const source = raw.stackSize || { width: raw.width, height: raw.height };
+    raw.stackSize = source; // the stack's own plane size (raw.width and height become the view's)
+    const ticket = (viewTickets.get(raw) || 0) + 1;
+    viewTickets.set(raw, ticket);
+    const views = await track(Promise.all(raw.channels.map((ch, c) => (c < stack.sizeC
+      ? renderChannel3D(M, stack, c, { ...settings, spacing, min: ch.min, max: ch.max }, source.width, source.height) : null))));
+    if (viewTickets.get(raw) === ticket) {
+      const first = views.find(Boolean);
+      raw.width = first.width; raw.height = first.height;
+      raw.channels.forEach((ch, c) => { if (views[c]) ch.data = views[c].data; });
+      raw.view3dInfo = { spacing, toScale, mode: settings.mode, axis: settings.axis, angle: settings.angle, opacity: settings.opacity, tIndex: settings.tIndex,
+        zStepUm: settings.zStepUm ?? stack.zStepUm ?? null, pixelSizeUm: raw.voxelSizeUm ?? null };
+    }
+    return raw.view3dInfo;
+  }
+
   /** Output size of a composite: `scale` of the region, or an explicit target size. */
   function compositeSize(imgData, scale, region = null, targetWidth = null, targetHeight = null) {
     const area = region || { x: 0, y: 0, width: imgData.width, height: imgData.height };
@@ -1022,6 +1097,7 @@ const MFC_TIFF = (function () {
    * resampled planes in the worker (previews), so the next display change is fast.
    */
   async function composite(imgData, scale, region = null, targetWidth = null, targetHeight = null, { cache = false } = {}) {
+    if (imgData.view3d && imgData.stack) await ensureView3D(imgData); // its planes, rendered from the raw planes (PI-T15)
     const { area, width, height } = compositeSize(imgData, scale, region, targetWidth, targetHeight);
     const geometry = `${imgData.width}x${imgData.height}|${area.x},${area.y},${area.width},${area.height}|${width}x${height}`;
     const planeOf = data => ({ key: keyOf(data), data });
@@ -1172,6 +1248,8 @@ const MFC_TIFF = (function () {
     stats, // counters for the tests: planes copied to the worker, composites by where they ran
     workingScale,
     selectPlane,
+    ensureView3D,
+    loadVolume,
     stackDimensions,
     Z_MODES,
     COLOR_PRESETS,

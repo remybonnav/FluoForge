@@ -40,7 +40,7 @@ export function imageInfoRows(raw, img = null) {
   const rows = [
     ['File', raw.fileName || 'Unknown'],
     ['Format', (info && info.metadata === 'OME-XML' ? 'OME-TIFF' : FORMATS[raw.sourceFormat]) || raw.sourceFormat || 'Unknown'],
-    ['Dimensions', `${raw.width} × ${raw.height} px`],
+    ['Dimensions', `${(raw.stackSize || raw).width} × ${(raw.stackSize || raw).height} px`],
     ['Bit depth', depths.join(', ') || 'Unknown'],
     ['Channels', String(raw.channels.length)],
     ['Z slices', String(raw.stack ? raw.stack.sizeZ : 1)],
@@ -59,6 +59,15 @@ export function imageInfoRows(raw, img = null) {
   rows.push(['Pixel size', raw.voxelSizeUm != null ? raw.voxelSizeUm + ' µm/px' : 'Not set']);
   rows.push(['Pixel size source', pixelSizeSource(raw, info)]);
   if (info && info.layoutNote) rows.push(['Note', info.layoutNote]);
+  // PI-T15: a 3D view of the stack: how it is rendered, its size and its depth scale.
+  const v = raw.view3d && raw.stack ? raw.view3dInfo : null;
+  if (v) {
+    const turn = `${v.mode === 'blend' ? `Blending (opacity ${Math.round(v.opacity * 100)} %)` : 'Maximum intensity'}, ${v.angle}° about the ${v.axis === 'x' ? 'horizontal' : 'vertical'} axis` +
+      (raw.stack.sizeT > 1 ? `, time frame ${v.tIndex + 1} of ${raw.stack.sizeT}` : '');
+    rows.push(['3D view', `${turn}; shown ${raw.width} × ${raw.height} px`]);
+    rows.push(['3D depth', v.toScale ? `To scale: ${Math.round(v.spacing * 1000) / 1000} px per slice (Z step ${v.zStepUm} µm ÷ pixel size ${v.pixelSizeUm} µm/px)`
+      : 'Not to scale: the Z step or pixel size is not set, so slices are drawn 1 px apart']);
+  }
   // PI-T14: despeckle changes the pixels shown and exported (not the raw data), so it is stated here.
   const despeckled = raw.channels.map((c, i) => (c.despeckle ? String(c.name || `Ch ${i + 1}`) : null)).filter(Boolean);
   rows.push(['Despeckle', despeckled.length ? `ImageJ's Despeckle (3 × 3 median) on ${despeckled.join(', ')}, for display and export only; the raw data are unchanged` : 'Off']);

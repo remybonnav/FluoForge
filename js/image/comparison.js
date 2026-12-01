@@ -138,7 +138,8 @@ export function divergedChannels(id) {
   return out;
 }
 
-function nextGroupId() {
+/** The lowest comparison group number no image uses. */
+export function nextGroupId() {
   const used = new Set(allImages().map(groupOf));
   let id = 1;
   while (used.has(id)) id++;

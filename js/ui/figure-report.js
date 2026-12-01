@@ -61,6 +61,14 @@ function sampleKind(info) {
 function projectionOf(raw, image) {
   const stack = raw.stack;
   if (!stack) return null;
+  // A 3D view of the stack (PI-T15): how it was rendered from the raw planes, and whether its depth is to scale.
+  if (raw.view3d && raw.view3dInfo) {
+    const v = raw.view3dInfo;
+    return { mode: '3d', label: '3D view', rendering: v.mode === 'blend' ? 'blending' : 'maximum intensity', axis: v.axis === 'x' ? 'horizontal' : 'vertical',
+      angleDeg: round(v.angle, 1), ...(v.mode === 'blend' ? { opacity: round(v.opacity, 2) } : {}), sizeZ: stack.sizeZ, firstSlice: 1, lastSlice: stack.sizeZ,
+      sizeT: stack.sizeT, frame: v.tIndex + 1, zStepUm: round(v.zStepUm ?? null, 6), pixelSizeUm: round(v.pixelSizeUm ?? null, 6),
+      depthPxPerSlice: round(v.spacing, 4), depthToScale: !!v.toScale, interpolation: 'linear' };
+  }
   const mode = Z_LABELS[raw.zMode] ? raw.zMode : stack.sizeZ > 1 ? 'max' : 'slice';
   const z = Math.min(Math.max(0, raw.zIndex | 0), stack.sizeZ - 1), t = Math.min(Math.max(0, raw.tIndex | 0), stack.sizeT - 1);
   const all = mode !== 'slice' && stack.sizeZ > 1;
@@ -75,7 +83,9 @@ export function panelGeometry(image, dpi = docProps.dpi) {
   const entry = registry[image.mfcId], raw = entry.rawImage;
   const previewW = Math.round(raw.width * entry.workingScale), previewH = Math.round(raw.height * entry.workingScale);
   const rx = raw.width / previewW, ry = raw.height / previewH;
-  const region = { x: (image.cropX || 0) * rx, y: (image.cropY || 0) * ry, width: image.width * rx, height: image.height * ry };
+  // As js/export.js: within a millionth of a pixel of a whole pixel is that pixel (no one-pixel shift from rounding).
+  const whole = v => (Math.abs(v - Math.round(v)) < 1e-6 ? Math.round(v) : v);
+  const region = { x: whole((image.cropX || 0) * rx), y: whole((image.cropY || 0) * ry), width: whole(image.width * rx), height: whole(image.height * ry) };
   const matrix = image.calcTransformMatrix();
   const docW = image.width * Math.hypot(matrix[0], matrix[1]), docH = image.height * Math.hypot(matrix[2], matrix[3]);
   return { region, matrix, docW, docH, ppiX: region.width / (docW / dpi), ppiY: region.height / (docH / dpi),
@@ -98,7 +108,7 @@ function panelEntry(image, number, pages) {
       fileName: raw.fileName || (entry.sourceBlob && entry.sourceBlob.name) || image.mfcFileName || 'Unknown',
       sha256: /^src-[0-9a-f]{64}$/.test(id) ? id.slice(4) : null,
       format: info && info.metadata === 'OME-XML' ? 'OME-TIFF' : FORMATS[raw.sourceFormat] || raw.sourceFormat || 'Unknown',
-      width: raw.width, height: raw.height, channels: raw.channels.length,
+      width: (raw.stackSize || raw).width, height: (raw.stackSize || raw).height, channels: raw.channels.length,
       sizeZ: raw.stack ? raw.stack.sizeZ : 1, sizeT: raw.stack ? raw.stack.sizeT : 1,
       bitDepth: depths.length === 1 ? depths[0] : depths, sampleType: sampleKind(info)
     },
@@ -164,6 +174,8 @@ function list(items) { return items.length < 3 ? items.join(' and ') : items.sli
 function projectionText(p) {
   if (!p) return '';
   const frame = p.sizeT > 1 ? `, time frame ${p.frame} of ${p.sizeT}` : '';
+  if (p.mode === '3d') return `3D view (${p.rendering}${p.opacity != null ? `, opacity ${Math.round(p.opacity * 100)} %` : ''}) of Z slices ${p.firstSlice}–${p.lastSlice}, ` +
+    `turned ${p.angleDeg}° about the ${p.axis} axis, ` + (p.depthToScale ? `depth to scale (${p.depthPxPerSlice} px per slice)` : 'depth not to scale (Z step or pixel size not set)') + frame;
   if (p.mode === 'slice') return p.sizeZ > 1 ? `Z slice ${p.firstSlice} of ${p.sizeZ}${frame}` : frame.slice(2);
   return `${p.label.toLowerCase()} of Z slices ${p.firstSlice}–${p.lastSlice}${frame}`;
 }
@@ -195,6 +207,11 @@ export function methodsParagraph(report) {
   const gamma = panels.some(p => p.channels.some(c => c.shown && c.gamma !== 1));
   parts.push(`Display ranges were applied as linear scaling between the minimum and maximum${gamma ? ', with the gamma stated' : ''}, to the whole image.` +
     ` Panels were exported at ${report.figure.dpi} dpi from the source pixels, averaged where a panel is printed smaller than its source region and never enlarged.`);
+  // PI-T15: how a 3D view is made from the stack.
+  if (panels.some(p => p.projection && p.projection.mode === '3d'))
+    parts.push('3D views were rendered from the raw planes of the Z stack by orthographic projection with linear interpolation, ' +
+      'the depth scaled by the Z step and the pixel size (maximum intensity: the brightest value along each line of sight; ' +
+      'blending: front-to-back alpha compositing, opacity in proportion to the display range).');
   // PI-T14: despeckle changes the pixels shown, so the paragraph says how and that the data were not.
   const despeckled = panels.filter(p => p.channels.some(c => c.shown && c.despeckle));
   if (despeckled.length)
@@ -250,7 +267,8 @@ export const CSV_COLUMNS = ['panel', 'page', 'inset', 'file', 'sha256', 'format'
   'size_z', 'size_t', 'bit_depth', 'sample_type', 'pixel_size_um', 'pixel_size_source', 'crop_x', 'crop_y', 'crop_width', 'crop_height',
   'shape_mask', 'z_mode', 'z_first', 'z_last', 'frame', 'brightness', 'contrast', 'rotation_deg', 'flipped', 'printed_width_mm',
   'printed_height_mm', 'effective_ppi_x', 'effective_ppi_y', 'exported_width_px', 'exported_height_px', 'document_dpi',
-  'channel', 'channel_name', 'shown', 'lut', 'min', 'max', 'gamma', 'invert', 'despeckle'];
+  'channel', 'channel_name', 'shown', 'lut', 'min', 'max', 'gamma', 'invert', 'despeckle',
+  'view_rendering', 'view_axis', 'view_angle_deg', 'view_opacity', 'view_depth_px_per_slice', 'view_depth_to_scale'];
 
 /** RFC 4180 field. Text from files that a spreadsheet would read as a formula is prefixed with '. */
 function csvField(value, text) {
@@ -269,7 +287,8 @@ export function toCSV(report) {
       [p.pixelSizeSource, 1], [p.crop.x], [p.crop.y], [p.crop.width], [p.crop.height], [p.shapeMask, 1], [z ? z.mode : ''],
       [z ? z.firstSlice : ''], [z ? z.lastSlice : ''], [z ? z.frame : ''], [p.brightness], [p.contrast], [p.rotationDeg], [p.flipped],
       [p.printed.widthMm], [p.printed.heightMm], [p.effectivePpi.x], [p.effectivePpi.y], [p.exportedPx.width], [p.exportedPx.height],
-      [report.figure.dpi], [c.channel], [c.name, 1], [c.shown], [c.lut, 1], [c.min], [c.max], [c.gamma], [c.invert], [c.despeckle]];
+      [report.figure.dpi], [c.channel], [c.name, 1], [c.shown], [c.lut, 1], [c.min], [c.max], [c.gamma], [c.invert], [c.despeckle],
+      ...(z && z.mode === '3d' ? [[z.rendering], [z.axis], [z.angleDeg], [z.opacity ?? ''], [z.depthPxPerSlice], [z.depthToScale]] : [[''], [''], [''], [''], [''], ['']])];
     rows.push(cells.map(([v, text]) => csvField(v, text)).join(','));
   }
   return rows.join('\r\n') + '\r\n';

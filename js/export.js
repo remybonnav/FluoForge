@@ -168,7 +168,10 @@ const MFC_EXPORT = (() => {
         const entry = registry[image.mfcId], raw = entry.rawImage;
         const previewW = Math.round(raw.width * entry.workingScale), previewH = Math.round(raw.height * entry.workingScale);
         const rx = raw.width / previewW, ry = raw.height / previewH;
-        const region = { x: image.cropX * rx, y: image.cropY * ry, width: image.width * rx, height: image.height * ry };
+        // Within a millionth of a pixel of a whole pixel is that pixel: preview px × (source ÷ preview) can come out
+        // as 1830.9999999999998, which would shift a 1:1 export by one pixel (PI-T15: a 3D view's preview ratio is any).
+        const whole = v => (Math.abs(v - Math.round(v)) < 1e-6 ? Math.round(v) : v);
+        const region = { x: whole(image.cropX * rx), y: whole(image.cropY * ry), width: whole(image.width * rx), height: whole(image.height * ry) };
         const matrix = image.calcTransformMatrix();
         // Document pixels are the requested output DPI. Groups, rotations and scaling
         // are included; no panel is enlarged beyond its original source resolution.
