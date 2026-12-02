@@ -43,7 +43,7 @@ export function cycleVisionPreview() {
   return setVisionPreview(modes[(modes.indexOf(current) + 1) % modes.length]);
 }
 
-document.querySelectorAll('[data-vision-value]').forEach(item => item.addEventListener('click', () => setVisionPreview(item.dataset.visionValue)));
+// The menu items run the view.vision-* commands (js/ui/commands.js); Shift+V runs view.vision-next.
 document.getElementById('vision-normal').addEventListener('click', () => {
   setVisionPreview('normal');
   const button = document.getElementById('vision-btn');

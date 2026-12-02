@@ -66,6 +66,8 @@ import './ui/figure-check.js'; // wires the Check figure panel and the summary i
 import './ui/vision-preview.js'; // the colour-vision button in the menu bar and View menu (view-only preview)
 import './ui/preferences-dialog.js'; // the Preferences dialog (top bar, Ctrl+,)
 import './ui/context-actions.js'; // the actions of the right-click menu (PI-T9)
+import './ui/commands.js'; // every command, its shortcut and menu (P4-T2), after the right-click menu's actions it extends
+import './ui/keyboard.js'; // the keyboard shortcuts, from the action registry (P4-T2)
 import './ui/export-dialog.js'; // Export ▸ Export… (js/main.js imports it on demand)
 import './ui/export-panels.js'; // Export ▸ Export panels (zip)
 import './ui/copy-external.js'; // Export ▸ Copy for other software (Ctrl+Shift+C)

@@ -4,7 +4,7 @@
  */
 /* Zoom: canvas size and viewport for a zoom level, zoom anchors (selection, cursor or view centre) and scrolling. */
 
-import { docExtent } from './pages.js';
+import { docExtent, pageBounds, pageCount, pageIndexForBox } from './pages.js';
 import { canvas, documentOpen } from './state.js';
 
 // ---- zoom (resizes the actual canvas element too, so the document boundary
@@ -72,6 +72,23 @@ export function zoomToSelection() {
   if (!active) { MFC_UI.toast('Select an object to zoom to it.'); return; }
   const b = active.getBoundingRect(true, true), wrap = document.getElementById('canvas-wrap');
   const z = 0.85 * Math.min(wrap.clientWidth / Math.max(1, b.width), wrap.clientHeight / Math.max(1, b.height));
+  setZoom(z, { doc: { x: b.left + b.width / 2, y: b.top + b.height / 2 }, view: { x: wrap.clientWidth / 2, y: wrap.clientHeight / 2 } });
+}
+
+/** The page in the middle of the view (or, on the pasteboard, the nearest one): 0-based. */
+export function currentPageIndex() {
+  if (!documentOpen) return 0;
+  const { x, y } = viewCenterAnchor().doc, at = pageIndexForBox({ left: x, top: y, width: 1, height: 1 });
+  if (at >= 0) return at;
+  let best = 0, gap = Infinity;
+  for (let i = 0; i < pageCount(); i++) { const b = pageBounds(i), d = Math.max(b.top - y, y - (b.top + b.height), 0); if (d < gap) { gap = d; best = i; } }
+  return best;
+}
+/** Fit page (Ctrl+0, P4-T2): the page in view, as large as fits, centred. */
+export function zoomToPage(index = currentPageIndex()) {
+  if (!documentOpen) return;
+  const b = pageBounds(index), wrap = document.getElementById('canvas-wrap');
+  const z = 0.92 * Math.min(wrap.clientWidth / Math.max(1, b.width), wrap.clientHeight / Math.max(1, b.height));
   setZoom(z, { doc: { x: b.left + b.width / 2, y: b.top + b.height / 2 }, view: { x: wrap.clientWidth / 2, y: wrap.clientHeight / 2 } });
 }
 

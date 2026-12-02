@@ -37,6 +37,9 @@ const TABS = { 'panel-layers': ['tab-layers', 'inspector-layers'], 'panel-histor
 const $ = id => document.getElementById(id);
 const clamp = (v, [lo, hi]) => Math.max(lo, Math.min(hi, Math.round(v)));
 const name = id => NAMES[id] || id;
+/** Every panel that can be kept open, and its name (P4-T2: the command palette lists them). */
+export const PANEL_IDS = Object.keys(NAMES);
+export const panelName = name;
 
 let layout = defaults(), order = [], installed = false, flyout = null, focusedId = null;
 
