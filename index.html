@@ -15,7 +15,7 @@
 <link rel="icon" href="assets/FluoForge-app-icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/FluoForge-app-icons/apple-touch-icon-180.png">
 <meta name="theme-color" content="#07090C">
-<link rel="stylesheet" href="style.css?v=0.1.64">
+<link rel="stylesheet" href="style.css?v=0.1.65">
 </head>
 <body>
 
@@ -94,13 +94,14 @@
         <button type="button" id="btn-new-document" role="menuitem" data-action="file.new"></button>
         <button type="button" id="btn-new-from-template" role="menuitem" data-action="file.new-from-template"></button>
         <button type="button" id="btn-load-project" role="menuitem" data-action="file.open"></button>
+        <button type="button" id="menu-open-sample" role="menuitem" data-action="file.open-sample"></button>
         <hr>
         <button type="button" id="btn-save-project" role="menuitem" data-action="file.save" data-requires-document></button>
         <button type="button" id="btn-save-project-as" role="menuitem" data-action="file.save-as" data-requires-document></button>
         <button type="button" id="btn-versions" role="menuitem" data-action="file.versions" data-requires-document></button>
         <button type="button" id="btn-save-template" role="menuitem" data-action="file.save-template" data-requires-document></button>
         <hr>
-        <button type="button" id="btn-import" role="menuitem" data-action="file.import" data-requires-document></button>
+        <button type="button" id="btn-import" role="menuitem" data-action="file.import"></button>
         <hr>
         <button type="button" id="btn-docprops" role="menuitem" aria-haspopup="dialog" data-action="file.document" data-requires-document></button>
         <button type="button" id="menu-preferences" role="menuitem" data-action="file.preferences"></button>
@@ -158,6 +159,7 @@
           <button type="button" id="view-dock-icons" role="menuitemcheckbox" aria-checked="false" data-action="view.dock-icons"><svg class="icon menu-check" aria-hidden="true"><use href="#i-check"/></svg></button>
           <button type="button" id="view-reset-panels" role="menuitem" data-action="view.reset-panels"></button>
           <hr>
+          <button type="button" id="menu-tour" role="menuitem" data-action="view.tour"></button>
           <button type="button" id="menu-palette" role="menuitem" data-action="view.palette"></button>
           <button type="button" id="menu-shortcuts" role="menuitem" data-action="view.shortcuts"></button>
         </div>
@@ -373,11 +375,21 @@
     <div id="workspace-empty">
       <img class="empty-logo" src="assets/FluoForge-app-icons/fluoforge-icon.svg" alt="FluoForge" width="88" height="88">
       <h1>A blank space for your next figure</h1>
-      <p>Create a document or open a FluoForge project to get started.</p>
+      <p>Create a figure, open a project, or drop image files here: FluoForge makes a page that fits them.</p>
       <div class="btn-row">
-        <button id="empty-create-document" class="primary-button">Create figure</button>
-        <button id="empty-open-project">Open project</button>
+        <button id="empty-create-document" class="primary-button" title="A new figure: its name, journal, size, resolution and pages">Create figure</button>
+        <button id="empty-open-project" title="Open a FluoForge project (.fluoforge, or an older .mfcproj.zip)">Open project</button>
+        <button id="empty-open-sample" title="A ready-made figure from a bundled three-channel sample image, to try things out">Open sample figure</button>
       </div>
+      <div id="tour-invite" class="tour-invite" hidden>
+        <span>New to FluoForge?</span>
+        <button type="button" id="tour-start" title="Five short steps: import, channels, quick figure, scale bar and export, on the sample figure">Take the tour</button>
+        <button type="button" id="tour-dismiss" class="tour-dismiss" title="Hide this offer; View ▸ Take the tour still starts it">No thanks</button>
+      </div>
+      <section id="recent-projects" class="recent-projects" aria-labelledby="recent-heading" hidden>
+        <h2 id="recent-heading">Recent projects</h2>
+        <ul id="recent-list" class="recent-list"></ul>
+      </section>
       <span class="hint">Microscopy panels, editable annotations, publication exports.</span>
     </div>
     <div id="vision-badge" class="vision-badge" hidden><span class="vision-pill"><span id="vision-badge-text" role="status"></span> <button id="vision-normal" type="button" title="Show the canvas in normal colours again">Normal</button></span></div>
@@ -1022,14 +1034,14 @@
 <script src="assets/vendor/jszip.min.js"></script>
 
 <!-- ======================= APP ======================= -->
-<script src="js/debug.js?v=0.1.64"></script>
-<script src="js/errors.js?v=0.1.64"></script>
-<script src="js/tiff.js?v=0.1.64"></script>
-<script type="module" src="js/app.js?v=0.1.64"></script>
+<script src="js/debug.js?v=0.1.65"></script>
+<script src="js/errors.js?v=0.1.65"></script>
+<script src="js/tiff.js?v=0.1.65"></script>
+<script type="module" src="js/app.js?v=0.1.65"></script>
 <script defer src="assets/vendor/svg2pdf.umd.min.js"></script>
-<script defer src="js/project.js?v=0.1.64"></script>
-<script defer src="js/autosave.js?v=0.1.64"></script>
-<script defer src="js/export.js?v=0.1.64"></script>
-<script defer src="js/main.js?v=0.1.64"></script>
+<script defer src="js/project.js?v=0.1.65"></script>
+<script defer src="js/autosave.js?v=0.1.65"></script>
+<script defer src="js/export.js?v=0.1.65"></script>
+<script defer src="js/main.js?v=0.1.65"></script>
 </body>
 </html>

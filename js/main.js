@@ -392,7 +392,12 @@ window.addEventListener('DOMContentLoaded', async () => {
   // ---- import ----
   const fileInput = document.getElementById('file-input');
   document.getElementById('btn-import').addEventListener('click', () => fileInput.click());
-  fileInput.addEventListener('change', (e) => { MFC.importFiles(e.target.files); fileInput.value = ''; });
+  // With no figure open, the files make a new figure that fits them (js/ui/first-run.js, P4-T3).
+  const importOrStart = files => {
+    if (MFC.hasDocument) MFC.importFiles(files);
+    else document.dispatchEvent(new CustomEvent('mfc:files-without-document', { detail: Array.from(files) }));
+  };
+  fileInput.addEventListener('change', (e) => { importOrStart(e.target.files); fileInput.value = ''; });
 
   const canvasWrap = document.getElementById('canvas-wrap');
   const dropHint = document.getElementById('drop-hint');
@@ -403,8 +408,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     e.preventDefault(); dropHint.classList.add('hidden');
   }));
   canvasWrap.addEventListener('drop', (e) => {
-    if (!MFC.hasDocument) { MFC_UI.toast('Create or open a figure first.'); return; }
-    if (e.dataTransfer.files && e.dataTransfer.files.length) MFC.importFiles(e.dataTransfer.files);
+    if (e.dataTransfer.files && e.dataTransfer.files.length) importOrStart(e.dataTransfer.files);
   });
 
   // ---- export menu (opened and closed by js/ui/menubar.js) ----

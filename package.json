@@ -1,6 +1,6 @@
 {
   "name": "fluoforge",
-  "version": "0.1.64",
+  "version": "0.1.65",
   "private": true,
   "description": "Browser-only figure editor for multichannel microscopy images. This file is for development only: it installs the headless test tools. The app itself needs no build and no Node.",
   "license": "AGPL-3.0-only",
@@ -13,7 +13,8 @@
     "make-reference": "node tests/run-headless.mjs --make-reference",
     "install-browsers": "playwright install chromium firefox",
     "release": "node scripts/release.mjs",
-    "compat-fixture": "node tests/make-compat-fixture.mjs"
+    "compat-fixture": "node tests/make-compat-fixture.mjs",
+    "make-sample": "node scripts/make-sample.mjs"
   },
   "devDependencies": {
     "pdfjs-dist": "3.11.174",
