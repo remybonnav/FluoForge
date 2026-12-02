@@ -92,17 +92,18 @@ async function runInterfaceRegressions() {
     assert('With an image selected, Display opens Copy, Paste, Link and Unlink', ['obj-copy-display', 'obj-paste-display', 'obj-link-compare', 'obj-unlink-compare'].every(id => visible($(id))));
     key($('obj-copy-display'), 'Escape');
     assert('Esc closes it and gives the focus back to Display', $('sel-display-menu').classList.contains('hidden') && document.activeElement === $('sel-display-button'));
-    const proxies = [...document.querySelectorAll('[data-proxy]')];
-    assert('Every menu item standing for another control names one that exists', proxies.length >= 25 && proxies.every(item => $(item.dataset.proxy)), proxies.filter(i => !$(i.dataset.proxy)).map(i => i.dataset.proxy).join());
+    const A = await import(new URL('js/core/actions.js', document.baseURI).href);
+    const items = [...document.querySelectorAll('.menu-list [data-action]')], bad = items.filter(i => { const a = A.actionById(i.dataset.action); return !a || (a.control && !$(a.control)); });
+    assert('Every menu item names an action of the registry (P4-T2), and the control it stands for exists', items.length >= 80 && !bad.length, bad.map(i => i.dataset.action).join());
 
     // ================= Menus with the mouse =================
     $('menu-arrange').click(); await frame();
-    const groupItem = document.querySelector('#menu-arrange-list [data-proxy="btn-group"]');
+    const groupItem = document.querySelector('#menu-arrange-list [data-action="arrange.group"]');
     assert('Arrange ▸ Group is unavailable with one object selected (as the Group button is hidden)', !$('menu-arrange-list').classList.contains('hidden') && groupItem.disabled);
     $('menu-image').dispatchEvent(new PointerEvent('pointerenter'));
     assert('With a menu open, pointing at another opens that one instead', $('menu-arrange-list').classList.contains('hidden') && !$('menu-image-list').classList.contains('hidden') &&
       $('menu-image').getAttribute('aria-expanded') === 'true' && $('menu-arrange').getAttribute('aria-expanded') === 'false');
-    assert('…where Copy display settings is available for the selected image', !document.querySelector('#menu-image-list [data-proxy="obj-copy-display"]').disabled);
+    assert('…where Copy display settings is available for the selected image', !document.querySelector('#menu-image-list [data-action="image.copy-display"]').disabled);
     document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
     assert('A click elsewhere closes it', $('menu-image-list').classList.contains('hidden') && $('menu-image').getAttribute('aria-expanded') === 'false');
     const zoom = MFC.getZoomLevel();
@@ -110,7 +111,7 @@ async function runInterfaceRegressions() {
     assert('View ▸ Zoom in does what the zoom button does, and the menu closes', MFC.getZoomLevel() > zoom && $('menu-view-list').classList.contains('hidden'));
     MFC.zoomReset();
     const step = MFC.getHistory().index;
-    $('menu-edit').click(); document.querySelector('#menu-edit-list [data-proxy="btn-undo"]').click();
+    $('menu-edit').click(); document.querySelector('#menu-edit-list [data-action="edit.undo"]').click();
     for (let i = 0; i < 100 && MFC.getHistory().index === step; i++) await frame(); // a step is restored asynchronously
     assert('Edit ▸ Undo goes back one step, as the Undo button does', MFC.getHistory().index === step - 1 && $('menu-edit-list').classList.contains('hidden'), MFC.getHistory().index + ' ' + step);
     MFC.redo();
@@ -126,7 +127,8 @@ async function runInterfaceRegressions() {
     key($('menu-edit'), 'ArrowDown');
     assert('↓ opens the menu on its first item', !$('menu-edit-list').classList.contains('hidden') && document.activeElement.id === 'menu-undo');
     key(document.activeElement, 'ArrowDown');
-    assert('↓ moves to the next available item', document.activeElement.id === 'menu-redo' || document.activeElement.id === 'btn-duplicate', document.activeElement.id);
+    const enabled = [...document.querySelectorAll('#menu-edit-list [role=menuitem]')].filter(b => !b.disabled);
+    assert('↓ moves to the next available item', document.activeElement === enabled[1], document.activeElement.textContent);
     key(document.activeElement, 'End');
     assert('End goes to the last item', document.activeElement.id === 'menu-copy-external');
     key(document.activeElement, 'ArrowRight');
@@ -134,7 +136,7 @@ async function runInterfaceRegressions() {
     key(document.activeElement, 'Escape');
     assert('Esc closes it and gives the focus back to View', $('menu-view-list').classList.contains('hidden') && document.activeElement === $('menu-view'));
     key($('menu-view'), 'ArrowUp');
-    assert('↑ on a menu button opens it on its last item', !$('menu-view-list').classList.contains('hidden') && document.activeElement.id === 'view-reset-panels');
+    assert('↑ on a menu button opens it on its last item', !$('menu-view-list').classList.contains('hidden') && document.activeElement.id === 'menu-shortcuts');
     key(document.activeElement, 'Tab');
     assert('Tab closes it', $('menu-view-list').classList.contains('hidden'));
     key($('menu-view'), 'Home');

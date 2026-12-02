@@ -39,7 +39,6 @@ const MFC_UI = (function () {
     let savedTheme;
     try { savedTheme = localStorage.getItem('fluoforge-theme'); } catch (_) { /* Use system theme. */ }
     applyTheme(savedTheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'slate' : 'light'));
-    document.querySelectorAll('[data-theme-value]').forEach(item => item.addEventListener('click', () => applyTheme(item.dataset.themeValue)));
     const collapsed = readCollapsed();
     document.querySelectorAll('.panel').forEach(panel => {
       const heading = panel.querySelector(':scope > h3');
@@ -417,7 +416,6 @@ window.addEventListener('DOMContentLoaded', async () => {
     if (b.dataset.export === 'pdf') MFC_EXPORT.exportPDF();
     if (b.dataset.export === 'png') MFC_EXPORT.exportPNG();
     if (b.dataset.export === 'dialog') import(new URL('js/ui/export-dialog.js', document.baseURI).href).then(m => m.showExportDialog());
-    if (b.dataset.export === 'copy') import(new URL('js/ui/copy-external.js', document.baseURI).href).then(m => m.showCopyDialog());
     if (b.dataset.export === 'panels') import(new URL('js/ui/export-panels.js', document.baseURI).href).then(m => m.exportPanels());
     if (b.dataset.export === 'report') import(new URL('js/ui/figure-report.js', document.baseURI).href).then(m => m.showReportDialog());
   }));
@@ -639,52 +637,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('layers-show-all').addEventListener('click', () => MFC.setAllLayersVisible(true));
   document.getElementById('layers-hide-all').addEventListener('click', () => MFC.setAllLayersVisible(false));
 
-  // ---- keyboard shortcuts ----
-  window.addEventListener('keydown', (e) => {
-    const tag = (document.activeElement && document.activeElement.tagName) || '';
-    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
-    if (!MFC.hasDocument || document.querySelector('.modal-backdrop')) return;
-    if (MFC.handlePathKey(e)) return;
-    const ctrl = e.ctrlKey || e.metaKey;
-    if (ctrl && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); MFC.undo(); }
-    else if (ctrl && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) { e.preventDefault(); MFC.redo(); }
-    else if (ctrl && e.key.toLowerCase() === 'd') { e.preventDefault(); MFC.duplicateSelection(); }
-    else if (ctrl && e.shiftKey && e.key.toLowerCase() === 'c') { e.preventDefault(); import(new URL('js/ui/copy-external.js', document.baseURI).href).then(m => m.showCopyDialog()); }
-    else if (ctrl && e.key.toLowerCase() === 'c') { MFC.copySelection(); }
-    else if (ctrl && e.key.toLowerCase() === 'v') { /* js/core/paste-external.js: the paste event decides, FluoForge objects or another application's copy (PI-T16) */ }
-    else if (ctrl && e.key.toLowerCase() === 'g' && e.shiftKey) { e.preventDefault(); MFC.ungroupSelection(); }
-    else if (ctrl && e.key.toLowerCase() === 'g') { e.preventDefault(); MFC.groupSelection(); }
-    else if (ctrl && e.key.toLowerCase() === 's') { e.preventDefault(); MFC_PROJECT.saveProject(false); }
-    else if (!ctrl && e.shiftKey && e.key.toLowerCase() === 'v') { import(new URL('js/ui/vision-preview.js', document.baseURI).href).then(m => m.cycleVisionPreview()); }
-    else if (e.key.toLowerCase() === 'v') { MFC.setTool('select'); }
-    else if (e.key.toLowerCase() === 'h' && !ctrl) { MFC.setTool('hand'); }
-    else if (e.key.toLowerCase() === 'c') { MFC.setTool('crop'); }
-    else if (e.key.toLowerCase() === 't') { MFC.setTool('text'); }
-    else if (e.key.toLowerCase() === 's' && !ctrl) { MFC.setTool('scalebar'); }
-    else if (e.key.toLowerCase() === 'r' && !ctrl) { MFC.setTool('shape'); }
-    else if (e.key.toLowerCase() === 'p' && !ctrl) { MFC.setTool('path'); }
-    else if (e.key.toLowerCase() === 'i' && !ctrl) { MFC.setTool('inset'); }
-    else if (e.key.toLowerCase() === 'l' && !ctrl) { MFC.setTool('legend'); }
-    else if (e.key.toLowerCase() === 'a' && !ctrl) { MFC.setTool('annotate'); }
-    else if (!ctrl && (e.key === '+' || e.key === '=')) { e.preventDefault(); MFC.zoomIn(); }
-    else if (!ctrl && (e.key === '-' || e.key === '_')) { e.preventDefault(); MFC.zoomOut(); }
-    else if (!ctrl && e.key === '0') { MFC.zoomReset(); }
-    else if (!ctrl && e.shiftKey && (e.key === '@' || e.code === 'Digit2')) { e.preventDefault(); MFC.zoomToSelection(); }
-    else if (e.key === 'Delete' || e.key === 'Backspace') {
-      const active = MFC.getCanvas().getActiveObjects().filter(o => !o.mfcLocked);
-      if (active.length) { active.forEach(o => MFC.getCanvas().remove(o)); MFC.getCanvas().discardActiveObject(); MFC.getCanvas().requestRenderAll(); MFC.pushHistory(); }
-    }
-    else if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
-      if (!MFC.getCanvas().getActiveObject()) return; // let arrows do nothing (not scroll-hijack) with no selection
-      e.preventDefault();
-      const step = e.shiftKey ? 10 : 1;
-      const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
-      const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
-      // Snap only for single-px nudges — with Shift's coarser 10px step the user is
-      // clearly going for a specific offset, so snapping there would fight the input.
-      MFC.nudgeSelection(dx, dy, !e.shiftKey);
-    }
-  });
+  // ---- keyboard shortcuts: js/ui/keyboard.js, from the action registry (P4-T2) ----
 
   // ---- color palette swatches (quick-pick row under every color input) ----
   attachColorPalettesToAllInputs();

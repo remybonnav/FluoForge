@@ -4,6 +4,28 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.64 (2026-12-02)
+
+- **Keyboard, command palette and right-click menu (P4-T2).**
+  - **Command palette (Ctrl+K, or View ▸ Command palette…):** lists every command with its menu and shortcut. Type part of a name (or a menu, or a shortcut) to find one, then ↑ ↓ and Enter to run it; commands that cannot run now are greyed out.
+  - **Shortcut sheet (?, or View ▸ Keyboard shortcuts…):** lists every shortcut and mouse gesture, by menu.
+  - **One list of actions:** the palette, the sheet, the menus (each item's name, shortcut, tooltip and whether it is available) and the right-click menu, which now shows shortcuts too, all come from the same list, so they always agree.
+  - **New shortcuts:**
+    - Ctrl+Shift+S (Save as), Ctrl+E (Export…), Ctrl+A (every object of the page in view);
+    - Ctrl+] and Ctrl+[ (bring forward, send backward), with Shift to bring to front or send to back;
+    - Ctrl+0 (fit the page) and Ctrl+1 (100 %; `0` still works).
+  - **Panning:** Space-drag and a middle-button drag scroll the page with any tool, and nothing is drawn meanwhile.
+  - **Moving through objects:** click the canvas, then Tab and Shift+Tab select the next and previous object, in the Layers order. After the last object, Tab moves on, so the keyboard is never trapped.
+  - **New menu items:**
+    - Edit: Copy, Paste, Delete, Select all on the page;
+    - View: Fit page, Command palette…, Keyboard shortcuts…;
+    - Arrange: the four stacking-order commands.
+- Development:
+  - new modules `js/ui/commands.js` (every command and its shortcut), `js/ui/keyboard.js` (the one shortcut listener, replacing the list in `main.js`) and `js/ui/palette.js`;
+  - `js/core/actions.js` gains shortcut keys, categories, availability and running;
+  - menu items in index.html name their action with `data-action`;
+  - new browser suite `shortcuts-regression`.
+
 ## v0.1.63 (2026-12-02)
 
 - **A new interface (P4-T1).**

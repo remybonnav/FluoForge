@@ -13,7 +13,7 @@ import { commitImages, refreshChannelPanel, selectedImages } from './channels.js
 import { FILE_LUT } from './luts.js';
 import { describeLink, describeUnlink, groupOf, linkImages, unlinkImages } from './comparison.js';
 import { pageIndexForBox } from '../core/pages.js';
-import { menuItems } from '../core/actions.js';
+import { actionById, menuItems, shortcutText } from '../core/actions.js';
 import { getPreference } from '../core/preferences.js';
 import { showPreferences } from '../ui/preferences-dialog.js';
 
@@ -133,6 +133,8 @@ export function openImageMenu(x, y, copy = null) {
     b.type = 'button'; b.className = 'context-item'; b.setAttribute('role', 'menuitem');
     b.textContent = label; b.title = title || ''; b.disabled = !enabled;
     if (id) b.dataset.action = id;
+    const action = id && actionById(id), keys = action ? (action.shortcut ? action.shortcut(ctx) : shortcutText(action)) : ''; // the registry's shortcut (P4-T2)
+    if (keys) b.dataset.shortcut = keys;
     b.addEventListener('click', () => { closeImageMenu(); run(); });
     menu.append(b);
   };
