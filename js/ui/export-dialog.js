@@ -10,6 +10,7 @@ import { canvas, docProps } from '../core/state.js';
 import { pageCount, pageIndexForBox } from '../core/pages.js';
 import { checkFigure, dismissals, summaryText } from './figure-check.js';
 import { summarize } from '../image/figure-check-rules.js';
+import { menuOwner } from './menubar.js';
 
 export const FORMATS = {
   tiff: { label: 'TIFF (flattened RGB)', raster: true, transparent: true },
@@ -73,7 +74,7 @@ export function readExportOptions(form) {
 export function showExportDialog() {
   if (document.querySelector('.export-backdrop')) return;
   if (!MFC.hasDocument) { MFC_UI.toast('Create or open a figure first.'); return; }
-  const opener = document.getElementById('btn-export');
+  const opener = menuOwner(document.getElementById('btn-export'));
   const backdrop = el('div', 'modal-backdrop export-backdrop'), dialog = el('form', 'modal export-modal');
   dialog.setAttribute('role', 'dialog'); dialog.setAttribute('aria-modal', 'true'); dialog.setAttribute('aria-labelledby', 'export-title');
   dialog.noValidate = true; // the dialog checks its fields itself and says what is wrong

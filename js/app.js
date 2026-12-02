@@ -58,10 +58,12 @@ import { installCalibration } from './ui/calibration-panel.js';
 import { applyShapeStyle, installCurveControls, refreshShapePanel, setShapeAspectMode, setShapeKind } from './tools/shape.js';
 import { applyTextAlign, applyTextBorder, applyTextBoxSize, applyTextStyle, applyTextVerticalAlign, attachTextListeners, centerTextInBox, effectiveFontSize, normalizeTextScale, refreshTextPanel } from './tools/text.js';
 import { setTool } from './tools/tool-switch.js';
+import { installMenubar } from './ui/menubar.js';
+import './ui/dock.js'; // panels kept open on the left or in Properties; set up when main.js has built the panels (mfc:panels-built)
 import './ui/image-info.js'; // wires the Image info button of the Channels panel
 import './ui/figure-report.js'; // the figure report (Export menu); js/export.js and js/main.js import it
 import './ui/figure-check.js'; // wires the Check figure panel and the summary in the Export menu
-import './ui/vision-preview.js'; // the Vision selector in the top bar (view-only colour-vision preview)
+import './ui/vision-preview.js'; // the colour-vision button in the menu bar and View menu (view-only preview)
 import './ui/preferences-dialog.js'; // the Preferences dialog (top bar, Ctrl+,)
 import './ui/context-actions.js'; // the actions of the right-click menu (PI-T9)
 import './ui/export-dialog.js'; // Export ▸ Export… (js/main.js imports it on demand)
@@ -102,6 +104,7 @@ export const MFC = {
 };
 
 window.MFC = MFC;
+installMenubar(); // the menus (P4-T1)
 installLegendPanel();
 installSideLabels();
 installView3D(); // 3D views of a Z stack (PI-T15)

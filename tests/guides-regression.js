@@ -38,10 +38,11 @@ async function runGuidesRegressions() {
     // ---- rulers ----
     const rulers = $('rulers');
     assert('Rulers show along the top and left in the document unit (px)', !rulers.hidden && $('ruler-top').width > 0 && $('ruler-left').height > 0 && $('ruler-corner').textContent === 'px');
-    assert('The Rulers, Guides… and Snap buttons have titles; Rulers and Snap say whether they are on', ['btn-rulers', 'btn-guides', 'btn-snap'].every(id => $(id).title) &&
-      $('btn-rulers').getAttribute('aria-pressed') === 'true' && $('btn-snap').getAttribute('aria-pressed') === 'true' && $('btn-snap').textContent === 'Snap on');
+    assert('View ▸ Rulers, Guides… and Snapping have titles; Rulers and Snapping are check items saying whether they are on (P4-T1)', ['btn-rulers', 'btn-guides', 'btn-snap'].every(id => $(id).title) &&
+      $('btn-rulers').getAttribute('role') === 'menuitemcheckbox' && $('btn-snap').getAttribute('role') === 'menuitemcheckbox' && !!$('btn-rulers').closest('#menu-view-list') &&
+      $('btn-rulers').getAttribute('aria-checked') === 'true' && $('btn-snap').getAttribute('aria-checked') === 'true' && $('btn-snap').textContent.trim() === 'Snapping');
     $('btn-rulers').click(); await frame();
-    assert('Rulers off: hidden, the button says so', rulers.hidden && $('btn-rulers').getAttribute('aria-pressed') === 'false');
+    assert('Rulers off: hidden, the item says so', rulers.hidden && $('btn-rulers').getAttribute('aria-checked') === 'false');
     $('btn-rulers').click(); await frame();
     assert('Rulers on again', !rulers.hidden);
     await MFC_PROJECT.restoreState({ ...MFC_PROJECT.captureState(), docProps: { ...MFC.getDocProps(), unit: 'cm', width: 10, height: 8 } }); await frame();
@@ -85,7 +86,7 @@ async function runGuidesRegressions() {
     box.set({ left: 416 }); box.setCoords(); SN.snapObjectPosition(box);
     assert('An object dragged near a guide snaps its edge to it (left 416 → 420)', near(box.left, 420), box.left);
     $('btn-snap').click(); await frame();
-    assert('The Snap button turns snapping off, and says so', P.getPreference('snap.enabled') === false && $('btn-snap').getAttribute('aria-pressed') === 'false' && $('btn-snap').textContent === 'Snap off');
+    assert('View ▸ Snapping turns snapping off, and its check mark says so', P.getPreference('snap.enabled') === false && $('btn-snap').getAttribute('aria-checked') === 'false');
     box.set({ left: 416 }); box.setCoords(); SN.snapObjectPosition(box);
     assert('Snapping off: it stays where it is dropped', near(box.left, 416));
     $('btn-snap').click(); await frame();
@@ -157,7 +158,7 @@ async function runGuidesRegressions() {
     last.focus(); dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
     assert('Tab stays inside the dialog', document.activeElement === dialog.querySelector('#guides-show'));
     dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    assert('Esc closes it and gives the focus back to the button', !document.querySelector('.guides-backdrop') && document.activeElement === $('btn-guides'), document.activeElement && (document.activeElement.id || document.activeElement.tagName));
+    assert('Esc closes it and gives the focus back to the View menu it was chosen from (P4-T1)', !document.querySelector('.guides-backdrop') && document.activeElement === $('menu-view'), document.activeElement && (document.activeElement.id || document.activeElement.tagName));
   } finally {
     P.resetGlobalPreferences();
     document.querySelectorAll('.guides-backdrop').forEach(d => d.remove());

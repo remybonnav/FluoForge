@@ -115,7 +115,7 @@ async function runSeriesRegressions() {
     items.at(-1).focus(); dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
     assert('Tab from the last control goes back to the first (the focus stays in the dialog)', document.activeElement === items[0]);
     dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
-    assert('Escape closes it without a change, the focus back on the button', !document.querySelector('.series-backdrop') && document.activeElement === button && !img.mfcMontageGroup);
+    assert('Escape closes it without a change, the focus back on the Image menu it was chosen from (P4-T1)', !document.querySelector('.series-backdrop') && document.activeElement === $('menu-image') && !img.mfcMontageGroup);
 
     // ================= A time strip, made from the dialog =================
     const steps = MFC.getHistory().labels.length;

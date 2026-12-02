@@ -4,6 +4,24 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.63 (2026-12-02)
+
+- **A new interface (P4-T1).**
+  - **Menu bar:** File, Edit, View, Arrange, Image and Export replace the top bar's rows of buttons. Every former button is still there, under the same name, as a menu item. The figure's name and save state are in the middle. Undo, redo, zoom, the page menu and Add page, Copy out and Preferences stay in view on the right. The menus work from the keyboard (Tab to the menu bar, then ← → ↓ Enter Esc), show their shortcuts, and grey out items that do not apply to the selection.
+  - **Tool rail:** the tools are icons in a rail on the left, each showing its key. Its name appears when you point at it or reach it with Tab.
+  - **Hand tool (H):** a new tool; dragging with it scrolls the page.
+  - **Options bar:** the selection bar becomes the options bar. Align and Display are now two small menus in it. With nothing selected, it names the active tool and says how to use it.
+  - **Inspector:** it has three tabs, Properties, Layers and History. Document Properties is now a dialog, **File ▸ Document settings…**.
+  - **Panels kept open:** any panel can be kept open on the left of the canvas, which widens to fit it, or at the top of Properties. Drag its title bar (or a tool from the rail, or the Layers or History tab) there, use the buttons on its title bar, press Alt+← or Alt+→ on its title, or choose it in **View ▸ Panels kept open**. The left side can be resized, its panels reduced to their titles, or shown as a column of icons that open their panel beside it. The layout is remembered in this browser; **View ▸ Reset panel layout** puts every panel back.
+  - **Colour-vision preview:** it moves to an eye button next to the page controls (showing the preview's short name while one is on), and to **View ▸ Colour-vision preview**. **Shift+V** switches to the next one. The theme moves to **View ▸ Theme**.
+  - **Icons:** they come from one SVG sprite drawn for FluoForge; no symbol characters are used as icons.
+  - **Slate theme:** its highlight colour is slightly darker, so dim text and warnings on it read at 4.5:1. All four themes pass a contrast check.
+- Development:
+  - spacing, radius and type sizes are CSS variables next to the colour tokens;
+  - index.html and the New figure dialog have no inline styles;
+  - new modules `js/ui/menubar.js`, `js/ui/dock.js`, `js/ui/icons.js` and `js/tools/hand.js`;
+  - the new browser suite `interface-regression` replaces `docprops-collapse-regression`.
+
 ## v0.1.62 (2026-12-01)
 
 - **A 3D view of a Z stack (PI-T15).** Select a Z stack and click **Add 3D view** (Channels panel): a new panel shows the whole stack in 3D in a black frame. Click its cube badge (or **Turn, zoom and pan**) to move it as in a 3D program: drag to turn it freely, the wheel or a pinch to zoom, right-drag to pan, arrows and + − too, and a toolbar with Reset, Front, Top and Side views. Only the view moves, never the panel or the page; Esc or a click outside keeps the view as one undo step. The section also takes the view as numbers (turn, tilt, roll, zoom) and the frame's size. Rendering is **maximum intensity** (seen from the front, exactly the maximum projection) or **blending** (front-to-back alpha compositing, values below a channel's min transparent, an opacity per slice thickness). The depth is to scale: slices are drawn Z step ÷ pixel size pixels apart; when either is missing the panel says the depth is not to scale and the figure check warns. While you move it, the view is drawn by the graphics card (WebGL2), or by the processor where there is none (a virtual machine, a remote desktop, WebGL turned off), coarser while it moves; the panel and every export use an exact render computed on the processor from the stack's raw planes, so the same view gives the same pixels on every computer. Scale bars follow the view's zoom. It is a view of the same file, linked to the stack panel in a comparison group. The figure report and Image info say how each 3D view was made. The project format moves to schema 11: versions 0.1.5 to 0.1.61 open such a figure with "some content may not display".

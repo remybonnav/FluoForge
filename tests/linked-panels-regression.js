@@ -28,10 +28,10 @@ async function runLinkedPanelsRegressions() {
   };
   const ids = set => [...set].map(o => o.mfcId).sort().join();
   const badges = () => [...document.querySelectorAll('.link-badges .link-badge')];
-  const theme = async name => { $('theme-select').value = name; $('theme-select').dispatchEvent(new Event('change')); await frame(); };
+  const theme = async name => { document.querySelector(`[data-theme-value="${name}"]`).click(); await frame(); }; // View ▸ Theme
   const lum = c => { const [r, g, b] = c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-  const savedTheme = $('theme-select').value;
+  const savedTheme = document.documentElement.dataset.theme;
 
   try {
     const bytes = await (await fetch('tests/fixtures/reference.mfcproj.zip', { cache: 'no-store' })).arrayBuffer();

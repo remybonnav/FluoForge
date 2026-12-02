@@ -23,6 +23,8 @@ import { positive } from './calibration-model.js';
 import { updateScaleBarsForImage } from '../tools/scalebar.js';
 import { FRAME_MAX, FRAME_MIN, VIEW3D_MODES, VIEW3D_PRESETS, ZOOM_MAX, ZOOM_MIN, eulerOf, normalizeView3D, quatFromEuler, resolveCamera } from './volume-model.js';
 import { finishNavigation, isNavigating, navigationCamera, onNavigationChange, refreshNavigationDisplay, setNavigationHooks, startNavigation, syncNavigation } from './view3d-navigate.js';
+import { icon } from '../ui/icons.js';
+
 
 const $ = id => document.getElementById(id);
 const rawOf = img => (img && registry[img.mfcId] ? registry[img.mfcId].rawImage : null);
@@ -176,10 +178,11 @@ export function refreshView3DControls(images) {
   for (const el of [$('ch-view3d-time'), $('ch-view3d-time-val')]) { el.max = frames; el.value = Math.min(v.tIndex, frames - 1) + 1; }
   const depth = !info ? '' : info.toScale
     ? `Depth to scale: ${fmt(info.spacing)} px per slice (Z step ${fmt(info.zStepUm)} µm ÷ pixel size ${fmt(info.pixelSizeUm)} µm).`
-    : `⚠ Depth not to scale: ${info.zStepUm ? 'the pixel size' : 'the Z step'} is not set, so the slices are drawn 1 px apart. Set it below (Pixel size, Z step).`;
+    : `Depth not to scale: ${info.zStepUm ? 'the pixel size' : 'the Z step'} is not set, so the slices are drawn 1 px apart. Set it below (Pixel size, Z step).`;
   $('ch-view3d-info').textContent = (views.length > 1 ? `${views.length} 3D views selected; changes apply to all. ` : '') +
     `${plural(raw.stack.sizeZ, 'Z slice')}${frames > 1 ? `, time frame ${Math.min(v.tIndex, frames - 1) + 1} of ${frames}` : ''}${info && info.fitted ? ', zoomed to fit' : ''}. ${depth}`;
   $('ch-view3d-info').classList.toggle('calib-warning', !!info && !info.toScale);
+  if (info && !info.toScale) $('ch-view3d-info').prepend(icon('i-warning', 'icon icon-small')); // the sprite's warning sign (P4-T1)
   refreshNavigationDisplay();
 }
 

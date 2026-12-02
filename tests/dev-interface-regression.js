@@ -22,8 +22,8 @@ async function runDevInterfaceRegressions() {
   assert('Explicit creation shows a page and enables the tools',MFC.hasDocument&&MFC.getCanvas().getObjects().some(obj=>obj.mfcIsPageBounds)&&!document.getElementById('tool-path').disabled);
   const initialTheme=document.documentElement.dataset.theme;
   for(const theme of ['light','sage','dark','slate']){
-    const select=document.getElementById('theme-select');select.value=theme;select.dispatchEvent(new Event('change',{bubbles:true}));
-    assert('Theme '+theme+' applies and is remembered',document.documentElement.dataset.theme===theme&&localStorage.getItem('fluoforge-theme')===theme);
+    document.querySelector('[data-theme-value="'+theme+'"]').click(); // View ▸ Theme
+    assert('Theme '+theme+' applies, is remembered and checked in the View menu',document.documentElement.dataset.theme===theme&&localStorage.getItem('fluoforge-theme')===theme&&document.querySelector('[data-theme-value="'+theme+'"]').getAttribute('aria-checked')==='true');
   }
   MFC_UI.applyTheme(initialTheme);
   MFC.setTool('shape');
