@@ -14,8 +14,8 @@ async function runChannelLayoutRegressions() {
   const canvas = MFC.getCanvas();
   const frame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
   const $ = id => document.getElementById(id);
-  const panel = $('side-panel'), themeSelect = $('theme-select');
-  const themes = [...themeSelect.options].map(o => o.value), savedTheme = themeSelect.value;
+  const panel = $('side-panel');
+  const themes = [...document.querySelectorAll('#menu-view-list [data-theme-value]')].map(o => o.dataset.themeValue), savedTheme = document.documentElement.dataset.theme;
   const png = () => new Promise(r => { const c = document.createElement('canvas'); c.width = 64; c.height = 48; const x = c.getContext('2d'); x.fillStyle = '#c33'; x.fillRect(0, 0, 64, 48); c.toBlob(b => r(new File([b], 'rgb8.png', { type: 'image/png' })), 'image/png'); });
   const fixture = async name => new File([await (await fetch('tests/fixtures/formats/' + name)).blob()], name);
   /** The lines a label's text takes (a wrapped label has two): the boxes of its text alone, not of a checkbox or swatch beside it. */

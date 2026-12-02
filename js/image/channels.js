@@ -16,6 +16,8 @@ import { refreshCalibration } from '../ui/calibration-panel.js';
 import { autoRange, logBins, sliderLimits } from './composite-core.js';
 import { divergedChannels, groupLabel, groupMembers, groupOf, matchGroup, onComparisonChange, propagate, withGroupMembers, withMontageMembers } from './comparison.js';
 import { calibrationChanged, isView3D, refreshView3DControls } from './view3d.js';
+import { icon } from '../ui/icons.js';
+
 
 // ---- channel panel ----
 // With several images selected, the panel shows the first one and every edit is
@@ -125,7 +127,7 @@ export function refreshChannelPanel() {
           <input type="checkbox" class="ch-toggle" ${ch.enabled ? 'checked' : ''}>
           <span class="ch-name"></span>
           <button type="button" class="ch-lut" aria-haspopup="true" aria-expanded="false"><span class="lut-swatch"></span><span class="lut-name"></span></button>
-          <button type="button" class="ch-calbar icon-btn" title="Add a calibration bar for this channel: a gradient with its min and max, next to the image. It follows the channel's range and LUT.">▮</button>
+          <button type="button" class="ch-calbar icon-btn" title="Add a calibration bar for this channel: a gradient with its min and max, next to the image. It follows the channel's range and LUT." aria-label="Add a calibration bar"><svg class="icon icon-small" aria-hidden="true"><use href="#i-calbar"/></svg></button>
         </div>
         <div class="ch-ranges">
           <svg class="ch-hist" viewBox="0 0 ${HIST_BINS} 1" preserveAspectRatio="none" aria-hidden="true">
@@ -291,7 +293,8 @@ function showComparison(listEl, images) {
     const warn = document.createElement('p');
     warn.className = 'compare-warning';
     warn.setAttribute('role', 'status');
-    warn.textContent = '⚠ The settings of channel' + (diverged.length > 1 ? 's ' : ' ') + diverged.map(i => i + 1).join(', ') + ' differ between the images of this group.';
+    warn.textContent = 'The settings of channel' + (diverged.length > 1 ? 's ' : ' ') + diverged.map(i => i + 1).join(', ') + ' differ between the images of this group.';
+    warn.prepend(icon('i-warning', 'icon icon-small'));
     const match = document.createElement('button');
     match.type = 'button';
     match.className = 'compare-match';

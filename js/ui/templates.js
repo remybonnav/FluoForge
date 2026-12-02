@@ -32,8 +32,8 @@ function stepsList() {
   const list = el('ol', 'template-steps');
   list.append(
     helpText('li', null, ['Make: build a figure with your images, laid out and labelled as you want it.']),
-    helpText('li', null, ['Save: click ', ['Save as template'], ' in the top bar, name the template and click ', ['Save'], '. You get a .fftemplate.json file.']),
-    helpText('li', null, ['Reuse: click ', ['From template'], ', then ', ['Open a template file…'], ', choose the file and click ', ['Create'], '. Drop an image file on each empty frame (or select a frame and click ', ['Fill frame…'], ').']));
+    helpText('li', null, ['Save: in the File menu, choose ', ['Save as template…'], ', name the template and click ', ['Save'], '. You get a .fftemplate.json file.']),
+    helpText('li', null, ['Reuse: in the File menu, choose ', ['New from template…'], ', then ', ['Open a template file…'], ', choose the file and click ', ['Create'], '. Drop an image file on each empty frame (or select a frame and click ', ['Fill frame…'], ').']));
   return list;
 }
 
@@ -225,7 +225,7 @@ export function showTemplateDialog() {
   dialog.querySelector('input[name="template"]:checked').focus();
 }
 
-/** The top bar's From template and Save as template buttons. */
+/** File ▸ New from template… and File ▸ Save as template…. */
 export function installTemplates() {
   const open = document.getElementById('btn-new-from-template'), save = document.getElementById('btn-save-template');
   if (!open || !save || open.__mfcTemplates) return;

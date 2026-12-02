@@ -61,7 +61,8 @@ async function runTemplatesHelpRegressions() {
     assert('…and the three steps to make, save and reuse one, shown open', steps.length === 3 && /^Make:/.test(steps[0]) && /^Save:/.test(steps[1]) && /^Reuse:/.test(steps[2]) &&
       dialog.querySelector('details.template-help').open, steps.join(' | '));
     const names = [...dialog.querySelectorAll('.template-steps .template-control')].map(s => s.textContent);
-    assert('The steps name the controls to use, in order', names.join() === 'Save as template,Save,From template,Open a template file…,Create,Fill frame…', names.join());
+    assert('The steps name the controls to use, in order', names.join() === 'Save as template…,Save,New from template…,Open a template file…,Create,Fill frame…', names.join());
+    assert('…and say they are in the File menu', /^Save: in the File menu/.test(steps[1]) && /^Reuse: in the File menu/.test(steps[2]), steps.join(' | '));
     const choices = [...dialog.querySelectorAll('.template-choice')];
     assert('Each of the five built-in templates has a preview, described for screen readers', choices.length === 5 && choices.every(c => c.querySelector('svg.template-preview[role="img"]')) &&
       choices.every(c => /^Preview of .+: \d+ empty frames/.test(c.querySelector('svg').getAttribute('aria-label'))));
@@ -85,8 +86,9 @@ async function runTemplatesHelpRegressions() {
     // ================= Acceptance: making and reusing a template from the dialog text alone =================
     // The new user has built a figure (the reference figure) and reads the steps; they use only the names they read.
     const [saveAsName, saveName, fromName, openFileName, createName, fillName] = names;
+    document.getElementById('menu-file').click(); await frame(); // the user opens the File menu, as the step says
     let found = buttonNamed(saveAsName);
-    assert(`Step 2: "${saveAsName}" is a button in the top bar`, found.length === 1 && found[0].id === 'btn-save-template' && !!found[0].closest('.tool-group'));
+    assert(`Step 2: "${saveAsName}" is an item of the File menu`, found.length === 1 && found[0].id === 'btn-save-template' && !!found[0].closest('#menu-file-list') && found[0].getAttribute('role') === 'menuitem');
     found[0].focus(); found[0].click(); await frame();
     dialog = document.querySelector('.template-save-modal');
     assert('It opens the Save as template dialog, which also says what a template keeps and the three steps', dialog && /A template is a figure without its images/.test(dialog.textContent) &&
@@ -111,10 +113,11 @@ async function runTemplatesHelpRegressions() {
     const template = JSON.parse(saved.text);
     assert('Save writes the template file under the name given, with no image data', saved.name === 'My panels.fftemplate.json' && template.name === 'My panels' &&
       !TM.holdsImageData(template.objects) && template.objects.filter(o => o.mfcType === 'imageFrame').length === images, saved.name);
-    assert('The dialog closes and the focus goes back to Save as template', !document.querySelector('.template-backdrop') && document.activeElement === document.getElementById('btn-save-template'));
+    assert('The dialog closes and the focus goes back to the File menu it was chosen from', !document.querySelector('.template-backdrop') && document.activeElement === document.getElementById('menu-file'));
 
+    document.getElementById('menu-file').click(); await frame();
     found = buttonNamed(fromName);
-    assert(`Step 3: "${fromName}" is a button in the top bar`, found.length === 1 && found[0].id === 'btn-new-from-template');
+    assert(`Step 3: "${fromName}" is an item of the File menu`, found.length === 1 && found[0].id === 'btn-new-from-template' && !!found[0].closest('#menu-file-list'));
     found[0].click(); await frame();
     dialog = document.querySelector('.template-modal');
     found = buttonNamed(openFileName, dialog);

@@ -94,7 +94,7 @@ async function runMontageRegressions() {
   if (savedTheme) document.documentElement.dataset.theme = savedTheme; else delete document.documentElement.dataset.theme;
   assert('The dialog and the button are readable in all four themes (contrast ≥ 4.5)', ratios.every(r => r >= 4.5), ratios.map(r => r.toFixed(1)).join());
   dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
-  assert('Escape closes it without changing anything', !document.querySelector('.quick-figure-modal') && !img.mfcMontageGroup && document.activeElement === button);
+  assert('Escape closes it without changing anything, the focus back on the Image menu it was chosen from (P4-T1)', !document.querySelector('.quick-figure-modal') && !img.mfcMontageGroup && document.activeElement === document.getElementById('menu-image'));
 
   // ---- Acceptance: a 4-channel image yields 5 linked panels ----
   canvas.setActiveObject(img); button.click(); await frame();

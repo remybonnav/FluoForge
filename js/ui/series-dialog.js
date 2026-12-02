@@ -9,6 +9,7 @@
 
 import { defaultAxis, selectedImages, seriesMontage, seriesOptions, seriesSize } from '../image/series.js';
 import * as S from '../image/series-model.js';
+import { menuOwner } from './menubar.js';
 
 function el(tag, className, text) {
   const e = document.createElement(tag);
@@ -51,7 +52,7 @@ export function showSeriesDialog() {
       : images.length ? `${images[0].mfcFileName || 'The image'} is not a Z stack or a time series.` : 'Select a Z stack or time series first: it becomes a strip or grid of panels, one per slice or frame.');
     return;
   }
-  const opener = document.getElementById('btn-series');
+  const opener = menuOwner(document.getElementById('btn-series')); // Image ▸ Series montage…: back to the Image menu
   const backdrop = el('div', 'modal-backdrop series-backdrop'), dialog = el('form', 'modal export-modal series-modal');
   dialog.setAttribute('role', 'dialog'); dialog.setAttribute('aria-modal', 'true'); dialog.setAttribute('aria-labelledby', 'sm-title');
   dialog.noValidate = true;

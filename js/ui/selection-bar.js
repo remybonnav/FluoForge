@@ -22,6 +22,7 @@ import { applySelectionLock, isTransformLocked, refuseLocked } from './locks.js'
 import { refreshDisplayButtons } from '../image/display-settings.js';
 import { refreshReplaceButton } from '../image/replace.js';
 import { refreshPlotPanel } from './image-info.js';
+import { panelPlace, TOOL_PANELS } from './dock.js';
 
 export function onSelectionChanged() {
   const activeObject=canvas.getActiveObject();
@@ -44,8 +45,30 @@ export function onSelectionChanged() {
   MFC_UI.focusSelection(activeObject, currentTool);
 }
 
-// ---- selection bar (contextual sub-bar under the top bar): position, size, rotation,
-// position lock and alignment for whatever is selected. Its height never changes. ----
+// ---- the options bar (under the menu bar): position, size, rotation, position lock and alignment
+// for whatever is selected, or the active tool's name and how to use it when nothing is. Its height
+// never changes. ----
+/** Each tool's name and one line on how to use it, shown in the options bar while nothing is selected (P4-T1). */
+export const TOOL_HINTS = {
+  hand: ['Hand tool', 'Drag on the page to scroll it.'],
+  crop: ['Crop tool', 'Select an image, drag the blue handles or type the size in the Crop panel, then Apply Crop.'],
+  inset: ['Inset tool', 'Drag on an image to outline the region to magnify; hold Shift for the other shape.'],
+  text: ['Text tool', 'Click on the page to add a text box, or drag to draw one of that size.'],
+  scalebar: ['Scale bar tool', 'Select images, choose a corner in the Scale Bar panel and click Attach to corner.'],
+  legend: ['Channel legend tool', 'Select an image and click Add legend to selected image in the Channel legend panel.'],
+  annotate: ['Annotate tool', 'Select an image, then click to place the chosen mark, or drag for an ROI.'],
+  shape: ['Shape tool', 'Drag on the page to draw a box, an ellipse or a line; hold Shift for a square or a circle.'],
+  path: ['Pen tool', 'Click to add nodes, drag to curve; double-click or Enter finishes, Esc cancels.']
+};
+function showToolHint(label) {
+  const hint = document.getElementById('sel-tool-hint'), tool = TOOL_HINTS[currentTool];
+  label.classList.toggle('sel-tool', !!tool);
+  hint.classList.toggle('hidden', !tool);
+  if (!tool) return;
+  label.textContent = tool[0]; label.title = tool[0];
+  const id = TOOL_PANELS[currentTool], place = id ? panelPlace(id) : 'home';
+  hint.textContent = tool[1] + (!id ? '' : place === 'left' ? ' Its options are kept open on the left.' : place === 'right' ? ' Its options are kept open at the top of Properties.' : ' Its options are in Properties.');
+}
 /** Width/height a user means by "size": the box itself for text boxes and inset outlines (no stroke), the drawn extent otherwise. */
 export function objectSize(o) {
   if (o.type === 'textbox' || o.mfcType === 'insetContour')
@@ -69,9 +92,14 @@ export function refreshSelectionBar() {
   const objs = canvas.getActiveObjects();
   if (!active || active === cropRect) {
     label.textContent = active && active === cropRect ? 'Crop region — use the Crop panel' : 'Nothing selected';
+    label.title = label.textContent;
     transform.classList.add('hidden'); alignGroup.classList.add('hidden'); note.classList.add('hidden');
+    if (!active) showToolHint(label);
+    else { label.classList.remove('sel-tool'); document.getElementById('sel-tool-hint').classList.add('hidden'); }
     return;
   }
+  label.classList.remove('sel-tool');
+  document.getElementById('sel-tool-hint').classList.add('hidden');
   const multi = active.type === 'activeSelection';
   const locked = isTransformLocked(active);
   label.textContent = multi ? objs.length + ' objects selected' : layerLabel(active);
