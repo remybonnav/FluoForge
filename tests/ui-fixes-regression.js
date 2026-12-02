@@ -31,7 +31,7 @@ async function runUiFixesRegressions() {
   canvas.discardActiveObject();canvas.renderAll();
 
   // ---- A4: selection never moves, resizes, opens or closes inspector panels ----
-  const panelRects=()=>Object.fromEntries([...document.querySelectorAll('#side-panel > .panel:not(.hidden)')].map(p=>[p.id,JSON.stringify([Math.round(p.getBoundingClientRect().top),Math.round(p.getBoundingClientRect().height),p.querySelector('.panel-body').hidden])]));
+  const panelRects=()=>Object.fromEntries([...document.querySelectorAll('#side-panel .panel:not(.hidden)')].map(p=>[p.id,JSON.stringify([Math.round(p.getBoundingClientRect().top),Math.round(p.getBoundingClientRect().height),p.querySelector('.panel-body').hidden])]));
   const layersPanel=document.getElementById('panel-layers');
   if(layersPanel.querySelector('.panel-body').hidden)layersPanel.querySelector('.panel-toggle').click();
   const channels=document.getElementById('panel-channels');
@@ -43,7 +43,7 @@ async function runUiFixesRegressions() {
   const afterSelect=panelRects();
   assert('Selecting an image does not move the layers panel',before['panel-layers']===afterSelect['panel-layers']);
   assert('Selecting an image does not reopen a collapsed panel',channels.querySelector('.panel-body').hidden);
-  assert('Selecting never reorders panels',[...document.querySelectorAll('#side-panel > .panel')].every(p=>!p.style.order));
+  assert('Selecting never reorders panels',[...document.querySelectorAll('#side-panel .panel')].every(p=>!p.style.order));
   const layerName=layersPanel.querySelector('.layer-name');
   layerName.dispatchEvent(new MouseEvent('mousedown',{bubbles:true}));layerName.click();await tick();
   assert('Clicking inside the layers panel does not move it',panelRects()['panel-layers']===afterSelect['panel-layers']);

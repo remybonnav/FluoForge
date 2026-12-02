@@ -7,6 +7,7 @@
 import { canvas, documentOpen, setCurrentTool } from '../core/state.js';
 import * as annotateTool from './annotate.js';
 import * as cropTool from './crop.js';
+import * as handTool from './hand.js';
 import * as insetTool from './inset.js';
 import * as legendTool from './legend.js';
 import * as pathTool from './path.js';
@@ -26,11 +27,13 @@ export function setTool(tool) {
   // Non-selectable flags do not stop Fabric dragging an object that is already
   // active. Creation tools must release that selection before the next pointer down.
   if (['inset','shape','path','text'].includes(tool)) canvas.discardActiveObject();
-  document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
+  document.querySelectorAll('.tool-btn').forEach(b => { b.classList.toggle('active', b.dataset.tool === tool); b.setAttribute('aria-pressed', String(b.dataset.tool === tool)); });
+  if (tool !== 'hand') handTool.deactivate();
   cropTool.refreshPanel();
   canvas.isDrawingMode = false;
   canvas.selection = (tool === 'select' || tool === 'scalebar' || tool === 'legend');
   canvas.defaultCursor = tool === 'path' ? 'crosshair' : 'default';
+  if (tool === 'hand') handTool.activate(); // after the cursor: the Hand shows its own
   canvas.forEachObject(applyLockState);
   if (tool === 'crop') cropTool.activate();
   else cropTool.deactivate();

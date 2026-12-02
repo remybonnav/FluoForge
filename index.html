@@ -15,155 +15,335 @@
 <link rel="icon" href="assets/FluoForge-app-icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/FluoForge-app-icons/apple-touch-icon-180.png">
 <meta name="theme-color" content="#07090C">
-<link rel="stylesheet" href="style.css?v=0.1.62">
+<link rel="stylesheet" href="style.css?v=0.1.63">
 </head>
 <body>
 
-<!-- ======================= TOP TOOLBAR ======================= -->
-<header id="topbar">
+<!-- ======================= ICONS =======================
+     One inline sprite, drawn for FluoForge (no icon font, no CDN). Each icon is a <symbol> on a
+     20 × 20 grid, drawn with the current text colour: <svg class="icon"><use href="#i-…"/></svg>. -->
+<svg id="icon-sprite" class="svg-defs" aria-hidden="true" focusable="false">
+  <symbol id="i-select" viewBox="0 0 20 20"><path d="M5 2.8v13.6l3.5-3.3 2.4 5.3 2.3-1-2.4-5.3h4.9z"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 20 20"><path d="M7.4 10.2V4.9a1.3 1.3 0 0 1 2.6 0v4.4M10 9V3.9a1.3 1.3 0 0 1 2.6 0v5.4M12.6 9.3V5.4a1.3 1.3 0 0 1 2.6 0v6.1c0 3.7-2.3 6.6-5.6 6.6-2.4 0-3.7-1.1-5-3.2l-1.7-3.2a1.3 1.3 0 0 1 2.2-1.4l2.3 2.7"/></symbol>
+  <symbol id="i-crop" viewBox="0 0 20 20"><path d="M6 2.5V14h11.5M2.5 6H14v11.5"/></symbol>
+  <symbol id="i-crop-shape" viewBox="0 0 20 20"><path d="M6 2.5V14h11.5M2.5 6H14v11.5"/><circle cx="10" cy="10" r="2.6"/></symbol>
+  <symbol id="i-text" viewBox="0 0 20 20"><path d="M4.5 5.5v-2h11v2M10 3.5v13M7.5 16.5h5"/></symbol>
+  <symbol id="i-scalebar" viewBox="0 0 20 20"><path d="M3 8.5h5"/><rect x="3" y="11.5" width="14" height="3.2" rx=".6" fill="currentColor"/></symbol>
+  <symbol id="i-legend" viewBox="0 0 20 20"><circle cx="4.5" cy="5" r="1.4" fill="currentColor"/><circle cx="4.5" cy="10" r="1.4" fill="currentColor"/><circle cx="4.5" cy="15" r="1.4" fill="currentColor"/><path d="M8 5h9M8 10h9M8 15h6"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 20 20"><path d="M4 16 15 5M8.5 5H15v6.5"/></symbol>
+  <symbol id="i-shape" viewBox="0 0 20 20"><rect x="3.5" y="5" width="13" height="10" rx="1.2"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 20 20"><path d="M3.5 16.5l1.2-4.3 8.6-8.6a1.6 1.6 0 0 1 2.3 0l.8.8a1.6 1.6 0 0 1 0 2.3l-8.6 8.6zM11.8 5.1l3.1 3.1"/></symbol>
+  <symbol id="i-inset" viewBox="0 0 20 20"><rect x="2.5" y="2.5" width="6" height="6" rx=".5"/><rect x="9.5" y="9.5" width="8" height="8" rx=".8"/><path d="M8.5 2.5l9 7M2.5 8.5l7 9" stroke-dasharray="1.5 2"/></symbol>
+  <symbol id="i-channels" viewBox="0 0 20 20"><circle cx="7.5" cy="8" r="4.2"/><circle cx="12.5" cy="8" r="4.2"/><circle cx="10" cy="12.3" r="4.2"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 20 20"><rect x="3" y="3" width="6" height="6" rx=".6"/><rect x="11" y="3" width="6" height="6" rx=".6"/><rect x="3" y="11" width="6" height="6" rx=".6"/><rect x="11" y="11" width="6" height="6" rx=".6"/></symbol>
+  <symbol id="i-letters" viewBox="0 0 20 20"><rect x="2.5" y="2.5" width="15" height="15" rx="1.5"/><path d="M6.5 14l3.5-8 3.5 8M7.8 11h4.4"/></symbol>
+  <symbol id="i-plot" viewBox="0 0 20 20"><path d="M3 3v14h14M6 13l3.5-4 3 2.5L17 6"/></symbol>
+  <symbol id="i-checkfig" viewBox="0 0 20 20"><rect x="4" y="3" width="12" height="15" rx="1.5"/><path d="M7.5 3V2h5v1M7 11l2.2 2.2L13.5 9"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 20 20"><path d="M10 3 2.5 7 10 11l7.5-4zM2.5 10.5 10 14.5l7.5-4M2.5 14 10 18l7.5-4"/></symbol>
+  <symbol id="i-history" viewBox="0 0 20 20"><path d="M3.8 10a6.2 6.2 0 1 0 1.9-4.5M3.5 3v3.5H7M10 6.5V10l2.5 1.8"/></symbol>
+  <symbol id="i-dock-left" viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="1.5"/><rect x="2.5" y="3.5" width="5.5" height="13" rx="1.5" fill="currentColor" stroke="none" opacity=".45"/><path d="M8 3.5v13"/></symbol>
+  <symbol id="i-dock-right" viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="1.5"/><rect x="12" y="3.5" width="5.5" height="13" rx="1.5" fill="currentColor" stroke="none" opacity=".45"/><path d="M12 3.5v13"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 12 18"><g fill="currentColor" stroke="none"><circle cx="3.5" cy="4" r="1.3"/><circle cx="8.5" cy="4" r="1.3"/><circle cx="3.5" cy="9" r="1.3"/><circle cx="8.5" cy="9" r="1.3"/><circle cx="3.5" cy="14" r="1.3"/><circle cx="8.5" cy="14" r="1.3"/></g></symbol>
+  <symbol id="i-reduce" viewBox="0 0 20 20"><path d="M10 5 5 10l5 5M15 5l-5 5 5 5"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 20 20"><path d="M5 5l5 5-5 5M10 5l5 5-5 5"/></symbol>
+  <symbol id="i-vision" viewBox="0 0 20 20"><path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"/><circle cx="10" cy="10" r="2.6"/><path d="M10 7.4a2.6 2.6 0 0 1 0 5.2z" fill="currentColor"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 20 20"><path d="M7.5 5 4 8.5 7.5 12M4 8.5h8a4 4 0 0 1 0 8H9"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 20 20"><path d="M12.5 5 16 8.5 12.5 12M16 8.5H8a4 4 0 0 0 0 8h3"/></symbol>
+  <symbol id="i-zoom-in" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.5 12.5 17 17M6 8.5h5M8.5 6v5"/></symbol>
+  <symbol id="i-zoom-out" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.5 12.5 17 17M6 8.5h5"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 20 20"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/><rect x="7" y="7" width="6" height="6" rx=".6"/></symbol>
+  <symbol id="i-page-add" viewBox="0 0 20 20"><path d="M11 17.5H5V2.5h6.5L15 6v5M11.5 2.5V6H15M15 13.5v5M12.5 16h5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 20 20"><rect x="6.5" y="3" width="10" height="11.5" rx="1.5"/><path d="M3.5 6.5V16a1.5 1.5 0 0 0 1.5 1.5h8"/></symbol>
+  <symbol id="i-prefs" viewBox="0 0 20 20"><path d="M3 5h8M15 5h2M3 10h2M9 10h8M3 15h9M16 15h1"/><circle cx="13" cy="5" r="2"/><circle cx="7" cy="10" r="2"/><circle cx="14" cy="15" r="2"/></symbol>
+  <symbol id="i-rotate-ccw" viewBox="0 0 20 20"><path d="M4 4.5v4h4M4.6 8.5A6 6 0 1 1 6 14.6"/></symbol>
+  <symbol id="i-rotate-cw" viewBox="0 0 20 20"><path d="M16 4.5v4h-4M15.4 8.5A6 6 0 1 0 14 14.6"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 20 20"><path d="M7 3h6M8 3v5l-2.5 3h9L12 8V3M10 11v6"/></symbol>
+  <symbol id="i-align-left" viewBox="0 0 20 20"><path d="M3.5 3v14"/><rect x="6" y="5" width="9" height="3.5" rx=".5"/><rect x="6" y="11.5" width="6" height="3.5" rx=".5"/></symbol>
+  <symbol id="i-align-hcenter" viewBox="0 0 20 20"><path d="M10 3v14"/><rect x="4.5" y="5" width="11" height="3.5" rx=".5"/><rect x="6.5" y="11.5" width="7" height="3.5" rx=".5"/></symbol>
+  <symbol id="i-align-right" viewBox="0 0 20 20"><path d="M16.5 3v14"/><rect x="5" y="5" width="9" height="3.5" rx=".5"/><rect x="8" y="11.5" width="6" height="3.5" rx=".5"/></symbol>
+  <symbol id="i-align-top" viewBox="0 0 20 20"><path d="M3 3.5h14"/><rect x="5" y="6" width="3.5" height="9" rx=".5"/><rect x="11.5" y="6" width="3.5" height="6" rx=".5"/></symbol>
+  <symbol id="i-align-vcenter" viewBox="0 0 20 20"><path d="M3 10h14"/><rect x="5" y="4.5" width="3.5" height="11" rx=".5"/><rect x="11.5" y="6.5" width="3.5" height="7" rx=".5"/></symbol>
+  <symbol id="i-align-bottom" viewBox="0 0 20 20"><path d="M3 16.5h14"/><rect x="5" y="5" width="3.5" height="9" rx=".5"/><rect x="11.5" y="8" width="3.5" height="6" rx=".5"/></symbol>
+  <symbol id="i-dist-h" viewBox="0 0 20 20"><path d="M3 3v14M17 3v14"/><rect x="8" y="6" width="4" height="8" rx=".5"/></symbol>
+  <symbol id="i-dist-v" viewBox="0 0 20 20"><path d="M3 3h14M3 17h14"/><rect x="6" y="8" width="8" height="4" rx=".5"/></symbol>
+  <symbol id="i-group" viewBox="0 0 20 20"><rect x="2.5" y="2.5" width="15" height="15" rx="1" stroke-dasharray="2 2"/><rect x="5" y="5" width="5" height="5" rx=".5"/><rect x="10" y="10" width="5" height="5" rx=".5"/></symbol>
+  <symbol id="i-text-left" viewBox="0 0 20 20"><path d="M3 5h14M3 8.5h9M3 12h14M3 15.5h9"/></symbol>
+  <symbol id="i-text-center" viewBox="0 0 20 20"><path d="M3 5h14M5.5 8.5h9M3 12h14M5.5 15.5h9"/></symbol>
+  <symbol id="i-text-right" viewBox="0 0 20 20"><path d="M3 5h14M8 8.5h9M3 12h14M8 15.5h9"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 20 20"><path d="M5 7.5l5 5 5-5"/></symbol>
+  <symbol id="i-up" viewBox="0 0 20 20"><path d="M5 12.5l5-5 5 5"/></symbol>
+  <symbol id="i-collapse" viewBox="0 0 20 20"><path d="M5 9l5-5 5 5M5 16l5-5 5 5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9"/></symbol>
+  <symbol id="i-close" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5 5 15"/></symbol>
+  <symbol id="i-warning" viewBox="0 0 20 20"><path d="M10 3 2.5 16.5h15zM10 8v4"/><circle cx="10" cy="14.2" r=".6" fill="currentColor"/></symbol>
+  <symbol id="i-calbar" viewBox="0 0 20 20"><rect x="7" y="2.5" width="6" height="15" rx="1"/><path d="M7 6.5h6M7 10h6M7 13.5h6"/></symbol>
+</svg>
+
+<!-- ======================= MENU BAR =======================
+     Six menus (js/ui/menubar.js: mouse and keyboard), the figure's name and save state, and the controls
+     that stay in view: undo, redo, zoom, pages, the colour-vision preview, Copy out and Preferences.
+     An item marked data-proxy="<id>" does what the control <id> does, and is available when it is. -->
+<header id="topbar" class="menubar">
   <button type="button" id="brand-about" class="brand" title="About FluoForge" aria-haspopup="dialog"><img class="brand-icon" src="assets/FluoForge-app-icons/fluoforge-icon-small.svg" alt="" width="22" height="22">FluoForge <span id="app-version" class="version-tag"></span></button>
 
-  <div class="tool-group">
-    <button id="tool-select" data-requires-document class="tool-btn active" data-tool="select" title="Select / Move (V)">&#9992; Select</button>
-    <button id="tool-crop" data-requires-document class="tool-btn" data-tool="crop" title="Crop tool (C)">&#9984; Crop</button>
-    <button id="tool-text" data-requires-document class="tool-btn" data-tool="text" title="Text tool (T)">A Text</button>
-    <button id="tool-scalebar" data-requires-document class="tool-btn" data-tool="scalebar" title="Scale bar tool (S)">&#8213; Scale bar</button>
-    <button id="tool-legend" data-requires-document class="tool-btn" data-tool="legend" title="Channel legend tool (L): opens the Channel legend panel; select an image and click Add legend to selected image for a text box with its channel names in their colours">&#9636; Legend</button>
-    <button id="tool-annotate" data-requires-document class="tool-btn" data-tool="annotate" title="Annotate tool (A): select an image first, then click to place arrows, arrowheads, asterisks and markers, or drag for a dashed ROI, linked to the image; also its channel, Z, time or magnification label">&#8601; Annotate</button>
-    <button id="tool-shape" data-requires-document class="tool-btn" data-tool="shape" title="Rectangle/square tool (R)">&#9633; Shape</button>
-    <button id="tool-path" data-requires-document class="tool-btn" data-tool="path" title="Pen / Path tool (P)">&#9998; Pen / Path</button>
-    <button id="tool-inset" data-requires-document class="tool-btn" data-tool="inset" title="Inset tool — draw an outline on an image (I)">&#8862; Inset</button>
-    <button id="btn-grid" data-requires-document title="Arrange selected (or all) images into a grid with header labels">&#9638; Grid</button>
-    <button id="btn-quick-figure" data-requires-document title="Quick figure: each selected image becomes a row of linked panels, one per channel plus a merge, with column headers">&#9707; Quick figure</button>
-    <button id="btn-series" data-requires-document title="Series montage: the selected Z stack or time series becomes a strip or grid of linked panels, one per slice or frame, labelled with its position or time">&#9636; Series</button>
-    <button id="btn-letters" data-requires-document title="Panel letters: letter the selected panels (or the panels of a selected grid) A, B, C in reading order; they renumber themselves">A·B Letters</button>
-  </div>
-
-  <div class="tool-group">
-    <button id="zoom-out" data-requires-document title="Zoom out (−) — centered on the selection, if any">&#8722;</button>
-    <span id="zoom-display" class="hint" style="min-width:42px;text-align:center;">100%</span>
-    <button id="zoom-in" data-requires-document title="Zoom in (+) — centered on the selection, if any">&#43;</button>
-    <button id="zoom-reset" data-requires-document title="Reset zoom to 100% (0)">1:1</button>
-    <button id="zoom-selection" data-requires-document title="Zoom to fit the selection (Shift+2)">Fit selection</button>
-    <select id="page-nav" data-requires-document title="Go to page" aria-label="Go to page" hidden></select>
-    <button id="btn-add-page" data-requires-document title="Add a page after the last one (multi-page figure)">+ Page</button>
-  </div>
-
-  <div class="tool-group">
-    <button id="btn-rulers" data-requires-document aria-pressed="true" title="Show or hide the rulers (in the document unit); drag from a ruler onto the page to make a guide">Rulers</button>
-    <button id="btn-guides" data-requires-document title="Guides: add, move and delete guides by position, show or hide them, margin and journal column guides">Guides…</button>
-    <button id="btn-snap" data-requires-document aria-pressed="true" title="Snapping on or off: to the page, objects, guides and equal spacing while dragging (hold Alt to move freely once); details in Preferences">Snap on</button>
-  </div>
-
-  <div class="tool-group">
-    <button id="btn-duplicate" data-requires-document title="Duplicate selected objects (Ctrl+D)">Duplicate</button>
-    <button id="btn-undo" data-requires-document title="Undo (Ctrl+Z)">&#8630; Undo</button>
-    <button id="btn-redo" data-requires-document title="Redo (Ctrl+Y)">&#8631; Redo</button>
-  </div>
-
-  <div class="tool-group">
-    <button id="btn-import" data-requires-document title="Import TIFF, JPEG, PNG or BMP images, SVG, PDF, EPS, EMF or WMF plots (they stay vector)">&#8593; Import Image</button>
-    <input type="file" id="file-input" accept=".tif,.tiff,.jpg,.jpeg,.png,.bmp,.svg,.svgz,.pdf,.eps,.epsf,.epsi,.emf,.emz,.wmf,.wmz,.czi,.lif,.nd2" multiple hidden>
-  </div>
-
-  <div class="tool-group">
-    <button id="btn-new-document">New figure</button>
-    <button id="btn-new-from-template" title="New figure from a template: five built-in layouts or a template file, with empty frames to drop images into">From template</button>
-    <button id="btn-save-template" data-requires-document title="Save this figure's layout, styles and labels as a template file, without any image data">Save as template</button>
-    <input type="file" id="template-input" accept=".json,.fftemplate.json" hidden>
-    <button id="btn-docprops" data-requires-document title="Document Properties">&#9881; Document</button>
-    <button id="btn-save-project" data-requires-document title="Save Project (overwrites the file you picked, if supported)">Save Project</button>
-    <button id="btn-save-project-as" data-requires-document title="Save to a new file / location">Save As</button>
-    <button id="btn-versions" data-requires-document>Versions</button>
-    <button id="btn-load-project" title="Load Project">Open project</button>
-    <button id="btn-preferences" type="button" title="Preferences: snapping, default text and more, globally or for this project only (Ctrl+,)" aria-label="Preferences"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 4h7M13 4h1M2 8h2M8 8h6M2 12h8M14 12h0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/><circle cx="11" cy="4" r="1.8" stroke="currentColor" stroke-width="1.4" fill="none"/><circle cx="6" cy="8" r="1.8" stroke="currentColor" stroke-width="1.4" fill="none"/><circle cx="12" cy="12" r="1.8" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></button>
-    <input type="file" id="project-input" accept=".fluoforge,.mfcproj.zip,.zip,.json,.mfcproj.json,.gz,.mfcproj.json.gz" hidden>
-  </div>
-
-  <div class="tool-group dropdown-group">
-    <button id="btn-export" data-requires-document title="Export">&#8681; Export</button>
-    <div id="export-menu" class="dropdown hidden">
-      <div id="export-check-summary" class="export-check-summary" role="status"><span class="export-check-text">Figure check</span> <button id="export-check-review" type="button" title="Open the Check figure panel to see the findings (export is never blocked)">Review</button></div>
-      <button data-export="dialog" title="Choose the format, pages, resolution, transparent background, TIFF compression and whether to include the figure report">Export…</button>
-      <button data-export="tiff" title="Every page as a TIFF at the document resolution (Deflate-compressed)">Export TIFF (flattened RGB)</button>
-      <button data-export="png" title="Every page as a PNG at the document resolution">Export PNG</button>
-      <button data-export="svg" title="Every page as an SVG">Export SVG</button>
-      <button data-export="pdf" title="All pages in one PDF">Export PDF</button>
-      <button data-export="copy" title="Copy the page or the selection to the clipboard as an SVG picture, a PNG or SVG code, to paste into PowerPoint, Word, Inkscape, Illustrator or Figma (Ctrl+Shift+C)">Copy for other software…</button>
-      <button data-export="panels" title="A zip with each image panel at source resolution as displayed, and each shown channel in grey, named from the panel letter and channel name">Export panels (zip)…</button>
-      <button data-export="report" title="Methods and adjustments: source files, crop, projection, channel display settings and effective resolution of every panel, as Markdown, CSV or JSON, with a Methods paragraph">Figure report…</button>
+  <nav class="menus" role="menubar" aria-label="Menu bar">
+    <div class="menu" role="none">
+      <button type="button" id="menu-file" class="menu-button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-file-list" title="File: new figure, templates, open, save, import, document settings, preferences">File</button>
+      <div id="menu-file-list" class="menu-list hidden" role="menu" aria-labelledby="menu-file">
+        <button type="button" id="btn-new-document" role="menuitem" title="A new figure: its name, journal, size, resolution and pages">New figure…</button>
+        <button type="button" id="btn-new-from-template" role="menuitem" title="New figure from a template: five built-in layouts or a template file, with empty frames to drop images into">New from template…</button>
+        <button type="button" id="btn-load-project" role="menuitem" title="Open a FluoForge project">Open project…</button>
+        <hr>
+        <button type="button" id="btn-save-project" role="menuitem" data-requires-document data-shortcut="Ctrl+S" aria-keyshortcuts="Control+S" title="Save project (overwrites the file you picked, if supported) (Ctrl+S)">Save project</button>
+        <button type="button" id="btn-save-project-as" role="menuitem" data-requires-document title="Save to a new file or location">Save as…</button>
+        <button type="button" id="btn-versions" role="menuitem" data-requires-document title="Versions of this project kept in this browser">Versions…</button>
+        <button type="button" id="btn-save-template" role="menuitem" data-requires-document title="Save this figure's layout, styles and labels as a template file, without any image data">Save as template…</button>
+        <hr>
+        <button type="button" id="btn-import" role="menuitem" data-requires-document title="Import TIFF, JPEG, PNG or BMP images, SVG, PDF, EPS, EMF or WMF plots (they stay vector)">Import images and plots…</button>
+        <hr>
+        <button type="button" id="btn-docprops" role="menuitem" data-requires-document aria-haspopup="dialog" title="Document settings: name, page size, unit, resolution and pages, and the save state">Document settings…</button>
+        <button type="button" id="menu-preferences" role="menuitem" data-proxy="btn-preferences" data-shortcut="Ctrl+," aria-keyshortcuts="Control+Comma" title="Preferences: snapping, default text and more, globally or for this project only (Ctrl+,)">Preferences…</button>
+      </div>
     </div>
-  </div>
-  <button id="btn-copy-external" type="button" data-requires-document class="copy-out-btn" title="Copy for other software: put the page or the selection on the clipboard as an SVG picture, a PNG or SVG code, to paste into PowerPoint, Word, Keynote, Inkscape, Illustrator or Figma (Ctrl+Shift+C; also in the right-click menu)"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="5" y="2.5" width="8.5" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M3 5v8.5A1.5 1.5 0 0 0 4.5 15H11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg> Copy out</button>
-  <div class="view-controls">
-    <label class="theme-control vision-control" title="Preview the canvas as people with colour-vision deficiency, or in grey-scale, see it. View only: the figure, the project and exports do not change">Vision
-      <select id="vision-select" aria-label="Colour-vision preview (view only)">
-        <option value="normal">Normal</option>
-        <option value="deuteranopia">Deuteranopia</option>
-        <option value="protanopia">Protanopia</option>
-        <option value="tritanopia">Tritanopia</option>
-        <option value="greyscale">Grey-scale</option>
-      </select>
-    </label>
-    <label class="theme-control">Theme
-      <select id="theme-select" aria-label="Color theme">
-        <option value="light">Light · Lavender</option>
-        <option value="sage">Light · Sage</option>
-        <option value="dark">Dark · Plum</option>
-        <option value="slate">Dark · Slate</option>
-      </select>
-    </label>
+    <div class="menu" role="none">
+      <button type="button" id="menu-edit" class="menu-button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-edit-list" tabindex="-1" title="Edit: undo, redo, duplicate, copy for other software">Edit</button>
+      <div id="menu-edit-list" class="menu-list hidden" role="menu" aria-labelledby="menu-edit">
+        <button type="button" id="menu-undo" role="menuitem" data-proxy="btn-undo" data-shortcut="Ctrl+Z" aria-keyshortcuts="Control+Z" title="Undo the last change (Ctrl+Z)">Undo</button>
+        <button type="button" id="menu-redo" role="menuitem" data-proxy="btn-redo" data-shortcut="Ctrl+Y" aria-keyshortcuts="Control+Y" title="Redo the change undone last (Ctrl+Y)">Redo</button>
+        <hr>
+        <button type="button" id="btn-duplicate" role="menuitem" data-requires-document data-shortcut="Ctrl+D" aria-keyshortcuts="Control+D" title="Duplicate selected objects (Ctrl+D)">Duplicate</button>
+        <button type="button" id="menu-copy-external" role="menuitem" data-proxy="btn-copy-external" data-shortcut="Ctrl+Shift+C" aria-keyshortcuts="Control+Shift+C" title="Copy the page or the selection for PowerPoint, Word, Inkscape, Illustrator or Figma (Ctrl+Shift+C)">Copy for other software…</button>
+      </div>
+    </div>
+    <div class="menu" role="none">
+      <button type="button" id="menu-view" class="menu-button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-view-list" tabindex="-1" title="View: zoom, rulers, snapping, guides, colour-vision preview, theme, and the panels kept open">View</button>
+      <div id="menu-view-list" class="menu-list menu-columns hidden" role="menu" aria-labelledby="menu-view">
+        <div class="menu-column" role="none">
+          <button type="button" id="menu-zoom-in" role="menuitem" data-proxy="zoom-in" data-shortcut="+" aria-keyshortcuts="+" title="Zoom in (+), centred on the selection, if any">Zoom in</button>
+          <button type="button" id="menu-zoom-out" role="menuitem" data-proxy="zoom-out" data-shortcut="−" aria-keyshortcuts="-" title="Zoom out (−), centred on the selection, if any">Zoom out</button>
+          <button type="button" id="menu-zoom-reset" role="menuitem" data-proxy="zoom-reset" data-shortcut="0" aria-keyshortcuts="0" title="Zoom to 100 % (0)">Actual size (100 %)</button>
+          <button type="button" id="menu-zoom-selection" role="menuitem" data-proxy="zoom-selection" data-shortcut="Shift+2" aria-keyshortcuts="Shift+2" title="Zoom to fit the selection (Shift+2)">Fit selection</button>
+          <hr>
+          <button type="button" id="btn-rulers" role="menuitemcheckbox" aria-checked="true" data-requires-document title="Show or hide the rulers (in the document unit); drag from a ruler onto the page to make a guide"><svg class="icon menu-check" aria-hidden="true"><use href="#i-check"/></svg>Rulers</button>
+          <button type="button" id="btn-snap" role="menuitemcheckbox" aria-checked="true" data-requires-document title="Snapping on or off: to the page, objects, guides and equal spacing while dragging (hold Alt to move freely once); details in Preferences"><svg class="icon menu-check" aria-hidden="true"><use href="#i-check"/></svg>Snapping</button>
+          <button type="button" id="btn-guides" role="menuitem" data-requires-document title="Guides: add, move and delete guides by position, show or hide them, margin and journal column guides">Guides…</button>
+          <div role="group" aria-labelledby="menu-vision-heading">
+            <p id="menu-vision-heading" class="menu-heading">Colour-vision preview <kbd>Shift+V</kbd></p>
+            <button type="button" role="menuitemradio" aria-checked="true" data-vision-value="normal" title="Normal colours"><svg class="icon menu-check" aria-hidden="true"><use href="#i-check"/></svg>Normal</button>
+            <button type="button" role="menuitemradio" aria-checked="false" data-vision-value="deuteranopia" title="As seen without green cones. View only: the figure, the project and exports do not change"><svg class="icon menu-check" aria-hidden="true"><use href="#i-check"/></svg>Deuteranopia</button>
+            <button type="button" role="menuitemradio" aria-checked="false" data-vision-value="protanopia" title="As seen without red cones. View only: the figure, the project and exports do not change"><svg class="icon menu-check" aria-hidden="true"><use href="#i-check"/></svg>Protanopia</button>
+            <button type="button" role="menuitemradio" aria-checked="false" data-vision-value="tritanopia" title="As seen without blue cones. View only: the figure, the project and exports do not change"><svg class="icon menu-check" aria-hidden="true"><use href="#i-check"/></svg>Tritanopia</button>
+            <button type="button" role="menuitemradio" aria-checked="false" data-vision-value="greyscale" title="In grey-scale. View only: the figure, the project and exports do not change"><svg class="icon menu-check" aria-hidden="true"><use href="#i-check"/></svg>Grey-scale</button>
+          </div>
+          <div role="group" aria-labelledby="menu-theme-heading">
+            <p id="menu-theme-heading" class="menu-heading">Theme</p>
+            <button type="button" id="theme-light" role="menuitemradio" aria-checked="false" data-theme-value="light" title="Light theme, lavender"><svg class="icon menu-check" aria-hidden="true"><use href="#i-check"/></svg>Light · Lavender</button>
+            <button type="button" id="theme-sage" role="menuitemradio" aria-checked="false" data-theme-value="sage" title="Light theme, sage"><svg class="icon menu-check" aria-hidden="true"><use href="#i-check"/></svg>Light · Sage</button>
+            <button type="button" id="theme-dark" role="menuitemradio" aria-checked="false" data-theme-value="dark" title="Dark theme, plum"><svg class="icon menu-check" aria-hidden="true"><use href="#i-check"/></svg>Dark · Plum</button>
+            <button type="button" id="theme-slate" role="menuitemradio" aria-checked="false" data-theme-value="slate" title="Dark theme, slate"><svg class="icon menu-check" aria-hidden="true"><use href="#i-check"/></svg>Dark · Slate</button>
+          </div>
+        </div>
+        <div class="menu-column" role="none">
+          <div id="view-panels" role="group" aria-labelledby="menu-panels-heading">
+            <p id="menu-panels-heading" class="menu-heading">Panels kept open</p>
+          </div>
+          <hr>
+          <button type="button" id="view-dock-icons" role="menuitemcheckbox" aria-checked="false" title="Show the panels kept open on the left as a column of icons; each opens beside it"><svg class="icon menu-check" aria-hidden="true"><use href="#i-check"/></svg>Left side as icons</button>
+          <button type="button" id="view-reset-panels" role="menuitem" title="Put every panel back where it was: the panels show in Properties when needed, Layers and History in their tabs">Reset panel layout</button>
+        </div>
+      </div>
+    </div>
+    <div class="menu" role="none">
+      <button type="button" id="menu-arrange" class="menu-button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-arrange-list" tabindex="-1" title="Arrange: align, distribute, group, crop to shape, grid, panel letters, lock, pages">Arrange</button>
+      <div id="menu-arrange-list" class="menu-list hidden" role="menu" aria-labelledby="menu-arrange">
+        <div role="group" aria-labelledby="menu-align-heading">
+          <p id="menu-align-heading" class="menu-heading">Align the selected objects</p>
+          <button type="button" role="menuitem" data-proxy="align-left" title="Align the left edges"><svg class="icon" aria-hidden="true"><use href="#i-align-left"/></svg>Left</button>
+          <button type="button" role="menuitem" data-proxy="align-hcenter" title="Centre horizontally"><svg class="icon" aria-hidden="true"><use href="#i-align-hcenter"/></svg>Centre horizontally</button>
+          <button type="button" role="menuitem" data-proxy="align-right" title="Align the right edges"><svg class="icon" aria-hidden="true"><use href="#i-align-right"/></svg>Right</button>
+          <button type="button" role="menuitem" data-proxy="align-top" title="Align the top edges"><svg class="icon" aria-hidden="true"><use href="#i-align-top"/></svg>Top</button>
+          <button type="button" role="menuitem" data-proxy="align-vcenter" title="Centre vertically"><svg class="icon" aria-hidden="true"><use href="#i-align-vcenter"/></svg>Centre vertically</button>
+          <button type="button" role="menuitem" data-proxy="align-bottom" title="Align the bottom edges"><svg class="icon" aria-hidden="true"><use href="#i-align-bottom"/></svg>Bottom</button>
+          <button type="button" role="menuitem" data-proxy="align-distH" title="Equal spaces between the objects, left to right"><svg class="icon" aria-hidden="true"><use href="#i-dist-h"/></svg>Distribute horizontally</button>
+          <button type="button" role="menuitem" data-proxy="align-distV" title="Equal spaces between the objects, top to bottom"><svg class="icon" aria-hidden="true"><use href="#i-dist-v"/></svg>Distribute vertically</button>
+        </div>
+        <hr>
+        <button type="button" role="menuitem" data-proxy="btn-group" data-shortcut="Ctrl+G" aria-keyshortcuts="Control+G" title="Group the selected objects (Ctrl+G)">Group</button>
+        <button type="button" role="menuitem" data-proxy="btn-ungroup" data-shortcut="Ctrl+Shift+G" aria-keyshortcuts="Control+Shift+G" title="Ungroup the selected group (Ctrl+Shift+G)">Ungroup</button>
+        <button type="button" role="menuitem" data-proxy="btn-crop-shape" title="Crop the selected image (or object) to the selected closed shape: box, ellipse or closed path">Crop to shape</button>
+        <hr>
+        <button type="button" id="btn-grid" role="menuitem" data-requires-document title="Arrange selected (or all) images into a grid with header labels">Grid…</button>
+        <button type="button" id="btn-letters" role="menuitem" data-requires-document title="Panel letters: letter the selected panels (or the panels of a selected grid) A, B, C in reading order; they renumber themselves">Panel letters…</button>
+        <hr>
+        <button type="button" role="menuitem" data-proxy="obj-position-lock" title="Lock or unlock the position and size of the selected objects">Lock position</button>
+        <button type="button" role="menuitem" data-proxy="btn-add-page" title="Add a page after the last one (multi-page figure)">Add page</button>
+      </div>
+    </div>
+    <div class="menu" role="none">
+      <button type="button" id="menu-image" class="menu-button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-image-list" tabindex="-1" title="Image: import, replace, quick figure, series, 3D view, display settings, crop, image info">Image</button>
+      <div id="menu-image-list" class="menu-list hidden" role="menu" aria-labelledby="menu-image">
+        <button type="button" role="menuitem" data-proxy="btn-import" title="Import TIFF, JPEG, PNG or BMP images, SVG, PDF, EPS, EMF or WMF plots">Import images and plots…</button>
+        <button type="button" role="menuitem" data-proxy="obj-replace-image" title="Replace the selected image with another file, or fill the selected empty frame">Replace image…</button>
+        <hr>
+        <button type="button" id="btn-quick-figure" role="menuitem" data-requires-document title="Quick figure: each selected image becomes a row of linked panels, one per channel plus a merge, with column headers">Quick figure…</button>
+        <button type="button" id="btn-series" role="menuitem" data-requires-document title="Series montage: the selected Z stack or time series becomes a strip or grid of linked panels, one per slice or frame, labelled with its position or time">Series montage…</button>
+        <button type="button" role="menuitem" data-proxy="ch-add-view3d" title="Add a 3D view of the selected Z stack next to it">Add 3D view</button>
+        <hr>
+        <button type="button" role="menuitem" data-proxy="obj-copy-display" title="Copy the display settings of the selected image">Copy display settings</button>
+        <button type="button" role="menuitem" data-proxy="obj-paste-display" title="Paste display settings on the selected images">Paste display settings</button>
+        <button type="button" role="menuitem" data-proxy="obj-link-compare" title="Link the selected images as a comparison group">Link for comparison</button>
+        <button type="button" role="menuitem" data-proxy="obj-unlink-compare" title="Take the selected images out of their comparison group">Unlink</button>
+        <hr>
+        <button type="button" role="menuitem" data-proxy="obj-adjust-crop" title="Adjust the crop of the selected image without uncropping it">Adjust crop</button>
+        <button type="button" role="menuitem" data-proxy="obj-uncrop" title="Restore the selected image to its full, uncropped frame">Uncrop</button>
+        <button type="button" role="menuitem" data-proxy="obj-release-clip" title="Remove the shape crop and give the shape back as an editable shape">Remove shape crop</button>
+        <hr>
+        <button type="button" role="menuitem" data-proxy="btn-image-info" title="Image info: dimensions, bit depth, channels, Z and T, pixel size and its source">Image info…</button>
+      </div>
+    </div>
+    <div class="menu" role="none">
+      <button type="button" id="btn-export" class="menu-button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="export-menu" data-requires-document tabindex="-1" title="Export: the figure check, TIFF, PNG, SVG, PDF, copy for other software, panels and the figure report">Export</button>
+      <div id="export-menu" class="menu-list hidden" role="menu" aria-labelledby="btn-export">
+        <div id="export-check-summary" class="export-check-summary" role="status"><span class="export-check-text">Figure check</span> <button id="export-check-review" type="button" role="menuitem" title="Open the Check figure panel to see the findings (export is never blocked)">Review</button></div>
+        <button type="button" role="menuitem" data-export="dialog" title="Choose the format, pages, resolution, transparent background, TIFF compression and whether to include the figure report">Export…</button>
+        <hr>
+        <button type="button" role="menuitem" data-export="tiff" title="Every page as a TIFF at the document resolution (Deflate-compressed)">Export TIFF (flattened RGB)</button>
+        <button type="button" role="menuitem" data-export="png" title="Every page as a PNG at the document resolution">Export PNG</button>
+        <button type="button" role="menuitem" data-export="svg" title="Every page as an SVG">Export SVG</button>
+        <button type="button" role="menuitem" data-export="pdf" title="All pages in one PDF">Export PDF</button>
+        <hr>
+        <button type="button" role="menuitem" data-export="copy" data-shortcut="Ctrl+Shift+C" aria-keyshortcuts="Control+Shift+C" title="Copy the page or the selection to the clipboard as an SVG picture, a PNG or SVG code, to paste into PowerPoint, Word, Inkscape, Illustrator or Figma (Ctrl+Shift+C)">Copy for other software…</button>
+        <button type="button" role="menuitem" data-export="panels" title="A zip with each image panel at source resolution as displayed, and each shown channel in grey, named from the panel letter and channel name">Export panels (zip)…</button>
+        <button type="button" role="menuitem" data-export="report" title="Methods and adjustments: source files, crop, projection, channel display settings and effective resolution of every panel, as Markdown, CSV or JSON, with a Methods paragraph">Figure report…</button>
+      </div>
+    </div>
+  </nav>
+  <input type="file" id="file-input" accept=".tif,.tiff,.jpg,.jpeg,.png,.bmp,.svg,.svgz,.pdf,.eps,.epsf,.epsi,.emf,.emz,.wmf,.wmz,.czi,.lif,.nd2" multiple hidden>
+  <input type="file" id="template-input" accept=".json,.fftemplate.json" hidden>
+  <input type="file" id="project-input" accept=".fluoforge,.mfcproj.zip,.zip,.json,.mfcproj.json,.gz,.mfcproj.json.gz" hidden>
+
+  <p id="doc-title" class="doc-title"><strong id="doc-title-name">Untitled Figure</strong> <span id="project-status" role="status">Not saved yet</span></p>
+
+  <div class="quick-bar" role="toolbar" aria-label="Undo, zoom, pages and colour-vision preview">
+    <button type="button" id="btn-undo" class="icon-btn" data-requires-document title="Undo (Ctrl+Z)" aria-label="Undo"><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg></button>
+    <button type="button" id="btn-redo" class="icon-btn" data-requires-document title="Redo (Ctrl+Y)" aria-label="Redo"><svg class="icon" aria-hidden="true"><use href="#i-redo"/></svg></button>
+    <span class="quick-sep" aria-hidden="true"></span>
+    <button type="button" id="zoom-out" class="icon-btn" data-requires-document title="Zoom out (−), centred on the selection, if any" aria-label="Zoom out"><svg class="icon" aria-hidden="true"><use href="#i-zoom-out"/></svg></button>
+    <span id="zoom-display" class="zoom-display hint">100%</span>
+    <button type="button" id="zoom-in" class="icon-btn" data-requires-document title="Zoom in (+), centred on the selection, if any" aria-label="Zoom in"><svg class="icon" aria-hidden="true"><use href="#i-zoom-in"/></svg></button>
+    <button type="button" id="zoom-reset" class="quick-text" data-requires-document title="Reset zoom to 100% (0)">1:1</button>
+    <button type="button" id="zoom-selection" class="icon-btn" data-requires-document title="Zoom to fit the selection (Shift+2)" aria-label="Fit selection"><svg class="icon" aria-hidden="true"><use href="#i-fit"/></svg></button>
+    <span class="quick-sep" aria-hidden="true"></span>
+    <select id="page-nav" data-requires-document title="Go to page" aria-label="Go to page" hidden></select>
+    <button type="button" id="btn-add-page" class="icon-btn" data-requires-document title="Add a page after the last one (multi-page figure)" aria-label="Add page"><svg class="icon" aria-hidden="true"><use href="#i-page-add"/></svg></button>
+    <span class="quick-sep" aria-hidden="true"></span>
+    <div class="menu">
+      <button type="button" id="vision-btn" class="menu-button vision-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="vision-menu" aria-keyshortcuts="Shift+V" aria-label="Colour-vision preview: off" title="Colour-vision preview: the canvas as seen with colour blindness, or in grey-scale. View only: the figure, the project and exports do not change. Shift+V switches to the next one."><svg class="icon" aria-hidden="true"><use href="#i-vision"/></svg><span id="vision-btn-label" class="vision-label">Normal</span><svg class="icon icon-small" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      <div id="vision-menu" class="menu-list menu-right hidden" role="menu" aria-labelledby="vision-btn">
+        <p class="menu-heading">Colour-vision preview <kbd>Shift+V</kbd></p>
+        <button type="button" role="menuitemradio" aria-checked="true" data-vision-value="normal" title="Normal colours"><svg class="icon menu-check" aria-hidden="true"><use href="#i-check"/></svg>Normal</button>
+        <button type="button" role="menuitemradio" aria-checked="false" data-vision-value="deuteranopia" title="As seen without green cones"><svg class="icon menu-check" aria-hidden="true"><use href="#i-check"/></svg>Deuteranopia</button>
+        <button type="button" role="menuitemradio" aria-checked="false" data-vision-value="protanopia" title="As seen without red cones"><svg class="icon menu-check" aria-hidden="true"><use href="#i-check"/></svg>Protanopia</button>
+        <button type="button" role="menuitemradio" aria-checked="false" data-vision-value="tritanopia" title="As seen without blue cones"><svg class="icon menu-check" aria-hidden="true"><use href="#i-check"/></svg>Tritanopia</button>
+        <button type="button" role="menuitemradio" aria-checked="false" data-vision-value="greyscale" title="In grey-scale"><svg class="icon menu-check" aria-hidden="true"><use href="#i-check"/></svg>Grey-scale</button>
+        <p class="menu-note">View only: the figure, the project and exports do not change.</p>
+      </div>
+    </div>
+    <span class="quick-sep" aria-hidden="true"></span>
+    <button type="button" id="btn-copy-external" data-requires-document class="copy-out-btn" title="Copy for other software: put the page or the selection on the clipboard as an SVG picture, a PNG or SVG code, to paste into PowerPoint, Word, Keynote, Inkscape, Illustrator or Figma (Ctrl+Shift+C; also in the right-click menu)"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy out</button>
+    <button type="button" id="btn-preferences" class="icon-btn" title="Preferences: snapping, default text and more, globally or for this project only (Ctrl+,)" aria-label="Preferences"><svg class="icon" aria-hidden="true"><use href="#i-prefs"/></svg></button>
   </div>
 </header>
 
-<!-- ======================= SELECTION BAR (always reserved while a document is open) ======================= -->
-<div id="selection-bar" role="toolbar" aria-label="Selection">
+<!-- ======================= OPTIONS BAR =======================
+     The options of the selection, or of the active tool when nothing is selected (js/ui/selection-bar.js).
+     Always reserved while a document is open, so selecting never moves the canvas. -->
+<div id="selection-bar" role="toolbar" aria-label="Options of the selection or the tool">
   <span id="sel-label" class="sel-label">Nothing selected</span>
+  <span id="sel-tool-hint" class="sel-tool-hint hidden" role="status"></span>
   <div id="sel-transform" class="sel-group hidden">
     <label title="Left edge (document px)">X <input type="number" id="obj-x" step="1"></label>
     <label title="Top edge (document px)">Y <input type="number" id="obj-y" step="1"></label>
     <label title="Width (document px)">W <input type="number" id="obj-width" step="1" min="1"></label>
     <label title="Height (document px)">H <input type="number" id="obj-height" step="1" min="1"></label>
     <label class="sel-check" title="Keep the width/height ratio when typing a size"><input type="checkbox" id="obj-lock-aspect" checked> Ratio</label>
-    <label title="Rotation in degrees">&#8736; <input type="number" id="obj-angle" value="0" step="1"></label>
-    <button id="obj-rotate-ccw" title="Rotate -90°">&#8634; 90&deg;</button>
-    <button id="obj-rotate-cw" title="Rotate +90°">&#8635; 90&deg;</button>
-    <button id="obj-position-lock" class="toggle-btn sel-lock" title="Lock position and size: the object cannot be moved, resized or rotated, but channels, colors and styles stay editable">Lock position</button>
-    <button id="obj-adjust-crop" class="hidden" title="Adjust the crop: show the whole image, dimmed outside the crop, and move or resize the crop border; the panel keeps its place (Crop tool)">Adjust crop</button>
-    <button id="obj-uncrop" class="hidden" title="Restore this image to its full, uncropped frame">Uncrop</button>
-    <button id="obj-replace-image" class="hidden" title="Replace this image with another file: its frame, letter, labels, grid cell, scale bar and insets stay; an empty frame is filled (you can also drop a file on an image or frame)">Replace image…</button>
+    <label title="Rotation in degrees">Angle <input type="number" id="obj-angle" value="0" step="1"></label>
+    <button type="button" id="obj-rotate-ccw" class="icon-btn" title="Rotate −90°" aria-label="Rotate −90°"><svg class="icon" aria-hidden="true"><use href="#i-rotate-ccw"/></svg></button>
+    <button type="button" id="obj-rotate-cw" class="icon-btn" title="Rotate +90°" aria-label="Rotate +90°"><svg class="icon" aria-hidden="true"><use href="#i-rotate-cw"/></svg></button>
+    <button type="button" id="obj-position-lock" class="toggle-btn sel-lock" title="Lock position and size: the object cannot be moved, resized or rotated, but channels, colors and styles stay editable">Lock position</button>
+    <button type="button" id="obj-adjust-crop" class="hidden" title="Adjust the crop: show the whole image, dimmed outside the crop, and move or resize the crop border; the panel keeps its place (Crop tool)">Adjust crop</button>
+    <button type="button" id="obj-uncrop" class="hidden" title="Restore this image to its full, uncropped frame">Uncrop</button>
+    <button type="button" id="obj-replace-image" class="hidden" title="Replace this image with another file: its frame, letter, labels, grid cell, scale bar and insets stay; an empty frame is filled (you can also drop a file on an image or frame)">Replace image…</button>
     <input type="file" id="replace-input" accept=".tif,.tiff,.jpg,.jpeg,.png,.bmp,.czi,.lif,.nd2" hidden>
-    <button id="obj-release-clip" class="hidden" title="Remove the shape crop and give the shape back as an editable shape">Remove shape crop</button>
+    <button type="button" id="obj-release-clip" class="hidden" title="Remove the shape crop and give the shape back as an editable shape">Remove shape crop</button>
   </div>
   <div id="sel-align" class="sel-group hidden">
-    <span class="align-label">Align</span>
-    <button data-align="left" title="Align left">&#8676;</button>
-    <button data-align="hcenter" title="Center horizontally">&#8596;</button>
-    <button data-align="right" title="Align right">&#8677;</button>
-    <button data-align="top" title="Align top">&#8607;</button>
-    <button data-align="vcenter" title="Center vertically">&#8597;</button>
-    <button data-align="bottom" title="Align bottom">&#8609;</button>
-    <span class="align-label">Distribute</span>
-    <button data-align="distH" title="Distribute horizontally">&#8644; H</button>
-    <button data-align="distV" title="Distribute vertically">&#8645; V</button>
-    <button id="btn-group" title="Group selected objects (Ctrl+G)">&#8862; Group</button>
-    <button id="btn-crop-shape" class="hidden" title="Crop the selected image (or object) to the selected closed shape: box, ellipse or closed path">&#9986; Crop to shape</button>
+    <div class="menu bar-menu">
+      <button type="button" id="sel-align-button" class="menu-button" aria-haspopup="menu" aria-expanded="false" aria-controls="sel-align-menu" title="Align and distribute the selected objects (also in Arrange)"><svg class="icon" aria-hidden="true"><use href="#i-align-left"/></svg>Align<svg class="icon icon-small" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      <div id="sel-align-menu" class="menu-list hidden" role="menu" aria-labelledby="sel-align-button">
+        <button type="button" id="align-left" role="menuitem" data-align="left" title="Align left"><svg class="icon" aria-hidden="true"><use href="#i-align-left"/></svg>Align left</button>
+        <button type="button" id="align-hcenter" role="menuitem" data-align="hcenter" title="Center horizontally"><svg class="icon" aria-hidden="true"><use href="#i-align-hcenter"/></svg>Centre horizontally</button>
+        <button type="button" id="align-right" role="menuitem" data-align="right" title="Align right"><svg class="icon" aria-hidden="true"><use href="#i-align-right"/></svg>Align right</button>
+        <button type="button" id="align-top" role="menuitem" data-align="top" title="Align top"><svg class="icon" aria-hidden="true"><use href="#i-align-top"/></svg>Align top</button>
+        <button type="button" id="align-vcenter" role="menuitem" data-align="vcenter" title="Center vertically"><svg class="icon" aria-hidden="true"><use href="#i-align-vcenter"/></svg>Centre vertically</button>
+        <button type="button" id="align-bottom" role="menuitem" data-align="bottom" title="Align bottom"><svg class="icon" aria-hidden="true"><use href="#i-align-bottom"/></svg>Align bottom</button>
+        <hr>
+        <button type="button" id="align-distH" role="menuitem" data-align="distH" title="Distribute horizontally"><svg class="icon" aria-hidden="true"><use href="#i-dist-h"/></svg>Distribute horizontally</button>
+        <button type="button" id="align-distV" role="menuitem" data-align="distV" title="Distribute vertically"><svg class="icon" aria-hidden="true"><use href="#i-dist-v"/></svg>Distribute vertically</button>
+      </div>
+    </div>
+    <button type="button" id="btn-group" title="Group selected objects (Ctrl+G)"><svg class="icon" aria-hidden="true"><use href="#i-group"/></svg>Group</button>
+    <button type="button" id="btn-crop-shape" class="hidden" title="Crop the selected image (or object) to the selected closed shape: box, ellipse or closed path"><svg class="icon" aria-hidden="true"><use href="#i-crop-shape"/></svg>Crop to shape</button>
   </div>
   <div id="sel-display" class="sel-group hidden">
-    <button id="obj-copy-display" title="Copy the display settings of the selected image: each channel's LUT, min, max, gamma, invert and on/off, and its brightness and contrast">Copy display</button>
-    <button id="obj-paste-display" disabled title="Paste display settings: copy them from an image first">Paste display</button>
-    <button id="obj-link-compare" title="Link the selected images as a comparison group (for example control versus treated): their channel range, LUT and gamma stay equal, channel by number. They first take the settings of the first image.">Link</button>
-    <button id="obj-unlink-compare" title="Take the selected images out of their comparison group">Unlink</button>
+    <div class="menu bar-menu">
+      <button type="button" id="sel-display-button" class="menu-button" aria-haspopup="menu" aria-expanded="false" aria-controls="sel-display-menu" title="Display settings: copy, paste, link for comparison, unlink (also in Image)">Display<svg class="icon icon-small" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      <div id="sel-display-menu" class="menu-list hidden" role="menu" aria-labelledby="sel-display-button">
+        <button type="button" id="obj-copy-display" role="menuitem" title="Copy the display settings of the selected image: each channel's LUT, min, max, gamma, invert and on/off, and its brightness and contrast">Copy display</button>
+        <button type="button" id="obj-paste-display" role="menuitem" disabled title="Paste display settings: copy them from an image first">Paste display</button>
+        <button type="button" id="obj-link-compare" role="menuitem" title="Link the selected images as a comparison group (for example control versus treated): their channel range, LUT and gamma stay equal, channel by number. They first take the settings of the first image.">Link</button>
+        <button type="button" id="obj-unlink-compare" role="menuitem" title="Take the selected images out of their comparison group">Unlink</button>
+      </div>
+    </div>
   </div>
   <span id="sel-lock-note" class="sel-lock-note hidden"></span>
 </div>
 
-<!-- ======================= MAIN LAYOUT ======================= -->
+<!-- ======================= MAIN LAYOUT =======================
+     The tool rail, the panels kept open on the left (js/ui/dock.js), the canvas and the Inspector. -->
 <div id="main">
+  <nav id="tool-rail" class="tool-rail" aria-label="Tools">
+    <button type="button" id="tool-select" data-requires-document class="tool-btn active" data-tool="select" aria-pressed="true" aria-label="Select" aria-keyshortcuts="V" title="Select / Move (V)"><svg class="icon" aria-hidden="true"><use href="#i-select"/></svg><span class="tool-key" aria-hidden="true">V</span></button>
+    <button type="button" id="tool-hand" data-requires-document class="tool-btn" data-tool="hand" aria-pressed="false" aria-label="Hand" aria-keyshortcuts="H" title="Hand tool (H): drag to scroll the page"><svg class="icon" aria-hidden="true"><use href="#i-hand"/></svg><span class="tool-key" aria-hidden="true">H</span></button>
+    <span class="rail-sep" aria-hidden="true"></span>
+    <button type="button" id="tool-crop" data-requires-document class="tool-btn" data-tool="crop" aria-pressed="false" aria-label="Crop" aria-keyshortcuts="C" title="Crop tool (C)"><svg class="icon" aria-hidden="true"><use href="#i-crop"/></svg><span class="tool-key" aria-hidden="true">C</span></button>
+    <button type="button" id="tool-inset" data-requires-document class="tool-btn" data-tool="inset" aria-pressed="false" aria-label="Inset" aria-keyshortcuts="I" title="Inset tool — draw an outline on an image (I)"><svg class="icon" aria-hidden="true"><use href="#i-inset"/></svg><span class="tool-key" aria-hidden="true">I</span></button>
+    <span class="rail-sep" aria-hidden="true"></span>
+    <button type="button" id="tool-text" data-requires-document class="tool-btn" data-tool="text" aria-pressed="false" aria-label="Text" aria-keyshortcuts="T" title="Text tool (T)"><svg class="icon" aria-hidden="true"><use href="#i-text"/></svg><span class="tool-key" aria-hidden="true">T</span></button>
+    <button type="button" id="tool-scalebar" data-requires-document class="tool-btn" data-tool="scalebar" aria-pressed="false" aria-label="Scale bar" aria-keyshortcuts="S" title="Scale bar tool (S)"><svg class="icon" aria-hidden="true"><use href="#i-scalebar"/></svg><span class="tool-key" aria-hidden="true">S</span></button>
+    <button type="button" id="tool-legend" data-requires-document class="tool-btn" data-tool="legend" aria-pressed="false" aria-label="Channel legend" aria-keyshortcuts="L" title="Channel legend tool (L): opens the Channel legend panel; select an image and click Add legend to selected image for a text box with its channel names in their colours"><svg class="icon" aria-hidden="true"><use href="#i-legend"/></svg><span class="tool-key" aria-hidden="true">L</span></button>
+    <button type="button" id="tool-annotate" data-requires-document class="tool-btn" data-tool="annotate" aria-pressed="false" aria-label="Arrows and markers" aria-keyshortcuts="A" title="Annotate tool (A): arrows and markers. Select an image first, then click to place arrows, arrowheads, asterisks and markers, or drag for a dashed ROI, linked to the image; also its channel, Z, time or magnification label"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg><span class="tool-key" aria-hidden="true">A</span></button>
+    <span class="rail-sep" aria-hidden="true"></span>
+    <button type="button" id="tool-shape" data-requires-document class="tool-btn" data-tool="shape" aria-pressed="false" aria-label="Shape" aria-keyshortcuts="R" title="Rectangle/square tool (R): box, ellipse or line"><svg class="icon" aria-hidden="true"><use href="#i-shape"/></svg><span class="tool-key" aria-hidden="true">R</span></button>
+    <button type="button" id="tool-path" data-requires-document class="tool-btn" data-tool="path" aria-pressed="false" aria-label="Pen" aria-keyshortcuts="P" title="Pen / Path tool (P)"><svg class="icon" aria-hidden="true"><use href="#i-pen"/></svg><span class="tool-key" aria-hidden="true">P</span></button>
+  </nav>
+
+  <aside id="left-dock" class="left-dock" aria-label="Panels kept open on the left" hidden>
+    <div class="dock-head">
+      <span class="dock-title">Kept open</span>
+      <button type="button" id="left-dock-collapse" class="icon-btn dock-full-only" title="Reduce or expand every panel kept open on the left" aria-label="Reduce or expand every panel kept open on the left"><svg class="icon" aria-hidden="true"><use href="#i-collapse"/></svg></button>
+      <button type="button" id="left-dock-icons-toggle" class="icon-btn" aria-pressed="false" title="Show this side as icons (the canvas gets the room)" aria-label="Show the left side as icons"><svg class="icon" aria-hidden="true"><use href="#i-reduce"/></svg></button>
+    </div>
+    <div id="left-dock-list" class="dock-list"></div>
+    <div id="left-dock-icons" class="dock-icons" role="toolbar" aria-orientation="vertical" aria-label="Panels kept open on the left"></div>
+    <div id="left-dock-splitter" class="splitter splitter-right" role="separator" aria-orientation="vertical" aria-label="Width of the panels kept open on the left" tabindex="0" title="Drag, or press ← and →, to change the width"></div>
+  </aside>
+  <div id="dock-flyout" class="dock-flyout" role="dialog" aria-label="Panel" hidden></div>
+
   <!-- Colour-vision preview (js/ui/vision-preview.js): applied to the canvas container only, in linear RGB.
        Deuteranopia, protanopia, tritanopia: Machado, Oliveira and Fernandes (2009), severity 1.0.
        Grey-scale: Rec. 709 relative luminance. -->
-  <svg id="vision-filters" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+  <svg id="vision-filters" class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
     <filter id="vision-deuteranopia" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.367322 0.860646 -0.227968 0 0  0.280085 0.672501 0.047413 0 0  -0.011820 0.042940 0.968881 0 0  0 0 0 1 0"/></filter>
     <filter id="vision-protanopia" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.152286 1.052583 -0.204868 0 0  0.114503 0.786281 0.099216 0 0  -0.003882 -0.048116 1.051998 0 0  0 0 0 1 0"/></filter>
     <filter id="vision-tritanopia" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="1.255528 -0.076749 -0.178779 0 0  -0.078411 0.930809 0.147602 0 0  0.004733 0.691367 0.303900 0 0  0 0 0 1 0"/></filter>
@@ -172,6 +352,7 @@
 
   <!-- Canvas area, with its rulers (js/layout/guides.js) over the top and left edges -->
   <div id="canvas-area">
+  <div id="left-dock-drop" class="left-dock-drop" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-dock-left"/></svg><strong>Drop here to keep it open on the left</strong><span>The left side widens to fit the panel.</span></div>
   <div id="rulers" class="rulers" hidden><canvas id="ruler-top" class="ruler ruler-top" title="Ruler: drag down onto the page to make a horizontal guide"></canvas><canvas id="ruler-left" class="ruler ruler-left" title="Ruler: drag right onto the page to make a vertical guide"></canvas><span id="ruler-corner" class="ruler-corner" aria-hidden="true"></span></div>
   <div id="canvas-wrap">
     <div id="workspace-empty">
@@ -192,68 +373,25 @@
   </div>
   </div>
 
-  <!-- Right side panel -->
-  <aside id="side-panel">
+  <!-- The Inspector: Properties (the panels the tool or the selection needs, and those kept open here),
+       Layers and History. Any panel can be kept open on the left or at the top of Properties (js/ui/dock.js). -->
+  <aside id="side-panel" aria-label="Inspector">
+    <div id="side-panel-splitter" class="splitter splitter-left" role="separator" aria-orientation="vertical" aria-label="Width of the Inspector" tabindex="0" title="Drag, or press ← and →, to change the width"></div>
     <div class="inspector-header">
-      <div><h2>Inspector</h2><p id="inspector-context">No document open</p></div>
-      <button id="inspector-collapse-all" title="Collapse all inspector sections" aria-label="Collapse all inspector sections">−</button>
+      <div class="inspector-tabs" role="tablist" aria-label="Inspector">
+        <button type="button" id="tab-properties" class="inspector-tab" role="tab" aria-selected="true" aria-controls="inspector-properties" title="Properties: the options of the active tool or of the selection, and the panels kept open here">Properties</button>
+        <button type="button" id="tab-layers" class="inspector-tab" role="tab" aria-selected="false" aria-controls="inspector-layers" tabindex="-1" data-panel="panel-layers" title="Layers. Drag this tab to the left, or press Alt+←, to keep the Layers panel open there">Layers</button>
+        <button type="button" id="tab-history" class="inspector-tab" role="tab" aria-selected="false" aria-controls="inspector-history" tabindex="-1" data-panel="panel-history" title="History. Drag this tab to the left, or press Alt+←, to keep the History panel open there">History</button>
+        <span class="inspector-tabs-end"></span>
+        <button type="button" id="inspector-collapse-all" class="icon-btn" title="Collapse all inspector sections" aria-label="Collapse all inspector sections"><svg class="icon" aria-hidden="true"><use href="#i-collapse"/></svg></button>
+      </div>
+      <p id="inspector-context">No document open</p>
     </div>
-    <p class="inspector-empty hint">Your document and tool settings will appear here.</p>
-
-    <section id="panel-docprops" class="panel">
-      <h3>Document Properties</h3>
-      <label>Project name <input type="text" id="doc-name" value="Untitled Figure" style="width:160px;"></label>
-      <label>Width <input type="number" id="doc-width" step="any"></label>
-      <label>Height <input type="number" id="doc-height" step="any"></label>
-      <label>Unit
-        <select id="doc-unit">
-          <option value="px">pixels</option>
-          <option value="cm">cm</option>
-          <option value="in">inches</option>
-        </select>
-      </label>
-      <label>DPI <input type="number" id="doc-dpi" step="1" min="30" max="1200"></label>
-      <button id="doc-apply">Apply</button>
-      <p class="hint">Pages: <strong id="doc-pages-count">1</strong> (every page has the size above)</p>
-      <div class="btn-row">
-        <button id="doc-add-page" style="width:auto;padding:6px 10px;">Add page</button>
-        <button id="doc-remove-page" style="width:auto;padding:6px 10px;">Remove last page</button>
-      </div>
-      <p class="hint">PDF export writes one PDF page per page; SVG and TIFF export write one file per page.</p>
-      <p class="hint" id="doc-pixel-preview"></p>
-      <p class="hint" id="doc-version-info"></p>
-      <label>Next version name <input id="version-name" type="text" placeholder="Optional, for Save As"></label>
-      <p id="project-status" class="hint" role="status">Not saved yet</p>
-      <p id="autosave-status" class="hint" role="status">Browser recovery ready</p>
-      <p id="storage-status" class="hint" role="status"></p>
-    </section>
-
-    <section id="panel-layers" class="panel">
-      <h3>Layers</h3>
-      <div id="layers-list"><p class="hint">No objects on the canvas yet.</p></div>
-      <div class="btn-row layer-actions">
-        <button id="layers-show-all" title="Show every layer">Show all</button>
-        <button id="layers-hide-all" title="Hide every layer">Hide all</button>
-        <button id="btn-ungroup" title="Ungroup the selected group (Ctrl+Shift+G)">Ungroup</button>
-      </div>
-      <p class="hint">Click a name to select. Eye: show/hide. Padlock: layer lock (blocks everything). Pin: position/size lock (channels and styles stay editable). Ctrl+G groups, Ctrl+Shift+G ungroups.</p>
-    </section>
-
-
-    <section id="panel-check" class="panel">
-      <h3>Check figure</h3>
-      <div class="btn-row"><button id="check-run" type="button" title="Check the figure again">Check now</button></div>
-      <p id="check-summary" class="hint" role="status"></p>
-      <ul id="check-list" class="check-list"></ul>
-      <details id="check-dismissed-box" hidden><summary title="Findings dismissed for this project; they are listed in the figure report">Dismissed (<span id="check-dismissed-count">0</span>)</summary><ul id="check-dismissed" class="check-list"></ul></details>
-      <p class="hint">Click a finding to select its object. <span id="check-limits">Text sizes are checked against 5–8 pt and resolution against 300 dpi.</span> A journal chosen in New figure sets these limits. Nothing here blocks an export.</p>
-    </section>
-
-    <section id="panel-history" class="panel">
-      <h3>History</h3>
-      <div id="history-list" class="history-list"><p class="hint">No steps yet.</p></div>
-      <p class="hint">Click a step to go back to it; later steps stay available (redo) until you make a new change. Ctrl+Z / Ctrl+Y step one at a time.</p>
-    </section>
+    <div id="inspector-properties" class="inspector-tabpanel" role="tabpanel" aria-labelledby="tab-properties">
+      <p class="inspector-empty hint">Your document and tool settings will appear here.</p>
+      <div id="inspector-pinned" class="dock-zone pinned-zone" data-empty="Drop here to keep it open at the top of Properties"></div>
+      <div id="inspector-kept-note" class="kept-note hidden" role="status"><svg class="icon icon-small" aria-hidden="true"><use href="#i-dock-left"/></svg><span id="inspector-kept-text"></span><button type="button" id="inspector-kept-show" title="Show this panel where it is kept open">Show</button></div>
+      <div id="inspector-sections" class="dock-zone home-zone">
 
     <section id="panel-plot" class="panel hidden">
       <h3>Plot <span id="plot-name" class="hint"></span></h3>
@@ -283,7 +421,7 @@
           <input type="number" class="rv-input" id="ch-tframe-val" min="1" max="1" step="1" value="1">
         </div>
         <button type="button" id="ch-add-view3d" class="hidden" title="Add a 3D view of this Z stack next to it: the whole stack in a black frame, to turn, zoom and pan freely (its cube badge), by maximum intensity or blending, its depth to scale from the Z step and pixel size. It is a view of the same file, linked to this panel's display (one undo step).">Add 3D view</button>
-        <hr style="border-color:var(--border);margin:10px 0;">
+        <hr class="panel-rule">
       </div>
       <div id="channel-view3d" class="hidden" role="group" aria-labelledby="ch-view3d-title">
         <h3 id="ch-view3d-title">3D view</h3>
@@ -322,12 +460,12 @@
           <input type="range" id="ch-view3d-time" min="1" max="1" step="1" value="1" aria-label="Time frame of the 3D view" title="The time frame shown in 3D">
           <input type="number" class="rv-input" id="ch-view3d-time-val" min="1" max="1" step="1" value="1" title="The time frame shown in 3D">
         </div>
-        <hr style="border-color:var(--border);margin:10px 0;">
+        <hr class="panel-rule">
       </div>
       <div id="channel-list"><p class="hint">Select an image to edit its channels.</p></div>
 
       <div id="channel-calibration" class="hidden">
-        <hr style="border-color:var(--border);margin:10px 0;">
+        <hr class="panel-rule">
         <label title="Physical size of one pixel, used by scale bars">Pixel size (µm/px) <input type="number" id="ch-pixelsize" step="any" min="0" placeholder="unset" title="Physical size of one pixel, used by scale bars"></label>
         <p class="hint" id="ch-pixelsize-hint"></p>
         <div class="calib-warning-row hidden" id="ch-pixelsize-warn-row">
@@ -361,7 +499,7 @@
       </div>
 
       <div id="channel-tone" class="hidden">
-        <hr style="border-color:var(--border);margin:10px 0;">
+        <hr class="panel-rule">
         <h3>Brightness / Contrast</h3>
         <div class="range-row">
           <span class="hint">bright.</span>
@@ -373,15 +511,15 @@
           <input type="range" class="ch-tone-slider" id="ch-contrast" min="-100" max="100" value="0">
           <input type="number" class="rv-input" id="ch-contrast-val" min="-100" max="100" value="0">
         </div>
-        <button id="ch-tone-reset" style="width:auto;padding:6px 10px;">Reset</button>
+        <button id="ch-tone-reset" class="btn-compact">Reset</button>
       </div>
     </section>
 
     <section id="panel-crop" class="panel hidden">
       <h3>Crop</h3>
       <div class="btn-row">
-        <button id="crop-mode-rect" class="toggle-btn active" style="width:auto;padding:6px 10px;">Rectangle</button>
-        <button id="crop-mode-square" class="toggle-btn" style="width:auto;padding:6px 10px;">Square</button>
+        <button id="crop-mode-rect" class="toggle-btn active btn-compact">Rectangle</button>
+        <button id="crop-mode-square" class="toggle-btn btn-compact">Square</button>
       </div>
       <label>Width (px) <input type="number" id="crop-width"></label>
       <label>Height (px) <input type="number" id="crop-height"></label>
@@ -614,8 +752,8 @@
     <section id="panel-shape" class="panel hidden">
       <h3>Shape</h3>
       <div class="btn-row">
-        <button id="shape-mode-rect" class="toggle-btn active" style="width:auto;padding:6px 10px;">Rectangle</button>
-        <button id="shape-mode-square" class="toggle-btn" style="width:auto;padding:6px 10px;">Square</button>
+        <button id="shape-mode-rect" class="toggle-btn active btn-compact">Rectangle</button>
+        <button id="shape-mode-square" class="toggle-btn btn-compact">Square</button>
       </div>
       <div class="btn-row" id="shape-kinds">
         <button data-shape-kind="rect" class="toggle-btn active">Box</button>
@@ -634,7 +772,7 @@
         </select>
       </label>
       <label>Fill
-        <span style="display:flex;gap:6px;align-items:center;">
+        <span class="inline-controls">
           <input type="checkbox" id="shape-fill-enabled">
           <input type="color" id="shape-fill-color" value="#ffffff">
         </span>
@@ -713,8 +851,8 @@
       <p class="hint">Draw an outline directly on an image (drag on the canvas) to mark the region you want as an inset.</p>
       <p id="inset-size-readout" class="inset-readout" role="status">Draw on an image: the outline size appears here while you drag.</p>
       <div class="btn-row">
-        <button id="inset-mode-square" class="toggle-btn active" style="width:auto;padding:6px 10px;">Square</button>
-        <button id="inset-mode-rect" class="toggle-btn" style="width:auto;padding:6px 10px;">Rectangle</button>
+        <button id="inset-mode-square" class="toggle-btn active btn-compact">Square</button>
+        <button id="inset-mode-rect" class="toggle-btn btn-compact">Rectangle</button>
       </div>
       <p class="hint">Hold Shift while dragging to temporarily get the other shape.</p>
       <label>Outline color <input type="color" id="inset-stroke-color" value="#ffcc00"></label>
@@ -757,13 +895,13 @@
       <label>Size <input type="number" id="text-size" value="24" step="1" min="1"></label>
       <label>Text color <input type="color" id="text-color" value="#000000"></label>
       <label>Box background
-        <span style="display:flex;gap:6px;align-items:center;">
+        <span class="inline-controls">
           <input type="checkbox" id="text-bg-enabled">
           <input type="color" id="text-bg-color" value="#000000">
         </span>
       </label>
       <label>Box border
-        <span style="display:flex;gap:6px;align-items:center;">
+        <span class="inline-controls">
           <input type="checkbox" id="text-border-enabled">
           <input type="color" id="text-border-color" value="#000000">
         </span>
@@ -782,21 +920,81 @@
         <div id="text-special-grid"></div>
       </details>
       <div class="btn-row">
-        <button id="text-align-left" class="toggle-btn active" title="Align left" style="width:auto;padding:6px 10px;">&#8676;</button>
-        <button id="text-align-center" class="toggle-btn" title="Center" style="width:auto;padding:6px 10px;">&#8596;</button>
-        <button id="text-align-right" class="toggle-btn" title="Align right" style="width:auto;padding:6px 10px;">&#8677;</button>
-        <button id="text-center-both" title="Center text horizontally and vertically in its box" style="width:auto;padding:6px 10px;">Center both</button>
+        <button id="text-align-left" class="toggle-btn active btn-compact" title="Align left" aria-label="Align left"><svg class="icon" aria-hidden="true"><use href="#i-text-left"/></svg></button>
+        <button id="text-align-center" class="toggle-btn btn-compact" title="Center" aria-label="Center"><svg class="icon" aria-hidden="true"><use href="#i-text-center"/></svg></button>
+        <button id="text-align-right" class="toggle-btn btn-compact" title="Align right" aria-label="Align right"><svg class="icon" aria-hidden="true"><use href="#i-text-right"/></svg></button>
+        <button id="text-center-both" class="btn-compact" title="Center text horizontally and vertically in its box">Center both</button>
       </div>
       <div class="btn-row">
-        <button id="text-valign-top" class="toggle-btn active" title="Align to the top of the box" style="width:auto;padding:6px 10px;">Top</button>
-        <button id="text-valign-middle" class="toggle-btn" title="Center vertically in the box" style="width:auto;padding:6px 10px;">Middle</button>
-        <button id="text-valign-bottom" class="toggle-btn" title="Align to the bottom of the box" style="width:auto;padding:6px 10px;">Bottom</button>
+        <button id="text-valign-top" class="toggle-btn active btn-compact" title="Align to the top of the box">Top</button>
+        <button id="text-valign-middle" class="toggle-btn btn-compact" title="Center vertically in the box">Middle</button>
+        <button id="text-valign-bottom" class="toggle-btn btn-compact" title="Align to the bottom of the box">Bottom</button>
       </div>
       <p class="hint">The box size is independent of the font size: set W/H in the bar above, or drag the side and top/bottom handles. Corner handles scale the text itself.</p>
       <p class="hint">To color/style just some words: double-click into the text, drag to highlight a range, then use the controls above — the highlight is remembered even if you click a color swatch.</p>
     </section>
-
+    <section id="panel-check" class="panel">
+      <h3>Check figure</h3>
+      <div class="btn-row"><button id="check-run" type="button" title="Check the figure again">Check now</button></div>
+      <p id="check-summary" class="hint" role="status"></p>
+      <ul id="check-list" class="check-list"></ul>
+      <details id="check-dismissed-box" hidden><summary title="Findings dismissed for this project; they are listed in the figure report">Dismissed (<span id="check-dismissed-count">0</span>)</summary><ul id="check-dismissed" class="check-list"></ul></details>
+      <p class="hint">Click a finding to select its object. <span id="check-limits">Text sizes are checked against 5–8 pt and resolution against 300 dpi.</span> A journal chosen in New figure sets these limits. Nothing here blocks an export.</p>
+    </section>
+      </div>
+    </div>
+    <div id="inspector-layers" class="inspector-tabpanel" role="tabpanel" aria-labelledby="tab-layers" hidden>
+    <section id="panel-layers" class="panel">
+      <h3>Layers</h3>
+      <div id="layers-list"><p class="hint">No objects on the canvas yet.</p></div>
+      <div class="btn-row layer-actions">
+        <button id="layers-show-all" title="Show every layer">Show all</button>
+        <button id="layers-hide-all" title="Hide every layer">Hide all</button>
+        <button id="btn-ungroup" title="Ungroup the selected group (Ctrl+Shift+G)">Ungroup</button>
+      </div>
+      <p class="hint">Click a name to select. Eye: show/hide. Padlock: layer lock (blocks everything). Pin: position/size lock (channels and styles stay editable). Ctrl+G groups, Ctrl+Shift+G ungroups.</p>
+    </section>
+    </div>
+    <div id="inspector-history" class="inspector-tabpanel" role="tabpanel" aria-labelledby="tab-history" hidden>
+    <section id="panel-history" class="panel">
+      <h3>History</h3>
+      <div id="history-list" class="history-list"><p class="hint">No steps yet.</p></div>
+      <p class="hint">Click a step to go back to it; later steps stay available (redo) until you make a new change. Ctrl+Z / Ctrl+Y step one at a time.</p>
+    </section>
+    </div>
   </aside>
+</div>
+
+<!-- ======================= DOCUMENT SETTINGS (File ▸ Document settings…) ======================= -->
+<div id="docprops-dialog" class="docprops-backdrop" hidden>
+  <div class="modal docprops-modal" role="dialog" aria-modal="true" aria-labelledby="docprops-title">
+    <div class="dialog-head"><h2 id="docprops-title">Document settings</h2><button type="button" id="docprops-close-x" class="icon-btn" title="Close without applying (Esc)" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div class="docprops-body">
+      <label>Project name <input type="text" id="doc-name" value="Untitled Figure"></label>
+      <label>Width <input type="number" id="doc-width" step="any"></label>
+      <label>Height <input type="number" id="doc-height" step="any"></label>
+      <label>Unit
+        <select id="doc-unit">
+          <option value="px">pixels</option>
+          <option value="cm">cm</option>
+          <option value="in">inches</option>
+        </select>
+      </label>
+      <label>DPI <input type="number" id="doc-dpi" step="1" min="30" max="1200"></label>
+      <p class="hint" id="doc-pixel-preview"></p>
+      <p class="hint">Pages: <strong id="doc-pages-count">1</strong> (every page has the size above)</p>
+      <div class="btn-row">
+        <button type="button" id="doc-add-page" class="btn-compact" title="Add a page after the last one">Add page</button>
+        <button type="button" id="doc-remove-page" class="btn-compact" title="Remove the last page">Remove last page</button>
+      </div>
+      <p class="hint">PDF export writes one PDF page per page; SVG and TIFF export write one file per page.</p>
+      <label>Next version name <input id="version-name" type="text" placeholder="Optional, for Save As"></label>
+      <p class="hint" id="doc-version-info"></p>
+      <p id="autosave-status" class="hint" role="status">Browser recovery ready</p>
+      <p id="storage-status" class="hint" role="status"></p>
+    </div>
+    <div class="btn-row"><button type="button" id="docprops-close" title="Close without applying the size (Esc)">Close</button><button type="button" id="doc-apply" class="primary-button" title="Apply the name, size, unit and resolution, and close">Apply</button></div>
+  </div>
 </div>
 
 <div id="toast" class="hidden"></div>
@@ -809,14 +1007,14 @@
 <script src="assets/vendor/jszip.min.js"></script>
 
 <!-- ======================= APP ======================= -->
-<script src="js/debug.js?v=0.1.62"></script>
-<script src="js/errors.js?v=0.1.62"></script>
-<script src="js/tiff.js?v=0.1.62"></script>
-<script type="module" src="js/app.js?v=0.1.62"></script>
+<script src="js/debug.js?v=0.1.63"></script>
+<script src="js/errors.js?v=0.1.63"></script>
+<script src="js/tiff.js?v=0.1.63"></script>
+<script type="module" src="js/app.js?v=0.1.63"></script>
 <script defer src="assets/vendor/svg2pdf.umd.min.js"></script>
-<script defer src="js/project.js?v=0.1.62"></script>
-<script defer src="js/autosave.js?v=0.1.62"></script>
-<script defer src="js/export.js?v=0.1.62"></script>
-<script defer src="js/main.js?v=0.1.62"></script>
+<script defer src="js/project.js?v=0.1.63"></script>
+<script defer src="js/autosave.js?v=0.1.63"></script>
+<script defer src="js/export.js?v=0.1.63"></script>
+<script defer src="js/main.js?v=0.1.63"></script>
 </body>
 </html>

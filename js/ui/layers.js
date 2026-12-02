@@ -12,6 +12,7 @@ import { applyLockState, applySelectionLock, refuseLocked, setPositionLock } fro
 import { refreshSelectionBar } from './selection-bar.js';
 import { divergedChannels, groupLabel, groupMembers, groupOf, matchGroup, onComparisonChange } from '../image/comparison.js';
 import { linkedGroupsOf } from './linked-panels.js';
+import { icon } from './icons.js';
 
 // ---- layers panel ----
 export function layerLabel(o) {
@@ -73,8 +74,8 @@ export function refreshLayersPanel() {
         <button class="layer-lock layer-icon ${locked ? 'on' : 'off'}" data-state="${locked ? 'locked' : 'unlocked'}" aria-pressed="${locked}" title="${locked ? 'Layer locked (nothing can be changed) — click to unlock' : 'Lock layer (blocks selecting, moving and editing)'}">${locked ? LAYER_ICONS.lock : LAYER_ICONS.unlock}</button>
         <button class="layer-position-lock layer-icon ${fixed ? 'on' : 'off'}" data-state="${fixed ? 'locked' : 'unlocked'}" aria-pressed="${fixed}" title="${fixed ? 'Position/size locked — click to unlock' : 'Lock position and size (channels and styles stay editable)'}">${LAYER_ICONS.position}</button>
         <span class="layer-name"></span>
-        <button class="layer-up" title="Move forward">&#9650;</button>
-        <button class="layer-down" title="Move backward">&#9660;</button>
+        <button class="layer-up layer-icon" title="Move forward" aria-label="Move forward"><svg class="icon icon-small" aria-hidden="true"><use href="#i-up"/></svg></button>
+        <button class="layer-down layer-icon" title="Move backward" aria-label="Move backward"><svg class="icon icon-small" aria-hidden="true"><use href="#i-chevron"/></svg></button>
       `;
     const name = row.querySelector('.layer-name');
     name.textContent = layerLabel(o); name.title = layerLabel(o);
@@ -117,7 +118,7 @@ function comparisonMarks(o, id) {
   const badge = document.createElement('button');
   badge.type = 'button';
   badge.className = 'layer-diverged';
-  badge.textContent = '⚠';
+  badge.append(icon('i-warning', 'icon icon-small')); // the sprite's warning sign (no Unicode glyph as an icon, P4-T1)
   badge.title = 'The images of ' + groupLabel(id) + ' have different settings on channel' + (diverged.length > 1 ? 's ' : ' ') +
     diverged.map(i => i + 1).join(', ') + '. Click to match the group to ' + (o.mfcFileName || 'this image') + '.';
   badge.setAttribute('aria-label', badge.title);

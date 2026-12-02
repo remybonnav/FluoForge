@@ -4,7 +4,7 @@
  */
 /* Snapping to page and object edges and centres, to guides, and to equal spacing while dragging (with
    smart guides: the aligned edge, and the equal gaps), and keyboard nudging. What snaps is set in
-   Preferences → Snapping; the Snap button in the top bar turns it on and off. */
+   Preferences → Snapping; View ▸ Snapping turns it on and off. */
 
 import { pushHistory } from '../core/history.js';
 import { pageBounds, pageCount } from '../core/pages.js';

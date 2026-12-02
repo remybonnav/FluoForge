@@ -8,6 +8,13 @@
   --text:#2c2940; --text-dim:#646074; --accent:#76609e; --accent-dim:#ece5f7;
   --danger:#ab3653; --canvas:#eae6f0; --canvas-grid:#e4dfeb; --focus:#faf6ff;
   --pastel-a:#e4dcf4; --pastel-b:#dcefe8; --pastel-c:#fae3d7;
+  /* Spacing, corner radius and type scale (P4-T1), the same in every theme. */
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px;
+  --radius-s:4px; --radius-m:6px; --radius-l:10px; --radius-pill:999px;
+  --font-xs:11px; --font-s:12px; --font-m:13px; --font-l:15px; --font-xl:18px;
+  /* Layout: the tool rail, the panels kept open on the left (0 when none) and the Inspector (js/ui/dock.js). */
+  --rail-width:52px; --left-dock-width:0px; --inspector-width:330px; --dock-panel-width:300px;
+  --shadow-menu:0 10px 30px rgba(0,0,0,.22);
 }
 :root[data-theme=sage]{
   color-scheme:light;
@@ -26,7 +33,7 @@
 :root[data-theme=slate]{
   color-scheme:dark;
   --bg:#20242b; --bg2:#272c34; --panel:#2e343e; --border:#464f5c;
-  --text:#edf0f5; --text-dim:#b2bccb; --accent:#acc6e6; --accent-dim:#3c4e64;
+  --text:#edf0f5; --text-dim:#b2bccb; --accent:#acc6e6; --accent-dim:#37475b;
   --danger:#f0a0ad; --canvas:#22272e; --canvas-grid:#282e37; --focus:#35404e;
   --pastel-a:#50637b; --pastel-b:#415b54; --pastel-c:#655851;
 }
@@ -36,26 +43,62 @@ body{
   background:var(--bg);
   color:var(--text);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  font-size:13px;
+  font-size:var(--font-m);
   display:flex;
   flex-direction:column;
+  overflow:hidden;
 }
 
-/* ---------------- topbar ---------------- */
-#topbar{
-  display:flex;
-  align-items:center;
-  gap:10px 16px;
-  padding:12px 16px;
-  background:var(--bg2);
-  border-bottom:1px solid var(--border);
-  flex-wrap:wrap;
-}
-.brand{display:flex;align-items:center;gap:8px;font-weight:750;font-size:18px;letter-spacing:-.4px;color:var(--text);margin-right:8px;background:none;border:none;padding:2px 4px;border-radius:6px;cursor:pointer;font-family:inherit;}
+/* ---------------- menu bar (js/ui/menubar.js) ---------------- */
+#topbar{display:flex;align-items:center;gap:var(--space-1) var(--space-2);padding:var(--space-1) var(--space-3);min-height:44px;
+  background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;position:relative;z-index:40;}
+.brand{display:flex;align-items:center;gap:var(--space-2);font-weight:750;font-size:var(--font-l);letter-spacing:-.3px;color:var(--text);margin-right:var(--space-1);background:none;border:none;padding:2px var(--space-1);border-radius:var(--radius-m);cursor:pointer;font-family:inherit;white-space:nowrap;}
 .brand:hover{background:var(--accent-dim);}
 .brand-icon{width:22px;height:22px;flex:none;display:block;}
-.version-tag{margin-left:-4px;font-weight:400;font-size:11px;color:var(--text-dim);}
-.tool-group{display:flex;gap:6px;align-items:center;}
+.version-tag{margin-left:-4px;font-weight:400;font-size:var(--font-xs);color:var(--text-dim);}
+.menus{display:flex;gap:2px;align-items:center;}
+.menu{position:relative;}
+.menus .menu-button{background:var(--bg2);border-color:transparent;font-size:var(--font-m);padding:var(--space-1) var(--space-2);}
+.menus .menu-button:hover,.menu-button[aria-expanded=true]{background:var(--accent-dim);}
+.menu-list{position:absolute;top:calc(100% + 4px);left:0;z-index:60;min-width:260px;max-height:calc(100vh - 70px);overflow:auto;
+  display:flex;flex-direction:column;padding:var(--space-1);background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-l);box-shadow:var(--shadow-menu);}
+.menu-list.menu-right{left:auto;right:0;}
+.menu-list.menu-columns{flex-direction:row;gap:var(--space-2);}
+.menu-column{display:flex;flex-direction:column;min-width:250px;}
+.menu-list [role^=menuitem]{display:flex;align-items:center;gap:var(--space-2);width:100%;text-align:left;background:var(--panel);border:1px solid transparent;
+  border-radius:var(--radius-s);padding:6px var(--space-2);font-size:var(--font-m);color:var(--text);white-space:nowrap;}
+.menu-list [role^=menuitem]:hover:not(:disabled),.menu-list [role^=menuitem]:focus-visible{background:var(--accent-dim);border-color:transparent;outline:none;}
+.menu-list [role^=menuitem]:focus-visible{box-shadow:inset 0 0 0 2px var(--accent);}
+.menu-list [role^=menuitem]:disabled{opacity:.45;cursor:default;}
+.menu-list [data-shortcut]::after{content:attr(data-shortcut);margin-left:auto;padding-left:var(--space-4);font:var(--font-xs) ui-monospace,monospace;color:var(--text-dim);}
+.menu-list .menu-suffix{margin-left:auto;padding-left:var(--space-4);font-size:var(--font-xs);color:var(--text-dim);}
+.menu-list hr{width:100%;border:none;border-top:1px solid var(--border);margin:var(--space-1) 0;}
+.menu-heading{margin:var(--space-2) var(--space-2) 2px;font-size:var(--font-xs);font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;}
+.menu-heading kbd{text-transform:none;letter-spacing:0;font:var(--font-xs) ui-monospace,monospace;margin-left:var(--space-1);}
+.menu-note{margin:var(--space-1) var(--space-2) 2px;max-width:240px;font-size:var(--font-xs);color:var(--text-dim);line-height:1.35;}
+.menu-check{visibility:hidden;}
+[aria-checked=true] > .menu-check{visibility:visible;}
+[role=menuitemcheckbox],[role=menuitemradio]{padding-left:var(--space-1);}
+.doc-title{flex:1;min-width:60px;margin:0 var(--space-2);text-align:center;color:var(--text-dim);font-size:var(--font-s);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.doc-title strong{color:var(--text);font-weight:600;margin-right:var(--space-1);}
+body:not(.document-open) #project-status{display:none;}
+.quick-bar{display:flex;align-items:center;gap:2px;flex-shrink:0;}
+.quick-bar > button,.quick-bar .menu-button{background:var(--bg2);border-color:transparent;white-space:nowrap;}
+.quick-bar > button:hover:not(:disabled),.quick-bar .menu-button:hover{background:var(--accent-dim);border-color:transparent;}
+.quick-sep{width:1px;align-self:stretch;margin:6px var(--space-1);background:var(--border);}
+.zoom-display{min-width:44px;margin:0;text-align:center;font-size:var(--font-s);font-variant-numeric:tabular-nums;}
+.quick-text{padding:var(--space-1) 6px;font-size:var(--font-s);}
+.vision-btn{display:inline-flex;align-items:center;gap:var(--space-1);padding:var(--space-1) 6px;}
+.vision-btn:not(.vision-on) .vision-label{display:none;}
+.quick-bar .vision-btn.vision-on{background:var(--accent-dim);border-color:var(--accent);font-weight:650;}
+@media(max-width:1180px){.doc-title{display:none;}.version-tag{display:none;}}
+.icon{width:18px;height:18px;flex:none;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.icon.icon-small{width:14px;height:14px;}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;}
+.svg-defs{position:absolute;width:0;height:0;overflow:hidden;}
+.btn-compact{width:auto;padding:6px 10px;}
+.panel-rule{border:none;border-top:1px solid var(--border);margin:10px 0;}
+.inline-controls{display:flex;gap:6px;align-items:center;}
 button{
   background:var(--panel);
   color:var(--text);
@@ -70,11 +113,7 @@ button:disabled{opacity:.4;cursor:default;}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
 button.active,.toggle-btn.active{background:var(--accent-dim);border-color:var(--accent);}
 .tool-btn.active{background:var(--accent-dim);border-color:var(--accent);}
-.theme-control{display:flex;align-items:center;gap:8px;color:var(--text-dim);font-size:12px;margin-left:auto;}
-.theme-control select{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px;}
-.view-controls{display:flex;align-items:center;gap:10px 16px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end;}
-.view-controls .theme-control{margin-left:0;}
-.theme-control select:focus-visible,.vision-pill button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.vision-pill button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 /* Colour-vision preview badge: a zero-height sticky row, so it stays in view without moving the canvas. */
 .vision-badge{position:sticky;top:8px;left:8px;z-index:6;height:0;overflow:visible;padding-left:8px;}
 .vision-badge[hidden]{display:none;}
@@ -100,8 +139,6 @@ button.active,.toggle-btn.active{background:var(--accent-dim);border-color:var(-
 .pref-row-global .pref-set-item{white-space:normal;align-items:flex-start;}
 .pref-note{grid-column:2 / -1;margin:0;}
 .preferences-modal input:focus-visible,.preferences-modal select:focus-visible,.preferences-modal button:focus-visible,#btn-preferences:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-#btn-preferences{display:inline-flex;align-items:center;justify-content:center;padding:6px 8px;}
-#btn-preferences svg{width:16px;height:16px;display:block;}
 .modal.export-modal{width:min(480px,94vw);max-height:88vh;overflow:auto;font-size:13px;color:var(--text);}
 .export-field{display:grid;grid-template-columns:170px minmax(0,1fr);align-items:center;gap:8px;margin:8px 0;color:var(--text);}
 .export-field > select,.export-field > input[type=number]{width:100%;min-width:0;box-sizing:border-box;}
@@ -145,28 +182,25 @@ button.active,.toggle-btn.active{background:var(--accent-dim);border-color:var(-
 .export-modal input:focus-visible,.export-modal select:focus-visible,.export-modal button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 @media(max-width:600px){.pref-row{grid-template-columns:1fr;}.pref-note{grid-column:1;}.pref-set{grid-template-columns:repeat(2,minmax(0,1fr));}}
 
-.dropdown-group{position:relative;}
-.dropdown{
-  position:absolute;top:110%;right:0;
-  background:var(--panel);border:1px solid var(--border);border-radius:8px;
-  padding:4px;display:flex;flex-direction:column;min-width:220px;z-index:50;
-  box-shadow:0 8px 24px rgba(0,0,0,.4);
-}
-.dropdown button{text-align:left;background:transparent;border:none;padding:8px 10px;}
-.dropdown button:hover{background:var(--bg2);}
 .hidden,[hidden]{display:none !important;}
 
-/* ---------------- selection bar ----------------
+/* ---------------- options bar (the selection bar) ----------------
    Fixed height and always present while a document is open, so selecting or
-   deselecting never shifts the canvas or the inspector. */
+   deselecting never shifts the canvas or the inspector. Its two drop-down menus
+   (Align, Display) open below it, so it does not clip them. */
 #selection-bar{
-  display:flex;gap:10px;align-items:center;height:42px;padding:0 14px;flex-shrink:0;
+  display:flex;gap:10px;align-items:center;height:42px;padding:0 var(--space-3);flex-shrink:0;
   background:var(--bg2);border-bottom:1px solid var(--border);
-  overflow-x:auto;overflow-y:hidden;white-space:nowrap;
+  white-space:nowrap;position:relative;z-index:30;min-width:0;
 }
+#selection-bar button{display:inline-flex;align-items:center;gap:var(--space-1);}
+#selection-bar .icon-btn{width:28px;height:28px;}
+.sel-tool-hint{color:var(--text-dim);font-size:var(--font-s);overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.bar-menu .menu-list{top:calc(100% + 6px);}
 body:not(.document-open) #selection-bar{visibility:hidden;}
-.sel-label{color:var(--text-dim);font-size:12px;min-width:110px;max-width:220px;overflow:hidden;text-overflow:ellipsis;}
-.sel-group{display:flex;gap:6px;align-items:center;flex-shrink:0;}
+.sel-label{color:var(--text-dim);font-size:var(--font-s);min-width:110px;max-width:220px;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;}
+.sel-label.sel-tool{display:inline-flex;align-items:center;gap:var(--space-2);min-width:0;padding:3px var(--space-2);border-radius:var(--radius-pill);background:var(--accent-dim);color:var(--text);font-weight:600;}
+.sel-group{display:flex;gap:6px;align-items:center;flex-shrink:1;min-width:0;}
 .sel-group label{display:flex;gap:4px;align-items:center;color:var(--text-dim);font-size:12px;}
 .sel-group input[type=number]{width:64px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:5px;padding:3px 5px;font-size:12px;}
 .sel-group input:disabled{opacity:.5;}
@@ -175,10 +209,9 @@ body:not(.document-open) #selection-bar{visibility:hidden;}
 .sel-lock svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 .sel-lock.active{background:var(--accent-dim);border-color:var(--accent);font-weight:650;}
 .sel-lock-note{color:var(--accent);font-size:12px;font-weight:600;}
-.align-label{color:var(--text-dim);margin:0 2px 0 6px;}
 
 /* ---------------- main layout ---------------- */
-#main{flex:1;display:flex;min-height:0;}
+#main{flex:1;display:flex;min-height:0;position:relative;}
 #canvas-wrap{flex:1;position:relative;overflow:auto;background:
   repeating-conic-gradient(var(--canvas) 0% 25%, var(--canvas-grid) 0% 50%) 50% / 24px 24px;
 }
@@ -199,31 +232,118 @@ body:not(.document-open) #canvas-scroll{display:none;}
   font-size:20px;color:var(--accent);pointer-events:none;
 }
 
+/* ---------------- tool rail ---------------- */
+.tool-rail{flex:none;width:var(--rail-width);display:flex;flex-direction:column;align-items:center;gap:2px;padding:var(--space-2) 0;
+  background:var(--bg2);border-right:1px solid var(--border);z-index:20;position:relative;}
+body:not(.document-open) .tool-rail{visibility:hidden;}
+.tool-btn{position:relative;width:38px;height:38px;display:flex;align-items:center;justify-content:center;padding:0;background:none;border-color:transparent;border-radius:var(--radius-m);touch-action:none;}
+.tool-btn:hover:not(:disabled){background:var(--accent-dim);border-color:transparent;}
+.tool-btn.active,.tool-btn.active:hover{background:var(--accent-dim);border-color:var(--accent);}
+.tool-key{position:absolute;right:3px;bottom:1px;font-size:9px;line-height:1;color:var(--text-dim);}
+.tool-btn.tool-kept::after{content:"";position:absolute;left:3px;top:3px;width:6px;height:6px;border-radius:50%;background:var(--accent);}
+.rail-sep{width:24px;height:1px;margin:var(--space-1) 0;background:var(--border);}
+/* The tooltip of a tool focused from the keyboard (the mouse gets the title). */
+.tool-tip{position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);z-index:70;max-width:320px;width:max-content;padding:4px 8px;border-radius:var(--radius-s);
+  background:var(--text);color:var(--bg2);font-size:var(--font-s);line-height:1.35;text-align:left;white-space:normal;pointer-events:none;opacity:0;}
+.tool-btn:focus-visible .tool-tip{opacity:1;}
+body.panel-dragging .tool-tip{opacity:0;}
+
+/* ---------------- panels kept open on the left (js/ui/dock.js) ---------------- */
+.left-dock{flex:none;width:var(--left-dock-width);position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;
+  background:var(--bg2);border-right:1px solid var(--border);z-index:15;}
+body:not(.document-open) .left-dock{display:none;}
+.dock-head{display:flex;align-items:center;gap:2px;min-height:38px;padding:var(--space-1) var(--space-1) var(--space-1) var(--space-3);border-bottom:1px solid var(--border);}
+.dock-title{flex:1;font-size:var(--font-xs);font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;}
+.dock-head .icon-btn,.inspector-tabs .icon-btn{background:none;border-color:transparent;}
+.dock-head .icon-btn:hover,.inspector-tabs .icon-btn:hover{background:var(--accent-dim);}
+.dock-list{flex:1;overflow:auto;padding:var(--space-2);display:flex;flex-direction:column;gap:var(--space-2);}
+.dock-icons{display:none;}
+.left-dock.dock-icons-mode .dock-head{justify-content:center;padding:var(--space-1) 0;}
+.left-dock.dock-icons-mode .dock-title,.left-dock.dock-icons-mode .dock-full-only,.left-dock.dock-icons-mode .dock-list,.left-dock.dock-icons-mode .splitter{display:none;}
+.left-dock.dock-icons-mode .dock-icons{display:flex;flex-direction:column;align-items:center;gap:2px;padding:var(--space-2) 0;}
+.dock-icon{background:none;border-color:transparent;width:34px;height:34px;}
+.dock-icon:hover{background:var(--accent-dim);border-color:transparent;}
+.dock-icon.panel-focused-icon{border-color:var(--accent);background:var(--accent-dim);}
+.dock-icon[aria-expanded=true]{background:var(--accent);color:var(--bg2);}
+.dock-flyout{position:fixed;z-index:45;width:var(--dock-panel-width);max-height:calc(100vh - 120px);overflow:auto;padding:var(--space-2);
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-l);box-shadow:var(--shadow-menu);}
+.splitter{position:absolute;top:0;bottom:0;width:8px;z-index:25;cursor:col-resize;touch-action:none;}
+.splitter-right{right:-5px;}
+.splitter-left{left:-5px;}
+.splitter:hover,.splitter:focus-visible{outline:none;background:linear-gradient(90deg,transparent 3px,var(--accent) 3px 5px,transparent 5px);}
+body.panel-resizing,body.panel-resizing *{cursor:col-resize !important;user-select:none;}
+/* While a panel is dragged: where it can go. */
+body.panel-dragging,body.panel-dragging *{cursor:grabbing !important;user-select:none;}
+.left-dock-drop{display:none;position:absolute;left:0;top:0;bottom:0;width:260px;z-index:42;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-2);
+  padding:var(--space-4);text-align:center;border:2px dashed var(--accent);background:var(--bg2);color:var(--text);font-size:var(--font-s);}
+.left-dock-drop .icon{width:28px;height:28px;color:var(--accent);}
+body.panel-dragging.left-dock-empty .left-dock-drop{display:flex;}
+.left-dock-drop.drop-over{background:var(--accent-dim);}
+.left-dock.drop-over,.tool-rail.drop-over{box-shadow:inset 0 0 0 2px var(--accent);}
+body.panel-dragging .pinned-zone,body.panel-dragging .home-zone{min-height:52px;border:2px dashed var(--border);border-radius:var(--radius-l);padding:var(--space-1);}
+body.panel-dragging .pinned-zone:empty::before{content:attr(data-empty);display:block;padding:var(--space-3);text-align:center;color:var(--text-dim);font-size:var(--font-s);}
+.dock-zone.drop-over{border-color:var(--accent) !important;background:var(--accent-dim);}
+.drop-line{position:fixed;height:3px;border-radius:2px;background:var(--accent);z-index:90;pointer-events:none;}
+.drag-ghost{position:fixed;z-index:100;pointer-events:none;display:flex;gap:6px;align-items:center;padding:6px 10px;background:var(--panel);color:var(--text);
+  border:1px solid var(--accent);border-radius:var(--radius-m);box-shadow:var(--shadow-menu);font-weight:600;font-size:var(--font-s);}
+
+/* ---------------- Inspector ---------------- */
 #side-panel{
-  width:320px;flex-shrink:0;background:var(--bg2);border-left:1px solid var(--border);
-  overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;
+  flex:none;width:var(--inspector-width);position:relative;background:var(--bg2);border-left:1px solid var(--border);
+  display:flex;flex-direction:column;min-height:0;min-width:0;
 }
-.inspector-header{order:-2;position:sticky;top:-12px;z-index:3;display:flex;align-items:center;justify-content:space-between;background:var(--bg2);padding:12px 0 14px;border-bottom:1px solid var(--border);}
-.inspector-header h2{font-size:14px;margin:0 0 4px;letter-spacing:.2px;}
-.inspector-header p{font-size:11px;color:var(--text-dim);margin:0;}
-.inspector-header button{font-size:18px;padding:2px 9px;}
+.inspector-header{flex-shrink:0;background:var(--bg2);border-bottom:1px solid var(--border);}
+.inspector-tabs{display:flex;align-items:flex-end;gap:2px;padding:var(--space-2) var(--space-2) 0;}
+.inspector-tab{background:none;border:none;border-bottom:2px solid transparent;border-radius:var(--radius-s) var(--radius-s) 0 0;padding:var(--space-2) var(--space-3);font-size:var(--font-m);color:var(--text-dim);touch-action:none;}
+.inspector-tab:hover{background:var(--accent-dim);}
+.inspector-tab[aria-selected=true]{color:var(--text);border-bottom-color:var(--accent);font-weight:650;}
+.inspector-tabs-end{flex:1;}
+.inspector-tabs .icon-btn{align-self:center;margin-bottom:2px;}
+#inspector-context{margin:0;padding:var(--space-1) var(--space-3) var(--space-2);font-size:var(--font-xs);color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.inspector-tabpanel{flex:1;overflow-y:auto;padding:var(--space-3);display:flex;flex-direction:column;gap:10px;}
+.dock-zone{display:flex;flex-direction:column;gap:10px;}
+.pinned-zone:empty{display:none;}
+body.panel-dragging .pinned-zone:empty{display:flex;}
+.pinned-zone:not(:empty){padding-bottom:10px;border-bottom:1px dashed var(--border);}
+.kept-note{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-3);border:1px dashed var(--border);border-radius:var(--radius-l);color:var(--text-dim);font-size:var(--font-s);}
+.kept-note span{flex:1;}
+.kept-note button{padding:3px 10px;}
 .document-open .inspector-empty{display:none;}
-body:not(.document-open) #side-panel>.panel{display:none;}
+body:not(.document-open) .panel,body:not(.document-open) .inspector-tabs,body:not(.document-open) .kept-note{display:none !important;}
 .panel{
   background:var(--panel);border:1px solid var(--border);border-radius:8px;
   padding:0;flex-shrink:0;overflow:hidden;
 }
-.panel>h3{margin:0;}
+/* A panel kept open stays shown when its tool is not in use (its options are the next object's). */
+#left-dock .panel.hidden,#inspector-pinned .panel.hidden,#dock-flyout .panel.hidden{display:block !important;}
+.panel-kept #letters-close,.panel-kept #grid-cancel{display:none;}
+.dock-flyout .panel{margin:0;}
+.panel.drag-source{opacity:.45;}
+.panel.panel-flash{animation:panel-flash .7s ease;}
+@keyframes panel-flash{0%,100%{box-shadow:none;}40%{box-shadow:0 0 0 4px var(--accent);}}
+.panel-head{display:flex;align-items:center;gap:2px;padding-right:var(--space-1);cursor:grab;touch-action:none;user-select:none;}
+.panel-grip{width:10px;height:16px;margin-left:var(--space-2);color:var(--text-dim);opacity:.55;flex:none;}
+.panel-head:hover .panel-grip{opacity:1;}
+.panel>.panel-head h3,.panel>h3{margin:0;flex:1;min-width:0;}
 .panel .panel-body{padding:4px 12px 12px;}
 .panel h3{font-size:12px;letter-spacing:.3px;color:var(--text-dim);}
-.panel-toggle{border:0;border-radius:0;width:100%;display:flex;gap:6px;align-items:center;background:transparent;padding:13px 12px;text-align:left;font-weight:650;color:var(--text);}
-.panel-toggle::after{content:'›';margin-left:auto;font-size:18px;color:var(--text-dim);transform:rotate(0);}
-.panel-toggle[aria-expanded=true]::after{transform:rotate(90deg);}
-/* Document Properties, folded: its page size on the heading line (PI-T3). */
-.panel-toggle .panel-title{flex-shrink:0;white-space:nowrap;}
-.panel-toggle .panel-summary{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400;font-size:11px;color:var(--text-dim);}
-.panel-toggle[aria-expanded=true] .panel-summary{display:none;}
-#panel-docprops .panel-toggle[aria-expanded=false]::after{margin-left:0;}
+.panel-toggle{border:0;border-radius:0;width:100%;display:flex;gap:6px;align-items:center;background:transparent;padding:11px var(--space-2);text-align:left;font-weight:650;color:var(--text);min-width:0;}
+.panel-toggle .panel-icon{color:var(--text-dim);}
+.panel-toggle .panel-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.panel-toggle .panel-chevron{margin-left:auto;color:var(--text-dim);transform:rotate(-90deg);transition:transform .12s;}
+.panel-toggle[aria-expanded=true] .panel-chevron{transform:rotate(0);}
+.panel-actions{display:flex;align-items:center;gap:2px;flex:none;}
+.panel-act{width:24px;height:24px;background:none;border-color:transparent;color:var(--text-dim);}
+.panel-act .icon{width:15px;height:15px;}
+.panel-act:hover{color:var(--text);background:var(--accent-dim);border-color:transparent;}
+/* Layers and History in their tabs: no title bar, only its buttons. */
+.panel.panel-in-tab{border:none;background:none;overflow:visible;}
+.panel.panel-in-tab .panel-grip,.panel.panel-in-tab .panel-head h3{display:none;}
+.panel.panel-in-tab .panel-head{justify-content:flex-end;cursor:default;padding:0;}
+.panel.panel-in-tab .panel-body{padding:0;}
+.panel.panel-in-tab > .panel-body[hidden]{display:block !important;}
+/* In their tabs, Layers and History use the tab's height (kept open beside other panels, their lists stay short). */
+.panel-in-tab #layers-list,.panel-in-tab .history-list{max-height:none;}
 .panel-focused{border-color:var(--accent);background:var(--focus);box-shadow:inset 3px 0 var(--accent);}
 .panel-focused .panel-toggle{color:var(--accent);}
 .panel label{
@@ -398,6 +518,23 @@ body:not(.document-open) #side-panel>.panel{display:none;}
 .modal h2{margin-top:0;font-size:15px;}
 .modal input,.modal select{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:5px;padding:6px;}
 .modal .btn-row{justify-content:flex-end;margin-top:14px;}
+.modal .modal-field{display:flex;justify-content:space-between;align-items:center;gap:var(--space-2);margin-bottom:var(--space-2);}
+.modal .modal-field > input,.modal .modal-field > select{width:160px;}
+.modal .modal-field > input[type=number],.modal .modal-field > select.modal-narrow{width:120px;}
+.modal .modal-info{max-width:300px;margin:0 0 10px;}
+/* Document settings (File ▸ Document settings…): one dialog that stays in the page; open while it has the
+   modal-backdrop class (js/main.js), so shortcuts and paste wait as for the other dialogs. */
+.docprops-backdrop.modal-backdrop{z-index:500;}
+.modal.docprops-modal{width:min(440px,94vw);max-height:88vh;overflow:auto;font-size:var(--font-m);color:var(--text);}
+.dialog-head{display:flex;align-items:center;gap:var(--space-2);margin-bottom:var(--space-3);}
+.dialog-head h2{margin:0;flex:1;}
+.dialog-head .icon-btn{background:none;border-color:transparent;}
+.dialog-head .icon-btn:hover{background:var(--accent-dim);}
+.docprops-body label{display:flex;justify-content:space-between;align-items:center;gap:var(--space-2);margin-bottom:var(--space-2);color:var(--text-dim);}
+.docprops-body input[type=number],.docprops-body input[type=text],.docprops-body select{width:180px;}
+.docprops-body .hint{margin:0 0 var(--space-2);}
+.modal button:focus-visible,.modal input:focus-visible,.modal select:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.calib-warning .icon,.compare-warning .icon{display:inline-block;vertical-align:-3px;margin-right:var(--space-1);width:15px;height:15px;}
 /* About dialog (licence notices, AGPL section 13 source offer) */
 .about-modal{width:380px;font-size:13px;line-height:1.5;color:var(--text);}
 .about-modal h2{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
@@ -444,6 +581,7 @@ body:not(.document-open) #side-panel>.panel{display:none;}
 .export-check-summary{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:6px 8px;margin-bottom:4px;border-bottom:1px solid var(--border);font-size:12px;color:var(--text);}
 .export-check-summary.has-errors .export-check-text{color:var(--danger);}
 .export-check-summary button{width:auto;padding:2px 8px;font-size:11px;}
+#export-check-review{width:auto;flex:none;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-m);padding:2px 10px;font-size:var(--font-s);}
 .saving-modal{width:220px;display:flex;flex-direction:column;align-items:center;gap:14px;padding:28px 22px;}
 .saving-msg{margin:0;font-size:13px;color:var(--text);text-align:center;}
 .spinner{
@@ -469,7 +607,7 @@ body:not(.document-open) #side-panel>.panel{display:none;}
 .versions-modal { max-height:80vh; overflow:auto; min-width:540px; }
 .storage-error { color:var(--danger); font-weight:bold; }
 .recovery-modal { z-index:10000; }
-@media(max-width:900px){#side-panel{width:280px;}#topbar{gap:8px;}.tool-group{flex-wrap:wrap;}.brand{font-size:16px;}}
+@media(max-width:900px){:root{--inspector-width:280px;}.brand{font-size:var(--font-m);}}
 /* Live inset outline size and selected scale bar details. */
 .inset-readout { margin:6px 0 10px; padding:6px 8px; border:1px dashed var(--border); border-radius:6px; font-size:12px; color:var(--text-dim); }
 .inset-readout.active { border-style:solid; border-color:var(--accent); color:var(--text); background:var(--accent-dim); font-variant-numeric:tabular-nums; }

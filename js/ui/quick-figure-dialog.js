@@ -10,6 +10,7 @@
 import { canvas, registry } from '../core/state.js';
 import { mergeName, montageOptions, quickFigure } from '../image/montage.js';
 import { legendColor } from '../tools/legend.js';
+import { menuOwner } from './menubar.js';
 
 function el(tag, className, text) {
   const e = document.createElement(tag);
@@ -46,7 +47,7 @@ export function showQuickFigureDialog() {
   if (document.querySelector('.quick-figure-backdrop')) return;
   const images = selectedImages();
   if (!images.length) { MFC_UI.toast('Select one or more images first: each becomes a row of panels, one per channel plus a merge.'); return; }
-  const opener = document.getElementById('btn-quick-figure');
+  const opener = menuOwner(document.getElementById('btn-quick-figure')); // Image ▸ Quick figure…: back to the Image menu
   const raw = registry[images[0].mfcId].rawImage;
   const backdrop = el('div', 'modal-backdrop quick-figure-backdrop'), dialog = el('form', 'modal export-modal quick-figure-modal');
   dialog.setAttribute('role', 'dialog'); dialog.setAttribute('aria-modal', 'true'); dialog.setAttribute('aria-labelledby', 'qf-title');

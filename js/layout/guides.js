@@ -9,7 +9,7 @@
    Margin and column guides come from `docProps.layoutGuides` (margin in mm) and the journal preset's
    column widths. Objects snap to all of them (js/layout/snap.js). Guides are drawn over the canvas in
    the editor only: exports never contain them.
-   The top bar's Rulers and Snap buttons switch rulers and snapping on and off; Guides… opens a dialog
+   View ▸ Rulers and View ▸ Snapping switch rulers and snapping on and off; View ▸ Guides… opens a dialog
    that adds, moves and deletes guides by typing their position (the keyboard path). The pure part is
    js/layout/guides-model.js. */
 
@@ -176,16 +176,16 @@ function guideUnder(e) {
   return M.guideAt(manualGuides(), canvas.getPointer(e), 4 / canvas.viewportTransform[0]);
 }
 
-// ---- the top bar ----
+// ---- View ▸ Rulers, Snapping, Guides… ----
 function toggle(key) {
   const next = !getPreference(key);
   if (isProjectOverride(key)) setProjectPreference(key, next); else setGlobalPreference(key, next);
 }
 function refreshButtons() {
-  for (const [id, key, on, off] of [['btn-snap', 'snap.enabled', 'Snap on', 'Snap off'], ['btn-rulers', 'view.rulers', 'Rulers', 'Rulers']]) {
+  // View ▸ Rulers and View ▸ Snapping are check items: their check mark says whether they are on.
+  for (const [id, key] of [['btn-snap', 'snap.enabled'], ['btn-rulers', 'view.rulers']]) {
     const b = $(id); if (!b) continue;
-    const value = !!getPreference(key);
-    b.setAttribute('aria-pressed', String(value)); b.classList.toggle('active', value); b.textContent = value ? on : off;
+    b.setAttribute('aria-checked', String(!!getPreference(key)));
   }
 }
 /** Redraws guides and rulers and refreshes the buttons (and the dialog, if open). */
@@ -274,7 +274,7 @@ export function showGuidesDialog() {
   dialog.querySelector('#guides-show').focus();
 }
 
-/** Connects rulers, guides and the top bar buttons (once, when the editor loads; the canvas comes later). */
+/** Connects rulers, guides and the View menu's items (once, when the editor loads; the canvas comes later). */
 export function installGuides() {
   if (installGuides.done) return;
   installGuides.done = true;

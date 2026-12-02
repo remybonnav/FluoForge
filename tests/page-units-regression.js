@@ -56,7 +56,7 @@ async function runPageUnitsRegressions() {
   assert('Create in inches: the figure is A4 (2480 × 3508 px at 300 DPI), not 8.27 × 11.69 in rounded (2481 × 3507)', !document.querySelector('.document-start-modal') && props.unit === 'in' &&
     px.width === 2480 && px.height === 3508, `${props.width} × ${props.height} ${props.unit} = ${px.width} × ${px.height}`);
 
-  // ---- the Document Properties panel ----
+  // ---- the Document settings dialog (its fields, as the Document Properties panel had them) ----
   assert('Panel: shows the size rounded (8.27 × 11.69 in)', size('doc-width', 'doc-height') === '8.27 × 11.69' && $('doc-unit').value === 'in', size('doc-width', 'doc-height'));
   choose('doc-unit', 'cm');
   assert('Panel: inches → cm converts the size back to 21 × 29.7', size('doc-width', 'doc-height') === '21 × 29.7', size('doc-width', 'doc-height'));
@@ -82,7 +82,9 @@ async function runPageUnitsRegressions() {
   choose('doc-unit', 'in');
   assert('Panel: the next unit change converts from the unit shown (px → in)', size('doc-width', 'doc-height') === '0.01 × 0.01', size('doc-width', 'doc-height'));
   const tip = $('doc-unit').closest('label');
+  $('btn-docprops').click(); await frame(); // File ▸ Document settings… (P4-T1)
   $('doc-unit').focus();
   assert('The unit select takes the keyboard focus and stays a plain select (its options unchanged)', document.activeElement === $('doc-unit') && [...$('doc-unit').options].map(o => o.value).join() === 'px,cm,in' && !!tip);
+  MFC_UI.closeDocumentSettings();
   return checks;
 }

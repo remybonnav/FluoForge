@@ -3,7 +3,8 @@
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* P2-T8: colour-vision and grey-scale preview.
-   - The Vision selector in the top bar: Normal, deuteranopia, protanopia, tritanopia, grey-scale.
+   - The colour-vision button in the menu bar, next to zoom and pages (P4-T1), its menu and View ▸
+     Colour-vision preview: Normal, deuteranopia, protanopia, tritanopia, grey-scale; Shift+V for the next.
    - Each mode puts its SVG colour-matrix filter on the canvas container, and the filters do what
      they say: red and green become hard to tell apart with deuteranopia and protanopia, blue and
      green with tritanopia, and grey-scale gives R = G = B (rendered through the same filters).
@@ -17,19 +18,24 @@ async function runVisionPreviewRegressions() {
   const checks = [];
   const assert = (name, ok, detail) => { if (!ok) throw new Error(name + (detail != null ? ': ' + detail : '')); checks.push(name); };
   const V = await import(new URL('js/ui/vision-preview.js', document.baseURI).href);
-  const select = document.getElementById('vision-select'), scroll = document.getElementById('canvas-scroll'), badge = document.getElementById('vision-badge');
+  const button = document.getElementById('vision-btn'), menu = document.getElementById('vision-menu'), scroll = document.getElementById('canvas-scroll'), badge = document.getElementById('vision-badge');
+  const values = root => [...root.querySelectorAll('[data-vision-value]')].map(item => item.dataset.visionValue).join();
+  const checked = root => root.querySelector('[data-vision-value][aria-checked="true"]')?.dataset.visionValue;
 
   // ---- The control ----
-  assert('The top bar has a Vision selector with Normal, Deuteranopia, Protanopia, Tritanopia and Grey-scale, starting at Normal',
-    select && select.closest('#topbar') && [...select.options].map(o => o.value).join() === 'normal,deuteranopia,protanopia,tritanopia,greyscale' &&
-    select.value === 'normal' && !scroll.style.filter && badge.hidden);
-  assert('The selector has a title saying it is view only, and an accessible name',
-    /View only/.test(select.closest('label').title) && /view only/i.test(select.getAttribute('aria-label')));
+  assert('The menu bar has a colour-vision button next to zoom and pages; its menu and View ▸ Colour-vision preview list Normal, Deuteranopia, Protanopia, Tritanopia and Grey-scale, starting at Normal',
+    button && button.closest('#topbar .quick-bar') && button.parentElement.previousElementSibling.previousElementSibling.id === 'btn-add-page' &&
+    values(menu) === 'normal,deuteranopia,protanopia,tritanopia,greyscale' && values(document.getElementById('menu-view-list')) === values(menu) &&
+    checked(menu) === 'normal' && checked(document.getElementById('menu-view-list')) === 'normal' && !scroll.style.filter && badge.hidden && !button.classList.contains('vision-on'));
+  assert('The button has a title saying it is view only and giving Shift+V, and an accessible name',
+    /View only/.test(button.title) && /Shift\+V/.test(button.title) && /colour-vision preview: off/i.test(button.getAttribute('aria-label')) && button.getAttribute('aria-haspopup') === 'menu');
 
   // ---- Filters ----
   const filters = { deuteranopia: 'vision-deuteranopia', protanopia: 'vision-protanopia', tritanopia: 'vision-tritanopia', greyscale: 'vision-greyscale' };
   for (const [mode, id] of Object.entries(filters)) {
-    select.value = mode; select.dispatchEvent(new Event('change', { bubbles: true }));
+    button.click(); menu.querySelector(`[data-vision-value="${mode}"]`).click();
+    assert(`${mode}: the menu closes, the button shows the preview's short name and both menus check it`, menu.classList.contains('hidden') && button.classList.contains('vision-on') &&
+      document.getElementById('vision-btn-label').textContent === V.VISION_MODES[mode].short && checked(menu) === mode && checked(document.getElementById('menu-view-list')) === mode);
     const filter = document.getElementById(id), matrix = filter && filter.querySelector('feColorMatrix');
     assert(`${mode}: the canvas container gets url(#${id}), a 4 × 5 colour matrix in linear RGB, and the badge names the preview`,
       scroll.style.filter === `url("#${id}")` || scroll.style.filter === `url(#${id})` ? matrix && matrix.getAttribute('values').trim().split(/\s+/).length === 20 &&
@@ -100,18 +106,32 @@ async function runVisionPreviewRegressions() {
   const savedTheme = document.documentElement.dataset.theme, ratios = [];
   for (const theme of ['light', 'sage', 'dark', 'slate']) {
     document.documentElement.dataset.theme = theme;
-    const pill = getComputedStyle(badge.querySelector('.vision-pill')), sel = getComputedStyle(select);
-    ratios.push(contrast(pill.color, pill.backgroundColor), contrast(sel.color, sel.backgroundColor));
+    const pill = getComputedStyle(badge.querySelector('.vision-pill')), on = getComputedStyle(button);
+    ratios.push(contrast(pill.color, pill.backgroundColor), contrast(on.color, on.backgroundColor));
   }
   if (savedTheme) document.documentElement.dataset.theme = savedTheme; else delete document.documentElement.dataset.theme;
-  assert('The badge and the selector are readable in all four themes (contrast ≥ 4.5)', ratios.every(r => r >= 4.5), ratios.map(r => r.toFixed(1)).join());
+  assert('The badge and the button (preview on) are readable in all four themes (contrast ≥ 4.5)', ratios.every(r => r >= 4.5), ratios.map(r => r.toFixed(1)).join());
   const focusRule = [...document.styleSheets].flatMap(s => { try { return [...s.cssRules]; } catch { return []; } }).some(r => /\.vision-pill button:focus-visible/.test(r.selectorText || '') && /outline/.test(r.cssText));
-  assert('The selector and the Normal button have a visible focus outline', focusRule);
+  assert('The Normal button has a visible focus outline', focusRule);
   normal.click(); await nextVisionFrame();
-  assert('Normal turns the preview off, hides the badge and returns focus to the selector',
-    V.visionPreview() === 'normal' && !scroll.style.filter && badge.hidden && select.value === 'normal' && document.activeElement === select);
-  select.focus(); select.value = 'greyscale'; select.dispatchEvent(new Event('change', { bubbles: true }));
-  assert('Choosing from the selector with the keyboard (change event) applies the preview', V.visionPreview() === 'greyscale' && /vision-greyscale/.test(scroll.style.filter));
+  assert('Normal turns the preview off, hides the badge and returns focus to the colour-vision button',
+    V.visionPreview() === 'normal' && !scroll.style.filter && badge.hidden && checked(menu) === 'normal' && document.activeElement === button);
+  const key = (target, k, extra = {}) => target.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...extra }));
+  key(button, 'ArrowDown');
+  const first = document.activeElement;
+  assert('From the keyboard, ↓ on the button opens its menu on its first item', !menu.classList.contains('hidden') && first.dataset.visionValue === 'normal');
+  for (let i = 0; i < 4; i++) key(document.activeElement, 'ArrowDown');
+  assert('…↓ moves down the items', document.activeElement.dataset.visionValue === 'greyscale', document.activeElement.dataset.visionValue);
+  document.activeElement.click(); // Enter on a button
+  assert('…and choosing one applies the preview, closes the menu and gives the focus back to the button', V.visionPreview() === 'greyscale' && /vision-greyscale/.test(scroll.style.filter) &&
+    menu.classList.contains('hidden') && document.activeElement === button);
+  document.activeElement.blur();
+  key(window, 'V', { shiftKey: true }); await nextVisionFrame();
+  assert('Shift+V goes to the next preview, after Grey-scale back to Normal', V.visionPreview() === 'normal' && !scroll.style.filter);
+  key(window, 'V', { shiftKey: true }); await nextVisionFrame();
+  assert('…then Deuteranopia; V alone still picks the Select tool', V.visionPreview() === 'deuteranopia' && (key(window, 'v'), MFC.currentTool === 'select'));
+  document.querySelector('#menu-view-list [data-vision-value="normal"]').click();
+  assert('View ▸ Colour-vision preview ▸ Normal turns it off', V.visionPreview() === 'normal' && badge.hidden);
   V.setVisionPreview('unknown');
   assert('An unknown mode falls back to Normal', V.visionPreview() === 'normal' && !scroll.style.filter);
   return checks;

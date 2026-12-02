@@ -241,8 +241,8 @@ export function refreshExportSummary() {
 }
 
 function openPanel() {
-  const panel = document.getElementById('panel-check'), toggle = panel.querySelector('.panel-toggle');
-  if (toggle && toggle.getAttribute('aria-expanded') === 'false') toggle.click();
+  const panel = document.getElementById('panel-check');
+  MFC_UI.focusPanel('panel-check', true); // its tab (or its place on the left), open and in view
   refreshCheckPanel();
   panel.scrollIntoView({ block: 'nearest' });
   const target = document.querySelector('#check-list .check-finding') || document.getElementById('check-run');

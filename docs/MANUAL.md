@@ -70,7 +70,7 @@ Everything except the name can be changed later in [Document properties](#15-pag
 
 ### Templates
 
-A template is a figure without its images: the layout, styles and labels, with an empty frame where each image was. **From template** (top bar) starts a figure from one. Its dialog shows a small preview of each template and explains, in three steps, how to make your own. An empty frame is a dashed box that says what it waits for. Drop an image file on it, or select it and click **Fill frame…** in the selection bar. Empty frames are not exported, and the [figure check](#checking-the-figure-before-export) lists them.
+A template is a figure without its images: the layout, styles and labels, with an empty frame where each image was. **File ▸ New from template…** starts a figure from one. Its dialog shows a small preview of each template and explains, in three steps, how to make your own. An empty frame is a dashed box that says what it waits for. Drop an image file on it, or select it and click **Fill frame…** in the options bar. Empty frames are not exported, and the [figure check](#checking-the-figure-before-export) lists them.
 
 Five templates are built in:
 
@@ -82,33 +82,51 @@ Five templates are built in:
 | Time series strip | Five panels of one time series, spread from the first time point to the last. The labels name the frame each panel shows. |
 | Z series strip | Five panels of one Z stack, spread from the first slice to the last, labelled with their slice. |
 
-**Save as template** (top bar) saves the open figure as a `.fftemplate.json` file. It keeps the layout, styles and labels: text, shapes, grids, letters and their style, inset outlines, scale bars, comparison groups and quick-figure rows. Every image becomes an empty frame, and no image data, file names or pixel sizes are kept. A frame does remember its image's channel settings (names, LUTs, ranges, gamma). When you drop a file whose channels have the same names, FluoForge offers to use them again. **Save as template** opens a dialog with a preview of the template, its **Name** (the figure's name by default; it also names the file) and **Save**.
+**File ▸ Save as template…** saves the open figure as a `.fftemplate.json` file. It keeps the layout, styles and labels: text, shapes, grids, letters and their style, inset outlines, scale bars, comparison groups and quick-figure rows. Every image becomes an empty frame, and no image data, file names or pixel sizes are kept. A frame does remember its image's channel settings (names, LUTs, ranges, gamma). When you drop a file whose channels have the same names, FluoForge offers to use them again. **Save as template** opens a dialog with a preview of the template, its **Name** (the figure's name by default; it also names the file) and **Save**.
 
 **Open a template file…** in the From template dialog adds the file to the list as a choice of its own, with its preview, so you can check it before **Create** opens it. A file that is not a template, or that holds image data, is refused with a message.
 
 #### Making and reusing a template
 
 1. **Make**: build a figure with your images, laid out and labelled as you want it.
-2. **Save**: click **Save as template** in the top bar, name the template and click **Save**. You get a `.fftemplate.json` file.
-3. **Reuse**: click **From template**, then **Open a template file…**, choose the file and click **Create**. Drop an image file on each empty frame (or select a frame and click **Fill frame…**).
+2. **Save**: in the **File** menu, choose **Save as template…**, name the template and click **Save**. You get a `.fftemplate.json` file.
+3. **Reuse**: in the **File** menu, choose **New from template…**, then **Open a template file…**, choose the file and click **Create**. Drop an image file on each empty frame (or select a frame and click **Fill frame…**).
 
-*Example.* You make the same figure for every experiment: a 4-channel image as a [quick figure](#quick-figure-split-channel-montage) (four channels and a merge), with a 20 µm scale bar and the letters A to E. Build it once with the first experiment's image, then **Save as template** and name it "Four channels". For the next experiment, **From template ▸ Open a template file…** ▸ *Four channels.fftemplate.json* ▸ **Create**, and drop the new image on one panel: the whole row fills, each panel with its channel, and the scale bar and letters are already in place. If the new file's channels have the same names, FluoForge offers to keep the LUTs and ranges you used.
+*Example.* You make the same figure for every experiment: a 4-channel image as a [quick figure](#quick-figure-split-channel-montage) (four channels and a merge), with a 20 µm scale bar and the letters A to E. Build it once with the first experiment's image, then **File ▸ Save as template…** and name it "Four channels". For the next experiment, **File ▸ New from template… ▸ Open a template file…** ▸ *Four channels.fftemplate.json* ▸ **Create**, and drop the new image on one panel: the whole row fills, each panel with its channel, and the scale bar and letters are already in place. If the new file's channels have the same names, FluoForge offers to keep the LUTs and ranges you used.
 
 ## 2. The workspace
 
-![The FluoForge workspace with two imported images and the Channels panel](images/03-import-channels.jpg)
+![The FluoForge workspace: the menu bar, the options bar for the selected image, the tool rail on the left, the page and the Inspector's Properties tab with the Channels panel](images/03-import-channels.jpg)
 
-- **Top bar, first row**: the tools (**Select**, **Crop**, **Text**, **Scale bar**, **Shape**, **Pen / Path**, **Inset**, **Grid**), zoom (− / + / 1:1 / **Fit selection**), the page menu and **+ Page**, then **Duplicate**, **Undo** and **Redo**.
-- **Top bar, second row**: **Import Image**, **New figure**, **Document**, **Save Project**, **Save As**, **Versions**, **Open project**, **Export** and the **Theme** menu.
-- **Selection bar** (under the top bar): what is selected, its exact position, size and rotation, and the actions that apply to it. See [section 7](#7-selecting-moving-aligning-and-locking).
+- **Menu bar** (top): **File** (new figure, templates, open, save, versions, import, **Document settings…**, preferences), **Edit** (undo, redo, duplicate, copy for other software), **View** (zoom, rulers, snapping, guides, the colour-vision preview, the theme and the panels kept open), **Arrange** (align, distribute, group, crop to shape, **Grid…**, **Panel letters…**, lock position, add page), **Image** (import, replace, **Quick figure…**, **Series montage…**, 3D view, display settings, crop, image info) and **Export**. The figure's name and its save state are in the middle. On the right, always in view: **Undo** and **Redo**, zoom (− / + / 1:1 / fit the selection), the page menu and **Add page**, the [colour-vision preview](#colour-vision-and-grey-scale-preview) (the eye), **Copy out** and **Preferences**. A menu opens with a click; pointing at the next one opens it. From the keyboard: Tab to the menu bar, ← and → move between the menus, ↓ or Enter opens one, ↑ and ↓ move in it, Enter chooses, Esc closes it. Items with a shortcut show it. An item that does not apply to the selection is greyed out.
+- **Tool rail** (left): **Select** (V), **Hand** (H: drag to scroll the page), **Crop** (C), **Inset** (I), **Text** (T), **Scale bar** (S), **Channel legend** (L), **Annotate**, for arrows and markers (A), **Shape** (R) and **Pen / Path** (P). Each button shows its key; pointing at it, or reaching it with Tab, shows its name.
+- **Options bar** (under the menu bar): what is selected, its exact position, size and rotation, and the actions that apply to it; **Align** and **Display** open small menus. With nothing selected it names the active tool and says, in one line, how to use it and where its options are. See [section 7](#7-selecting-moving-aligning-and-locking).
 - **Canvas**: the white page(s) on a checkered pasteboard. Objects left on the pasteboard are kept in the project but are not exported.
-- **Inspector** (right): collapsible panels for Document Properties, Layers, History, Channels and the active tool. Click a panel header to collapse or expand it; the **−** button collapses all of them. Which panels are collapsed is remembered. Selecting objects never opens, closes or moves a panel, with one exception: **Document Properties** folds to one line, its title and the page size (for example *1200×800 px · 300 dpi*), as soon as another panel is opened or becomes the active one. Open it again with its header or the **Document** button.
+- **Inspector** (right), in three tabs. **Properties** shows the panel of the active tool or of the selection (Channels for an image, Text for a text box, and so on) and **Check figure**; **Layers** and **History** have a tab each (← and → move between the tabs). Click a panel's title to collapse it to its title or open it again; the button at the top right collapses them all. Which panels are collapsed is remembered. Selecting objects never opens, closes or moves a panel. Drag the Inspector's left edge to make it wider or narrower. The page size, unit and resolution are in **File ▸ Document settings…** ([section 15](#15-pages-and-document-properties)).
+
+### Keeping panels open
+
+Any panel can stay open whatever is selected and whichever tool is active, on the left of the canvas or at the top of Properties:
+
+![Scale bar and Text kept open on the left (Text reduced to its title), Check figure kept open at the top of Properties](images/21-panels-kept-open.jpg)
+
+- **On the left**: drag the panel's title bar (by its dots, or anywhere on it) to the left of the canvas. You can also drag a tool from the rail there (its panel comes), or the **Layers** or **History** tab. The left side appears and widens to fit the panel; the canvas takes the rest. Several panels stack there: drag them to change their order.
+- **At the top of Properties**: drag the title bar to the top of the Properties tab.
+- **Back where it was**: drag it anywhere else in the Inspector, or click its **×** button. Properties shows it again only when its tool or the selection needs it; Layers and History go back to their tabs.
+
+The buttons on each title bar do the same: keep it open on the left, keep it at the top of Properties (the pin) and put it back. From the keyboard, on a panel's title (or on the Layers or History tab): **Alt+←** keeps it on the left, **Alt+→** at the top of Properties, **Alt+↑** and **Alt+↓** move it up or down its side, **Alt+Backspace** puts it back. **View ▸ Panels kept open** lists every panel; choosing one keeps it on the left or puts it back.
+
+A tool whose panel is kept open has a dot on its button, and the options bar says where its options are. When the panel the tool or the selection needs is on the left, Properties says so, with a **Show** button.
+
+Drag the left side's right edge (or press ← and → on it) to change its width. Its **reduce all** button reduces its panels to their titles, and its **«** button (or **View ▸ Left side as icons**) shows them as a column of icons: click an icon to open its panel beside it, and Esc or a click elsewhere to close it. The layout is remembered in this browser; **View ▸ Reset panel layout** puts every panel back where it was.
+
+*Example.* You are adding scale bars and labels to many panels: keep **Scale bar** and **Text** open on the left and **Check figure** at the top of Properties. Their options and the findings stay in view while you select one image after another.
 
 **Zoom**: the − and + buttons (or the `-`, `+` and `0` keys) zoom around the selected object, or around the centre of the view when nothing is selected. Ctrl + mouse wheel zooms around the selection or the cursor. **1:1** returns to 100 %, and **Fit selection** (Shift+2) fits the selection in the view.
 
 ## 3. Importing images
 
-Click **Import Image** (you can choose several files at once). Supported formats:
+Choose **File ▸ Import images and plots…** (you can choose several files at once). Supported formats:
 
 | Format | What FluoForge reads |
 |---|---|
@@ -127,7 +145,7 @@ Click **Import Image** (you can choose several files at once). Supported formats
 
 - **A screenshot or a copied picture** (PNG, JPEG…; in a browser, right-click a picture ▸ *Copy image*) becomes an image panel, named "Pasted image.png". It carries no pixel size; enter it by hand to use scale bars.
 - **SVG** copied from a text editor or Inkscape, or **a plot copied from a web page** (an SVG drawn in the page, selected and copied), becomes a vector panel, named "Pasted plot.svg", with the same checks as an imported SVG: an SVG with scripts or links to other files is refused. A plot copied from a page keeps only what its SVG holds; styles the page's own stylesheet gave it are not copied by the browser.
-- **Files copied in a file manager** (TIFF, PDF, EPS, EMF, WMF, SVG, PNG…) are imported as **Import Image** imports them, with their own names.
+- **Files copied in a file manager** (TIFF, PDF, EPS, EMF, WMF, SVG, PNG…) are imported as **Import images and plots…** imports them, with their own names.
 - **A link to a picture on a web page** is not downloaded (nothing leaves your browser): copy the picture itself instead.
 
 Browsers give web pages only pictures, text and copied files: a PDF page or an EMF picture copied inside Office or Acrobat (not as a file) cannot be pasted; save it as a file and import it, or copy the file. Objects copied in FluoForge (Ctrl+C) still paste as FluoForge objects; whatever you copied last, in FluoForge or elsewhere, is what Ctrl+V pastes. Plain text copied elsewhere does not replace FluoForge's copy.
@@ -153,7 +171,7 @@ Real figures often mix micrographs with plots. Import a plot as **SVG**, **PDF**
 - **When the page cannot be kept exactly.** Some PDF features have no faithful vector equivalent in an SVG figure: blend modes, soft masks, mesh gradients, transfer functions, vertical text and text used as a clipping path. A page that uses any of them is not converted silently: a dialog lists what it uses and offers to import the page as an image instead (below).
 - **Saved with the project.** The converted SVG is stored in the project, not the PDF; any FluoForge version from 0.1.39 opens it. The panel is named by the file (and page), and remembers where it came from.
 
-**PDF pages as images (a fallback).** Choose **Image** in the dialog, or accept the offer above, and the page is **rasterised** at the document's dpi, at its size on paper. The result is an ordinary image panel, clearly labelled: its name says "rasterised at 300 dpi" (in the Layers panel and the selection bar), a message says so when it is imported, and **Check figure** lists it. It is not vector. Pages larger than 10 000 × 10 000 pixels at the document dpi are refused. Password-protected PDFs must be saved without a password first.
+**PDF pages as images (a fallback).** Choose **Image** in the dialog, or accept the offer above, and the page is **rasterised** at the document's dpi, at its size on paper. The result is an ordinary image panel, clearly labelled: its name says "rasterised at 300 dpi" (in the Layers panel and the options bar), a message says so when it is imported, and **Check figure** lists it. It is not vector. Pages larger than 10 000 × 10 000 pixels at the document dpi are refused. Password-protected PDFs must be saved without a password first.
 
 **EPS.** An EPS file (`.eps`, `.epsf`, `.epsi`) is a small program in the PostScript language; FluoForge runs it with its own PostScript reader and turns what it draws into a vector panel. R (`postscript()`, `cairo_ps()`), GraphPad Prism, matplotlib, gnuplot and most plotting tools write EPS that it reads.
 
@@ -170,7 +188,7 @@ Real figures often mix micrographs with plots. Import a plot as **SVG**, **PDF**
 
 ### Replacing an image
 
-Select an image and click **Replace image…** in the selection bar, or drop an image file onto the image. The panel keeps its place and size on the page, its letter, its labels, its grid cell, its scale bar and its insets; only the image changes.
+Select an image and click **Replace image…** in the options bar, or drop an image file onto the image. The panel keeps its place and size on the page, its letter, its labels, its grid cell, its scale bar and its insets; only the image changes.
 
 - The new file is cropped from its centre to fill the same frame. Crop it again if you need another part.
 - Inset outlines stay where they are on the page, and their insets show the new image there.
@@ -224,9 +242,9 @@ Below the channels:
 - **Preserve transparency (alpha)**: only for PNGs with transparent areas.
 - **Brightness / Contrast**: a tone curve applied to the whole composite. **Reset** sets both to 0.
 
-**Copying display settings.** To give other images exactly the look of one image, select that image and click **Copy display** in the selection bar (or right-click it and choose **Copy display settings**). Then select the other images and click **Paste display** (or right-click → **Paste display settings**). Each channel gets the copied LUT, *min*, *max*, gamma, invert, despeckle and on/off, matched by number: channel 1 to channel 1, and so on. Brightness and contrast are copied too; channel names are not. When the images have different numbers of channels, the extra channels are left as they were. A paste is one undo step. With the keyboard, select an image and press the Menu key or Shift+F10 to open the same menu.
+**Copying display settings.** To give other images exactly the look of one image, select that image and choose **Display ▸ Copy display** in the options bar (or **Image ▸ Copy display settings**, or right-click it and choose **Copy display settings**). Then select the other images and choose **Display ▸ Paste display** (or right-click → **Paste display settings**). Each channel gets the copied LUT, *min*, *max*, gamma, invert, despeckle and on/off, matched by number: channel 1 to channel 1, and so on. Brightness and contrast are copied too; channel names are not. When the images have different numbers of channels, the extra channels are left as they were. A paste is one undo step. With the keyboard, select an image and press the Menu key or Shift+F10 to open the same menu.
 
-**Comparison groups.** When images must be compared (control versus treated, for example), their display has to stay the same. Select them and click **Link** in the selection bar: they become a *comparison group* and take the range (*min*, *max*), LUT and gamma of the first image, channel by number. From then on, changing one of these on any image of the group changes it on all of them, as one undo step: the sliders, typed values, the LUT, gamma, **Auto**, **Full range** and **Reset to file**. On/off, invert, channel names, brightness and contrast stay per image. The Channels panel names the group above the channels, and the Layers panel shows a chain icon on each of its images.
+**Comparison groups.** When images must be compared (control versus treated, for example), their display has to stay the same. Select them and choose **Display ▸ Link** in the options bar (or **Image ▸ Link for comparison**): they become a *comparison group* and take the range (*min*, *max*), LUT and gamma of the first image, channel by number. From then on, changing one of these on any image of the group changes it on all of them, as one undo step: the sliders, typed values, the LUT, gamma, **Auto**, **Full range** and **Reset to file**. On/off, invert, channel names, brightness and contrast stay per image. The Channels panel names the group above the channels, and the Layers panel shows a chain icon on each of its images.
 
 A paste of display settings onto one image of a group is not passed on, so the group can end up with different settings. Its images then show a ⚠ badge in the Layers panel, and the Channels panel says which channels differ. Click the badge, or **Match group to this image**, to give the whole group that image's settings again. **Unlink** takes the selected images out of their group; a group left with one image ends. Groups are saved with the project. Before you click, the tooltips of **Link** and **Unlink** say what they will do: which images join or leave which group, whose settings they take, and which images stay linked.
 
@@ -290,7 +308,7 @@ The figure report and **Image info** say which panels are 3D views and how: rend
 
 ### Series montage (a strip or grid of slices or frames)
 
-**Series** in the top bar turns the selected Z stack or time series into a strip or grid of panels, one per chosen slice or frame. The dialog asks for:
+**Image ▸ Series montage…** turns the selected Z stack or time series into a strip or grid of panels, one per chosen slice or frame. The dialog asks for:
 
 - **Series**: **Time frames** or **Z slices** (only those the file has; time first).
 - **Show**: **Range and step**, or **Specific frames** (or **Specific slices**) to type the planes you want.
@@ -309,7 +327,7 @@ The whole montage is one History step. **Replace image…** on a panel keeps eac
 The usual layout of a fluorescence figure is single channels next to the merge, one row per condition. A **grid** holds it together: it stays on the page, so panels can be swapped, rows added and the whole figure resized to a journal column without arranging anything again.
 
 1. Import each image once per panel you want (or use **Duplicate**, Ctrl+D, or **Quick figure** below), and set each copy's channels in the Channels panel.
-2. Select the images in reading order (or select none to use every image), then click **Grid**.
+2. Select the images in reading order (or select none to use every image), then choose **Arrange ▸ Grid…**.
 3. Set **Rows** and **Columns** (empty: up to 4 columns), the **Width** of the whole grid in mm (empty: the size of the first image), the **Gutter** between cells and the **Margin** around them in mm, whether to add **Column labels** above and **Row labels** on the left, and whether panels **Fit** their cell or **Fill** it, then click **Make grid**.
 
 ![A 2 × 5 layout grid of DAPI, ERG, EdU, CD31 and merge panels for two cohorts, with column labels above and row labels turned 90° on the left, one gutter from the panels, selected, with its Grid tab above the top-left corner, and the Grid panel](images/04-grid.jpg)
@@ -331,7 +349,7 @@ Panels of a Quick figure can go into a grid: in fill mode, cells of the same siz
 
 ### Quick figure (split-channel montage)
 
-**Quick figure** does the same in one step, from the image itself. Select one or more images and click **Quick figure** in the top bar. Each image becomes a row: one panel per channel, then one panel per merge (the first merge is the image itself), with column headers above the first row.
+**Quick figure** does the same in one step, from the image itself. Select one or more images and choose **Image ▸ Quick figure…**. Each image becomes a row: one panel per channel, then one panel per merge (the first merge is the image itself), with column headers above the first row.
 
 - **Channels**: which channels get a panel of their own (by default, the ones shown).
 - **Merges**: each merge is a panel showing the channels ticked on its line; by default there is one merge, of all the channels. **Add merge** adds another (all channels ticked: untick the ones it leaves out), and **Remove** takes one away. For example, from a 4-channel image, keep the four channel panels and make two merges, C1 + C2 and C1 + C3 + C4. A merge needs at least two channels, and two merges cannot have the same channels. You can also remove every merge and keep only the channel panels. The name of each merge is shown as you tick.
@@ -345,7 +363,7 @@ The row fits the page's width. The panels are views of the same image, stored on
 
 ### Panel letters
 
-Select the panels (or a grid) and click **Letters** in the top bar: they are lettered **A, B, C…** in reading order, page by page, row by row and left to right (panels that overlap by at least half their height are one row, whether aligned at the top, centred or at the bottom). The **Panel letters** panel opens.
+Select the panels (or a grid) and choose **Arrange ▸ Panel letters…**: they are lettered **A, B, C…** in reading order, page by page, row by row and left to right (panels that overlap by at least half their height are one row, whether aligned at the top, centred or at the bottom). The **Panel letters** panel opens.
 
 - **Style, once per document**: upper or lower case, bold, size in pt, the corner (top left, top right, bottom left, bottom right), inside the panel or outside it (above or below), the offset in mm and the colour. Every letter follows it. By default: A, B, C in bold, 10 pt, white, 1 mm inside the top-left corner.
 - **Linked to their panel**: a letter stays on its panel's corner when the panel is moved, resized, cropped or laid out by a grid or a quick figure, and the letters renumber themselves when panels are reordered (dragged, swapped in a grid), added, pasted or deleted.
@@ -360,12 +378,12 @@ Use the **Select** tool (`V`). Click an object to select it; Shift+click or drag
 - **Move**: drag the object, or nudge it with the arrow keys (1 px; Shift+arrow moves 10 px).
 - **Snapping**: while you drag, an object snaps to the edges and centre lines of the pages and of the other objects, and to the [guides](#rulers-and-guides). A dashed pink line shows the edge it snapped to. It also snaps to **equal spacing**: the same gap to its neighbour as two other objects of its row or column have, or centred between its two neighbours, with pink markers across the equal gaps. These lines are on screen only and never exported. Hold Alt to move freely. The **Snap** button in the top bar turns snapping on and off. Which edges snap, the snap distance, snapping to guides and to equal spacing are set in [Preferences](#preferences).
 - **Resize / rotate**: drag the handles. Hold Shift while rotating to snap to 45°.
-- **Exact values**: type **X**, **Y**, **W**, **H** and the rotation **∠** in the selection bar (page pixels). With **Ratio** ticked, the height follows the width. **↺ 90° / ↻ 90°** rotate by a quarter turn.
+- **Exact values**: type **X**, **Y**, **W**, **H** and the rotation **Angle** in the options bar (page pixels). With **Ratio** ticked, the height follows the width. The two curved arrows rotate by a quarter turn.
 - **Duplicate** (Ctrl+D), **Copy / Paste** (Ctrl+C / Ctrl+V), **Delete** (Delete or Backspace). Ctrl+V also pastes pictures and plots copied in other software (see [Importing images](#3-importing-images)).
 
-With two or more objects selected, the bar adds **Align** (left, centre, right, top, middle, bottom), **Distribute** (horizontally or vertically) and **Group** (Ctrl+G; Ctrl+Shift+G ungroups):
+With two or more objects selected, the bar adds **Align**, a menu with left, centre, right, top, middle and bottom and the two **Distribute** (horizontally or vertically), and **Group** (Ctrl+G; Ctrl+Shift+G ungroups). The same are in the **Arrange** menu:
 
-![Two insets selected: the selection bar shows their combined position and the Align, Distribute and Group buttons](images/10-selection-bar.jpg)
+![Two images selected: the options bar shows their combined position, the Align menu open and the Group button](images/10-selection-bar.jpg)
 
 ### The right-click menu
 
@@ -383,19 +401,19 @@ You can add **Crop**, **Uncrop**, **Draw an inset**, **Link**, **Unlink**, **Loc
 
 ### Rulers and guides
 
-Rulers run along the top and left of the canvas, in the document's unit: centimetres with millimetre ticks, inches with eighths, or pixels. They count from the top-left corner of the page, and the left ruler starts again at each page. The selection is shaded on both. The **Rulers** button in the top bar shows or hides them.
+Rulers run along the top and left of the canvas, in the document's unit: centimetres with millimetre ticks, inches with eighths, or pixels. They count from the top-left corner of the page, and the left ruler starts again at each page. The selection is shaded on both. **View ▸ Rulers** shows or hides them.
 
 - **Make a guide**: drag from the left ruler onto the page for a vertical guide, or from the top ruler for a horizontal one.
 - **Move a guide**: drag it on the canvas, with the Select tool.
 - **Delete a guide**: drag it back onto a ruler.
-- **Guides…** (top bar) lists the guides with their positions. There you can type a position to add or move one, delete one or all of them, and show or hide the guides. This is also the way to do it all with the keyboard.
+- **View ▸ Guides…** lists the guides with their positions. There you can type a position to add or move one, delete one or all of them, and show or hide the guides. This is also the way to do it all with the keyboard.
 - **Margin and column guides**: in **Guides…**, type a margin in mm to get dashed violet guides that far inside every page edge. A figure made for a journal in **Create figure** also gets column guides at that journal's column widths (for example 89, 120 and 183 mm for Nature), measured from the left margin. Untick them in **Guides…** if you do not want them. Journal guidelines state no page margins, so the margin is yours to choose.
 
 Guides are saved with the project and follow undo and redo. Objects snap to them. They are drawn on screen only and never exported.
 
 **Locks**
 
-- **Lock position** (selection bar, or the crosshair icon in the Layers panel): the object cannot be moved, resized or rotated, but its channels, colours, text and style stay editable. Use it once the layout is final.
+- **Lock position** (options bar, or the crosshair icon in the Layers panel): the object cannot be moved, resized or rotated, but its channels, colours, text and style stay editable. Use it once the layout is final.
 - **Layer lock** (padlock icon in the Layers panel): the object cannot be selected, edited or deleted at all.
 
 Align, distribute and the grid leave locked objects where they are, and a selection containing a locked object cannot be dragged or grouped. Both locks are saved with the project and survive undo and redo.
@@ -410,9 +428,9 @@ Select an image and choose **Crop** (`C`). Drag the blue handles, or type an exa
 
 ![The Crop tool on an image, with a 700 × 520 px region and the Crop panel](images/12-crop.jpg)
 
-Cropping is never destructive: the full image stays in the project. **Uncrop** in the selection bar restores the full frame.
+Cropping is never destructive: the full image stays in the project. **Uncrop** in the options bar restores the full frame.
 
-**Adjusting a crop.** To change a crop without uncropping, select the cropped panel and click **Adjust crop** in the selection bar (or choose **Crop** with it selected). The whole image is shown, dimmed outside the crop border, with the border on the current crop: drag it elsewhere, or drag its handles to make it wider, narrower, taller or shorter, then **Apply Crop**. The panel keeps its place on the page (its top-left corner) and its scale, so its scale bar stays true; the change is one step in History. Insets drawn on it stay on their part of the image, and the panels of a quick figure or series are re-cropped together, as with any crop. **Cancel** leaves the crop as it was. A border dragged past the edge of the image keeps only the part on the image. A rotated or flipped panel cannot be adjusted: set its angle back to 0° first, or use **Uncrop**.
+**Adjusting a crop.** To change a crop without uncropping, select the cropped panel and click **Adjust crop** in the options bar (or choose **Crop** with it selected). The whole image is shown, dimmed outside the crop border, with the border on the current crop: drag it elsewhere, or drag its handles to make it wider, narrower, taller or shorter, then **Apply Crop**. The panel keeps its place on the page (its top-left corner) and its scale, so its scale bar stays true; the change is one step in History. Insets drawn on it stay on their part of the image, and the panels of a quick figure or series are re-cropped together, as with any crop. **Cancel** leaves the crop as it was. A border dragged past the edge of the image keeps only the part on the image. A rotated or flipped panel cannot be adjusted: set its angle back to 0° first, or use **Uncrop**.
 
 ## 9. Scale bars
 
@@ -425,7 +443,7 @@ Scale bars use the image's pixel size, so they stay correct when the panel is re
 
 ![Scale bar preview (50 µm = 94.5 px) on the two Merge panels, with the Scale Bar panel](images/05-scalebar.jpg)
 
-An attached bar follows its image when you move, resize or crop it. Selecting an existing bar (with any tool) shows its length in µm, its image, that image's pixel size and the bar's length in image and page pixels; changing a field then edits the selected bar(s). The Layers panel and the selection bar also show each bar's length.
+An attached bar follows its image when you move, resize or crop it. Selecting an existing bar (with any tool) shows its length in µm, its image, that image's pixel size and the bar's length in image and page pixels; changing a field then edits the selected bar(s). The Layers panel and the options bar also show each bar's length.
 
 ## 10. Insets
 
@@ -492,7 +510,7 @@ Choose **Text** (`T`) and click where the label should go, including on top of a
 ![The white EdU⁺ ERG⁺ label selected, with the Text panel](images/09-text.jpg)
 
 - **Font, Size, Text color, Bold / Italic / Underline.** Liberation Sans, Liberation Serif and Liberation Mono are built in and embedded in PDF exports; change other fonts to one of these before exporting a PDF. The list names them by the font they replace: they have the metrics of Arial, Times New Roman and Courier New, so text keeps its width and line breaks where a journal asks for those fonts. **Size** is in pt at print size (or px, see [Preferences](#preferences)).
-- **Box**: a text box has its own width and height, independent of the font size. Drag the side and top/bottom handles (or type W/H in the selection bar) to resize the box; corner handles scale the text itself. The **Size** field always shows the real font size. While you resize, the moving edge snaps to the guides, page edges and other objects, as it does when you move the box; untick **Snap when resizing** in the Text panel (or in [Preferences](#preferences)) to resize freely, or hold Alt.
+- **Box**: a text box has its own width and height, independent of the font size. Drag the side and top/bottom handles (or type W/H in the options bar) to resize the box; corner handles scale the text itself. The **Size** field always shows the real font size. While you resize, the moving edge snaps to the guides, page edges and other objects, as it does when you move the box; untick **Snap when resizing** in the Text panel (or in [Preferences](#preferences)) to resize freely, or hold Alt.
 - **Alignment**: left / centre / right, and **Top / Middle / Bottom** inside the box. **Center both** centres it both ways.
 - **Box background** and **Box border** (with **Border width**) turn a text box into a caption or a label patch.
 - **Styling part of the text**: double-click into the text, highlight some words, and use the controls (colour, bold, italic…). Gene names in italics and coloured words are made this way.
@@ -548,38 +566,38 @@ The labels stay against their panels: they follow when the panels are moved (dra
 To show an image inside a circle, an ellipse or any closed outline:
 
 1. Draw a box, an ellipse (Shift for a circle) or a closed pen path over the image.
-2. Select the image and the shape together. **Crop to shape** appears in the selection bar.
+2. Select the image and the shape together. **Crop to shape** appears in the options bar.
 
-![An image and a circle selected together; the selection bar shows Crop to shape](images/13a-crop-to-shape-select.jpg)
+![An image and a circle selected together; the options bar shows Crop to shape](images/13a-crop-to-shape-select.jpg)
 
 3. Click **Crop to shape**. The image frame is cropped to the shape, and the shape becomes the image's clipping path. It moves, scales and rotates with the image and stays a true vector clip in SVG and PDF.
 
 ![Page 2: maximum projection, single slice and an image cropped to a circle](images/13b-crop-to-shape-result.jpg)
 
-**Remove shape crop** (selection bar) gives the shape back as an editable shape and restores the image's previous frame.
+**Remove shape crop** (options bar) gives the shape back as an editable shape and restores the image's previous frame.
 
 ## 15. Pages and document properties
 
-A figure can have several pages of the same size. **+ Page** (top bar) or **Add page** (Document Properties) adds a page below the last one; the page menu next to it scrolls to a page. Objects can be dragged between pages, and scale bars and insets keep working across pages.
+A figure can have several pages of the same size. **Add page** (the page button at the right of the menu bar, **Arrange ▸ Add page**, or in Document settings) adds a page below the last one; the page menu next to it scrolls to a page. Objects can be dragged between pages, and scale bars and insets keep working across pages.
 
 ![Zoomed out: page 1 (the figure) and page 2 (Z stack and crop-to-shape examples)](images/15-pages.jpg)
 
-<img src="images/16-document.png" alt="Document Properties panel" width="300" align="right">
+<img src="images/16-document.png" alt="The Document settings dialog" width="300" align="right">
 
-Click **Document** (or open the **Document Properties** panel) to change:
+**File ▸ Document settings…** opens a dialog to change:
 
-- **Project name**, **Width**, **Height**, **Unit**, **DPI**: click **Apply**. The pixel size of the page at that DPI is shown below. Choosing another **Unit** converts the width and height to it (pixels use the DPI); the numbers are shown to two decimals, but the exact size is kept, so switching back or applying does not change the page by a pixel.
+- **Project name**, **Width**, **Height**, **Unit**, **DPI**: click **Apply** (it applies them and closes the dialog; **Close** or Esc closes it without applying). The pixel size of the page at that DPI is shown below. Choosing another **Unit** converts the width and height to it (pixels use the DPI); the numbers are shown to two decimals, but the exact size is kept, so switching back or applying does not change the page by a pixel.
 - **Add page / Remove last page** (removing a page that still has objects asks first).
 - **Next version name**: an optional name for the next **Save As** version.
-- The save status, and the time of the last browser recovery checkpoint.
+- The time of the last browser recovery checkpoint and the storage used. The save state is in the menu bar, next to the figure's name.
 
 <br clear="right">
 
 ## 16. Layers
 
-The **Layers** panel lists every object, frontmost first. Click a name to select the object; the ▲ / ▼ arrows move it forward or backward.
+The **Layers** panel, in the Inspector's **Layers** tab (or [kept open](#keeping-panels-open) on the left), lists every object, frontmost first. Click a name to select the object; the up and down arrows move it forward or backward.
 
-<img src="images/11-layers-history.png" alt="Layers and History panels" width="300" align="right">
+<img src="images/11-layers-history.png" alt="The Inspector's Layers tab" width="300" align="right">
 
 Each row has three toggles:
 
@@ -595,7 +613,7 @@ Images in a comparison group (section 4) show a chain icon after their name, and
 
 ## 17. Undo and the History panel
 
-Every change is a step in the **History** panel, with a readable name and its time ("Added image1.tif", "Moved scale bar 50 µm", "Changed channels of 2 objects", "Changed Z plane of …", "Cropped image1.tif to shape"). Click a step to go back to it. Later steps stay listed for redo until you make a new change. **Undo / Redo** (Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z) move one step at a time, and up to 200 steps are kept.
+Every change is a step in the **History** panel (the Inspector's **History** tab, or [kept open](#keeping-panels-open) on the left), with a readable name and its time ("Added image1.tif", "Moved scale bar 50 µm", "Changed channels of 2 objects", "Changed Z plane of …", "Cropped image1.tif to shape"). Click a step to go back to it. Later steps stay listed for redo until you make a new change. **Undo / Redo** (Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z) move one step at a time, and up to 200 steps are kept.
 
 ## 18. Saving, versions and recovery
 
@@ -614,7 +632,7 @@ Every change is a step in the **History** panel, with a readable name and its ti
 
 **Export** offers four formats, the **Export…** dialog, **Export panels (zip)** and a [figure report](#figure-report-methods-and-adjustments). The four format items export every page at the document resolution in one click.
 
-<img src="images/17-export.png" alt="Export menu" width="560">
+<img src="images/17-export.png" alt="The Export menu, with the figure check summary at its top" width="380">
 
 | Format | What you get | Use it for |
 |---|---|---|
@@ -649,7 +667,7 @@ The letter is the one- or two-letter label (`A`, `b`, `(c)`) nearest the panel's
 
 ### Copying to other software
 
-**Copy out** (top bar, next to Export), **Export ▸ Copy for other software…**, the right-click menu or Ctrl+Shift+C put the figure on the clipboard, rendered from the source data like an export, to paste into PowerPoint, Word, Keynote, Inkscape, Illustrator, Figma or an e-mail with Ctrl+V.
+**Copy out** (at the right of the menu bar), **Export ▸ Copy for other software…**, the right-click menu or Ctrl+Shift+C put the figure on the clipboard, rendered from the source data like an export, to paste into PowerPoint, Word, Keynote, Inkscape, Illustrator, Figma or an e-mail with Ctrl+V.
 
 - **What**: the page you are looking at, or the selected objects, cropped to their box (chosen when something is selected). Right-click an object for **Copy for other software…** on the selection, or an empty part of a page to copy that page; the Menu key and Shift+F10 open the same menu.
 - **As**:
@@ -701,19 +719,19 @@ To dismiss a finding for this project, click **Dismiss…**, type why (for examp
 
 ## 20. Themes
 
-**Theme** (top right) switches the interface between Light · Lavender, Light · Sage, Dark · Plum and Dark · Slate. It does not change the figure, and the choice is remembered in this browser.
+**View ▸ Theme** switches the interface between Light · Lavender, Light · Sage, Dark · Plum and Dark · Slate. It does not change the figure, and the choice is remembered in this browser.
 
-![The Dark · Slate theme](images/20-dark-theme.jpg)
+![The Dark · Slate theme, with the panels kept open on the left shown as icons](images/20-dark-theme.jpg)
 
 ### Colour-vision and grey-scale preview
 
-**Vision** (next to Theme) shows the canvas as people with a colour-vision deficiency see it: **Deuteranopia** (no green cones, the most common), **Protanopia** (no red cones) and **Tritanopia** (no blue cones), or in **Grey-scale**, as in a black-and-white print. Use it to check that red and green, or a LUT, can still be told apart.
+The **eye button** at the right of the menu bar (next to the page controls), **View ▸ Colour-vision preview**, or **Shift+V** (the next preview each time) shows the canvas as people with a colour-vision deficiency see it: **Deuteranopia** (no green cones, the most common), **Protanopia** (no red cones) and **Tritanopia** (no blue cones), or in **Grey-scale**, as in a black-and-white print. Use it to check that red and green, or a LUT, can still be told apart.
 
-It is a view only. The figure, the project, undo and the exports do not change, and the choice is not remembered: FluoForge always starts in normal colours. While a preview is on, a badge over the canvas says so; click its **Normal** button (or choose Normal) to turn it off. The simulations use the matrices of Machado, Oliveira and Fernandes (2009) at full severity; grey-scale uses relative luminance (Rec. 709).
+It is a view only. The figure, the project, undo and the exports do not change, and the choice is not remembered: FluoForge always starts in normal colours. While a preview is on, the eye button shows its short name (for example *Deutan*) and a badge over the canvas says so; click the badge's **Normal** button (or choose Normal) to turn it off. The simulations use the matrices of Machado, Oliveira and Fernandes (2009) at full severity; grey-scale uses relative luminance (Rec. 709).
 
 ### Preferences
 
-**Preferences** (the sliders button in the top bar, next to Open project, or Ctrl+,) opens a window above the canvas and the panels. Changes apply at once.
+**Preferences** (the sliders button at the right of the menu bar, **File ▸ Preferences…**, or Ctrl+,) opens a window above the canvas and the panels. Changes apply at once.
 
 | Section | Preference | Default |
 |---|---|---|
@@ -736,6 +754,7 @@ A preference is **global**: it is saved in this browser and used by every projec
 | Keys | Action |
 |---|---|
 | `V` | Select tool |
+| `H` | Hand tool (drag to scroll the page) |
 | `C` | Crop tool |
 | `T` | Text tool |
 | `S` | Scale bar tool |
@@ -746,6 +765,10 @@ A preference is **global**: it is saved in this browser and used by every projec
 | `A` | Annotate tool (arrows, markers, ROIs, linked labels) |
 | `+` / `-` | Zoom in / out (around the selection) |
 | Ctrl+, | Preferences |
+| Shift+V | The next colour-vision preview (Normal, deuteranopia, protanopia, tritanopia, grey-scale) |
+| Alt+← / Alt+→ (on a panel's title) | Keep the panel open on the left / at the top of Properties |
+| Alt+↑ / Alt+↓ / Alt+Backspace (on a panel's title) | Move it up or down its side / put it back |
+| ← → ↓ Enter Esc (in the menu bar) | Move between the menus, open one, choose, close |
 | Ctrl+Shift+C | Copy for other software |
 | Alt (while dragging) | Move without snapping |
 | `0` | Zoom to 100 % |

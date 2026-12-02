@@ -12,17 +12,16 @@ const MFC_UI = (function () {
   function applyTheme(theme) {
     if (!themeIds.includes(theme)) theme = 'light';
     document.documentElement.dataset.theme = theme;
-    document.getElementById('theme-select').value = theme;
+    document.querySelectorAll('[data-theme-value]').forEach(item => item.setAttribute('aria-checked', String(item.dataset.themeValue === theme)));
     try { localStorage.setItem('fluoforge-theme', theme); } catch (_) { /* Preferences are optional. */ }
   }
-  // Panels only collapse/expand through their own toggle (or Collapse all). The
-  // chosen state is remembered per panel; selection never changes it, except for
-  // Document Properties, which folds to one line (its page size) as soon as another
-  // section is opened or becomes the active one (PI-T3).
+  // Panels only collapse/expand through their own toggle (or Collapse all). The chosen state is
+  // remembered per panel; selection never changes it. Where each panel is (in the Inspector, kept open
+  // on the left or at the top of Properties) is js/ui/dock.js's (P4-T1).
   const COLLAPSED_KEY = 'fluoforge-collapsed-panels';
   function readCollapsed() {
-    try { return new Set(JSON.parse(localStorage.getItem(COLLAPSED_KEY) || '["panel-docprops"]')); }
-    catch (_) { return new Set(['panel-docprops']); }
+    try { return new Set(JSON.parse(localStorage.getItem(COLLAPSED_KEY) || '[]')); }
+    catch (_) { return new Set(); }
   }
   function setPanelExpanded(panel, expanded, remember = true) {
     panel.querySelector('.panel-body').hidden = !expanded;
@@ -32,66 +31,54 @@ const MFC_UI = (function () {
     if (expanded) collapsed.delete(panel.id); else collapsed.add(panel.id);
     try { localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...collapsed])); } catch (_) { /* Preferences are optional. */ }
   }
+  const icon = (name, cls = 'icon') => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    svg.setAttribute('class', cls); svg.setAttribute('aria-hidden', 'true'); use.setAttribute('href', '#' + name); svg.append(use); return svg;
+  };
   function initInspector() {
     let savedTheme;
     try { savedTheme = localStorage.getItem('fluoforge-theme'); } catch (_) { /* Use system theme. */ }
     applyTheme(savedTheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'slate' : 'light'));
-    document.getElementById('theme-select').addEventListener('change', event => applyTheme(event.target.value));
+    document.querySelectorAll('[data-theme-value]').forEach(item => item.addEventListener('click', () => applyTheme(item.dataset.themeValue)));
     const collapsed = readCollapsed();
-    document.querySelectorAll('#side-panel > .panel').forEach(panel => {
+    document.querySelectorAll('.panel').forEach(panel => {
       const heading = panel.querySelector(':scope > h3');
       const body = document.createElement('div'); body.className = 'panel-body'; body.id = panel.id + '-body';
       Array.from(panel.childNodes).filter(child => child !== heading).forEach(child => body.append(child));
       const toggle = document.createElement('button'); toggle.type = 'button'; toggle.className = 'panel-toggle';
-      while (heading.firstChild) toggle.append(heading.firstChild);
+      const title = document.createElement('span'); title.className = 'panel-title';
+      while (heading.firstChild) title.append(heading.firstChild);
+      toggle.append(title, icon('i-chevron', 'icon icon-small panel-chevron'));
       toggle.setAttribute('aria-controls', body.id);
       toggle.title = 'Collapse or expand this section';
-      heading.append(toggle); panel.append(body);
+      heading.append(toggle);
+      const head = document.createElement('div'); head.className = 'panel-head';
+      panel.prepend(head); head.append(heading); panel.append(body);
       setPanelExpanded(panel, !collapsed.has(panel.id), false);
-      toggle.addEventListener('click', () => {
-        const open = body.hidden;
-        setPanelExpanded(panel, open);
-        if (open) foldDocProps(panel.id);
-      });
+      toggle.addEventListener('click', () => setPanelExpanded(panel, body.hidden));
     });
-    // Document Properties shows its page size next to its title, read when folded.
-    const docToggle = document.querySelector('#panel-docprops .panel-toggle');
-    if (docToggle) {
-      const title = document.createElement('span'); title.className = 'panel-title';
-      while (docToggle.firstChild) title.append(docToggle.firstChild);
-      const summary = document.createElement('span'); summary.className = 'panel-summary'; summary.id = 'docprops-summary';
-      docToggle.append(title, summary);
-    }
     document.getElementById('inspector-collapse-all').addEventListener('click', () => {
-      document.querySelectorAll('#side-panel > .panel').forEach(panel => setPanelExpanded(panel, false));
+      document.querySelectorAll('#side-panel .panel').forEach(panel => setPanelExpanded(panel, false));
     });
-    document.getElementById('side-panel').addEventListener('focusin', event => {
+    for (const id of ['side-panel', 'left-dock', 'dock-flyout']) document.getElementById(id).addEventListener('focusin', event => {
       const panel = event.target.closest('.panel');
       if (panel) highlightPanel(panel);
     });
-
+    document.dispatchEvent(new CustomEvent('mfc:panels-built')); // js/ui/dock.js: title-bar buttons, drag and drop, the tabs, the left side
     updateDocumentState(false);
   }
-  /** Folds Document Properties when another section (`id`) is opened or becomes the active one. */
-  function foldDocProps(id) {
-    const docProps = document.getElementById('panel-docprops');
-    if (!docProps || id === 'panel-docprops' || docProps.querySelector('.panel-body').hidden) return;
-    setPanelExpanded(docProps, false);
-  }
-  /** A section's title for the Inspector header: its heading, without the folded summary. */
+  /** A section's title for the Inspector header. */
   function panelTitle(panel) {
-    const toggle = panel.querySelector('.panel-toggle').cloneNode(true);
-    toggle.querySelectorAll('.panel-summary').forEach(s => s.remove());
-    return toggle.textContent.trim();
+    return panel.querySelector('.panel-toggle').textContent.trim();
   }
-  /** Visual emphasis only: never reorders, resizes, scrolls, opens or closes a panel (but folds Document Properties). */
+  /** Visual emphasis only: never reorders, resizes, scrolls, opens or closes a panel. */
   function highlightPanel(panel) {
-    document.querySelectorAll('#side-panel > .panel').forEach(item => {
+    document.querySelectorAll('.panel').forEach(item => {
       item.classList.toggle('panel-focused', item === panel);
     });
     focusedPanel = panel.id;
     document.getElementById('inspector-context').textContent = panelTitle(panel);
-    foldDocProps(panel.id);
+    document.dispatchEvent(new CustomEvent('mfc:panel-focus', { detail: panel.id })); // js/ui/dock.js
   }
   function focusPanel(id, force = false) {
     const panel = document.getElementById(id);
@@ -102,8 +89,9 @@ const MFC_UI = (function () {
       return;
     }
     highlightPanel(panel);
-    // Only an explicit request (Document / Grid buttons, new figure) opens and reveals a panel.
-    if (force) { setPanelExpanded(panel, true); panel.scrollIntoView({ block: 'nearest' }); }
+    // Only an explicit request (Grid, Letters, Review…) shows, opens and reveals a panel: its tab, or its
+    // place on the left when that side shows icons.
+    if (force) { document.dispatchEvent(new CustomEvent('mfc:show-panel', { detail: id })); setPanelExpanded(panel, true); panel.scrollIntoView({ block: 'nearest' }); }
   }
   function focusSelection(object, tool, force = false) {
     const tools = {crop:'panel-crop',text:'panel-text',scalebar:'panel-scalebar',shape:'panel-shape',path:'panel-path',inset:'panel-inset',legend:'panel-legend',annotate:'panel-annotate'};
@@ -118,6 +106,7 @@ const MFC_UI = (function () {
       // No section shows this object (or it is hidden in this tool): the title names the object itself, never the previous one.
       document.querySelectorAll('.panel-focused').forEach(item => item.classList.remove('panel-focused'));
       focusedPanel = null;
+      document.dispatchEvent(new CustomEvent('mfc:panel-focus', { detail: null }));
       const label = document.getElementById('sel-label');
       document.getElementById('inspector-context').textContent = object ? (label && label.textContent) || 'Selection' : MFC.hasDocument ? 'Select an object or tool' : 'No document open';
     }
@@ -127,15 +116,34 @@ const MFC_UI = (function () {
     document.getElementById('workspace-empty').hidden = open;
     document.querySelectorAll('[data-requires-document]').forEach(element => { element.disabled = !open; });
     if (!open) document.getElementById('inspector-context').textContent = 'No document open';
-    else refreshDocPropsSummary(); // a new or changed document (applyDocProps): its page size in Document Properties' heading
+    refreshDocTitle();
   }
-  /** The one-line page size shown in Document Properties' heading while it is folded (PI-T3). */
-  function refreshDocPropsSummary() {
-    const el = document.getElementById('docprops-summary'), props = MFC.getDocProps();
-    if (!el || !props) return;
+  /** The figure's name in the menu bar, and its page size and save state in the tooltip. */
+  function refreshDocTitle() {
+    const props = MFC.getDocProps(), box = document.getElementById('doc-title');
+    document.getElementById('doc-title-name').textContent = MFC.hasDocument && props ? props.name || 'Untitled Figure' : 'No figure open';
     const n = v => String(Number((+v).toFixed(2)));
-    el.textContent = `${n(props.width)}×${n(props.height)} ${props.unit || 'px'} · ${props.dpi} dpi`;
-    el.title = `Page size: ${n(props.width)} × ${n(props.height)} ${props.unit || 'px'} at ${props.dpi} dpi`;
+    box.title = MFC.hasDocument && props ? `${props.name || 'Untitled Figure'}: ${n(props.width)} × ${n(props.height)} ${props.unit || 'px'} at ${props.dpi} dpi, ` +
+      `${MFC.pageCount()} page${MFC.pageCount() > 1 ? 's' : ''}. ${document.getElementById('project-status').textContent}` : 'No figure open';
+  }
+
+  // ---- Document settings: one dialog in the page (index.html), opened from File ▸ Document settings… ----
+  let docSettingsOpener = null;
+  function openDocumentSettings() {
+    const backdrop = document.getElementById('docprops-dialog');
+    if (!MFC.hasDocument || !backdrop.hidden) return;
+    syncDocPropsPanel(MFC.getDocProps());
+    const active = document.activeElement;
+    docSettingsOpener = active && active !== document.body && !active.closest('.menu-list') ? active : document.getElementById('menu-file');
+    backdrop.hidden = false; backdrop.classList.add('modal-backdrop');
+    document.getElementById('doc-name').focus();
+  }
+  function closeDocumentSettings() {
+    const backdrop = document.getElementById('docprops-dialog');
+    if (backdrop.hidden) return;
+    backdrop.hidden = true; backdrop.classList.remove('modal-backdrop');
+    if (docSettingsOpener && docSettingsOpener.isConnected) docSettingsOpener.focus();
+    docSettingsOpener = null;
   }
   let toastTimer;
   function toast(msg) {
@@ -174,8 +182,8 @@ const MFC_UI = (function () {
     document.getElementById('doc-remove-page').disabled = count < 2;
   }
 
-  return { toast, showSavingDialog, hideSavingDialog, initInspector, applyTheme,
-    focusPanel, focusSelection, updateDocumentState, refreshPageControls };
+  return { toast, showSavingDialog, hideSavingDialog, initInspector, applyTheme, setPanelExpanded,
+    focusPanel, focusSelection, updateDocumentState, refreshPageControls, refreshDocTitle, openDocumentSettings, closeDocumentSettings };
 })();
 
 function showDocPropsModal(onConfirm) {
@@ -185,34 +193,34 @@ function showDocPropsModal(onConfirm) {
   backdrop.innerHTML = `
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="create-document-title">
       <h2 id="create-document-title">Create a figure</h2>
-      <label style="display:flex;justify-content:space-between;margin-bottom:8px;">Project name
-        <input type="text" id="m-name" value="Untitled Figure" style="width:160px;">
+      <label class="modal-field">Project name
+        <input type="text" id="m-name" value="Untitled Figure">
       </label>
-      <label style="display:flex;justify-content:space-between;margin-bottom:8px;" title="A journal's figure sizes and text limits (presets/journals.json); the figure check uses its limits">Journal
-        <select id="m-journal" style="width:160px;"><option value="">None (free size)</option></select>
+      <label class="modal-field" title="A journal's figure sizes and text limits (presets/journals.json); the figure check uses its limits">Journal
+        <select id="m-journal"><option value="">None (free size)</option></select>
       </label>
-      <label style="display:flex;justify-content:space-between;margin-bottom:8px;" title="One of the journal's figure widths; it fills in the width and height below">Width preset
-        <select id="m-preset" style="width:160px;" disabled></select>
+      <label class="modal-field" title="One of the journal's figure widths; it fills in the width and height below">Width preset
+        <select id="m-preset" disabled></select>
       </label>
-      <p id="m-preset-info" class="hint" style="max-width:300px;margin:0 0 10px;" role="status"></p>
-      <label style="display:flex;justify-content:space-between;margin-bottom:8px;">Width
-        <input type="number" id="m-width" value="21" step="any" style="width:120px;">
+      <p id="m-preset-info" class="hint modal-info" role="status"></p>
+      <label class="modal-field">Width
+        <input type="number" id="m-width" value="21" step="any">
       </label>
-      <label style="display:flex;justify-content:space-between;margin-bottom:8px;">Height
-        <input type="number" id="m-height" value="14.8" step="any" style="width:120px;">
+      <label class="modal-field">Height
+        <input type="number" id="m-height" value="14.8" step="any">
       </label>
-      <label style="display:flex;justify-content:space-between;margin-bottom:8px;">Unit
-        <select id="m-unit" style="width:120px;">
+      <label class="modal-field">Unit
+        <select id="m-unit" class="modal-narrow">
           <option value="cm" selected>cm</option>
           <option value="in">inches</option>
           <option value="px">pixels</option>
         </select>
       </label>
-      <label style="display:flex;justify-content:space-between;margin-bottom:8px;">DPI
-        <input type="number" id="m-dpi" value="300" step="1" style="width:120px;">
+      <label class="modal-field">DPI
+        <input type="number" id="m-dpi" value="300" step="1">
       </label>
-      <label style="display:flex;justify-content:space-between;margin-bottom:8px;">Pages
-        <input type="number" id="m-pages" value="1" min="1" max="50" step="1" style="width:120px;">
+      <label class="modal-field">Pages
+        <input type="number" id="m-pages" value="1" min="1" max="50" step="1">
       </label>
       <p id="m-error" class="storage-error" role="alert"></p>
       <div class="btn-row"><button id="m-cancel">Cancel</button><button id="m-ok">Create Document</button></div>
@@ -292,6 +300,7 @@ function syncDocPropsPanel(props) {
   document.getElementById('doc-dpi').value = props.dpi;
   updateDocPixelPreview();
   MFC_UI.refreshPageControls();
+  MFC_UI.refreshDocTitle();
 }
 
 function updateDocPixelPreview() {
@@ -315,10 +324,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   MFC.refreshLayersPanel();
 
   syncDocPropsPanel(MFC.getDocProps());
-  const createDocument = () => showDocPropsModal(async props => {
-    await MFC_PROJECT.createProject(props);
-    MFC_UI.focusPanel('panel-docprops', true);
-  });
+  const createDocument = () => showDocPropsModal(props => MFC_PROJECT.createProject(props));
   document.getElementById('btn-new-document').addEventListener('click', createDocument);
   document.getElementById('empty-create-document').addEventListener('click', createDocument);
   document.getElementById('empty-open-project').addEventListener('click', () => MFC_PROJECT.pickAndLoadProject());
@@ -327,7 +333,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('btn-versions').addEventListener('click', MFC_PROJECT.showVersions);
 
   // ---- document properties panel ----
-  document.getElementById('doc-name').addEventListener('input', (e) => MFC.setDocName(e.target.value));
+  document.getElementById('doc-name').addEventListener('input', (e) => { MFC.setDocName(e.target.value); MFC_UI.refreshDocTitle(); });
   ['doc-width', 'doc-height', 'doc-unit', 'doc-dpi'].forEach(id => {
     document.getElementById(id).addEventListener('input', updateDocPixelPreview);
   });
@@ -343,7 +349,23 @@ window.addEventListener('DOMContentLoaded', async () => {
     };
     MFC.applyDocProps(props);
     MFC.pushHistory();
+    MFC_UI.refreshDocTitle();
+    MFC_UI.closeDocumentSettings();
   });
+  const docSettings = document.getElementById('docprops-dialog');
+  document.getElementById('docprops-close').addEventListener('click', MFC_UI.closeDocumentSettings);
+  document.getElementById('docprops-close-x').addEventListener('click', MFC_UI.closeDocumentSettings);
+  docSettings.addEventListener('click', event => { if (event.target === docSettings) MFC_UI.closeDocumentSettings(); });
+  docSettings.addEventListener('keydown', event => {
+    if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); MFC_UI.closeDocumentSettings(); return; }
+    if (event.key !== 'Tab') return;
+    // Keep keyboard focus inside the dialog while it is open.
+    const items = [...docSettings.querySelectorAll('input, select, button')].filter(item => !item.disabled && item.offsetParent !== null);
+    const first = items[0], last = items[items.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  });
+  new MutationObserver(() => MFC_UI.refreshDocTitle()).observe(document.getElementById('project-status'), { childList: true, characterData: true, subtree: true });
   document.getElementById('doc-add-page').addEventListener('click', () => MFC.addPage());
   document.getElementById('btn-add-page').addEventListener('click', () => MFC.addPage());
   document.getElementById('doc-remove-page').addEventListener('click', () => MFC.removeLastPage());
@@ -356,9 +378,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     event.preventDefault();
     event.returnValue = '';
   });
-  document.getElementById('btn-docprops').addEventListener('click', () => {
-    MFC_UI.focusPanel('panel-docprops', true);
-  });
+  document.getElementById('btn-docprops').addEventListener('click', () => MFC_UI.openDocumentSettings());
 
   // ---- toolbar tools ----
   document.querySelectorAll('.tool-btn').forEach(btn => {
@@ -388,14 +408,9 @@ window.addEventListener('DOMContentLoaded', async () => {
     if (e.dataTransfer.files && e.dataTransfer.files.length) MFC.importFiles(e.dataTransfer.files);
   });
 
-  // ---- export menu ----
-  const exportBtn = document.getElementById('btn-export');
+  // ---- export menu (opened and closed by js/ui/menubar.js) ----
   const exportMenu = document.getElementById('export-menu');
-  exportBtn.addEventListener('click', () => exportMenu.classList.toggle('hidden'));
-  document.addEventListener('click', (e) => {
-    if (!exportBtn.contains(e.target) && !exportMenu.contains(e.target)) exportMenu.classList.add('hidden');
-  });
-  exportMenu.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+  exportMenu.querySelectorAll('button[data-export]').forEach(b => b.addEventListener('click', () => {
     exportMenu.classList.add('hidden');
     if (b.dataset.export === 'tiff') MFC_EXPORT.exportTIFF();
     if (b.dataset.export === 'svg') MFC_EXPORT.exportSVG();
@@ -640,7 +655,9 @@ window.addEventListener('DOMContentLoaded', async () => {
     else if (ctrl && e.key.toLowerCase() === 'g' && e.shiftKey) { e.preventDefault(); MFC.ungroupSelection(); }
     else if (ctrl && e.key.toLowerCase() === 'g') { e.preventDefault(); MFC.groupSelection(); }
     else if (ctrl && e.key.toLowerCase() === 's') { e.preventDefault(); MFC_PROJECT.saveProject(false); }
+    else if (!ctrl && e.shiftKey && e.key.toLowerCase() === 'v') { import(new URL('js/ui/vision-preview.js', document.baseURI).href).then(m => m.cycleVisionPreview()); }
     else if (e.key.toLowerCase() === 'v') { MFC.setTool('select'); }
+    else if (e.key.toLowerCase() === 'h' && !ctrl) { MFC.setTool('hand'); }
     else if (e.key.toLowerCase() === 'c') { MFC.setTool('crop'); }
     else if (e.key.toLowerCase() === 't') { MFC.setTool('text'); }
     else if (e.key.toLowerCase() === 's' && !ctrl) { MFC.setTool('scalebar'); }
