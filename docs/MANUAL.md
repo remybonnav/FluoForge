@@ -98,7 +98,7 @@ Five templates are built in:
 
 ![The FluoForge workspace: the menu bar, the options bar for the selected image, the tool rail on the left, the page and the Inspector's Properties tab with the Channels panel](images/03-import-channels.jpg)
 
-- **Menu bar** (top): **File** (new figure, templates, open, save, versions, import, **Document settings…**, preferences), **Edit** (undo, redo, duplicate, copy for other software), **View** (zoom, rulers, snapping, guides, the colour-vision preview, the theme and the panels kept open), **Arrange** (align, distribute, group, crop to shape, **Grid…**, **Panel letters…**, lock position, add page), **Image** (import, replace, **Quick figure…**, **Series montage…**, 3D view, display settings, crop, image info) and **Export**. The figure's name and its save state are in the middle. On the right, always in view: **Undo** and **Redo**, zoom (− / + / 1:1 / fit the selection), the page menu and **Add page**, the [colour-vision preview](#colour-vision-and-grey-scale-preview) (the eye), **Copy out** and **Preferences**. A menu opens with a click; pointing at the next one opens it. From the keyboard: Tab to the menu bar, ← and → move between the menus, ↓ or Enter opens one, ↑ and ↓ move in it, Enter chooses, Esc closes it. Items with a shortcut show it. An item that does not apply to the selection is greyed out.
+- **Menu bar** (top): **File** (new figure, templates, open, save, versions, import, **Document settings…**, preferences), **Edit** (undo, redo, copy, paste, duplicate, delete, select all on the page, copy for other software), **View** (zoom, fit page, rulers, snapping, guides, the colour-vision preview, the theme, the panels kept open, the **command palette** and the **keyboard shortcuts**), **Arrange** (align, distribute, group, crop to shape, the stacking order, **Grid…**, **Panel letters…**, lock position, add page), **Image** (import, replace, **Quick figure…**, **Series montage…**, 3D view, display settings, crop, image info) and **Export**. The figure's name and its save state are in the middle. On the right, always in view: **Undo** and **Redo**, zoom (− / + / 1:1 / fit the selection), the page menu and **Add page**, the [colour-vision preview](#colour-vision-and-grey-scale-preview) (the eye), **Copy out** and **Preferences**. A menu opens with a click; pointing at the next one opens it. From the keyboard: Tab to the menu bar, ← and → move between the menus, ↓ or Enter opens one, ↑ and ↓ move in it, Enter chooses, Esc closes it. Items with a shortcut show it. An item that does not apply to the selection is greyed out. **Ctrl+K** opens the [command palette](#21-keyboard-shortcuts), which finds any command by typing part of its name, and **?** lists every shortcut.
 - **Tool rail** (left): **Select** (V), **Hand** (H: drag to scroll the page), **Crop** (C), **Inset** (I), **Text** (T), **Scale bar** (S), **Channel legend** (L), **Annotate**, for arrows and markers (A), **Shape** (R) and **Pen / Path** (P). Each button shows its key; pointing at it, or reaching it with Tab, shows its name.
 - **Options bar** (under the menu bar): what is selected, its exact position, size and rotation, and the actions that apply to it; **Align** and **Display** open small menus. With nothing selected it names the active tool and says, in one line, how to use it and where its options are. See [section 7](#7-selecting-moving-aligning-and-locking).
 - **Canvas**: the white page(s) on a checkered pasteboard. Objects left on the pasteboard are kept in the project but are not exported.
@@ -387,7 +387,7 @@ With two or more objects selected, the bar adds **Align**, a menu with left, cen
 
 ### The right-click menu
 
-Right-click an object to select it and open its menu; right-click an empty part of a page for the page's menu. With the keyboard, select an object and press the **Menu** key or **Shift+F10**; the arrow keys, Home and End move in the menu, Enter runs an item, Escape closes it. An item appears only where it applies, and greyed-out items are skipped. By default the menu offers:
+Right-click an object to select it and open its menu; right-click an empty part of a page for the page's menu. With the keyboard, select an object and press the **Menu** key or **Shift+F10**; the arrow keys, Home and End move in the menu, Enter runs an item, Escape closes it. An item appears only where it applies, and greyed-out items are skipped. Items with a shortcut show it, as in the menu bar. By default the menu offers:
 
 - **Image info…** or **Plot info…** for one image or plot; **Modify points** for a path or line; **Adjust crop** for a cropped image;
 - **Copy display settings** and **Paste display settings** for images;
@@ -751,10 +751,21 @@ A preference is **global**: it is saved in this browser and used by every projec
 
 ## 21. Keyboard shortcuts
 
+Press **?** (or choose **View ▸ Keyboard shortcuts…**) for the full list, by menu, with the mouse gestures. Every menu item shows its shortcut, and the [right-click menu](#the-right-click-menu) shows the same ones. On a Mac, Ctrl is ⌘.
+
+![The command palette after typing "crop": the Crop tool with its key, and the commands that cannot run now greyed out](images/22-command-palette.png)
+
+**Command palette.** **Ctrl+K** (or **View ▸ Command palette…**) lists every command with its menu and its shortcut. Type part of its name (or of its menu, or the shortcut itself, such as `ctrl+]`), choose with ↑ and ↓ and press Enter to run it; Esc closes the palette. Commands that cannot run now (nothing they apply to is selected, or no figure is open) are listed greyed out, after the others. The palette, the shortcut sheet, the menus and the shortcuts all come from one list of actions, so they always agree.
+
+**Moving from object to object.** Click the canvas (or reach it with Tab): **Tab** then selects the next object and **Shift+Tab** the previous one, in the Layers panel's order (front first), and brings it into view. After the last object Tab leaves the canvas, as usual.
+
 | Keys | Action |
 |---|---|
+| Ctrl+K | Command palette |
+| ? | This list of shortcuts |
 | `V` | Select tool |
 | `H` | Hand tool (drag to scroll the page) |
+| Space+drag, or a drag with the middle button | Scroll the page, with any tool (Space: the Hand while it is held) |
 | `C` | Crop tool |
 | `T` | Text tool |
 | `S` | Scale bar tool |
@@ -763,30 +774,40 @@ A preference is **global**: it is saved in this browser and used by every projec
 | `I` | Inset tool |
 | `L` | Channel legend tool |
 | `A` | Annotate tool (arrows, markers, ROIs, linked labels) |
-| `+` / `-` | Zoom in / out (around the selection) |
-| Ctrl+, | Preferences |
-| Shift+V | The next colour-vision preview (Normal, deuteranopia, protanopia, tritanopia, grey-scale) |
-| Alt+← / Alt+→ (on a panel's title) | Keep the panel open on the left / at the top of Properties |
-| Alt+↑ / Alt+↓ / Alt+Backspace (on a panel's title) | Move it up or down its side / put it back |
-| ← → ↓ Enter Esc (in the menu bar) | Move between the menus, open one, choose, close |
-| Ctrl+Shift+C | Copy for other software |
-| Alt (while dragging) | Move without snapping |
-| `0` | Zoom to 100 % |
-| Shift+2 | Fit the selection in the view |
-| Ctrl + mouse wheel | Zoom around the selection or the cursor |
-| Arrow keys / Shift+arrows | Nudge by 1 px / 10 px |
+| Ctrl+S | Save project |
+| Ctrl+Shift+S | Save as… |
+| Ctrl+E | Export… (the Export dialog) |
+| Ctrl+, | Preferences (also while typing in a field) |
 | Ctrl+Z | Undo |
 | Ctrl+Y or Ctrl+Shift+Z | Redo |
-| Ctrl+D | Duplicate |
 | Ctrl+C / Ctrl+V | Copy / paste (Ctrl+V also pastes a picture or a plot copied in another application) |
-| Ctrl+G / Ctrl+Shift+G | Group / ungroup |
-| Menu key or Shift+F10 | The [right-click menu](#the-right-click-menu) of the selection (or of the page) |
-| Ctrl+S | Save project |
+| Ctrl+D | Duplicate |
 | Delete or Backspace | Delete the selection (locked objects are kept) |
+| Ctrl+A | Select every object of the page in view (not the locked or hidden ones) |
+| Tab / Shift+Tab (the canvas focused) | Select the next / previous object |
+| Ctrl+Shift+C | Copy for other software |
+| Ctrl+] / Ctrl+[ | Bring forward / send backward one step |
+| Ctrl+Shift+] / Ctrl+Shift+[ | Bring to front / send to back |
+| Ctrl+G / Ctrl+Shift+G | Group / ungroup |
+| `+` / `-` | Zoom in / out (around the selection) |
+| Ctrl+1 or `0` | Zoom to 100 % |
+| Ctrl+0 | Fit the page in view |
+| Shift+2 | Fit the selection in the view |
+| Ctrl + mouse wheel | Zoom around the selection or the cursor |
+| Shift+V | The next colour-vision preview (Normal, deuteranopia, protanopia, tritanopia, grey-scale) |
+| Arrow keys / Shift+arrows | Nudge by 1 px / 10 px |
+| Alt (while dragging) | Move without snapping |
 | Shift (while drawing) | Square / circle; 45° for paths and rotation |
+| Ctrl (while dragging a selection rectangle) | Select only what is entirely inside it |
+| Menu key or Shift+F10 | The [right-click menu](#the-right-click-menu) of the selection (or of the page) |
 | Ctrl (Pen tool) | Snap to nodes and object edges |
 | Alt (editing nodes) | Break a smooth node's handles |
 | Enter / Escape (Pen tool) | Finish / cancel the path |
+| Alt+← / Alt+→ (on a panel's title) | Keep the panel open on the left / at the top of Properties |
+| Alt+↑ / Alt+↓ / Alt+Backspace (on a panel's title) | Move it up or down its side / put it back |
+| ← → ↓ Enter Esc (in the menu bar) | Move between the menus, open one, choose, close |
+
+Shortcuts do nothing while you type in a field (Ctrl+, aside), and a browser may keep a few for itself (Ctrl+1 switches to the first tab in some setups): the menu items and `0` do the same.
 
 ## 22. Tips and troubleshooting
 

@@ -156,6 +156,4 @@ export function showPreferences(focusKey = null) {
 }
 
 document.getElementById('btn-preferences').addEventListener('click', () => showPreferences());
-document.addEventListener('keydown', event => {
-  if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key === ',') { event.preventDefault(); showPreferences(); }
-});
+// Ctrl+, : the File ▸ Preferences… command (js/ui/commands.js), which clicks this button.

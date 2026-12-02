@@ -12,10 +12,20 @@
    first item (↑ on its last), ↑ ↓ Home End move in a menu, ← → go to the next menu, Esc closes it and
    goes back to its button, Tab closes it.
 
-   An item with data-proxy="<id>" does what the control <id> does (a click on it), and is available only
-   when that control is: not disabled, not hidden. The lists are checked each time a menu opens. */
+   Each item names an action of the registry (js/core/actions.js, the commands are js/ui/commands.js) with
+   data-action: its label, shortcut, title and icon come from there (P4-T2), so the menus, the shortcuts, the
+   command palette and the shortcut sheet cannot disagree. An item that is not itself the action's control
+   runs the action when chosen (a click on that control, or its function), and is available only when the
+   action is. Availability is checked each time a menu opens. */
 
-const $ = id => document.getElementById(id);
+import { actionAvailable, actionById, ariaKeys, controlAvailable, labelOf, runAction, shortcutText, titleOf } from '../core/actions.js';
+import { contextOf } from '../image/display-settings.js';
+import { icon } from './icons.js';
+
+export { controlAvailable };
+function context() {
+  try { return contextOf(); } catch (_) { return { active: null, objects: [], images: [], point: null, copy: null }; }
+}
 const menus = () => [...document.querySelectorAll('.menu')].filter(m => m.querySelector(':scope > .menu-button') && m.querySelector(':scope > .menu-list'));
 const parts = menu => ({ button: menu.querySelector(':scope > .menu-button'), list: menu.querySelector(':scope > .menu-list') });
 const barButtons = () => [...document.querySelectorAll('[role=menubar] > .menu > .menu-button')];
@@ -28,22 +38,33 @@ export function menuOwner(el) {
   return menu ? parts(menu).button : el;
 }
 
-/** Whether the control an item stands for can be used now: not disabled, and not in something hidden (a closed menu does not count). */
-export function controlAvailable(target) {
-  if (!target || target.disabled) return false;
-  for (let el = target; el && el !== document.body; el = el.parentElement)
-    if (el.classList.contains('hidden') && !el.classList.contains('menu-list')) return false;
-  return true;
+/** Writes an item's label, shortcut, title and icon from its action (once, when the menus are set up). */
+export function renderItem(item) {
+  const action = actionById(item.dataset.action);
+  if (!action) return;
+  const label = labelOf(action, context()), keys = shortcutText(action), title = titleOf(action, context()) || label;
+  let text = item.querySelector(':scope > .menu-label');
+  if (!text) { text = document.createElement('span'); text.className = 'menu-label'; item.append(text); }
+  text.textContent = label;
+  if (action.icon && !item.querySelector(':scope > .menu-icon')) item.insertBefore(icon(action.icon, 'icon menu-icon'), text);
+  if (keys) { item.dataset.shortcut = keys; item.setAttribute('aria-keyshortcuts', ariaKeys(action)); }
+  item.title = keys && !title.includes(`(${keys})`) ? `${title} (${keys})` : title;
 }
-
-function refreshProxies(list) {
-  for (const item of list.querySelectorAll('[data-proxy]')) item.disabled = !controlAvailable($(item.dataset.proxy));
+/** Disables the items that cannot run now (an item that is its action's control keeps its own state). */
+function refreshItems(list) {
+  const ctx = context();
+  for (const item of list.querySelectorAll('[data-action]')) {
+    const action = actionById(item.dataset.action);
+    if (!action) { item.disabled = true; continue; }
+    if (action.control === item.id) continue;
+    item.disabled = !actionAvailable(action, ctx) || (!action.global && !MFC.hasDocument);
+  }
 }
 
 export function openMenu(menu, focus = null) {
   const { button, list } = parts(menu);
   closeMenus(menu);
-  refreshProxies(list);
+  refreshItems(list);
   list.classList.remove('hidden');
   button.setAttribute('aria-expanded', 'true');
   menu.dispatchEvent(new CustomEvent('menu:open', { bubbles: true }));
@@ -111,6 +132,7 @@ function onListKey(event, menu) {
 }
 
 export function installMenubar() {
+  document.querySelectorAll('.menu-list [data-action]').forEach(renderItem);
   for (const menu of menus()) {
     const { button, list } = parts(menu);
     button.addEventListener('click', event => {
@@ -131,10 +153,8 @@ export function installMenubar() {
       const item = event.target.closest('[role^=menuitem]');
       if (!item || item.disabled) return;
       closeMenus(null, menu);
-      if (item.dataset.proxy) {
-        const target = $(item.dataset.proxy);
-        if (controlAvailable(target)) target.click();
-      }
+      const action = actionById(item.dataset.action);
+      if (action && action.control !== item.id) { const ctx = context(); if (actionAvailable(action, ctx)) runAction(action, ctx); }
     }, true);
   }
   setBarStop(barButtons()[0]);
