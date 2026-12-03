@@ -11,12 +11,14 @@ Each release lists what changed for users first, then development changes. New n
   - **Install as an app** (Chrome and Edge): FluoForge gets its own window, its icon and an entry among the computer's applications. Installed, it opens `.fluoforge` files from the file manager (double-click or Open with), each in a new window, offline too.
   - **Updates:** when a new version is published, FluoForge downloads it in the background and shows **Update available, reload** next to its version; the current version keeps working until you press it. With unsaved changes it asks first and keeps a recovery copy.
   - Offline start and installation need `https://` or the local computer (`127.0.0.1`, `localhost`); elsewhere FluoForge works online as before.
+- **3D view without WebGL2:** while the processor draws the viewer (browsers without WebGL2), the 3D view section's angles now follow each turn at once. Before, on a slow computer they waited for the picture being drawn to finish.
 - Development:
   - new `manifest.webmanifest` and service worker `sw.js`: every file listed in its `ASSETS` is kept in the cache `fluoforge-<version>` and served cache-first; other requests go to the network. A new version waits until the page asks it to take over, then deletes the older caches;
   - `npm run release` writes `VERSION` and `ASSETS` in `sw.js` (every file of `index.html`, `style.css`, the manifest, the licence files and `js/`, `assets/`, `presets/`, `tools/`); `npm run release -- --check` fails when the list no longer matches the files. After adding a file the app loads, run `npm run release`;
   - new module `js/ui/app-update.js` (registration, the update button, files from `window.launchQueue`); test pages (`?test=…`) do not register the worker;
   - the Pages workflow also publishes `sw.js` and the manifest;
-  - new headless step `offline-install` (Chromium and Firefox) and new checks in `release-regression`.
+  - new headless step `offline-install` (Chromium and Firefox) and new checks in `release-regression`;
+  - `view3d-regression` holds the processor's picture back and checks that the section follows a turn meanwhile. This timing made the suite fail in Firefox on GitHub Actions, where the first picture was still being drawn during the drag check.
 
 ## v0.1.67 (2026-12-03)
 
