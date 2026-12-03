@@ -82,6 +82,8 @@ body{
 .doc-title{flex:1;min-width:60px;margin:0 var(--space-2);text-align:center;color:var(--text-dim);font-size:var(--font-s);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .doc-title strong{color:var(--text);font-weight:600;margin-right:var(--space-1);}
 body:not(.document-open) #project-status{display:none;}
+body:not(.document-open) #memory-status{display:none;}
+.memory-status{margin-left:var(--space-2);}
 .quick-bar{display:flex;align-items:center;gap:2px;flex-shrink:0;}
 .quick-bar > button,.quick-bar .menu-button{background:var(--bg2);border-color:transparent;white-space:nowrap;}
 .quick-bar > button:hover:not(:disabled),.quick-bar .menu-button:hover{background:var(--accent-dim);border-color:transparent;}

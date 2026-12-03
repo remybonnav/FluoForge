@@ -6,6 +6,8 @@
 
 import { history, pushHistory } from './history.js';
 import { canvas, currentTool, documentOpen, isHelper, setCanvas } from './state.js';
+import { installViewRendering } from './view-render.js';
+import { installMemoryStatus } from '../ui/memory-status.js';
 import { setZoom, zoomAnchor, zoomLevel } from './zoom.js';
 import { clearSnapGuides, drawSnapGuides, snapObjectPosition, snapTextResize } from '../layout/snap.js';
 import { cropAspectMode, cropRect, keepCropSquare, syncCropFieldsFromRect } from '../tools/crop.js';
@@ -56,6 +58,8 @@ export function init() {
   }));
   setZoom(1);
   installImageMenu();
+  installViewRendering(); // only the visible part, images drawn small from a smaller copy (P4-T5)
+  installMemoryStatus(); // memory used by the images, in the menu bar (P4-T5)
 
   canvas.on('object:modified', (e) => {
     const obj = e.target;

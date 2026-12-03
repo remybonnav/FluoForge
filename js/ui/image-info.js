@@ -13,6 +13,7 @@
 import { canvas, docProps, registry } from '../core/state.js';
 import { selectedObjects } from './selection-bar.js';
 import { positive, showNumber, valueSource } from '../image/calibration-model.js';
+import { imageMemoryText } from './memory-status.js';
 
 const FORMATS = { tiff: 'TIFF', raster: 'Raster image (PNG, JPEG or BMP)' };
 
@@ -71,6 +72,8 @@ export function imageInfoRows(raw, img = null) {
   }
   // PI-T14: despeckle changes the pixels shown and exported (not the raw data), so it is stated here.
   const despeckled = raw.channels.map((c, i) => (c.despeckle ? String(c.name || `Ch ${i + 1}`) : null)).filter(Boolean);
+  // P4-T5: what the image holds in memory now (a stack decodes only the planes shown, plus a small cache).
+  rows.push(['Memory', imageMemoryText(raw, img && img.getElement ? img.getElement() : null)]);
   rows.push(['Despeckle', despeckled.length ? `ImageJ's Despeckle (3 × 3 median) on ${despeckled.join(', ')}, for display and export only; the raw data are unchanged` : 'Off']);
   // A PDF page imported as an image (PI-T8): where it came from, and the message shown then.
   const r = img && img.mfcRasterised && typeof img.mfcRasterised === 'object' ? img.mfcRasterised : null;
