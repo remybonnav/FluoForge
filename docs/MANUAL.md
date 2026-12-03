@@ -49,9 +49,16 @@ Then open `http://127.0.0.1:8765/` in Chrome, Edge or Firefox. Chrome and Edge c
 
 FluoForge works offline. Every library and font it needs is included in the project folder, so it runs without an internet connection and behind an institute firewall. The page also refuses to load anything from another website: your images never leave your computer.
 
-The workspace starts empty. Click **Create figure** to start a new figure, or **Open project** to continue one you saved.
+The workspace starts empty. From there:
 
-![Start screen with the Create figure and Open project buttons](images/01-start-screen.png)
+- **Drop image files** on it (or choose **File ▸ Import images and plots…**): FluoForge makes a figure whose page fits them. Each image keeps its size; up to three go in a row, more in a grid, 0.2 cm apart with a 0.5 cm margin, at 300 dpi in cm. The figure is named after the first file. Change the page later in [Document properties](#15-pages-and-document-properties).
+- **Create figure** starts a figure at the page size you choose (below).
+- **Open project** continues one you saved.
+- **Open sample figure** makes a ready-made figure to try things out: a quick figure of a three-channel image (nuclei, actin and spots, then the merge) with a 20 µm scale bar and a caption. The image is synthetic, made by FluoForge (`scripts/make-sample.mjs`), and it is calibrated at 0.2 µm per pixel. Like any new figure, it is not saved until you save it. It is also in the File menu.
+- **Recent projects** (Chrome and Edge): the last eight projects you opened or saved. Click one to open it again. The first time in a session, the browser asks whether FluoForge may open the file. The × button removes a project from the list; the file itself is not touched. The list is kept in this browser only. Firefox and Safari cannot reopen a file without asking you to pick it, so they do not show this list.
+- **Take the tour**: five short steps (importing, channels, quick figure, scale bar and export), each shown beside its control. With no figure open, it opens the sample figure first, so that every control it points at is there to try. Use Next and Back (or → and ←), and Skip tour or Esc to close it. The app stays usable while the tour is open. Once you finish or skip it, or click **No thanks**, the empty screen stops offering it; **View ▸ Take the tour** starts it again.
+
+![Start screen with the Create figure, Open project and Open sample figure buttons, and the offer of a tour](images/01-start-screen.png)
 
 **Create figure** asks for the page:
 
@@ -126,7 +133,7 @@ Drag the left side's right edge (or press ← and → on it) to change its width
 
 ## 3. Importing images
 
-Choose **File ▸ Import images and plots…** (you can choose several files at once). Supported formats:
+Choose **File ▸ Import images and plots…** (you can choose several files at once), or drop files on the canvas. With no figure open, the files start a new figure whose page fits them (see [Starting FluoForge](#1-starting-fluoforge)). Supported formats:
 
 | Format | What FluoForge reads |
 |---|---|
@@ -621,6 +628,7 @@ Every change is a step in the **History** panel (the Inspector's **History** tab
 - **Save As** saves to a new file as a new version that keeps the earlier history.
 - **What is in the file**: a `.fluoforge` file is a zip with `manifest.json`, one editable state per saved version under `versions/`, and one copy of every distinct original image under `sources/`. **Save Project** updates the current version; **Save As** adds a child version.
 - **Versions** lists the versions stored in the project and lets you restore one.
+- **Recent projects** (Chrome and Edge): every project opened or saved to a file is listed on the empty screen, newest first, so you can open it again with one click (see [Starting FluoForge](#1-starting-fluoforge)).
 - **Open project** opens a `.fluoforge` file. Projects saved by older FluoForge versions open too: `.mfcproj.zip` files (FluoForge up to 0.1.2) and the older `.mfcproj.json` and `.gz` formats (v0.18–v0.19). Saving such a project writes a `.fluoforge` file; a project that was opened from a file in Chrome or Edge keeps saving to that file until you use **Save As**. In v0.18–v0.19 projects, scale bars and groups are converted, and a scale bar's length is read from its label.
 - **Converted projects keep their original.** The first time you save a project that had to be converted from an older format, the version you opened stays in the file unchanged and the converted figure is saved as a new version ("Updated by FluoForge …"). **Versions** lists both, so you can go back.
 - **Projects from a newer FluoForge** open with the message "Saved by FluoForge v…; some content may not display": this version shows what it understands. Saving keeps everything else unchanged, so the newer version still finds it. Export is refused while the figure holds content this version cannot draw; export it with the newer version.
