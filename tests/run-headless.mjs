@@ -10,11 +10,15 @@
       request to another origin blocked and reported.
    5. In Chromium, reopens tests/fixtures/reference.mfcproj.zip and compares its SVG, TIFF and
       PDF exports with the stored references (tests/reference-check.js).
+   6. In Chromium and Firefox, the installable, offline app (tests/offline-install.mjs, P4-T6): after one
+      visit it starts with the server stopped, opens a .fluoforge file passed by the operating system,
+      and offers "Update available, reload" when a new version is deployed.
    Exits non-zero on any failure.
 
    Options: --browser=chromium|firefox   --suite=<name>   --skip-reference   --reference-only
             --make-reference   rewrite tests/fixtures/reference.* (only for an intended export change)
-            --make-report      rewrite tests/fixtures/reference-report.* (only for an intended report change) */
+            --make-report      rewrite tests/fixtures/reference-report.* (only for an intended report change)
+            --suite=offline-install runs only step 6 */
 import { createServer } from 'node:http';
 import { readFile, writeFile, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -39,6 +43,7 @@ import { runVectorModelRegressions } from './vector-model-regression.mjs';
 import { runPdfVectorModelRegressions } from './pdf-vector-model-regression.mjs';
 import { runMetafileRegressions } from './metafile-regression.mjs';
 import { runPostscriptRegressions } from './postscript-regression.mjs';
+import { runOfflineInstall } from './offline-install.mjs';
 import { check as checkVersion, describeMismatch } from '../scripts/release.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -46,12 +51,20 @@ const args = Object.fromEntries(process.argv.slice(2).map(a => { const [k, v] = 
 const SUITE_TIMEOUT = 240_000;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon',
-  '.ttf': 'font/ttf', '.tif': 'image/tiff', '.zip': 'application/zip', '.pdf': 'application/pdf', '.md': 'text/plain; charset=utf-8', '.txt': 'text/plain; charset=utf-8' };
+  '.webmanifest': 'application/manifest+json', '.ttf': 'font/ttf', '.tif': 'image/tiff', '.zip': 'application/zip', '.pdf': 'application/pdf', '.md': 'text/plain; charset=utf-8', '.txt': 'text/plain; charset=utf-8' };
+
+/* The offline step stops answering (offline) or serves another sw.js (a new deployment) through this. */
+const serverControl = { offline: false, overrides: new Map() };
 
 function startServer() {
   const server = createServer(async (req, res) => {
     try {
+      if (serverControl.offline) { req.socket.destroy(); return; }
       let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+      if (serverControl.overrides.has(path)) {
+        res.writeHead(200, { 'Content-Type': TYPES[extname(path)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+        res.end(serverControl.overrides.get(path)); return;
+      }
       if (path.endsWith('/')) path += 'index.html';
       const file = normalize(join(ROOT, path));
       if (!file.startsWith(ROOT + sep) || file.includes(sep + '.git' + sep)) { res.writeHead(403).end(); return; }
@@ -196,7 +209,20 @@ try {
   if (making) logs.push(await referenceStep(origin, results));
   else {
     const browsers = [chromium, firefox].filter(b => !args.browser || b.name() === args.browser);
-    if (!args['reference-only']) for (const browserType of browsers) logs.push(await runSuites(browserType, origin, results));
+    const offlineOnly = args.suite === 'offline-install';
+    if (!args['reference-only'] && !offlineOnly) for (const browserType of browsers) logs.push(await runSuites(browserType, origin, results));
+    if (!args['reference-only'] && (!args.suite || offlineOnly)) for (const browserType of browsers) {
+      const started = Date.now(), log = { external: [], errors: [] };
+      try {
+        const checks = await runOfflineInstall({ browserType, origin, root: ROOT, server: serverControl, log, openPage });
+        results.push({ browser: browserType.name(), suite: 'offline-install', pass: true, checks: checks.length, seconds: (Date.now() - started) / 1000 });
+        console.log(`PASS  ${browserType.name().padEnd(8)} ${'offline-install'.padEnd(28)} ${checks.length} checks (${((Date.now() - started) / 1000).toFixed(1)} s)`);
+      } catch (error) {
+        results.push({ browser: browserType.name(), suite: 'offline-install', pass: false, checks: 0, detail: error.message, seconds: (Date.now() - started) / 1000 });
+        console.log(`FAIL  ${browserType.name().padEnd(8)} offline-install\n      ${error.message}`);
+      } finally { serverControl.offline = false; serverControl.overrides.clear(); }
+      logs.push(log);
+    }
     if (!args['skip-reference'] && !args.suite && (!args.browser || args.browser === 'chromium')) logs.push(await referenceStep(origin, results));
   }
   const external = [...new Set(logs.flatMap(l => l.external))];
