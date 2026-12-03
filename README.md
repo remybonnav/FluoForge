@@ -33,7 +33,7 @@ FluoForge is a static page with no build step. From the project folder:
 python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
-Then open `http://127.0.0.1:8765/`. It works offline: every library and font is bundled in `assets/vendor/`, and a strict Content-Security-Policy stops the page from loading anything from another site. Any static host works (GitHub Pages, an intranet folder). Opening `index.html` directly from disk does not, because browsers do not load modules from `file://`.
+Then open `http://127.0.0.1:8765/`. It works offline: every library and font is bundled in `assets/vendor/`, and a strict Content-Security-Policy stops the page from loading anything from another site. After one visit it also starts with the network off, and Chrome and Edge can install it as an app that opens `.fluoforge` files from the file manager ([manual](docs/MANUAL.md#installing-and-working-offline)). Any static host works (GitHub Pages, an intranet folder). Opening `index.html` directly from disk does not, because browsers do not load modules from `file://`.
 
 ## Contributing
 

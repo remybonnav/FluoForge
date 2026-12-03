@@ -23,6 +23,7 @@ If your employer has rights to your work, your employer must agree to the contri
 - FluoForge runs in the browser without a build step:
   - Serve the folder with `python3 -m http.server 8765 --bind 127.0.0.1`.
   - Open `http://127.0.0.1:8765/`.
+- The service worker (`sw.js`) serves the app from its offline cache until the version changes. After editing a file, reload with Ctrl+Shift+R (Cmd+Shift+R on macOS), which bypasses it, or tick **Update on reload** under **Application ▸ Service workers** in the browser's developer tools. Test pages (`?test=…`) never use it.
 - Run `npm test` before opening a pull request, and add checks for new behaviour (see [Tests](#tests)).
 - A user-visible change updates [README.md](README.md) only if the pitch or quick start changes, [docs/MANUAL.md](docs/MANUAL.md) for how to use it, and the "Unreleased" section of [CHANGELOG.md](CHANGELOG.md).
 - New source files start with this header, in the comment syntax of the file type:
@@ -51,12 +52,18 @@ npm test
 3. Serves the repository on a local port.
 4. Runs every suite of the browser runner in headless Chromium and Firefox, blocking and reporting every request to another origin.
 5. Checks the exports of the reference figure (see below).
-6. Exits non-zero on any failure.
+6. In Chromium and Firefox, checks the installable, offline app (`tests/offline-install.mjs`). The app is opened without `?test=`, so its service worker installs. It must:
+   - start again with the test server stopped (and, in Chromium, the browser offline), loading its modules, workers, fonts and presets from the cache;
+   - open a `.fluoforge` file given through `window.launchQueue`, as Chromium does for an installed app, still offline;
+   - offer **Update available, reload** when another `sw.js` is deployed, ask first with unsaved changes, and reload into the new cache, which replaces the old one.
+
+   In Chromium it also checks that the browser reads the manifest and its file handler without errors and finds nothing that prevents installation.
+7. Exits non-zero on any failure.
 
 Useful options, passed after `--`:
 
 - `--browser=chromium`
-- `--suite=zstack-regression`
+- `--suite=zstack-regression` (or `--suite=offline-install` for step 6 alone)
 - `--skip-reference`
 - `--reference-only`
 
@@ -170,7 +177,8 @@ The supplied `image1.tif` and `image2.tif` can be imported to exercise real four
 The version is written in **one place**: `MFC_VERSION` in `js/core/state.js`. Never edit the copies by hand; `scripts/release.mjs` writes them:
 
 - the `?v=` cache-busting query strings in `index.html` (the vendored libraries have none: their files never change);
-- `"version"` in `package.json` and `package-lock.json`.
+- `"version"` in `package.json` and `package-lock.json`;
+- `VERSION` in `sw.js`, which names the offline cache, and its `ASSETS` list: every file the app can load (`index.html`, `style.css`, `manifest.webmanifest`, the licence files and everything in `js/`, `assets/`, `presets/` and `tools/`), read from the disk. Run `npm run release` after adding, renaming or removing such a file; the check reports a list that no longer matches. These folders must also be published by `.github/workflows/pages.yml`, which `npm test` checks.
 
 ```bash
 npm run release -- 0.1.5     # set the version, copy it everywhere, date the CHANGELOG

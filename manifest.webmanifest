@@ -1,0 +1,27 @@
+{
+  "name": "FluoForge — Microscopy figures",
+  "short_name": "FluoForge",
+  "description": "Figure editor for multichannel microscopy images. Runs in the browser; image data never leaves the computer.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07090C",
+  "theme_color": "#07090C",
+  "icons": [
+    { "src": "assets/FluoForge-app-icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/FluoForge-app-icons/icon-256.png", "sizes": "256x256", "type": "image/png" },
+    { "src": "assets/FluoForge-app-icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/FluoForge-app-icons/fluoforge-icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "file_handlers": [
+    {
+      "action": "./",
+      "name": "FluoForge project",
+      "accept": { "application/x-fluoforge": [".fluoforge"] },
+      "icons": [{ "src": "assets/FluoForge-app-icons/icon-256.png", "sizes": "256x256", "type": "image/png" }],
+      "launch_type": "multiple-clients"
+    }
+  ],
+  "launch_handler": { "client_mode": "navigate-new" }
+}
