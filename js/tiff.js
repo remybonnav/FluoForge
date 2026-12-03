@@ -618,6 +618,129 @@ const MFC_TIFF = (function () {
     return [arr];
   }
 
+  // ---- Pages of a stack, decoded when shown (P4-T5) ----
+  // A Z stack or time series keeps its file (already kept to save the project) and its table of pages, not
+  // every decoded plane: the planes a projection or slice needs are decoded from the file then, and kept in a
+  // small cache (most recently used last), at most api.planeCacheBytes or one frame of every channel if larger.
+
+  /**
+   * The bytes of one page read from `file`: the TIFF header, then the part of the file holding its strips or
+   * tiles, with a copy of the page's tags whose offsets point into that buffer.
+   */
+  async function pageBytes(file, ifd, header) {
+    const tiled = ifd.t322 != null, offsetTag = tiled ? 't324' : 't273', countTag = tiled ? 't325' : 't279';
+    const offsets = ifd[offsetTag] || [], counts = ifd[countTag] || [];
+    const bits = first(ifd.t258) || 8, spp = first(ifd.t277) || 1, compression = first(ifd.t259) || 1;
+    // Uncompressed pages in one strip (per sample) are read by their size, as UTIF does, not by their count.
+    const plain = compression === 1 && offsets.length <= spp ? (first(ifd.t257) || 0) * Math.ceil((first(ifd.t256) || 0) * bits * spp / 8) : 0;
+    let start = Infinity, end = 0;
+    const cover = (at, length) => { if (!(at >= 0)) return; start = Math.min(start, at); end = Math.max(end, at + Math.max(0, length || 0)); };
+    offsets.forEach((at, i) => cover(at, Math.max(counts[i] || 0, plain)));
+    if (ifd.t513 != null) cover(first(ifd.t513), first(ifd.t514)); // old-style JPEG
+    if (start === Infinity) start = end = 0;
+    end = Math.min(end, file.size);
+    const body = new Uint8Array(await file.slice(start, Math.max(start, end)).arrayBuffer());
+    const data = new Uint8Array(header.length + body.length);
+    data.set(header); data.set(body, header.length);
+    const shift = header.length - start, copy = { ...ifd, [offsetTag]: offsets.map(at => at + shift) };
+    if (ifd.t513 != null) copy.t513 = [first(ifd.t513) + shift];
+    return { buffer: data.buffer, ifd: copy };
+  }
+
+  /**
+   * The decoded pages of one stack: frame(c, t) gives the Z planes of channel c at frame t. `buf` (the whole
+   * file, read at import) decodes the first frame; it is let go after that.
+   */
+  function stackStore({ file, buf, ifds, legacy, layout, kept, frameBytes, pageTotal }) {
+    const header = new Uint8Array(buf, 0, 8).slice(), name = file.name;
+    const pages = new Map(), loading = new Map(), frames = new Map();
+    const store = { buf, held: 0, decoded: 0, frameBytes, pageTotal, pageCount: () => pages.size,
+      budget: () => Math.max(api.planeCacheBytes, frameBytes) };
+    const touch = page => { const entry = pages.get(page); if (entry) { pages.delete(page); pages.set(page, entry); } };
+    function trim(keep) {
+      for (const [page, entry] of pages) {
+        if (store.held <= store.budget()) break;
+        if (keep.has(page)) continue;
+        pages.delete(page); store.held -= entry.bytes;
+        for (const [key, frame] of frames) if (frame.pages.includes(page)) frames.delete(key);
+      }
+    }
+    async function decode(page) {
+      const label = `page ${page + 1} of ${ifds.length}`;
+      const { buffer, ifd } = store.buf ? { buffer: store.buf, ifd: { ...ifds[page] } } : await pageBytes(file, ifds[page], header);
+      try { if (legacy) UTIF.decodeImage(buffer, ifd, ifds); else decodePage(buffer, ifd, ifds); } catch (error) { throw damaged(name, label + ' cannot be decoded', error); }
+      if (!(ifd.width > 0 && ifd.height > 0)) throw damaged(name, label + ' has no width or height');
+      const planes = legacy ? legacyPlane(ifd, name, label) : pageSamples(ifd, name, label);
+      store.decoded++;
+      return planes;
+    }
+    function page(index, keep) {
+      if (pages.has(index)) { touch(index); return Promise.resolve(pages.get(index).planes); }
+      if (!loading.has(index)) {
+        loading.set(index, decode(index).then(planes => {
+          const bytes = planes.reduce((sum, p) => sum + p.byteLength, 0);
+          pages.set(index, { planes, bytes }); store.held += bytes;
+          trim(keep); memoryChanged();
+          return planes;
+        }).finally(() => loading.delete(index)));
+      }
+      return loading.get(index);
+    }
+    store.frame = async (c, t) => {
+      const key = c + '|' + t, hit = frames.get(key);
+      if (hit) { hit.pages.forEach(touch); return hit.zs; }
+      const pc = Math.floor(c / kept), s = c % kept;
+      const list = Array.from({ length: layout.sizeZ }, (_, z) => layout.pageOf(pc, z, t)), keep = new Set(list);
+      const zs = (await Promise.all(list.map(index => page(index, keep)))).map(planes => planes[s]);
+      // The same array for as long as its pages are kept, so the workers keep their copy of it.
+      if (frames.has(key)) return frames.get(key).zs;
+      if (list.every(index => pages.has(index))) frames.set(key, { zs, pages: list });
+      return zs;
+    };
+    /** One plane: channel c, slice z, frame t (a single slice decodes only its page). */
+    store.plane = async (c, z, t) => (await page(layout.pageOf(Math.floor(c / kept), z, t), new Set()))[c % kept];
+    /** The decoded planes kept now (for memory use). */
+    store.planes = () => [...pages.values()].flatMap(entry => entry.planes);
+    return store;
+  }
+
+  // ---- Memory use (P4-T5): the pixel data an image holds, and its preview ----
+  let memoryTimer = null;
+  /** Something kept changed (a page decoded or let go, a projection or 3D view kept): tell api.onMemoryChange soon. */
+  function memoryChanged() {
+    if (memoryTimer || typeof api.onMemoryChange !== 'function') return;
+    memoryTimer = setTimeout(() => { memoryTimer = null; if (typeof api.onMemoryChange === 'function') api.onMemoryChange(); }, 250);
+  }
+  /**
+   * Bytes held by images: `items` is [{ raw, element }] (the decoded image and its preview canvas). An array or
+   * a preview shared by several images (a stack and its panels, insets) is counted once.
+   * Returns { pixels (decoded planes, projections, 3D views, channel planes), preview, total }.
+   */
+  function memoryUse(items) {
+    const arrays = new Set(), pictures = new Set();
+    let pixels = 0, preview = 0;
+    const array = a => { if (a && a.buffer && !arrays.has(a)) { arrays.add(a); pixels += a.byteLength; } };
+    const picture = p => { if (p && p.width > 0 && !pictures.has(p)) { pictures.add(p); preview += p.width * p.height * 4; } };
+    for (const { raw, element } of items) {
+      if (!raw) continue;
+      (raw.channels || []).forEach(ch => array(ch.data));
+      array(raw.alphaData);
+      const stack = raw.stack;
+      if (stack) {
+        if (stack.store) stack.store.planes().forEach(array);
+        if (stack.cache) stack.cache.forEach(array);
+        if (stack.views3d) stack.views3d.forEach(job => job.value && array(job.value.data));
+      }
+      picture(element); picture(element && element.mfcReduced && element.mfcReduced.bitmap); // its smaller copy (js/core/view-render.js)
+    }
+    return { pixels, preview, total: pixels + preview };
+  }
+  /** One image's memory use, with how many of its stack's pages are decoded now ({ pagesKept, pageTotal } for a stack). */
+  function memoryOf(raw, element = null) {
+    const use = memoryUse([{ raw, element }]), store = raw && raw.stack && raw.stack.store;
+    return store ? { ...use, pagesKept: store.pageCount(), pageTotal: store.pageTotal } : use;
+  }
+
   /** Decodes a TIFF. `decoder: 1` reproduces the decoding of FluoForge 0.1.9 and earlier (old projects). */
   async function decodeFile(file, { decoder = DECODER } = {}) {
     const legacy = decoder < 2;
@@ -650,11 +773,21 @@ const MFC_TIFF = (function () {
 
     // width × height × planes × bytes per decoded sample, plus one full-resolution RGBA composite,
     // plus the copy of the planes shown that the first composite sends to the compositing workers.
+    // A stack decodes its pages when they are shown (P4-T5): it holds at most its cache, or one frame if larger.
     let needed = 0, maxPixels = 0, planeBytes = 0;
+    const bytesOfPage = new Map();
     for (const page of used) {
       const ifd = ifds[page], info = legacy ? { ...sampleInfo(ifd), kept: first(ifd.t277) || 1, format: 1 } : sampleInfo(ifd);
       const w = first(ifd.t256) || 0, h = first(ifd.t257) || 0, bytes = w * h * decodedBytes(info) * info.kept;
+      bytesOfPage.set(page, bytes);
       needed += bytes; maxPixels = Math.max(maxPixels, w * h); planeBytes = Math.max(planeBytes, bytes);
+    }
+    let frameBytes = 0;
+    if (stacked) {
+      const firstFrame = new Set();
+      for (let c = 0; c < layout.sizeC; c++) for (let z = 0; z < layout.sizeZ; z++) firstFrame.add(layout.pageOf(c, z, 0));
+      for (const page of firstFrame) frameBytes += bytesOfPage.get(page) || 0;
+      needed = Math.min(needed, Math.max(frameBytes, api.planeCacheBytes));
     }
     needed += maxPixels * 4 + planeBytes * (stacked ? layout.sizeC : used.length);
     confirmMemory(file.name, needed, `${first(firstIfd.t256)} × ${first(firstIfd.t257)} px, ${used.length} plane${used.length > 1 ? 's' : ''}, ` +
@@ -688,9 +821,16 @@ const MFC_TIFF = (function () {
     MFC_DEBUG.log(JSON.stringify(descMeta, null, 2));
 
     // ---- Decode the pixel data of the pages used (one plane per kept sample) ----
+    // A stack's pages are only checked here; they are decoded when shown (stackStore, P4-T5).
     const pagePlanes = new Map();
     let width = 0, height = 0;
-    for (const pageIndex of used) {
+    if (stacked) for (const pageIndex of used) {
+      const ifd = ifds[pageIndex], w = first(ifd.t256), h = first(ifd.t257);
+      if (!(w > 0 && h > 0)) throw damaged(file.name, `page ${pageIndex + 1} of ${ifds.length} has no width or height`);
+      if (!legacy && width && (w !== width || h !== height)) throw unsupported(file.name, `pages of different sizes (${width} × ${height} and ${w} × ${h} px)`);
+      width = w; height = h;
+    }
+    else for (const pageIndex of used) {
       const ifd = ifds[pageIndex];
       const page = `page ${pageIndex + 1} of ${ifds.length}`;
       try { if (legacy) UTIF.decodeImage(buf, ifd, ifds); else decodePage(buf, ifd, ifds); } catch (error) { throw damaged(file.name, page + ' cannot be decoded', error); }
@@ -713,27 +853,26 @@ const MFC_TIFF = (function () {
     const channelsRaw = [];
     const channelCount = layout.sizeC * kept;
     if (stacked) {
-      const planes = [];
-      for (let k = 0; k < channelCount; k++) {
-        const c = Math.floor(k / kept), s = k % kept;
-        planes.push([]);
-        for (let t = 0; t < layout.sizeT; t++) {
-          const zs = [];
-          for (let z = 0; z < layout.sizeZ; z++) zs.push(pagePlanes.get(layout.pageOf(c, z, t))[s]);
-          planes[k].push(zs);
-        }
-        channelsRaw.push({ data: null, bitDepth });
-      }
-      stack = { sizeC: channelCount, sizeZ: layout.sizeZ, sizeT: layout.sizeT, planes,
+      for (let k = 0; k < channelCount; k++) channelsRaw.push({ data: null, bitDepth });
+      const store = stackStore({ file, buf, ifds, legacy, layout, kept, frameBytes, pageTotal: used.length });
+      stack = { sizeC: channelCount, sizeZ: layout.sizeZ, sizeT: layout.sizeT,
         zStepUm: (ome && ome.zStepUm) || descMeta.spacing || null,
-        frameIntervalS: (ome && ome.frameIntervalS) || descMeta.frameIntervalS || null, cache: new Map() };
+        frameIntervalS: (ome && ome.frameIntervalS) || descMeta.frameIntervalS || null, cache: new Map(),
+        // Integer samples (8- or 16-bit, packed) or floating point (signed, 32-bit, float): known from the tags.
+        float: !legacy && !(samples.format === 1 && samples.bits <= 16),
+        /** The Z planes of channel c at frame t, decoded from the file if they are not in the cache. */
+        planesAt: (c, t) => store.frame(c, Math.min(Math.max(0, t | 0), layout.sizeT - 1)),
+        /** One plane (channel c, slice z, frame t), decoded from the file if it is not in the cache. */
+        planeAt: (c, z, t) => store.plane(c, Math.min(Math.max(0, z | 0), layout.sizeZ - 1), Math.min(Math.max(0, t | 0), layout.sizeT - 1)),
+        store };
     } else {
       for (let k = 0; k < channelCount; k++) channelsRaw.push({ data: pagePlanes.get(layout.pageOf(Math.floor(k / kept), 0, 0))[k % kept], bitDepth });
     }
     channelsRaw.forEach(ch => { if (samples.format === 2) ch.signed = true; });
     const planeSelection = stack ? { stack, zMode: stack.sizeZ > 1 ? 'max' : 'slice',
       zIndex: Math.floor((stack.sizeZ - 1) / 2), tIndex: 0, channels: channelsRaw } : null;
-    if (planeSelection) await selectPlane(planeSelection);
+    // The first frame is decoded from the file read here; later pages are read from the file one by one.
+    if (planeSelection) try { await selectPlane(planeSelection); } finally { stack.store.buf = null; }
 
     // ---- Assign display ranges: explicit per-channel (IJMetadata "rang") >
     //      global min/max (ImageDescription) > full range of 8-bit RGB > auto-computed ----
@@ -843,21 +982,26 @@ const MFC_TIFF = (function () {
   }
 
   const Z_MODES = { max: 'Maximum intensity projection', mean: 'Mean intensity projection', slice: 'Single slice' };
+  const PROJECTIONS_PER_CHANNEL = 3;
 
   /** 2D plane of channel c shown for the given Z mode, slice and frame. Projections are computed
    *  off the main thread (composite worker) and cached on the stack. */
   function planeFor(stack, c, zMode, zIndex, tIndex) {
     const t = Math.min(Math.max(0, tIndex | 0), stack.sizeT - 1);
-    const zs = stack.planes[c][t];
-    if (zMode !== 'max' && zMode !== 'mean' || zs.length === 1) {
-      return zs[Math.min(Math.max(0, zIndex | 0), zs.length - 1)];
+    if (zMode !== 'max' && zMode !== 'mean' || stack.sizeZ === 1) {
+      return track(stack.planeAt(c, zIndex, t));
     }
     const key = c + '|' + t + '|' + zMode;
-    if (stack.cache.has(key)) return stack.cache.get(key);
+    if (stack.cache.has(key)) { const out = stack.cache.get(key); stack.cache.delete(key); stack.cache.set(key, out); return out; }
     if (!stack.projecting) stack.projecting = new Map();
     if (!stack.projecting.has(key)) {
-      stack.projecting.set(key, track(project(zs, zMode).then(out => { stack.cache.set(key, out); return out; })
-        .finally(() => stack.projecting.delete(key))));
+      // Projections are kept too, a few frames per channel (most recently used last).
+      stack.projecting.set(key, track(stack.planesAt(c, t).then(zs => project(zs, zMode)).then(out => {
+        stack.cache.set(key, out);
+        while (stack.cache.size > PROJECTIONS_PER_CHANNEL * stack.sizeC) stack.cache.delete(stack.cache.keys().next().value);
+        memoryChanged();
+        return out;
+      }).finally(() => stack.projecting.delete(key))));
     }
     return stack.projecting.get(key);
   }
@@ -1040,14 +1184,14 @@ const MFC_TIFF = (function () {
 
   /** The rendered plane of channel c of `stack` for these settings, from the raw planes; cached on the stack. */
   function renderChannel3D(M, stack, c, settings, width, height) {
-    const zs = stack.planes[c][settings.tIndex], blend = settings.mode === 'blend';
+    const blend = settings.mode === 'blend';
     const key = [c, settings.tIndex, settings.mode, settings.rotation.join(','), settings.zoom, settings.pan.join(','), settings.frame.join('x'), settings.spacing,
       blend ? [settings.min, settings.max, settings.opacity].join(',') : ''].join('|');
     stack.views3d ||= new Map();
     const hit = stack.views3d.get(key);
     if (hit) { stack.views3d.delete(key); stack.views3d.set(key, hit); return hit; } // most recently used last
     const job = (async () => {
-      const [Wf, Hf] = settings.frame;
+      const zs = await stack.planesAt(c, settings.tIndex), [Wf, Hf] = settings.frame;
       const options = { spacing: settings.spacing, rotation: settings.rotation, zoom: settings.zoom, pan: settings.pan, frame: settings.frame,
         mode: settings.mode, min: settings.min, max: settings.max, opacity: settings.opacity };
       const workers = getPool();
@@ -1069,7 +1213,7 @@ const MFC_TIFF = (function () {
       return { data: M.renderView(zs, width, height, options), width: Wf, height: Hf };
     })();
     stack.views3d.set(key, job);
-    job.catch(() => stack.views3d.delete(key));
+    job.then(view => { job.value = view; memoryChanged(); }, () => stack.views3d.delete(key));
     while (stack.views3d.size > VIEW_CACHE_SIZE) stack.views3d.delete(stack.views3d.keys().next().value);
     return job;
   }
@@ -1284,6 +1428,10 @@ const MFC_TIFF = (function () {
     decodeFile,
     decodeRasterImage,
     memoryBudgetBytes, // replaceable, so the memory warning can be tested
+    planeCacheBytes: 256 * 2 ** 20, // decoded pages a stack keeps (at least one frame of every channel); P4-T5
+    onMemoryChange: null, // called (soon, once) when decoded pages, projections or 3D views kept change
+    memoryOf,
+    memoryUse,
     composite,
     compositeSize,
     histogram,

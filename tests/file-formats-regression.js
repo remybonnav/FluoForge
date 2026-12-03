@@ -66,19 +66,19 @@ async function runFileFormatsRegressions() {
 
   // ---- ImageJ hyperstack: 2 C × 3 Z × 2 T, v = 1000c + 100z + 10t + x (1-based c, z, t) ----
   const hyperValue = (c, z, t, x) => 1000 * (c + 1) + 100 * (z + 1) + 10 * (t + 1) + x;
-  const checkStack = (raw, label) => {
+  const checkStack = async (raw, label) => {
     const s = raw.stack;
     assert(label + ': 32 × 24 px, 2 channels × 3 slices × 2 frames', raw.width === 32 && raw.height === 24 && s && s.sizeC === 2 && s.sizeZ === 3 && s.sizeT === 2);
     let ok = true;
     for (let c = 0; c < 2; c++) for (let z = 0; z < 3; z++) for (let t = 0; t < 2; t++) {
-      const plane = s.planes[c][t][z];
+      const plane = (await s.planesAt(c, t))[z]; // decoded from the file when asked for (P4-T5)
       if (at(plane, 32, 5, 7) !== hyperValue(c, z, t, 5) || at(plane, 32, 31, 0) !== hyperValue(c, z, t, 31)) ok = false;
     }
     assert(label + ': every plane in its channel, slice and frame', ok);
     assert(label + ': 0.25 µm/px and a Z step of 1.5 µm', near(raw.voxelSizeUm, 0.25) && near(s.zStepUm, 1.5));
   };
   raw = await decode('hyperstack.tif');
-  checkStack(raw, 'ImageJ hyperstack');
+  await checkStack(raw, 'ImageJ hyperstack');
   assert('ImageJ hyperstack: channel names (the labels every plane of a channel shares) and LUT colours',
     raw.channels.map(c => c.name).join() === 'DAPI,GFP' && raw.channels.map(c => c.color).join() === 'blue,green', raw.channels.map(c => c.name + ':' + c.color).join());
   assert('ImageJ hyperstack: dimensions from the ImageJ header', rows(raw)['Dimensions from'] === 'ImageJ header' && rows(raw).Format === 'TIFF');
@@ -88,7 +88,7 @@ async function runFileFormatsRegressions() {
   let s = raw.stack;
   assert('OME-TIFF: 40 × 32 px, SizeC 3 and SizeZ 2 from the OME-XML', raw.width === 40 && raw.height === 32 && s && s.sizeC === 3 && s.sizeZ === 2 && s.sizeT === 1);
   let ok = true;
-  for (let c = 0; c < 3; c++) for (let z = 0; z < 2; z++) if (at(s.planes[c][0][z], 40, 7, 3) !== 1000 * c + 100 * z + 10) ok = false;
+  for (let c = 0; c < 3; c++) for (let z = 0; z < 2; z++) if (at((await s.planesAt(c, 0))[z], 40, 7, 3) !== 1000 * c + 100 * z + 10) ok = false;
   assert('OME-TIFF: pages follow DimensionOrder XYZCT (Z fastest), not the ImageJ order', ok);
   assert('OME-TIFF: PhysicalSizeX 650 nm is 0.65 µm/px, PhysicalSizeZ 2 µm', near(raw.voxelSizeUm, 0.65) && near(s.zStepUm, 2) &&
     /OME-XML PhysicalSizeX \(650(\.0)? nm\)/.test(rows(raw)['Pixel size source']), rows(raw)['Pixel size source']);
@@ -103,7 +103,7 @@ async function runFileFormatsRegressions() {
 
   // ---- The hyperstack after tools/Export_for_FluoForge.ijm (Bio-Formats Exporter, big-endian) ----
   raw = await decode('macro-output.ome.tif');
-  checkStack(raw, 'Fiji macro output (big-endian OME-TIFF)');
+  await checkStack(raw, 'Fiji macro output (big-endian OME-TIFF)');
   assert('Fiji macro output: dimensions from the OME-XML', rows(raw)['Dimensions from'] === 'OME-XML');
 
   // ---- Synthetic: signed 16-bit, packed 12-bit, 16-bit planar RGB ----

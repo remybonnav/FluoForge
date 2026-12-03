@@ -111,18 +111,19 @@ function releaseLater() {
   releaseTimer = setTimeout(() => { if (cached && !session) { cached.viewer.dispose(); cached = null; } }, 60000);
 }
 let stackIds = new WeakMap(), nextStackId = 1;
-function uploadVolume(viewer, raw, info) {
+/** Gives the viewer the stack's frame info.tIndex (its planes decoded if they are not kept, P4-T5). */
+async function uploadVolume(viewer, raw, info) {
   const stack = raw.stack;
   if (!stackIds.has(stack)) stackIds.set(stack, nextStackId++);
-  const channels = [];
-  for (let c = 0; c < stack.sizeC; c++) channels.push({ planes: stack.planes[c][info.tIndex], integer: !(stack.planes[c][info.tIndex][0] instanceof Float32Array || stack.planes[c][info.tIndex][0] instanceof Float64Array) });
+  const planes = await Promise.all(Array.from({ length: stack.sizeC }, (_, c) => stack.planesAt(c, info.tIndex)));
+  const channels = planes.map(zs => ({ planes: zs, integer: !stack.float }));
   return viewer.setVolume({ key: `${stackIds.get(stack)}|${info.tIndex}|${info.spacing}`, width: raw.stackSize.width, height: raw.stackSize.height, sizeZ: stack.sizeZ, spacing: info.spacing, channels });
 }
 function displayOf(raw, mode) {
   const out = [];
   raw.channels.forEach((ch, c) => {
     if (c >= raw.stack.sizeC || ch.enabled === false) return;
-    const float = mode === 'blend' || raw.stack.planes[c][0][0] instanceof Float32Array || raw.stack.planes[c][0][0] instanceof Float64Array;
+    const float = mode === 'blend' || raw.stack.float;
     out.push({ index: c, min: ch.min, max: ch.max, gamma: ch.gamma ?? 1, invert: !!ch.invert, lut: channelLUT(ch.color, ch.lut),
       emptyLevel: float ? 0 : Math.min(1, Math.max(0, (0 - ch.min) / ((ch.max - ch.min) || 1))) });
   });
@@ -306,7 +307,12 @@ export function syncNavigation(camera, view) {
   s.view = view;
   Object.assign(s.camera, { rotation: camera.rotation, zoom: camera.zoom, pan: camera.pan.slice(), frame: camera.frame.slice() });
   const tIndex = Math.min(view.tIndex, s.raw.stack.sizeT - 1);
-  if (tIndex !== s.info.tIndex) { s.info = { ...s.info, tIndex }; uploadVolume(s.viewer, s.raw, s.info); }
+  if (tIndex !== s.info.tIndex) {
+    const info = s.info = { ...s.info, tIndex };
+    uploadVolume(s.viewer, s.raw, info).then(() => { if (session === s && s.info === info) { s.viewer.setDisplay(displayOf(s.raw, s.view.mode)); schedule(); } })
+      .catch(error => MFC_UI.toast(error.message));
+    return;
+  }
   s.viewer.setDisplay(displayOf(s.raw, view.mode));
   schedule();
 }
@@ -328,7 +334,9 @@ export async function startNavigation(img) {
     toldCpu = true;
     MFC_UI.toast('This browser has no WebGL2 (no graphics card, or WebGL turned off): the 3D view is drawn by the processor while you move it, coarser and slower. The panel and exports are not affected.');
   }
-  uploadVolume(viewer, raw, info);
+  await uploadVolume(viewer, raw, info);
+  if (!canvas.contains(img, true) || rawOf(img) !== raw) return false;
+  if (session) { if (session.img === img) return true; finishNavigation(); } // started again while the planes were read
   const view = normalizeView3D(raw.view3d);
   viewer.setDisplay(displayOf(raw, view.mode));
   const root = document.createElement('div');

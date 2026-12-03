@@ -208,9 +208,9 @@ async function runView3DRegressions() {
     select(view3d());
     await typed('ch-view3d-turn', 25); await typed('ch-view3d-tilt', -15); await typed('ch-view3d-roll', 5); await typed('ch-view3d-zoom', 90);
     assert('Turn, tilt, roll and zoom typed in the section set the view', close(info().turn, 25, 1e-6) && close(info().tilt, -15, 1e-6) && close(info().roll, 5, 1e-6) && info().zoom === 0.9);
-    const planes = c => stackEntry.rawImage.stack.planes[c][0];
+    const stackPlanes = await Promise.all(raw().channels.map((ch, c) => stackEntry.rawImage.stack.planesAt(c, 0))); // decoded when needed (P4-T5)
     const settings = { rotation: info().rotation, zoom: 0.9, pan: info().pan, frame: [W, H], spacing: 4 };
-    const independent = { ...raw(), view3d: undefined, stack: undefined, channels: raw().channels.map((ch, c) => ({ ...ch, data: V.renderView(planes(c), W, H, settings) })) };
+    const independent = { ...raw(), view3d: undefined, stack: undefined, channels: raw().channels.map((ch, c) => ({ ...ch, data: V.renderView(stackPlanes[c], W, H, settings) })) };
     const expected = pixelsOf(await MFC_TIFF.composite(independent, 1));
     m = await merges();
     assert(`The view exports at full resolution (${W} × ${H} px, not its ${view3d().width} px preview), exactly an independent render of the raw planes`,
