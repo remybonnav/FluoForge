@@ -110,9 +110,40 @@ const MFC_PROJECT = (() => {
   }
   // Projects saved before multi-page figures have no docProps.pages; they are one page.
   const pageCountOf = state => Math.max(1, Math.floor(state.docProps?.pages) || 1);
+  // Each object of a state is written out once (P4-T4): its key is a hash of its JSON, kept for as long as
+  // the object is. History steps share their unchanged objects (shareObjects), so a step costs only the
+  // objects it changed. A state's objects are never changed in place once captured.
+  const objectKeys = new WeakMap();
+  /** A 53-bit hash (cyrb53) of a string, with its length. */
+  function hashText(text) {
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < text.length; i++) {
+      const c = text.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36) + ':' + text.length.toString(36);
+  }
+  /** The key of one object's JSON: equal keys, equal objects. Cached per object. */
+  function objectKey(json) {
+    let key = objectKeys.get(json);
+    if (key === undefined) { key = hashText(JSON.stringify(json)); objectKeys.set(json, key); }
+    return key;
+  }
+  /** Gives `state` the objects of `previous` that are unchanged (same mfcId, same key), so steps share them. */
+  function shareObjects(previous, state) {
+    if (!previous) return state;
+    const before = new Map(previous.objects.filter(o => o.mfcId).map(o => [o.mfcId, o]));
+    state.objects = state.objects.map(json => {
+      const old = json.mfcId && before.get(json.mfcId);
+      return old && old !== json && objectKey(old) === objectKey(json) ? old : json;
+    });
+    return state;
+  }
   function fingerprint(state) {
     return JSON.stringify({schema:state.schema, documentOpen:state.documentOpen !== false,
-      docProps:state.docProps && {...state.docProps, pages: pageCountOf(state)}, nextId:state.nextId, objects:state.objects});
+      docProps:state.docProps && {...state.docProps, pages: pageCountOf(state)}, nextId:state.nextId}) + '|' + state.objects.map(objectKey).join(',');
   }
   /** A source decoded once per TIFF decoder version (images saved before schema 5 use decoder 1). */
   async function sourceRaw(id, decoder = 1) {
@@ -173,7 +204,8 @@ const MFC_PROJECT = (() => {
       }
       obj = await enliven(options);
     }
-    for (const key of Object.keys(json).filter(k => k.startsWith('mfc'))) obj[key] = json[key];
+    // Copies: a History step's JSON is shared with other steps (P4-T4) and must not change when the object is edited.
+    for (const key of Object.keys(json).filter(k => k.startsWith('mfc'))) obj[key] = json[key] && typeof json[key] === 'object' ? copy(json[key]) : json[key];
     // Fields from a newer version that toObject would drop are kept and written back unchanged.
     const written = forExport ? null : obj.mfcType === 'mfcImage' || obj.mfcType === 'mfcVector' || obj.type === 'group' ? fabric.Object.prototype.toObject.call(obj, propsFor(obj)) : obj.toObject(propsFor(obj));
     const unknown = written ? Object.keys(json).filter(key => !(key in written) && !WRITTEN_KEYS.includes(key)) : [];
@@ -187,30 +219,111 @@ const MFC_PROJECT = (() => {
     obj.setCoords();
     return obj;
   }
-  async function restoreState(state, { resetHistory = true } = {}) {
+  /** The mfcIds of an object, its group's children and their shape crops: its entries in the registry. */
+  function idsOf(obj, ids = []) {
+    if (obj.mfcId) ids.push(obj.mfcId);
+    if (obj.type === 'group') obj.getObjects().forEach(o => idsOf(o, ids));
+    if (obj.clipPath) idsOf(obj.clipPath, ids);
+    return ids;
+  }
+  // What a move, a resize, a rotation or a flip changes: an object whose JSON differs only in these is set, not rebuilt.
+  const TRANSFORM_KEYS = ['left', 'top', 'scaleX', 'scaleY', 'angle', 'flipX', 'flipY', 'skewX', 'skewY'];
+  function transformOnly(a, b) {
+    return Object.keys({ ...a, ...b }).every(k => TRANSFORM_KEYS.includes(k) || JSON.stringify(a[k]) === JSON.stringify(b[k]));
+  }
+  /** Undo and redo (P4-T4): restores `state` by difference with the figure on the canvas. An object whose
+   *  JSON is unchanged is kept as it is (the same Fabric object, its registry entry, its drawn image), and so
+   *  is one only moved, resized, rotated or flipped, which takes the step's place and size; the others are
+   *  rebuilt, removed or added, and the stacking order becomes the state's. Returns false, having changed
+   *  nothing, when the state cannot be restored that way (no figure open, or the figure closes). */
+  async function restoreStateByDifference(state) {
+    if (!MFC.hasDocument || state.documentOpen === false) return false;
+    const canvas = MFC.getCanvas(), live = MFC.getRegistry();
+    canvas.discardActiveObject(); // objects of a selection back in page coordinates
+    const current = new Map();
+    for (const obj of canvas.getObjects()) {
+      if (obj.mfcIsPageBounds || !obj.mfcId) continue;
+      try { const json = serializeObject(obj, true); current.set(obj.mfcId, { obj, json, key: hashText(JSON.stringify(json)) }); }
+      catch (_) { /* cannot be written out (a missing source): rebuilt from the state */ }
+    }
+    // Prepare before changing anything, so a missing or corrupt source leaves the figure as it was.
+    const registry = {}, objects = [], unsupported = [], moves = [];
+    for (const [index, json] of state.objects.entries()) {
+      const mine = json.mfcId && current.get(json.mfcId);
+      if (mine && !objects.includes(mine.obj)) {
+        const same = mine.key === objectKey(json), moved = !same && transformOnly(mine.json, json);
+        if (same || moved) {
+          // Unchanged, or only moved, resized, rotated or flipped: the object stays (its drawn image too).
+          if (moved) moves.push({ obj: mine.obj, json, props: Object.fromEntries(TRANSFORM_KEYS.map(k => [k, json[k]])), was: Object.fromEntries(TRANSFORM_KEYS.map(k => [k, mine.obj[k]])) });
+          for (const id of idsOf(mine.obj)) if (live[id]) registry[id] = live[id];
+          objects.push(mine.obj);
+          continue;
+        }
+      }
+      try { objects.push(await restoreObject(json, registry)); }
+      catch (error) { if (error.name !== 'UnsupportedObject') throw error; unsupported.push({ index, json: copy(json) }); }
+    }
+    // A moved object takes the step's place and size; one that would not then match the step exactly is rebuilt.
+    try {
+      for (const move of moves) {
+        move.obj.set(move.props); move.obj.setCoords();
+        if (hashText(JSON.stringify(serializeObject(move.obj, true))) !== objectKey(move.json)) {
+          objects[objects.indexOf(move.obj)] = await restoreObject(move.json, registry);
+          move.obj.set(move.was); move.obj.setCoords();
+        }
+      }
+    } catch (error) { moves.forEach(move => { move.obj.set(move.was); move.obj.setCoords(); }); throw error; }
+    kept = { schema: state.schema > SCHEMA ? state.schema : null,
+      fields: Object.fromEntries(Object.entries(state).filter(([key]) => !STATE_KEYS.includes(key)).map(([k, v]) => [k, copy(v)])),
+      objects: unsupported };
+    const keep = new Set(objects), renderOnAddRemove = canvas.renderOnAddRemove;
+    canvas.renderOnAddRemove = false; // one drawing at the end, not one per object
+    try {
+      canvas.getObjects().filter(o => !o.mfcIsPageBounds && !keep.has(o)).forEach(o => canvas.remove(o));
+      Object.keys(live).forEach(k => delete live[k]); Object.assign(live, registry);
+      if (JSON.stringify(MFC.getDocProps()) !== JSON.stringify(state.docProps)) MFC.applyDocProps(copy(state.docProps));
+      MFC.setNextIdCounter(state.nextId || 1);
+      // New objects are added (their 'added' work runs); every object then takes its place in the state's order,
+      // above the page outlines and anything else that is not part of the figure.
+      objects.filter(o => o.canvas !== canvas || !canvas.getObjects().includes(o)).forEach(o => canvas.add(o));
+      const others = canvas.getObjects().filter(o => !keep.has(o));
+      canvas._objects.splice(0, canvas._objects.length, ...others, ...objects);
+    } finally { canvas.renderOnAddRemove = renderOnAddRemove; }
+    MFC.setTool('select');
+    syncDocPropsPanel(state.docProps);
+    MFC.refreshLayersPanel(); MFC.refreshChannelPanel(); MFC.refreshScaleBarRefList();
+    canvas.requestRenderAll();
+    return true;
+  }
+  /** Restores `state` whole: every object rebuilt (opening a project or a version, recovery). */
+  async function restoreStateWhole(state, resetHistory) {
+    // Prepare before clearing so a missing/corrupt source cannot destroy the working canvas.
+    const registry = {}, objects = [], unsupported = [];
+    for (const [index, json] of state.objects.entries()) {
+      try { objects.push(await restoreObject(json, registry)); }
+      catch (error) { if (error.name !== 'UnsupportedObject') throw error; unsupported.push({ index, json: copy(json) }); }
+    }
+    kept = { schema: state.schema > SCHEMA ? state.schema : null,
+      fields: Object.fromEntries(Object.entries(state).filter(([key]) => !STATE_KEYS.includes(key)).map(([k, v]) => [k, copy(v)])),
+      objects: unsupported };
+    const canvas = MFC.getCanvas();
+    canvas.discardActiveObject(); canvas.clear();
+    const live = MFC.getRegistry(); Object.keys(live).forEach(k => delete live[k]); Object.assign(live, registry);
+    if (state.documentOpen === false) MFC.closeDocument();
+    else MFC.applyDocProps(copy(state.docProps));
+    MFC.setNextIdCounter(state.nextId || 1);
+    objects.forEach(o => canvas.add(o));
+    if (MFC.hasDocument) MFC.setTool('select');
+    if (resetHistory) MFC.resetHistory();
+    syncDocPropsPanel(state.docProps);
+    MFC.refreshLayersPanel(); MFC.refreshChannelPanel(); MFC.refreshScaleBarRefList();
+    canvas.requestRenderAll();
+  }
+  /** `reuse` (undo, redo and History panel jumps, P4-T4): by difference with the figure on the canvas. */
+  async function restoreState(state, { resetHistory = true, reuse = false } = {}) {
     restoring = true;
     try {
-      // Prepare before clearing so a missing/corrupt source cannot destroy the working canvas.
-      const registry = {}, objects = [], unsupported = [];
-      for (const [index, json] of state.objects.entries()) {
-        try { objects.push(await restoreObject(json, registry)); }
-        catch (error) { if (error.name !== 'UnsupportedObject') throw error; unsupported.push({ index, json: copy(json) }); }
-      }
-      kept = { schema: state.schema > SCHEMA ? state.schema : null,
-        fields: Object.fromEntries(Object.entries(state).filter(([key]) => !STATE_KEYS.includes(key)).map(([k, v]) => [k, copy(v)])),
-        objects: unsupported };
-      const canvas = MFC.getCanvas();
-      canvas.discardActiveObject(); canvas.clear();
-      const live = MFC.getRegistry(); Object.keys(live).forEach(k => delete live[k]); Object.assign(live, registry);
-      if (state.documentOpen === false) MFC.closeDocument();
-      else MFC.applyDocProps(copy(state.docProps));
-      MFC.setNextIdCounter(state.nextId || 1);
-      objects.forEach(o => canvas.add(o));
-      if (MFC.hasDocument) MFC.setTool('select');
-      if (resetHistory) MFC.resetHistory();
-      syncDocPropsPanel(state.docProps);
-      MFC.refreshLayersPanel(); MFC.refreshChannelPanel(); MFC.refreshScaleBarRefList();
-      canvas.requestRenderAll();
+      if (!(reuse && !resetHistory && await restoreStateByDifference(state))) await restoreStateWhole(state, resetHistory);
     } finally { restoring = false; }
     window.dispatchEvent(new Event('mfc:changed'));
   }
@@ -473,7 +586,7 @@ const MFC_PROJECT = (() => {
       return fingerprint(state) !== context.savedFingerprint;
     } catch (_) { return true; } // cannot tell: better to ask than to lose work
   }
-  return { SCHEMA, FORMAT, migrateState, registerSource, sources, captureState, restoreState, restoreObject, serializeObject, fingerprint,
+  return { SCHEMA, FORMAT, migrateState, registerSource, sources, captureState, restoreState, restoreObject, serializeObject, fingerprint, objectKey, shareObjects,
     referencedSources, prepareSave, buildArchive, commitSave, readArchive, saveProject, loadProject,
     pickAndLoadProject, createProject, createFromTemplate, restoreVersion, showVersions, status, adoptRecovery, hasUnsavedChanges,
     get context() { return context; }, get suspended() { return restoring || busy; } };
