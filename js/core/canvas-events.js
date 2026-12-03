@@ -4,7 +4,7 @@
  */
 /* Canvas set-up and events: creates the Fabric canvas, wires its object and mouse events, and passes pointer events to the active tool. */
 
-import { pushHistory } from './history.js';
+import { history, pushHistory } from './history.js';
 import { canvas, currentTool, documentOpen, isHelper, setCanvas } from './state.js';
 import { setZoom, zoomAnchor, zoomLevel } from './zoom.js';
 import { clearSnapGuides, drawSnapGuides, snapObjectPosition, snapTextResize } from '../layout/snap.js';
@@ -99,8 +99,9 @@ export function init() {
   canvas.on('selection:created', onSelectionChanged);
   canvas.on('selection:updated', onSelectionChanged);
   canvas.on('selection:cleared', onSelectionChanged);
-  canvas.on('object:added', e => { installGridObject(e.target); installFrameObject(e.target); if (!isHelper(e.target)) refreshLayersPanel(); });
-  canvas.on('object:removed', e => { onGridRemoved(e.target); onLettersRemoved(e.target); onAnnotationRemoved(e.target); if (!isHelper(e.target)) refreshLayersPanel(); });
+  // Undo and redo refresh the Layers panel once, when the step is restored (P4-T4), not once per object.
+  canvas.on('object:added', e => { installGridObject(e.target); installFrameObject(e.target); if (!isHelper(e.target) && !history.restoring) refreshLayersPanel(); });
+  canvas.on('object:removed', e => { onGridRemoved(e.target); onLettersRemoved(e.target); onAnnotationRemoved(e.target); if (!isHelper(e.target) && !history.restoring) refreshLayersPanel(); });
   canvas.on('text:changed', () => { /* debounced via object:modified on blur */ });
   canvas.on('mouse:down', (opt) => {
     // A highlighted range belongs to the editing session in which it was made; any new

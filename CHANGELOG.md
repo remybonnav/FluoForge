@@ -4,6 +4,15 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.66 (2026-12-03)
+
+- **Faster undo and redo (P4-T4).** Undo, redo and a click in the History panel now change only what differs between the two steps: a panel that was moved, resized, rotated or flipped goes back to its place without being drawn again, a panel whose channels, crop or content changed is rebuilt, and every other object stays as it is. On a figure of 60 image panels, undo and redo take about 15 ms in Chrome and 30 ms in Firefox, instead of about a second. Recording a step is cheaper too, and the 200 steps kept take less memory, because steps share the objects they did not change.
+- Development:
+  - `MFC_PROJECT.restoreState(state, { resetHistory: false, reuse: true })` restores by difference with the canvas; opening a project, a version or a recovered draft still rebuilds every object;
+  - `MFC_PROJECT.fingerprint()` is built from a per-object hash (`MFC_PROJECT.objectKey`, cached per object) instead of writing out the whole state, and `MFC_PROJECT.shareObjects()` lets a History step reuse the unchanged objects of the one before it;
+  - restored objects get their own copies of `mfc*` values, so editing an object never changes a History step;
+  - new browser suite `history-scale-regression`.
+
 ## v0.1.65 (2026-12-02)
 
 - **First run (P4-T3).**
