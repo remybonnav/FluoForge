@@ -16,8 +16,9 @@ export function onBeforeHistoryStep(fn) { beforeStep.push(fn); }
 export function pushHistory() {
   if (history.restoring) return;
   beforeStep.forEach(fn => fn());
-  const state = MFC_PROJECT.captureState();
   const previous = history.stack[history.index];
+  // Objects unchanged since the previous step are that step's (P4-T4): each is written out and kept once.
+  const state = MFC_PROJECT.shareObjects(previous, MFC_PROJECT.captureState());
   // Identical consecutive states (a field firing both input and change) are one step.
   if (previous && MFC_PROJECT.fingerprint(previous) === MFC_PROJECT.fingerprint(state)) return;
   history.stack = history.stack.slice(0, history.index + 1);
@@ -44,7 +45,8 @@ export async function jumpToHistory(index) {
   if (settleBeforeJump() && index >= history.index) return; // the steps that could be redone were replaced by the one just recorded
   if (index < 0 || index >= history.stack.length || index === history.index) return;
   history.restoring = true;
-  try { await MFC_PROJECT.restoreState(history.stack[index], { resetHistory: false }); history.index = index; }
+  // By difference (P4-T4): only the objects that differ between the two steps are rebuilt.
+  try { await MFC_PROJECT.restoreState(history.stack[index], { resetHistory: false, reuse: true }); history.index = index; }
   finally { history.restoring = false; refreshHistoryPanel(); }
 }
 
@@ -116,7 +118,7 @@ export function describeHistoryStep(prev, next) {
   if (added.length && !removed.length) return added.length === 1 ? 'Added ' + historyObjectName(added[0]) : 'Added ' + added.length + ' objects';
   if (removed.length && !added.length) return removed.length === 1 ? 'Deleted ' + historyObjectName(removed[0]) : 'Deleted ' + removed.length + ' objects';
   if (added.length && removed.length) return 'Replaced ' + removed.length + ' object(s)';
-  let changed = next.objects.filter(o => before.has(o.mfcId) && JSON.stringify(before.get(o.mfcId)) !== JSON.stringify(o));
+  let changed = next.objects.filter(o => before.has(o.mfcId) && before.get(o.mfcId) !== o && MFC_PROJECT.objectKey(before.get(o.mfcId)) !== MFC_PROJECT.objectKey(o));
   // A calibration bar redrawn because its image's channel changed is part of that change.
   const followers = changed.filter(o => o.mfcType === 'calibrationBar' && changed.some(c => c.mfcId === o.mfcCalImageId));
   if (followers.length && followers.length < changed.length) changed = changed.filter(o => !followers.includes(o));

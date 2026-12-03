@@ -620,7 +620,7 @@ Images in a comparison group (section 4) show a chain icon after their name, and
 
 ## 17. Undo and the History panel
 
-Every change is a step in the **History** panel (the Inspector's **History** tab, or [kept open](#keeping-panels-open) on the left), with a readable name and its time ("Added image1.tif", "Moved scale bar 50 µm", "Changed channels of 2 objects", "Changed Z plane of …", "Cropped image1.tif to shape"). Click a step to go back to it. Later steps stay listed for redo until you make a new change. **Undo / Redo** (Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z) move one step at a time, and up to 200 steps are kept.
+Every change is a step in the **History** panel (the Inspector's **History** tab, or [kept open](#keeping-panels-open) on the left), with a readable name and its time ("Added image1.tif", "Moved scale bar 50 µm", "Changed channels of 2 objects", "Changed Z plane of …", "Cropped image1.tif to shape"). Click a step to go back to it. Later steps stay listed for redo until you make a new change. **Undo / Redo** (Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z) move one step at a time, and up to 200 steps are kept. Undo and redo only redraw what the step changed: a moved, resized or rotated panel goes back to its place, a panel whose channels changed is drawn again, and the rest of the figure is left as it is. On a figure of 60 panels, a step takes a few hundredths of a second.
 
 ## 18. Saving, versions and recovery
 
