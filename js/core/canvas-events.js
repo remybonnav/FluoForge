@@ -9,6 +9,7 @@ import { canvas, currentTool, documentOpen, isHelper, setCanvas } from './state.
 import { installViewRendering } from './view-render.js';
 import { installMemoryStatus } from '../ui/memory-status.js';
 import { installAppUpdate } from '../ui/app-update.js';
+import { installAccessibility } from '../ui/a11y.js';
 import { setZoom, zoomAnchor, zoomLevel } from './zoom.js';
 import { clearSnapGuides, drawSnapGuides, snapObjectPosition, snapTextResize } from '../layout/snap.js';
 import { cropAspectMode, cropRect, keepCropSquare, syncCropFieldsFromRect } from '../tools/crop.js';
@@ -62,6 +63,7 @@ export function init() {
   installViewRendering(); // only the visible part, images drawn small from a smaller copy (P4-T5)
   installMemoryStatus(); // memory used by the images, in the menu bar (P4-T5)
   installAppUpdate(); // offline service worker, "Update available, reload", files opened from the system (P4-T6)
+  installAccessibility(); // dialogs keep the focus, arrow keys in toolbars (P4-T7)
 
   canvas.on('object:modified', (e) => {
     const obj = e.target;

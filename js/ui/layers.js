@@ -49,6 +49,8 @@ export const LAYER_ICONS = {
 };
 export function layerObjects() { return canvas.getObjects().filter(o => !isHelper(o)); }
 
+const rowObjects = new WeakMap(); // each row of the list → its object
+
 export function refreshLayersPanel() {
   const listEl = document.getElementById('layers-list');
   if (!listEl) return;
@@ -57,10 +59,18 @@ export function refreshLayersPanel() {
   const scrollTop = listEl.scrollTop;
 
   if (!objs.length) {
+    listEl.removeAttribute('role');
     listEl.innerHTML = '<p class="hint">No objects on the canvas yet.</p>';
     return;
   }
+  // A list for screen readers (P4-T7): one item per object, front-most first; ↑ and ↓ move between the names.
+  listEl.setAttribute('role', 'list');
+  listEl.setAttribute('aria-label', 'Layers, front-most first');
 
+  // The list is drawn again after each change: keep the keyboard on the same button of the same layer.
+  const active = document.activeElement, focusedRow = listEl.contains(active) && active.closest('.layer-row');
+  const keep = focusedRow ? { object: rowObjects.get(focusedRow), cls: [...active.classList].find(c => c.startsWith('layer-') && c !== 'layer-icon') } : null;
+  const selectedObjects = canvas.getActiveObjects ? canvas.getActiveObjects() : [];
   // Top of the list = front-most (matches the usual layers-panel convention), so
   // reverse the canvas's back-to-front stacking order for display.
   listEl.innerHTML = '';
@@ -68,17 +78,26 @@ export function refreshLayersPanel() {
     const o = objs[i];
     const hidden = o.visible === false, locked = !!o.mfcLocked, fixed = !!o.mfcPositionLocked;
     const row = document.createElement('div');
+    const selected = selectedObjects.includes(o), label = layerLabel(o);
     row.className = 'layer-row' + (activeIds.has(o.mfcId) ? ' active' : '') + (hidden ? ' layer-hidden' : '') + (locked ? ' layer-locked' : '');
+    row.setAttribute('role', 'listitem');
+    rowObjects.set(row, o);
     row.innerHTML = `
-        <button class="layer-eye layer-icon ${hidden ? 'off' : ''}" data-state="${hidden ? 'hidden' : 'visible'}" aria-pressed="${hidden}" title="${hidden ? 'Hidden — click to show' : 'Visible — click to hide'}">${hidden ? LAYER_ICONS.eyeOff : LAYER_ICONS.eye}</button>
-        <button class="layer-lock layer-icon ${locked ? 'on' : 'off'}" data-state="${locked ? 'locked' : 'unlocked'}" aria-pressed="${locked}" title="${locked ? 'Layer locked (nothing can be changed) — click to unlock' : 'Lock layer (blocks selecting, moving and editing)'}">${locked ? LAYER_ICONS.lock : LAYER_ICONS.unlock}</button>
-        <button class="layer-position-lock layer-icon ${fixed ? 'on' : 'off'}" data-state="${fixed ? 'locked' : 'unlocked'}" aria-pressed="${fixed}" title="${fixed ? 'Position/size locked — click to unlock' : 'Lock position and size (channels and styles stay editable)'}">${LAYER_ICONS.position}</button>
-        <span class="layer-name"></span>
-        <button class="layer-up layer-icon" title="Move forward" aria-label="Move forward"><svg class="icon icon-small" aria-hidden="true"><use href="#i-up"/></svg></button>
-        <button class="layer-down layer-icon" title="Move backward" aria-label="Move backward"><svg class="icon icon-small" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+        <button type="button" class="layer-eye layer-icon ${hidden ? 'off' : ''}" data-state="${hidden ? 'hidden' : 'visible'}" aria-pressed="${hidden}" title="${hidden ? 'Hidden — click to show' : 'Visible — click to hide'}">${hidden ? LAYER_ICONS.eyeOff : LAYER_ICONS.eye}</button>
+        <button type="button" class="layer-lock layer-icon ${locked ? 'on' : 'off'}" data-state="${locked ? 'locked' : 'unlocked'}" aria-pressed="${locked}" title="${locked ? 'Layer locked (nothing can be changed) — click to unlock' : 'Lock layer (blocks selecting, moving and editing)'}">${locked ? LAYER_ICONS.lock : LAYER_ICONS.unlock}</button>
+        <button type="button" class="layer-position-lock layer-icon ${fixed ? 'on' : 'off'}" data-state="${fixed ? 'locked' : 'unlocked'}" aria-pressed="${fixed}" title="${fixed ? 'Position/size locked — click to unlock' : 'Lock position and size (channels and styles stay editable)'}">${LAYER_ICONS.position}</button>
+        <button type="button" class="layer-name"></button>
+        <button type="button" class="layer-up layer-icon" title="Move forward"><svg class="icon icon-small" aria-hidden="true"><use href="#i-up"/></svg></button>
+        <button type="button" class="layer-down layer-icon" title="Move backward"><svg class="icon icon-small" aria-hidden="true"><use href="#i-chevron"/></svg></button>
       `;
+    // Each button says which layer it acts on; the pressed state says whether it is hidden or locked.
+    const named = (cls, text) => row.querySelector(cls).setAttribute('aria-label', text + ' ' + label);
+    named('.layer-eye', 'Hidden:'); named('.layer-lock', 'Locked:'); named('.layer-position-lock', 'Position and size locked:');
+    named('.layer-up', 'Move forward:'); named('.layer-down', 'Move backward:');
     const name = row.querySelector('.layer-name');
-    name.textContent = layerLabel(o); name.title = layerLabel(o);
+    name.textContent = label; name.title = 'Select ' + label;
+    if (selected) name.setAttribute('aria-current', 'true');
+    name.addEventListener('keydown', event => moveAmongNames(event, listEl, name));
     const group = groupOf(o);
     if (group != null) name.after(...comparisonMarks(o, group));
     // Quick figure, series and inset links are named too (PI-T10).
@@ -92,6 +111,21 @@ export function refreshLayersPanel() {
     listEl.appendChild(row);
   }
   listEl.scrollTop = scrollTop;
+  if (keep && keep.cls) {
+    const row = [...listEl.querySelectorAll('.layer-row')].find(r => rowObjects.get(r) === keep.object);
+    const target = row && row.querySelector('.' + keep.cls);
+    if (target) target.focus({ preventScroll: true });
+  }
+}
+
+/** ↑ and ↓ (Home, End) move the focus from one layer's name to the next. */
+function moveAmongNames(event, listEl, name) {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const names = [...listEl.querySelectorAll('.layer-name')], i = names.indexOf(name);
+  const next = event.key === 'ArrowDown' ? names[i + 1] : event.key === 'ArrowUp' ? names[i - 1] : event.key === 'Home' ? names[0] : event.key === 'End' ? names[names.length - 1] : undefined;
+  if (next === undefined) return;
+  event.preventDefault(); event.stopPropagation(); // not a nudge of the selection
+  if (next) next.focus();
 }
 
 /** The chain icon of a quick figure, series or inset link, naming the group. */

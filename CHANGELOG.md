@@ -4,6 +4,17 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.69 (2026-12-03)
+
+- **Accessibility (P4-T7).**
+  - **Dialogs:** every dialog keeps the keyboard while it is open: Tab and Shift+Tab go round its controls, and when it closes the keyboard goes back to where it was. Screen readers announce each dialog with its title, including the Versions, recovery and Saving dialogs, which had none.
+  - **Toolbars:** the tool rail, the bar above the canvas and the selection bar are named toolbars. The arrow keys, Home and End move between their buttons (Tab still reaches each one), and no longer nudge the selected object while a toolbar button has the focus.
+  - **Layers list:** a list for screen readers, with each name a button: Tab to it and press Enter to select the layer, ↑ and ↓ to go to the next name. Each button names its layer and whether it is hidden or locked, and the keyboard stays on it when the list is redrawn.
+  - **System settings:** until you choose a theme, FluoForge follows the computer's light or dark setting, also when it changes; before, the first theme was stored as if you had chosen it. With the computer set to reduce motion, nothing in the interface slides, turns, fades or spins.
+- Development:
+  - new module `js/ui/a11y.js` (dialog roles, names and focus; arrow keys in every `[role=toolbar]`), installed at start-up;
+  - new browser suite `accessibility-regression` and new headless step `system-preferences` (Chromium and Firefox, with the system's colour scheme and reduced motion emulated).
+
 ## v0.1.68 (2026-12-03)
 
 - **Installable and offline (P4-T6).**
