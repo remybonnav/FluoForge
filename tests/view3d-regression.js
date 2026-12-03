@@ -330,6 +330,21 @@ async function runView3DRegressions() {
       cpuPointer('pointerdown', cx2, cy2); for (let i = 1; i <= 5; i++) { cpuPointer('pointermove', cx2 + i * 6, cy2 + i * 2); await frame(); } cpuPointer('pointerup', cx2 + 30, cy2 + 10);
       await new Promise(r => setTimeout(r, 400)); await idle(); await idle();
       assert('Dragging turns it, and it draws the turned view', !equal(NAV.navigationCamera().rotation, cpuBefore) && $('ch-view3d-turn').value !== '25' && !equal(shown(), sharp) && lit(shown()) > 0);
+      // On a slow processor a picture is still being drawn when the next move comes: the section follows the turn anyway
+      // (the check that failed on the CI's Firefox, where the first picture was still being drawn during the drag).
+      const render = CPU.CpuVolumeViewer.prototype.render;
+      let release = null;
+      CPU.CpuVolumeViewer.prototype.render = function (...args) { return new Promise(resolve => { release = () => resolve(render.apply(this, args)); }); };
+      try {
+        cpuEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+        for (let i = 0; i < 20 && !release; i++) await frame(); // the processor is now busy with that picture
+        const held = $('ch-view3d-turn').value;
+        cpuEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+        await frame(); await frame();
+        assert('While the processor is still drawing, a turn shows at once in the 3D view section', !!release && $('ch-view3d-turn').value !== held &&
+          Math.abs(Number($('ch-view3d-turn').value) - Number(held)) > 1, `${held} → ${$('ch-view3d-turn').value}`);
+      } finally { CPU.CpuVolumeViewer.prototype.render = render; if (release) release(); }
+      await new Promise(r => setTimeout(r, 300)); await idle(); await idle();
       NAV.finishNavigation({ keep: false });
       // Without averaging (limits raised), its picture of the whole frame is the page's picture of the exact render, byte for byte.
       Object.assign(CPU.CPU_VIEWER, { maxSide: 4096, voxels: 1e9, largest: 4096 });

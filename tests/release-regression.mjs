@@ -5,13 +5,15 @@
      dating, refusals that change nothing, and --check on a mismatch;
    - the real repository has one version everywhere;
    - every relative link in README, CONTRIBUTING, CHANGELOG, the manual and PROJECT-FORMAT leads to an existing file
-     and heading, the README stays short, and CONTRIBUTING lists every browser suite. */
+     and heading, the README stays short, and CONTRIBUTING lists every browser suite;
+   - the offline cache (P4-T6): sw.js lists every file the app can load, each one is published, the manifest
+     declares the .fluoforge file handler, and the release script keeps sw.js's version and list up to date. */
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, copyFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { readVersion, findCopies, check, release } from '../scripts/release.mjs';
+import { readVersion, findCopies, check, release, precacheList, listedAssets, PRECACHE_FILES, PRECACHE_DIRS } from '../scripts/release.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const EDITED = ['js/core/state.js', 'index.html', 'package.json', 'package-lock.json', 'CHANGELOG.md'];
@@ -92,6 +94,63 @@ export function runReleaseRegressions() {
     writeFileSync(join(dir, 'index.html'), after['index.html'].replace('</body>', '<script defer src="js/new-feature.js"></script>\n</body>'));
     assert('A new local script without ?v= is reported', check(dir).wrong.some(c => c.what.startsWith('js/new-feature.js') && c.value === '(none)'));
   } finally { rmSync(dir, { recursive: true, force: true }); }
+
+  // --- The offline cache and the manifest (P4-T6) ---------------------------------------------
+  const sw = readFileSync(join(ROOT, 'sw.js'), 'utf8');
+  const listed = listedAssets(ROOT), wanted = precacheList(ROOT);
+  assert('sw.js lists exactly the files the app can load, sorted', listed.join() === wanted.join(), `${listed.length} listed, ${wanted.length} on disk`);
+  assert('…the app, its modules, workers, libraries, fonts, presets, the sample and the Fiji macro',
+    ['index.html', 'style.css', 'manifest.webmanifest', 'js/app.js', 'js/main.js', 'js/image/composite-worker.js', 'js/migrations/index.js', 'js/ui/app-update.js',
+      'assets/vendor/fabric.min.js', 'assets/vendor/pdfjs/pdf.worker.min.mjs', 'assets/fonts/LiberationSans-Regular.ttf', 'presets/journals.json',
+      'assets/sample/fluoforge-sample-cells.tif', 'tools/Export_for_FluoForge.ijm', 'LICENSE'].every(path => listed.includes(path)));
+  assert('…and not the docs, tests or the service worker itself', !listed.some(path => /^(docs|tests|scripts|node_modules)\//.test(path) || path === 'sw.js' || path === 'README.md'));
+  assert('sw.js names its cache by the version', (sw.match(/const VERSION = '([^']*)'/) || [])[1] === readVersion(ROOT) && sw.includes("const CACHE = 'fluoforge-' + VERSION"));
+  const pagesYml = readFileSync(join(ROOT, '.github/workflows/pages.yml'), 'utf8');
+  const site = ((pagesYml.match(/cp -r ([^\n]+) _site\//) || [])[1] || '').split(/\s+/);
+  const unpublishedAssets = listed.filter(path => !site.includes(path.split('/')[0]));
+  assert('The Pages workflow publishes sw.js and every file it lists', site.includes('sw.js') && unpublishedAssets.length === 0, unpublishedAssets.join(', '));
+  const manifest = JSON.parse(readFileSync(join(ROOT, 'manifest.webmanifest'), 'utf8'));
+  assert('index.html links the manifest', readFileSync(join(ROOT, 'index.html'), 'utf8').includes('<link rel="manifest" href="manifest.webmanifest">'));
+  assert('The manifest: name, standalone display, relative start URL and scope',
+    manifest.name && manifest.short_name === 'FluoForge' && manifest.display === 'standalone' && manifest.start_url === './' && manifest.scope === './');
+  const icons = [...manifest.icons, ...manifest.file_handlers.flatMap(h => h.icons || [])];
+  assert('The manifest icons are the ones in assets/FluoForge-app-icons/, with 192 and 512 px PNGs, all kept offline',
+    icons.every(i => i.src.startsWith('assets/FluoForge-app-icons/') && existsSync(join(ROOT, i.src)) && listed.includes(i.src)) &&
+    ['192x192', '512x512'].every(size => manifest.icons.some(i => i.sizes === size && i.type === 'image/png')));
+  const handler = manifest.file_handlers.length === 1 && manifest.file_handlers[0];
+  assert('The manifest opens .fluoforge files from the operating system, in a new window',
+    handler && handler.action === './' && JSON.stringify(Object.values(handler.accept)) === '[[".fluoforge"]]' &&
+    !Object.keys(handler.accept).includes('application/zip') && manifest.launch_handler.client_mode === 'navigate-new');
+
+  // The release script on a small copy with a service worker.
+  const swDir = mkdtempSync(join(tmpdir(), 'fluoforge-sw-'));
+  try {
+    for (const file of EDITED.filter(f => f !== 'CHANGELOG.md').concat('sw.js')) { mkdirSync(dirname(join(swDir, file)), { recursive: true }); copyFileSync(join(ROOT, file), join(swDir, file)); }
+    writeFileSync(join(swDir, 'style.css'), 'body{}'); mkdirSync(join(swDir, 'js/ui'), { recursive: true }); writeFileSync(join(swDir, 'js/ui/a.js'), '');
+    mkdirSync(join(swDir, 'docs'), { recursive: true }); writeFileSync(join(swDir, 'docs/x.md'), ''); writeFileSync(join(swDir, 'js/.hidden'), '');
+    let swCopies = check(swDir).wrong;
+    assert('--check reports a list that differs from the files on disk',
+      swCopies.length === 1 && swCopies[0].file === 'sw.js' && /ASSETS/.test(swCopies[0].what) && /no longer on disk/.test(swCopies[0].what) && /missing/.test(swCopies[0].what), JSON.stringify(swCopies));
+    release(swDir);
+    const copyList = listedAssets(swDir);
+    assert('npm run release writes the list: the app files and the folders, without docs or hidden files',
+      copyList.join() === ['index.html', 'js/core/state.js', 'js/ui/a.js', 'style.css'].join() && check(swDir).wrong.length === 0, copyList.join());
+    writeFileSync(join(swDir, 'js/ui/b.js'), '');
+    swCopies = check(swDir).wrong;
+    assert('A new file in js/ is reported until npm run release lists it', swCopies.length === 1 && swCopies[0].what.includes('missing js/ui/b.js'), JSON.stringify(swCopies));
+    release(swDir);
+    assert('…and then it is listed', listedAssets(swDir).includes('js/ui/b.js') && check(swDir).wrong.length === 0);
+    writeFileSync(join(swDir, 'CHANGELOG.md'), readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8').replace(/\n## Unreleased\n[\s\S]*?(?=\n## v)/, '\n## Unreleased\n\n- A test note.\n'));
+    const beforeSw = readFileSync(join(swDir, 'sw.js'), 'utf8');
+    release(swDir, '9.8.7', { today: '2030-01-02' });
+    const afterSw = readFileSync(join(swDir, 'sw.js'), 'utf8');
+    assert('A version bump renames the offline cache (VERSION in sw.js) and changes nothing else in it',
+      afterSw.includes("const VERSION = '9.8.7';") && afterSw.replace("'9.8.7'", "'" + readVersion(ROOT) + "'") === beforeSw);
+    writeFileSync(join(swDir, 'sw.js'), afterSw.replace("const VERSION = '9.8.7';", "const VERSION = '9.8.6';"));
+    swCopies = check(swDir).wrong;
+    assert('A hand-edited VERSION in sw.js is reported', swCopies.length === 1 && swCopies[0].file === 'sw.js' && swCopies[0].value === '9.8.6');
+  } finally { rmSync(swDir, { recursive: true, force: true }); }
+  assert('The cached folders and files are the documented ones', PRECACHE_DIRS.join() === 'js,assets,presets,tools' && PRECACHE_FILES.includes('index.html'));
 
   // --- Documentation -------------------------------------------------------------------------
   const slug = heading => heading.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
