@@ -20,6 +20,7 @@ import { layerObjects, selectLayer } from './layers.js';
 import { cycleVisionPreview, setVisionPreview } from './vision-preview.js';
 import { movePanel, panelName, panelPlace, PANEL_IDS } from './dock.js';
 import { openPalette, openShortcutSheet } from './palette.js';
+import { openSampleFigure, startTourOnFigure } from './first-run.js';
 
 let rank = 0; // the order of the palette and the sheet within a menu: the menu's order
 const command = (category, id, label, more = {}) => registerAction({ id, label, category, menu: false, rank: rank++, ...more });
@@ -29,12 +30,14 @@ command('File', 'file.new', 'New figure…', { control: 'btn-new-document', glob
 command('File', 'file.new-from-template', 'New from template…', { control: 'btn-new-from-template', global: true,
   title: 'New figure from a template: five built-in layouts or a template file, with empty frames to drop images into' });
 command('File', 'file.open', 'Open project…', { control: 'btn-load-project', global: true, title: 'Open a FluoForge project' });
+command('File', 'file.open-sample', 'Open sample figure', { global: true, run: () => openSampleFigure(),
+  title: 'A ready-made figure from a bundled three-channel sample image, to try things out (a new, unsaved figure)' });
 command('File', 'file.save', 'Save project', { control: 'btn-save-project', keys: ['Ctrl+S'], title: 'Save project (overwrites the file you picked, if supported)' });
 command('File', 'file.save-as', 'Save as…', { control: 'btn-save-project-as', keys: ['Ctrl+Shift+S'], title: 'Save to a new file or location, as a new version' });
 command('File', 'file.versions', 'Versions…', { control: 'btn-versions', title: 'Versions of this project kept in this browser' });
 command('File', 'file.save-template', 'Save as template…', { control: 'btn-save-template',
   title: 'Save this figure\'s layout, styles and labels as a template file, without any image data' });
-command('File', 'file.import', 'Import images and plots…', { control: 'btn-import',
+command('File', 'file.import', 'Import images and plots…', { control: 'btn-import', global: true,
   title: 'Import TIFF, JPEG, PNG or BMP images, SVG, PDF, EPS, EMF or WMF plots (they stay vector)' });
 command('File', 'file.document', 'Document settings…', { control: 'btn-docprops',
   title: 'Document settings: name, page size, unit, resolution and pages, and the save state' });
@@ -82,6 +85,8 @@ command('View', 'view.dock-icons', 'Left side as icons', { control: 'view-dock-i
   title: 'Show the panels kept open on the left as a column of icons; each opens beside it' });
 command('View', 'view.reset-panels', 'Reset panel layout', { control: 'view-reset-panels', global: true,
   title: 'Put every panel back where it was: the panels show in Properties when needed, Layers and History in their tabs' });
+command('View', 'view.tour', 'Take the tour', { global: true, run: () => startTourOnFigure(),
+  title: 'Five short steps: import, channels, quick figure, scale bar and export (with no figure open, on the sample figure)' });
 command('View', 'view.palette', 'Command palette…', { keys: ['Ctrl+K'], global: true, palette: false,
   title: 'Find any command by typing part of its name, and run it', run: () => openPalette() });
 command('View', 'view.shortcuts', 'Keyboard shortcuts…', { keys: ['?'], global: true,

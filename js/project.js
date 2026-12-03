@@ -255,8 +255,13 @@ const MFC_PROJECT = (() => {
     return zip.generateAsync({ type: 'blob', compression: 'STORE' });
   }
   function status(message) { document.getElementById('project-status').textContent = message; }
+  /** Tells js/ui/recent.js (Recent projects, P4-T3) about a project file opened or saved with a handle. */
+  function announceFile(handle) {
+    if (handle) document.dispatchEvent(new CustomEvent('mfc:project-file', { detail: { handle, name: handle.name } }));
+  }
   async function commitSave(next, handle) {
     context = next; if (handle !== undefined) fileHandle = handle;
+    announceFile(handle);
     status('Saved ' + new Date(next.savedAt).toLocaleString());
     await MFC_AUTOSAVE.markSaved(next);
   }
@@ -401,6 +406,7 @@ const MFC_PROJECT = (() => {
       const newer = opened.newer || next.formatVersion > FORMAT;
       status(newer ? newerNotice(next.appVersion) : 'Opened ' + file.name); document.querySelector('.document-start-modal')?.remove();
       if (newer) MFC_UI.toast(newerNotice(next.appVersion));
+      announceFile(handle);
     } catch (error) { status('Load failed: ' + error.message); throw error; }
     finally { busy = false; MFC_UI.hideSavingDialog(); }
     await MFC_AUTOSAVE.offerRecovery(context.projectId);

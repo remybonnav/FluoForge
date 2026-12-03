@@ -4,6 +4,19 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.65 (2026-12-02)
+
+- **First run (P4-T3).**
+  - **Drop to start:** image files dropped on the empty workspace now make a figure whose page fits them: the images keep their size, in a row (up to three) or a grid, with a 0.5 cm margin, at 300 dpi. **File ▸ Import images and plots…** does the same when no figure is open; before, import needed a figure first. A file that cannot be read leaves the workspace empty, with its error.
+  - **Open sample figure** (empty screen and File menu): a ready-made quick figure (three channels and the merge, with a scale bar and a caption) from a small bundled sample image, to try FluoForge without your own data. The image is synthetic, made by `scripts/make-sample.mjs`; it is part of FluoForge.
+  - **Recent projects:** in Chrome and Edge, the empty screen lists the last eight projects opened or saved, to reopen with one click (the browser may ask for permission once) or remove from the list. The list stays in this browser. Firefox and Safari cannot reopen a file without the file picker, so they do not show it.
+  - **Tour:** five short steps (import, channels, quick figure, scale bar, export), each beside its control; with no figure open, it opens the sample figure first. The empty screen offers it until you finish it, skip it or click No thanks; **View ▸ Take the tour** starts it again.
+- Development:
+  - new modules `js/ui/first-run.js`, `js/ui/recent.js` and `js/ui/tour.js`;
+  - `js/project.js` announces project files opened or saved with a handle (page event `mfc:project-file`), and `js/main.js` hands files that arrive with no figure open to `first-run.js` (`mfc:files-without-document`);
+  - the sample image `assets/sample/fluoforge-sample-cells.tif` and its generator `npm run make-sample`;
+  - new browser suite `first-run-regression`.
+
 ## v0.1.64 (2026-12-02)
 
 - **Keyboard, command palette and right-click menu (P4-T2).**
