@@ -4,6 +4,17 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.67 (2026-12-03)
+
+- **Memory and large files (P4-T5).**
+  - **Stacks decode what they show:** a Z stack or time series no longer decodes every plane when it opens. Only the planes shown are decoded (every slice of the frame shown for a projection, one page for a single slice), read from the file when needed, and kept in a cache of 256 MB, or one frame of every channel if larger; projections are kept for the last few frames of each channel. A long time series no longer needs memory for every frame, and the memory warning at import counts at most the cache.
+  - **Memory use:** the menu bar shows the memory the figure's images use (next to the save state; point at it for the details), and **Image info** shows each image's, with how many pages of its file are decoded now.
+  - **Faster drawing of large figures:** the canvas draws only what is in view (and half a screen around it), so pages scrolled out of view are not drawn on every change; zoomed out, an image shown at half its preview's size or less is drawn from a smaller copy made with `createImageBitmap`, which is quicker and smoother. Exports and Copy out are not affected.
+- Development:
+  - a stack is `{ sizeC, sizeZ, sizeT, planesAt(c, t), planeAt(c, z, t), float, store, cache, … }`: `stack.planes` is gone; `planesAt` and `planeAt` return promises and decode pages from the source file (`MFC_TIFF.planeCacheBytes`, default 256 MB, sets the cache);
+  - `MFC_TIFF.memoryOf(raw, element)`, `MFC_TIFF.memoryUse(items)` and `MFC_TIFF.onMemoryChange`; new modules `js/core/view-render.js` (visible part, smaller copies) and `js/ui/memory-status.js`;
+  - new browser suite `memory-regression`; `file-formats-regression` and `view3d-regression` read stack planes with `planesAt`.
+
 ## v0.1.66 (2026-12-03)
 
 - **Faster undo and redo (P4-T4).** Undo, redo and a click in the History panel now change only what differs between the two steps: a panel that was moved, resized, rotated or flipped goes back to its place without being drawn again, a panel whose channels, crop or content changed is rebuilt, and every other object stays as it is. On a figure of 60 image panels, undo and redo take about 15 ms in Chrome and 30 ms in Firefox, instead of about a second. Recording a step is cheaper too, and the 200 steps kept take less memory, because steps share the objects they did not change.
