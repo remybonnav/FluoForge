@@ -4,6 +4,9 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+- **3D view without WebGL2:** while the processor draws the viewer (browsers without WebGL2), the 3D view section's angles now follow each turn at once. Before, on a slow computer they waited for the picture being drawn to finish.
+- Development: `view3d-regression` holds the processor's picture back and checks that the section follows a turn meanwhile. This timing made the suite fail in Firefox on GitHub Actions, where the first picture was still being drawn during the drag check.
+
 ## v0.1.67 (2026-12-03)
 
 - **Memory and large files (P4-T5).**

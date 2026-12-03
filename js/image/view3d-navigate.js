@@ -199,7 +199,8 @@ function draw(time) {
  * on screen (at most CPU_VIEWER.largest pixels across).
  */
 function drawOnCpu(s) {
-  if (s.busy) { s.again = true; return; }
+  // Still drawing the last picture: the next one follows it, but the 3D view section shows the turn now.
+  if (s.busy) { s.again = true; listeners.forEach(fn => fn(s.camera)); return; }
   const coarse = s.moving || !s.viewer.drawn, q = coarse ? s.cpuQuality : 1, dpr = window.devicePixelRatio || 1;
   const fullW = s.img.width * s.scale * dpr, fullH = s.img.height * s.scale * dpr, k = Math.min(1, CPU_VIEWER.largest / Math.max(fullW, fullH)) * q;
   const w = Math.max(1, Math.round(fullW * k)), h = Math.max(1, Math.round(fullH * k)), started = performance.now();
