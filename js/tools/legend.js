@@ -45,6 +45,14 @@ export function legendColor(ch, background = 'black') {
   return bg && contrast(color, bg) < 1.2 ? plainColor(background) : color;
 }
 
+/** A channel's colour in a header on the page (quick figure, P5-T2): its own colour, as the legend gives it on its
+    default background, so yellow stays yellow. Only a colour that would vanish on the white page (contrast below
+    1.05: white or nearly, such as Grays at its max) is written in black. */
+export function headerColor(ch) {
+  const c = calibrationColours(ch), color = hex([c[765], c[766], c[767]]);
+  return contrast(color, LEGEND_BACKGROUNDS.white) < 1.05 ? '#000000' : color;
+}
+
 /** The shown channels of an image as [{ name, color }], in channel order. */
 export function legendEntries(img, background = 'black') {
   const raw = registry[img.mfcId]?.rawImage;

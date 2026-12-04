@@ -11,7 +11,9 @@
    - headers: a channel's name in its colour (Ch1, Ch2… past 10 characters), a merge's channels
      joined with " + ", each part in its colour; SVG and PDF exports; save and reopen;
    - linked: range edits, crop and uncrop reach every panel, merges included; Replace image keeps
-     each merge's channels (by name); grey and merges first; no merge at all. */
+     each merge's channels (by name); grey and merges first; no merge at all;
+   - P5-T2: a header keeps its channel's colour (a yellow channel stays yellow; only white or nearly white is
+     written in black); the Channel legend's colours are unchanged; a project saved by 0.1.71 keeps its headers. */
 async function runMontageMergesRegressions() {
   const checks = [];
   const assert = (name, ok, detail) => { if (!ok) throw new Error(name + (detail != null ? ': ' + detail : '')); checks.push(name); };
@@ -258,5 +260,32 @@ async function runMontageMergesRegressions() {
   const d1 = document.querySelector('.quick-figure-modal');
   assert('A one-channel image: no merge by default', d1 && d1.querySelectorAll('.qf-merge-row').length === 0 && d1.querySelector('#qf-merge-add'));
   d1.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+
+  // ---- P5-T2: headers keep the channel's colour (a yellow first channel stayed black on the white page) ----
+  const L = await import(new URL('js/tools/legend.js', document.baseURI).href);
+  const y = await importOne('y.tif');
+  setup(y, ['yellow', 'green', 'red', 'grey'], ['Y1', 'G2', 'R3', 'W4'], 300);
+  M.quickFigure([y], { grey: false, mergeFirst: false, gapMm: 1, channels: null, merges: null });
+  await MFC_TIFF.whenIdle();
+  const hy = headers(y.mfcMontageGroup);
+  assert('P5-T2: a yellow first channel gets a yellow header; green and red keep theirs; a grey channel (white at its max, invisible on the page) is written in black',
+    hy.slice(0, 4).map(t => t.text + ':' + t.fill).join() === 'Y1:#ffff00,G2:#00ff00,R3:#ff0000,W4:#000000', hy.map(t => t.text + ':' + t.fill).join());
+  assert('P5-T2: …and in the merge header each part keeps its channel\'s colour, yellow included',
+    runs(hy[4]) === 'Y1:#ffff00| + :#000000|G2:#00ff00| + :#000000|R3:#ff0000| + W4:#000000', runs(hy[4]));
+  const ch0 = rawOf(y).channels[0];
+  assert('P5-T2: only a colour that would vanish on the white page is replaced: viridis keeps its yellow end',
+    L.headerColor({ ...ch0, color: 'viridis' }) !== '#000000' && L.headerColor({ ...ch0, color: 'grey' }) === '#000000', L.headerColor({ ...ch0, color: 'viridis' }));
+  assert('P5-T2: the Channel legend tool\'s colours are unchanged: yellow on black and on no background, black on white',
+    L.legendColor(ch0, 'black') === '#ffff00' && L.legendColor(ch0, 'transparent') === '#ffff00' && L.legendColor(ch0, 'white') === '#000000' &&
+    L.legendEntries(y, 'black')[0].color === '#ffff00' && L.legendEntries(y, 'white')[0].color === '#000000');
+  // A project saved by FluoForge 0.1.71 (before P5-T2) with this quick figure: its headers keep the colours it saved.
+  const old = await (await fetch('tests/fixtures/quick-figure-yellow-v0.1.71.fluoforge', { cache: 'no-store' })).arrayBuffer();
+  await MFC_PROJECT.loadProject(new File([old], 'quick-figure-yellow-v0.1.71.fluoforge'));
+  document.querySelectorAll('.recovery-modal').forEach(m => m.remove());
+  await MFC_TIFF.whenIdle();
+  const oldImg = canvas.getObjects().find(o => o.mfcType === 'mfcImage' && o.mfcMontageGroup), ho = oldImg ? headers(oldImg.mfcMontageGroup) : [];
+  assert('P5-T2: a project saved by 0.1.71 opens with its headers unchanged (the yellow channel\'s header as it was saved, in black)',
+    ho.length === 5 && ho.slice(0, 4).map(t => t.text + ':' + t.fill).join() === 'Y1:#000000,G2:#00ff00,R3:#ff0000,W4:#000000' &&
+    runs(ho[4]) === 'Y1 + :#000000|G2:#00ff00| + :#000000|R3:#ff0000| + W4:#000000', ho.map(runs).join(' / '));
   return checks;
 }

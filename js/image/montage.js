@@ -25,7 +25,7 @@ import { canvas, docProps, registry, takeId } from '../core/state.js';
 import { montageMembers, montageOf } from './comparison.js';
 import { recomposite } from './import.js';
 import { syncAttachments } from '../tools/inset.js';
-import { legendColor } from '../tools/legend.js';
+import { headerColor } from '../tools/legend.js';
 import { attachTextListeners } from '../tools/text.js';
 import { refreshLayersPanel } from '../ui/layers.js';
 import { selectedObjects } from '../ui/selection-bar.js';
@@ -147,8 +147,9 @@ export function quickFigure(images = selectedObjects(isImage), options = montage
     const montage = column => ({ mfcMontageGroup: id, mfcMontageChannel: column.merge ? -1 : column.set[0], mfcMontageColumn: columnsOf.indexOf(column),
       mfcMontageGrey: !!options.grey, mfcMontageGap: gap });
     // Column headers above the first row (their colours read before any panel turns grey): a channel's
-    // name in its colour; a merge's channels joined with " + ", each in its colour.
-    const colour = i => legendColor(raw.channels[i], 'white');
+    // name in its colour; a merge's channels joined with " + ", each in its colour. Its own colour, as the
+    // Channel legend gives it (P5-T2: yellow stays yellow; only white or nearly white is written in black).
+    const colour = i => headerColor(raw.channels[i]);
     const headerParts = columnsOf.map(column => (column.merge
       ? column.set.flatMap((i, k) => [...(k ? [[' + ', null]] : []), [shortChannelName(raw.channels[i], i), colour(i)]])
       : [[shortChannelName(raw.channels[column.set[0]], column.set[0]), colour(column.set[0])]]));
