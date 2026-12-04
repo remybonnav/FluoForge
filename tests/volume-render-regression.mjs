@@ -12,7 +12,8 @@
    - rotations: turn, tilt and roll to a quaternion and back; the presets are exact; settings normalised (and the
      first PI-T15 build's axis and angle read as the same rotation); slice spacing from the Z step and pixel size;
    - the viewer without WebGL2: a region of the frame drawn at any size is that part of the view; its smaller copy
-     averages blocks of voxels (NaN left out); without averaging its picture is the page's colours of the exact
+     averages blocks of voxels (NaN left out), or for a maximum-intensity view keeps each pixel's brightest slice of
+     a group (P5-T1: its front view is then exact), grouped in Z before X and Y are reduced; without averaging its picture is the page's colours of the exact
      render, value for value (both renderings, gamma, invert, channels added and clamped), in bands too.
    Run alone: node tests/volume-render-regression.mjs */
 import { pathToFileURL, fileURLToPath } from 'node:url';
@@ -182,6 +183,29 @@ export async function runVolumeRenderRegressions() {
       same(small.dims, [3, 2, 2]) && same(small.voxel, [5 / 3, 3 / 2, 3]) && z0[0] === Math.fround((1 + 2 + 6 + 7 + 2 + 6 + 7) / 7) && z0[2] === 7.5 && z0[5] === 15 &&
       z1[0] === 100 / 4 && z1[5] === 0 && Number.isNaN(V.reduceVolume({ key: 'n', width: 2, height: 1, sizeZ: 1, spacing: 1, channels: [{ planes: [slice([nan, nan])] }] }, { f: 2, fz: 1 }).channels[0][0][0]),
       JSON.stringify([...z0, ...z1]));
+    // P5-T1: for a maximum-intensity view, grouped slices keep each pixel's brightest value, then X and Y are averaged.
+    const big = V.reduceVolume({ key: 'm', width: 5, height: 3, sizeZ: 3, spacing: 2, channels: [{ planes: [
+      slice([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]), slice([nan, 20, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, nan]), slice([100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])], integer: false }] },
+    { f: 2, fz: 2, pool: 'max' });
+    const [m0, m1] = big.channels[0];
+    assert('P5-T1: with pool "max", the copy keeps each pixel\'s brightest value over its group of slices (NaN left out), then averages over f × f pixels',
+      same(big.dims, [3, 2, 2]) && m0[0] === Math.fround((1 + 20 + 6 + 7) / 4) && m0[5] === 15 && m1[0] === 100 / 4 &&
+      same(V.groupPlane([slice([1, nan]), slice([3, nan])], 0, 2, 2, 1, 1, 'max'), slice([3, nan])) && same(V.groupPlane([slice([1, nan]), slice([3, nan])], 0, 2, 2, 1, 1), slice([2, nan])),
+      JSON.stringify([...m0, ...m1]));
+    // A stack grouped by its maximum in Z: the front view (looking along Z) is the exact maximum projection.
+    const tall = stack(Uint16Array, W, H, 8, 4096), fz4 = V.reduceVolume({ key: 't', width: W, height: H, sizeZ: 8, spacing: 1, channels: [{ planes: tall, integer: true }] }, { f: 1, fz: 4, pool: 'max' });
+    const front = { rotation: q({ turn: 0, tilt: 0, roll: 0 }), zoom: 1, pan: [0, 0], frame: [W, H], spacing: 1, mode: 'max' };
+    const lut = Uint8Array.from({ length: 768 }, (_, i) => Math.floor(i / 3)), ch = [{ index: 0, min: 0, max: 4095, gamma: 1, invert: false, lut }];
+    const full = V.reduceVolume({ key: 'f', width: W, height: H, sizeZ: 8, spacing: 1, channels: [{ planes: tall, integer: true }] }, { f: 1, fz: 1 });
+    assert('…so a maximum-intensity front view of a copy grouped 4 slices at a time is the full copy\'s, value for value',
+      same(V.viewerRows(fz4, ch, front, [0, 0, W, H], [W, H]), V.viewerRows(full, ch, front, [0, 0, W, H], [W, H])));
+    const GLM = await import(pathToFileURL(join(ROOT, 'js/image/volume-gl.js')).href);
+    const sz = (...a) => { const r = GLM.viewerSize(...a); return [r.f, r.fz, ...r.dims].join(); };
+    assert('P5-T1: a stack too large for the viewer is grouped in Z first (up to 8 slices) and keeps X and Y at full size; X and Y are reduced only beyond that',
+      GLM.GL_VIEWER.budget === 512 * 1024 * 1024 && sz(900, 900, 316, 4, 2048) === '1,4,900,900,79' && sz(900, 900, 316, 4, 2048, 256 * 1024 * 1024) === '1,8,900,900,40' &&
+      sz(900, 900, 316, 4, 2048, 64 * 1024 * 1024) === '2,8,450,450,40' && sz(96, 80, 20, 3, 2048) === '1,1,96,80,20' && sz(96, 80, 20, 3, 2048, 96 * 80 * 2 * 3 * 5) === '1,4,96,80,5' &&
+      sz(5000, 5000, 10, 1, 2048) === '4,1,1250,1250,10' && sz(100, 100, 5000, 1, 2048) === '1,3,100,100,1667',
+      [sz(900, 900, 316, 4, 2048), sz(900, 900, 316, 4, 2048, 256 * 1024 * 1024), sz(900, 900, 316, 4, 2048, 64 * 1024 * 1024)].join(' | '));
     // Without averaging, the picture is what the page shows of the exact render: composite-core's levels, the LUTs, added.
     const lutA = Uint8Array.from({ length: 768 }, (_, i) => (i % 3 === 0 ? Math.floor(i / 3) : 0)), lutB = Uint8Array.from({ length: 768 }, () => Math.floor(random() * 256));
     const second = stack(Uint16Array, W, H, 5, 4096), floats = fl.map(p => p.map(v => v * 4));

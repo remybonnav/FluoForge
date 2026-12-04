@@ -10,12 +10,17 @@
    centres, bilinear in each plane, maximum intensity or front-to-back blending with the opacity per slice
    thickness) and composites like the page (display range, gamma, invert, LUT, channels added), so what you see
    is what the page then shows, to rounding. Each channel is a 3D texture of half floats, its values scaled to
-   0…1 between the volume's lowest and highest; a stack too large for VOLUME_BUDGET (or for the GPU's largest 3D
-   texture) is averaged over 2 × 2, 4 × 4… pixels for the viewer only. */
+   0…1 between the volume's lowest and highest. A stack too large for GL_VIEWER.budget (or for the GPU's largest
+   3D texture) is reduced for the viewer only (viewerSize, P5-T1): first in Z, groups of up to Z_FIRST slices,
+   keeping X and Y at full size; then over 2 × 2, 4 × 4… pixels too. For a maximum-intensity view the group of
+   slices keeps each pixel's brightest value (`pool: 'max'`): averaging them dimmed the viewer (a 900 × 900 × 316
+   stack was 31 % darker than its panel), while the maximum keeps the front view exact. Blending averages them. */
 
-import { viewGeometry } from './volume-model.js';
+import { groupPlane, viewGeometry } from './volume-model.js';
 
-export const VOLUME_BUDGET = 256 * 1024 * 1024; // bytes of 3D textures (2 bytes a voxel)
+/** Bytes of 3D textures (2 bytes a voxel) the viewer may use; replaceable, so tests can make a stack too large. */
+export const GL_VIEWER = { budget: 512 * 1024 * 1024 };
+const Z_FIRST = 8; // slices grouped in Z before X and Y are reduced
 export const MAX_CHANNELS = 8;
 
 /** Whether this browser can draw the viewer. */
@@ -97,17 +102,21 @@ ${each(c => `  {
 }`;
 }
 
-/** The smallest power-of-two averaging that fits the budget and the GPU: { f (x and y), fz, dims }. */
-export function viewerSize(width, height, sizeZ, channels, max3D, budget = VOLUME_BUDGET) {
-  let f = 1;
-  const fz = Math.max(1, Math.ceil(sizeZ / max3D));
-  const dims = () => [Math.ceil(width / f), Math.ceil(height / f), Math.ceil(sizeZ / fz)];
-  while (f < 64) {
-    const [x, y, z] = dims();
-    if (x <= max3D && y <= max3D && x * y * z * 2 * channels <= budget) break;
-    f *= 2;
+/**
+ * How much the viewer's copy is reduced to fit the budget and the GPU: { f (x and y, a power of two), fz (slices
+ * grouped), dims }. X and Y stay at full size while grouping up to Z_FIRST slices is enough (the depth is coarser,
+ * the brightness and detail of each plane are kept); beyond that, X and Y are reduced too.
+ */
+export function viewerSize(width, height, sizeZ, channels, max3D, budget = GL_VIEWER.budget) {
+  const minZ = Math.max(1, Math.ceil(sizeZ / max3D));
+  let f = 1, fz = minZ;
+  for (;; f *= 2) {
+    const x = Math.ceil(width / f), y = Math.ceil(height / f), slices = Math.floor(budget / (x * y * 2 * channels)); // the most slices that fit
+    fz = Math.max(minZ, slices >= 1 ? Math.ceil(sizeZ / slices) : sizeZ);
+    while (fz > minZ && slices >= 1 && Math.ceil(sizeZ / (fz - 1)) <= slices) fz--; // the smallest grouping that fits
+    if (f >= 64 || (x <= max3D && y <= max3D && slices >= 1 && fz <= Math.max(minZ, Z_FIRST))) break;
   }
-  return { f, fz, dims: dims() };
+  return { f, fz, dims: [Math.ceil(width / f), Math.ceil(height / f), Math.ceil(sizeZ / fz)] };
 }
 
 export class VolumeViewer {
@@ -141,8 +150,9 @@ export class VolumeViewer {
   }
 
   /**
-   * Uploads a volume: { key, width, height, sizeZ, spacing, channels: [{ planes (Z planes), integer }] }. Nothing
-   * is done when `key` is the one already uploaded. Returns { f, fz }: how much it was averaged.
+   * Uploads a volume: { key, width, height, sizeZ, spacing, channels: [{ planes (Z planes), integer }], pool }. Nothing
+   * is done when `key` is the one already uploaded. `pool` ('mean' or 'max') is how grouped slices are reduced.
+   * Returns { f, fz }: how much it was reduced.
    */
   setVolume(spec) {
     if (this.volume && this.volume.key === spec.key) return this.volume.size;
@@ -159,23 +169,16 @@ export class VolumeViewer {
       gl.texStorage3D(gl.TEXTURE_3D, 1, gl.R16F, nx, ny, nz);
       for (const [name, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_R, gl.CLAMP_TO_EDGE]])
         gl.texParameteri(gl.TEXTURE_3D, name, value);
-      const range = hi - lo || 1, slab = new Float32Array(nx * ny), count = new Float32Array(nx * ny);
+      const range = hi - lo || 1;
       for (let z = 0; z < nz; z++) {
-        slab.fill(0); count.fill(0);
-        for (let dz = 0; dz < fz && z * fz + dz < sizeZ; dz++) {
-          const p = ch.planes[z * fz + dz];
-          for (let y = 0; y < height; y++) {
-            const row = Math.floor(y / f) * nx, src = y * width;
-            for (let x = 0; x < width; x++) { const v = p[src + x]; if (v === v) { const i = row + Math.floor(x / f); slab[i] += (v - lo) / range; count[i]++; } }
-          }
-        }
-        for (let i = 0; i < slab.length; i++) slab[i] = count[i] ? slab[i] / count[i] : 0;
+        const slab = groupPlane(ch.planes, z * fz, Math.min(sizeZ, z * fz + fz), width, height, f, spec.pool);
+        for (let i = 0; i < slab.length; i++) slab[i] = slab[i] === slab[i] ? (slab[i] - lo) / range : 0;
         gl.texSubImage3D(gl.TEXTURE_3D, 0, 0, 0, z, nx, ny, 1, gl.RED, gl.FLOAT, slab);
       }
       this.textures.push(tex);
       return { lo, range, integer: !!ch.integer };
     });
-    this.volume = { key: spec.key, width, height, sizeZ, spacing: spec.spacing, dims: [nx, ny, nz], voxel: [width / nx, height / ny, spec.spacing * sizeZ / nz], ranges, size };
+    this.volume = { key: spec.key, pool: spec.pool || 'mean', width, height, sizeZ, spacing: spec.spacing, dims: [nx, ny, nz], voxel: [width / nx, height / ny, spec.spacing * sizeZ / nz], ranges, size };
     return size;
   }
 
