@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="assets/FluoForge-app-icons/apple-touch-icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#07090C">
-<link rel="stylesheet" href="style.css?v=0.1.73">
+<link rel="stylesheet" href="style.css?v=0.1.74">
 </head>
 <body>
 
@@ -673,8 +673,11 @@
           <option value="transparent">Transparent</option>
         </select>
       </label>
-      <label title="Draw a border around the legend box"><input type="checkbox" id="legend-border" checked> Border</label>
-      <label title="Colour of the legend's border">Border color <input type="color" id="legend-border-color" value="#000000"></label>
+      <hr class="panel-rule legend-rule">
+      <div class="legend-border-row">
+        <label class="legend-border-check" title="Draw a border around the legend box">Border <input type="checkbox" id="legend-border" checked></label>
+        <label title="Colour of the legend's border">Border color <input type="color" id="legend-border-color" value="#000000"></label>
+      </div>
       <label title="Width: the box is as wide as the image is displayed, above it. Height: as long as the image is tall, turned 90° on its left side">Size from
         <select id="legend-fit">
           <option value="width">Image width (above)</option>
@@ -1039,14 +1042,14 @@
 <script src="assets/vendor/jszip.min.js"></script>
 
 <!-- ======================= APP ======================= -->
-<script src="js/debug.js?v=0.1.73"></script>
-<script src="js/errors.js?v=0.1.73"></script>
-<script src="js/tiff.js?v=0.1.73"></script>
-<script type="module" src="js/app.js?v=0.1.73"></script>
+<script src="js/debug.js?v=0.1.74"></script>
+<script src="js/errors.js?v=0.1.74"></script>
+<script src="js/tiff.js?v=0.1.74"></script>
+<script type="module" src="js/app.js?v=0.1.74"></script>
 <script defer src="assets/vendor/svg2pdf.umd.min.js"></script>
-<script defer src="js/project.js?v=0.1.73"></script>
-<script defer src="js/autosave.js?v=0.1.73"></script>
-<script defer src="js/export.js?v=0.1.73"></script>
-<script defer src="js/main.js?v=0.1.73"></script>
+<script defer src="js/project.js?v=0.1.74"></script>
+<script defer src="js/autosave.js?v=0.1.74"></script>
+<script defer src="js/export.js?v=0.1.74"></script>
+<script defer src="js/main.js?v=0.1.74"></script>
 </body>
 </html>
