@@ -618,6 +618,8 @@ A figure can have several pages of the same size. **Add page** (the page button 
 
 The **Layers** panel, in the Inspector's **Layers** tab (or [kept open](#keeping-panels-open) on the left), lists every object, frontmost first. Click a name to select the object; the up and down arrows move it forward or backward.
 
+With the keyboard: Tab to a name and press Enter or Space to select it; ↑ and ↓ (Home, End) go to the other names. Each button says which layer it acts on, for screen readers too (for example "Hidden: Text "Title"", pressed when the layer is hidden).
+
 <img src="images/11-layers-history.png" alt="The Inspector's Layers tab" width="300" align="right">
 
 Each row has three toggles:
@@ -744,6 +746,8 @@ To dismiss a finding for this project, click **Dismiss…**, type why (for examp
 
 **View ▸ Theme** switches the interface between Light · Lavender, Light · Sage, Dark · Plum and Dark · Slate. It does not change the figure, and the choice is remembered in this browser.
 
+Until you choose a theme, FluoForge follows the computer's light or dark setting: Light · Lavender or Dark · Slate, switching when the setting changes. If the computer is set to reduce motion (an accessibility setting of Windows, macOS, Linux desktops and phones), nothing in the interface slides, turns, fades or spins, from the first start.
+
 ![The Dark · Slate theme, with the panels kept open on the left shown as icons](images/20-dark-theme.jpg)
 
 ### Colour-vision and grey-scale preview
@@ -779,6 +783,12 @@ Press **?** (or choose **View ▸ Keyboard shortcuts…**) for the full list, by
 ![The command palette after typing "crop": the Crop tool with its key, and the commands that cannot run now greyed out](images/22-command-palette.png)
 
 **Command palette.** **Ctrl+K** (or **View ▸ Command palette…**) lists every command with its menu and its shortcut. Type part of its name (or of its menu, or the shortcut itself, such as `ctrl+]`), choose with ↑ and ↓ and press Enter to run it; Esc closes the palette. Commands that cannot run now (nothing they apply to is selected, or no figure is open) are listed greyed out, after the others. The palette, the shortcut sheet, the menus and the shortcuts all come from one list of actions, so they always agree.
+
+**Moving around the interface.**
+
+- **Toolbars** (the tool rail, the bar above the canvas, the selection bar): Tab reaches each control, and the arrow keys (↑ ↓ in the tool rail, ← → in the others), Home and End move between the buttons of the toolbar you are in.
+- **Inspector tabs**: ← → (Home, End) switch between Properties, Layers and History.
+- **Dialogs**: the keyboard stays in an open dialog. Tab and Shift+Tab go round its controls, and when it closes, the keyboard goes back to where it was. Screen readers announce each dialog with its title.
 
 **Moving from object to object.** Click the canvas (or reach it with Tab): **Tab** then selects the next object and **Shift+Tab** the previous one, in the Layers panel's order (front first), and brings it into view. After the last object Tab leaves the canvas, as usual.
 

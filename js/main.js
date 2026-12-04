@@ -9,12 +9,15 @@
 const MFC_UI = (function () {
   const themeIds = ['light', 'sage', 'dark', 'slate'];
   let focusedPanel = null;
-  function applyTheme(theme) {
+  /** Shows a theme; a theme the user chose is remembered. Until then the system's light or dark setting is followed (P4-T7). */
+  function applyTheme(theme, { save = true } = {}) {
     if (!themeIds.includes(theme)) theme = 'light';
     document.documentElement.dataset.theme = theme;
     document.querySelectorAll('[data-theme-value]').forEach(item => item.setAttribute('aria-checked', String(item.dataset.themeValue === theme)));
-    try { localStorage.setItem('fluoforge-theme', theme); } catch (_) { /* Preferences are optional. */ }
+    if (save) try { localStorage.setItem('fluoforge-theme', theme); } catch (_) { /* Preferences are optional. */ }
   }
+  const systemDark = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+  const systemTheme = () => (systemDark && systemDark.matches ? 'slate' : 'light');
   // Panels only collapse/expand through their own toggle (or Collapse all). The chosen state is
   // remembered per panel; selection never changes it. Where each panel is (in the Inspector, kept open
   // on the left or at the top of Properties) is js/ui/dock.js's (P4-T1).
@@ -38,7 +41,13 @@ const MFC_UI = (function () {
   function initInspector() {
     let savedTheme;
     try { savedTheme = localStorage.getItem('fluoforge-theme'); } catch (_) { /* Use system theme. */ }
-    applyTheme(savedTheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'slate' : 'light'));
+    applyTheme(savedTheme || systemTheme(), { save: false });
+    // No theme chosen yet: follow the system when its setting changes.
+    if (systemDark) systemDark.addEventListener('change', () => {
+      let chosen = null;
+      try { chosen = localStorage.getItem('fluoforge-theme'); } catch (_) { /* Use system theme. */ }
+      if (!chosen) applyTheme(systemTheme(), { save: false });
+    });
     const collapsed = readCollapsed();
     document.querySelectorAll('.panel').forEach(panel => {
       const heading = panel.querySelector(':scope > h3');

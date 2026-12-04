@@ -13,12 +13,14 @@
    6. In Chromium and Firefox, the installable, offline app (tests/offline-install.mjs, P4-T6): after one
       visit it starts with the server stopped, opens a .fluoforge file passed by the operating system,
       and offers "Update available, reload" when a new version is deployed.
+   7. In Chromium and Firefox, the system's settings on first run (tests/system-preferences.mjs, P4-T7): its light or
+      dark setting picks the theme until one is chosen, and its reduced-motion setting stops the animations.
    Exits non-zero on any failure.
 
    Options: --browser=chromium|firefox   --suite=<name>   --skip-reference   --reference-only
             --make-reference   rewrite tests/fixtures/reference.* (only for an intended export change)
             --make-report      rewrite tests/fixtures/reference-report.* (only for an intended report change)
-            --suite=offline-install runs only step 6 */
+            --suite=offline-install or --suite=system-preferences runs only step 6 or 7 */
 import { createServer } from 'node:http';
 import { readFile, writeFile, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -44,6 +46,7 @@ import { runPdfVectorModelRegressions } from './pdf-vector-model-regression.mjs'
 import { runMetafileRegressions } from './metafile-regression.mjs';
 import { runPostscriptRegressions } from './postscript-regression.mjs';
 import { runOfflineInstall } from './offline-install.mjs';
+import { runSystemPreferences } from './system-preferences.mjs';
 import { check as checkVersion, describeMismatch } from '../scripts/release.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -209,19 +212,24 @@ try {
   if (making) logs.push(await referenceStep(origin, results));
   else {
     const browsers = [chromium, firefox].filter(b => !args.browser || b.name() === args.browser);
-    const offlineOnly = args.suite === 'offline-install';
-    if (!args['reference-only'] && !offlineOnly) for (const browserType of browsers) logs.push(await runSuites(browserType, origin, results));
-    if (!args['reference-only'] && (!args.suite || offlineOnly)) for (const browserType of browsers) {
-      const started = Date.now(), log = { external: [], errors: [] };
-      try {
-        const checks = await runOfflineInstall({ browserType, origin, root: ROOT, server: serverControl, log, openPage });
-        results.push({ browser: browserType.name(), suite: 'offline-install', pass: true, checks: checks.length, seconds: (Date.now() - started) / 1000 });
-        console.log(`PASS  ${browserType.name().padEnd(8)} ${'offline-install'.padEnd(28)} ${checks.length} checks (${((Date.now() - started) / 1000).toFixed(1)} s)`);
-      } catch (error) {
-        results.push({ browser: browserType.name(), suite: 'offline-install', pass: false, checks: 0, detail: error.message, seconds: (Date.now() - started) / 1000 });
-        console.log(`FAIL  ${browserType.name().padEnd(8)} offline-install\n      ${error.message}`);
-      } finally { serverControl.offline = false; serverControl.overrides.clear(); }
-      logs.push(log);
+    // Steps 6 and 7 open the app in browser contexts of their own (service worker, system settings).
+    const steps = { 'offline-install': runOfflineInstall, 'system-preferences': runSystemPreferences };
+    const stepOnly = Object.keys(steps).includes(args.suite);
+    if (!args['reference-only'] && !stepOnly) for (const browserType of browsers) logs.push(await runSuites(browserType, origin, results));
+    for (const [suite, run] of Object.entries(steps)) {
+      if (args['reference-only'] || (args.suite && args.suite !== suite)) continue;
+      for (const browserType of browsers) {
+        const started = Date.now(), log = { external: [], errors: [] };
+        try {
+          const checks = await run({ browserType, origin, root: ROOT, server: serverControl, log, openPage });
+          results.push({ browser: browserType.name(), suite, pass: true, checks: checks.length, seconds: (Date.now() - started) / 1000 });
+          console.log(`PASS  ${browserType.name().padEnd(8)} ${suite.padEnd(28)} ${checks.length} checks (${((Date.now() - started) / 1000).toFixed(1)} s)`);
+        } catch (error) {
+          results.push({ browser: browserType.name(), suite, pass: false, checks: 0, detail: error.message, seconds: (Date.now() - started) / 1000 });
+          console.log(`FAIL  ${browserType.name().padEnd(8)} ${suite}\n      ${error.message}`);
+        } finally { serverControl.offline = false; serverControl.overrides.clear(); }
+        logs.push(log);
+      }
     }
     if (!args['skip-reference'] && !args.suite && (!args.browser || args.browser === 'chromium')) logs.push(await referenceStep(origin, results));
   }
