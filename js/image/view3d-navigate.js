@@ -11,7 +11,11 @@
      drag: turn freely (a trackball: the point under the pointer follows it); right-drag, middle-drag or
      Shift+drag: pan; wheel or pinch: zoom about the pointer; arrows: turn 5°; Shift+arrows: pan; + and −: zoom;
      Home: the starting view; Esc, Enter, Done or a click outside the panel: finish. The Channels panel stays
-     usable (ranges, colours, channels shown and the 3D view section's fields): the viewer follows it.
+     usable (ranges, colours, channels shown and the 3D view section's fields): the viewer follows each change at
+     once (P5-T1: js/image/channels.js calls refreshNavigationDisplay). The badge also selects its view, so the
+     Channels panel edits the view being turned. Until the view moves, the viewer stays hidden and the panel's own
+     exact render shows through it: entering never changes the picture (the viewer's copy of a large stack is
+     reduced, js/image/volume-gl.js viewerSize, so its picture can differ a little while the view moves).
    Finishing keeps the new view as one History step. The panel shows the viewer's last picture at once, then the
    exact render (from the raw planes on the CPU, as every export) when it is ready. Without WebGL2 (no graphics
    card) the viewer is drawn by the processor instead (js/image/volume-cpu.js): from a smaller copy of the stack,
@@ -75,6 +79,7 @@ export function placeView3DBadges() {
       badge.addEventListener('click', e => {
         e.preventDefault(); e.stopPropagation();
         const target = canvas.getObjects().find(o => o.mfcId === badge.dataset.id);
+        if (target) selectView(target);
         if (target) startNavigation(target).catch(error => MFC_ERRORS.report(error, { title: 'Could not turn the 3D view' }));
       });
       host.append(badge);
@@ -84,6 +89,14 @@ export function placeView3DBadges() {
     badge.style.left = Math.round((b.left * vpt[0] + vpt[4]) * k + 8) + 'px';
     badge.style.top = Math.round((b.top * vpt[3] + vpt[5]) * k + 8) + 'px';
   });
+}
+/** Selects the view whose badge was clicked (unless the selection already has it), so the Channels panel edits it. */
+function selectView(img) {
+  const active = canvas.getActiveObject();
+  if (active === img || (active && active.type === 'activeSelection' && active.contains(img))) return;
+  canvas.discardActiveObject();
+  canvas.setActiveObject(img);
+  canvas.requestRenderAll();
 }
 /** Removes the badges (a new or closed document). */
 export function clearView3DBadges() { if (layer) layer.replaceChildren(); }
@@ -111,13 +124,16 @@ function releaseLater() {
   releaseTimer = setTimeout(() => { if (cached && !session) { cached.viewer.dispose(); cached = null; } }, 60000);
 }
 let stackIds = new WeakMap(), nextStackId = 1;
-/** Gives the viewer the stack's frame info.tIndex (its planes decoded if they are not kept, P4-T5). */
-async function uploadVolume(viewer, raw, info) {
+/** How the viewer's copy groups slices for a rendering mode: a maximum-intensity view keeps each pixel's brightest. */
+const poolFor = mode => (mode === 'blend' ? 'mean' : 'max');
+/** Gives the viewer the stack's frame info.tIndex (its planes decoded if they are not kept, P4-T5), reduced for `mode`. */
+async function uploadVolume(viewer, raw, info, mode) {
   const stack = raw.stack;
   if (!stackIds.has(stack)) stackIds.set(stack, nextStackId++);
   const planes = await Promise.all(Array.from({ length: stack.sizeC }, (_, c) => stack.planesAt(c, info.tIndex)));
   const channels = planes.map(zs => ({ planes: zs, integer: !stack.float }));
-  return viewer.setVolume({ key: `${stackIds.get(stack)}|${info.tIndex}|${info.spacing}`, width: raw.stackSize.width, height: raw.stackSize.height, sizeZ: stack.sizeZ, spacing: info.spacing, channels });
+  const pool = poolFor(mode);
+  return viewer.setVolume({ key: `${stackIds.get(stack)}|${info.tIndex}|${info.spacing}|${pool}`, width: raw.stackSize.width, height: raw.stackSize.height, sizeZ: stack.sizeZ, spacing: info.spacing, channels, pool });
 }
 function displayOf(raw, mode) {
   const out = [];
@@ -185,6 +201,7 @@ function draw(time) {
   }
   if (s.last && s.moving) { const dt = time - s.last; s.quality = dt > 45 ? Math.max(0.25, s.quality * 0.8) : dt < 22 ? Math.min(1, s.quality * 1.15) : s.quality; }
   s.last = time;
+  showAtRest(s);
   if (s.viewer.cpu) { drawOnCpu(s); return; }
   const q = s.moving ? s.quality : 1, dpr = window.devicePixelRatio || 1;
   const w = Math.max(1, Math.min(2048, Math.round(s.img.width * s.scale * dpr * q))), h = Math.max(1, Math.min(2048, Math.round(s.img.height * s.scale * dpr * q)));
@@ -193,6 +210,19 @@ function draw(time) {
   s.viewer.draw({ ...s.camera, mode: s.view.mode, opacity: s.view.opacity }, s.region, w, h);
   listeners.forEach(fn => fn(s.camera));
 }
+/** Whether the view is still as the panel shows it: the same camera, mode, opacity and time point as at the start. */
+function atRest(s) {
+  const c = s.camera, a = s.start, v = s.view, w = s.startView, same = (x, y) => x.length === y.length && x.every((n, i) => n === y[i]);
+  return same(c.rotation, a.rotation) && c.zoom === a.zoom && same(c.pan, a.pan) && same(c.frame, a.frame) &&
+    v.mode === w.mode && v.opacity === w.opacity && v.tIndex === w.tIndex;
+}
+/** At rest, the viewer is hidden and the panel's exact render (which follows every channel edit) shows through it. */
+function showAtRest(s) {
+  const rest = atRest(s);
+  s.el.style.opacity = rest ? '0' : ''; // not hidden: it keeps the keyboard focus and the pointer
+  s.box.classList.toggle('view3d-nav-rest', rest);
+}
+
 /**
  * The processor's picture: one at a time (a move during one draws again after it). While the view moves (and for
  * the first picture) its size follows how long the last one took (CPU_FRAME_MS); once it stops, the panel's size
@@ -285,7 +315,7 @@ function onOutside(e) {
   if (!s || s.root.contains(e.target)) return;
   const panel = document.getElementById('panel-channels');
   if (panel && panel.contains(e.target)) return; // its fields (the view, ranges, LUTs, channels shown) change the view being navigated
-  if (e.target.closest && e.target.closest('.modal-backdrop, .color-palette')) return;
+  if (e.target.closest && e.target.closest('.modal-backdrop, .color-palette, .lut-popover')) return; // the Channels panel's LUT list too (P5-T1)
   finishNavigation();
 }
 
@@ -308,9 +338,10 @@ export function syncNavigation(camera, view) {
   s.view = view;
   Object.assign(s.camera, { rotation: camera.rotation, zoom: camera.zoom, pan: camera.pan.slice(), frame: camera.frame.slice() });
   const tIndex = Math.min(view.tIndex, s.raw.stack.sizeT - 1);
-  if (tIndex !== s.info.tIndex) {
+  if (tIndex !== s.info.tIndex || poolFor(view.mode) !== s.pool) {
     const info = s.info = { ...s.info, tIndex };
-    uploadVolume(s.viewer, s.raw, info).then(() => { if (session === s && s.info === info) { s.viewer.setDisplay(displayOf(s.raw, s.view.mode)); schedule(); } })
+    s.pool = poolFor(view.mode);
+    uploadVolume(s.viewer, s.raw, info, view.mode).then(() => { if (session === s && s.info === info) { s.viewer.setDisplay(displayOf(s.raw, s.view.mode)); schedule(); } })
       .catch(error => MFC_UI.toast(error.message));
     return;
   }
@@ -335,10 +366,10 @@ export async function startNavigation(img) {
     toldCpu = true;
     MFC_UI.toast('This browser has no WebGL2 (no graphics card, or WebGL turned off): the 3D view is drawn by the processor while you move it, coarser and slower. The panel and exports are not affected.');
   }
-  await uploadVolume(viewer, raw, info);
+  const view = normalizeView3D(raw.view3d);
+  await uploadVolume(viewer, raw, info, view.mode);
   if (!canvas.contains(img, true) || rawOf(img) !== raw) return false;
   if (session) { if (session.img === img) return true; finishNavigation(); } // started again while the planes were read
-  const view = normalizeView3D(raw.view3d);
   viewer.setDisplay(displayOf(raw, view.mode));
   const root = document.createElement('div');
   root.className = 'view3d-nav-clip';
@@ -360,9 +391,10 @@ export async function startNavigation(img) {
   button('Done', 'Keep this view (Esc or Enter, or a click outside the panel)', () => finishNavigation()).classList.add('primary');
   root.append(box, bar);
   canvas.wrapperEl.append(root);
-  session = { img, raw, info, view, el, viewer, root, box, bar, start: { rotation: info.rotation, zoom: info.zoom, pan: info.pan.slice(), frame: info.frame.slice() },
+  session = { img, raw, info, view, startView: view, pool: poolFor(view.mode), el, viewer, root, box, bar, start: { rotation: info.rotation, zoom: info.zoom, pan: info.pan.slice(), frame: info.frame.slice() },
     camera: { rotation: info.rotation, zoom: info.zoom, pan: info.pan.slice(), frame: info.frame.slice() }, changed: false, quality: 1, cpuQuality: 0.4, busy: false, again: false,
     moving: false, matrix: [1, 0, 0, 1, 0, 0], scale: 1, region: regionOf(img, raw) };
+  showAtRest(session); // hidden until the view moves: no black frame before its first picture
   // The panel's handles would sit over the viewer: hidden while navigating.
   session.controls = { hasControls: img.hasControls, hasBorders: img.hasBorders };
   img.hasControls = false; img.hasBorders = false;
