@@ -11,7 +11,9 @@
    - the box is as wide as the image is displayed, above it, or as long as it is tall, turned 90° on
      its left side; background black, white or transparent; border on (black) or off;
    - the options update a selected legend; no image selected gives a message;
-   - undo, save and reopen, SVG and PDF exports; the button, panel, keyboard and themes. */
+   - undo, save and reopen, SVG and PDF exports; the button, panel, keyboard and themes;
+   - P5-T4: "Border" before its box (at most 8 px), on one line with Border color, a divider from Background,
+     in all four themes. */
 async function runLegendRegressions() {
   const checks = [];
   const assert = (name, ok, detail) => { if (!ok) throw new Error(name + (detail != null ? ': ' + detail : '')); checks.push(name); };
@@ -178,6 +180,30 @@ async function runLegendRegressions() {
   }
   if (savedTheme) document.documentElement.dataset.theme = savedTheme; else delete document.documentElement.dataset.theme;
   assert('The panel and the button are readable in all four themes (contrast ≥ 4.5)', ratios.every(x => x >= 4.5), ratios.map(x => x.toFixed(1)).join());
+
+  // ---- P5-T4: the border options' layout, in all four themes ----
+  const borderBox = document.getElementById('legend-border'), borderColour = document.getElementById('legend-border-color'), borderLabel = borderBox.closest('label');
+  const word = [...borderLabel.childNodes].find(n => n.nodeType === 3 && n.textContent.trim() === 'Border');
+  const rule = panel.querySelector('hr.legend-rule'), bgLabel = bg.closest('label'), row = borderLabel.parentElement;
+  assert('P5-T4: the word "Border" comes before its box, in its label; Background, the divider and the border row come in that order; the ids and the Tab order are kept',
+    !!word && !!(word.compareDocumentPosition(borderBox) & Node.DOCUMENT_POSITION_FOLLOWING) && !!rule &&
+    !!(bgLabel.compareDocumentPosition(rule) & Node.DOCUMENT_POSITION_FOLLOWING) && !!(rule.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING) &&
+    row.contains(borderColour) && [...panel.querySelectorAll('select, input')].map(el => el.id).slice(0, 4).join() === 'legend-background,legend-border,legend-border-color,legend-fit');
+  const layout = [];
+  for (const theme of ['light', 'sage', 'dark', 'slate']) {
+    document.documentElement.dataset.theme = theme;
+    const range = document.createRange(); range.selectNodeContents(word);
+    const w = range.getBoundingClientRect(), c = borderBox.getBoundingClientRect(), k = borderColour.getBoundingClientRect();
+    const b = bgLabel.getBoundingClientRect(), r = rule.getBoundingClientRect(), style = getComputedStyle(rule);
+    const lineColour = style.borderTopColor, border = getComputedStyle(document.documentElement).getPropertyValue('--border').trim();
+    const probe = document.createElement('span'); probe.style.color = border; document.body.append(probe); const want = getComputedStyle(probe).color; probe.remove();
+    layout.push({ theme, gap: c.left - w.right, before: w.right <= c.left, line: Math.abs((c.top + c.height / 2) - (k.top + k.height / 2)),
+      ruleBetween: r.top >= b.bottom - 0.5 && r.bottom <= Math.min(c.top, k.top) + 0.5, ruleShown: parseFloat(style.borderTopWidth) >= 1 && r.width > 50, ruleColour: lineColour === want,
+      swatchesBelow: (() => { const p = row.querySelector('.color-palette'); return !p || p.getBoundingClientRect().top >= Math.max(c.bottom, k.bottom) - 0.5; })() });
+  }
+  if (savedTheme) document.documentElement.dataset.theme = savedTheme; else delete document.documentElement.dataset.theme;
+  assert('P5-T4: in all four themes, "Border" is before its box and at most 8 px from it; the box and Border color are on one line; a divider in the theme\'s line colour separates them from Background; the colour swatches are on their own lines below',
+    layout.every(l => l.before && l.gap >= 0 && l.gap <= 8 && l.line <= 4 && l.ruleBetween && l.ruleShown && l.ruleColour && l.swatchesBelow), JSON.stringify(layout));
 
   // ---- No tool button adds an object by itself (PI-T17): each opens its options ----
   // (The Crop tool shows its crop frame on the selected image to be adjusted: an editing frame, not a
