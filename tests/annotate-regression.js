@@ -194,7 +194,7 @@ async function runAnnotateRegressions() {
     const labelOn = (target, kind) => { canvas.setActiveObject(target); MFC.setTool('annotate'); $('panel-annotate').querySelector(`[data-auto-label="${kind}"]`).click(); return labelsOf(target, kind)[0]; };
     let im = image();
     const chLabel = labelOn(im, 'channels');
-    assert('Channels: the shown channel names, each in its colour', chLabel && chLabel.text === 'Ch 1 Ch 2' && chLabel.styles[0][0].fill && chLabel.styles[0][5].fill && chLabel.styles[0][0].fill !== chLabel.styles[0][5].fill, chLabel && chLabel.text);
+    assert('Channels: the shown channel names, each in its colour', chLabel && chLabel.text === 'Ch1 Ch2' && chLabel.styles[0][0].fill && chLabel.styles[0][4].fill && chLabel.styles[0][0].fill !== chLabel.styles[0][4].fill, chLabel && chLabel.text);
     const ib = box(im);
     assert('…at the top-left corner, inside the image', chLabel.left > ib.left && chLabel.left < ib.left + 20 && chLabel.top > ib.top && chLabel.top < ib.top + 20);
     const zLabel = labelOn(im, 'z');
@@ -218,7 +218,7 @@ async function runAnnotateRegressions() {
     $('ch-finterval').value = ''; $('ch-finterval').dispatchEvent(new Event('change'));
     assert('Clearing it goes back to the file\'s interval', tLabel.text === 't = 1:30 min' && !('mfcTimeIntervalS' in im));
     MFC.getRegistry()[im.mfcId].rawImage.channels[0].name = 'DAPI'; MFC.pushHistory();
-    assert('Renaming a channel updates the channel label', chLabel.text === 'DAPI Ch 2', chLabel.text);
+    assert('Renaming a channel updates the channel label', chLabel.text === 'Ch1-DAPI Ch2', chLabel.text);
 
     const dz = { x: zLabel.left - box(im).left, y: zLabel.top - box(im).top };
     im.set({ left: im.left + 50, top: im.top + 40 }); im.setCoords(); canvas.fire('object:moving', { target: im });
