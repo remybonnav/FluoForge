@@ -4,6 +4,11 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.72 (2026-12-04)
+
+- **Quick figure headers keep the channel's colour (P5-T2).** A channel shown in yellow had its header written in black (or a merge header's part), because on the white page a pale colour was replaced; the Channel legend showed it in yellow. Headers now take the channel's own colour, as the Channel legend does: yellow stays yellow. Only white or nearly white (Grays, for example) is written in black, so it still shows. Quick figures already in a project keep the colours they were made with.
+- Development: new `headerColor` in `js/tools/legend.js` (`legendColor` unchanged), used by `js/image/montage.js`; `montage-merges-regression` checks a yellow first channel, the legend's colours and a project saved by 0.1.71 (new fixture `tests/fixtures/quick-figure-yellow-v0.1.71.fluoforge`).
+
 ## v0.1.71 (2026-12-04)
 
 - **The 3D viewer follows the channel settings (P5-T1).**
