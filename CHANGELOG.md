@@ -4,6 +4,17 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.70 (2026-12-04)
+
+- **Tablets (P4-T8).**
+  - **Two fingers** zoom (pinch) and scroll the view, around the point between them. They never select, move or change anything. Before, the second finger was ignored and the first one moved what it touched.
+  - **A pen or one finger** works as the mouse. A finger waits a very short moment before it acts, so that a pinch does not start by moving an object. One finger on the pasteboard around the page scrolls the view, and with the Hand tool a finger no longer draws a selection rectangle while it scrolls.
+  - **Below 1100 px wide** the Inspector is a drawer over the right of the canvas, opened and closed with the new **Inspector** button at the right of the top bar (or its × and Esc), and opened by a command that needs one of its panels.
+  - **Phones:** a large warning at start says FluoForge does not work properly on a smartphone (**Continue anyway** closes it).
+- Development:
+  - new module `js/ui/tablet.js` (fingers followed with pointer events; the first finger's touchstart is handed to Fabric's `_onTouchStart` once it is a single finger), installed at start-up; `js/tools/hand.js` follows only the pointer that started a pan and exports `stopPan()`;
+  - new headless step `tablet` (Chromium and Firefox, touch screen emulated; real two-finger touches and a pen in Chromium).
+
 ## v0.1.69 (2026-12-03)
 
 - **Accessibility (P4-T7).**
