@@ -561,7 +561,7 @@ Select several images to add a legend to each: each legend goes right above its 
 While the tool is active, the **Channel legend** panel sets up the next legend:
 
 - **Background**: black (default), white or transparent. On black or white, a colour that would not show (white or yellow on white, black on black) is written in black or white instead.
-- **Border**: on (default) or off, and its colour (black by default).
+- **Border**: its check box, right after the word, turns it on (default) or off; **Border color**, on the same line, sets its colour (black by default). A thin line separates these from **Background**.
 - **Size from**: **Image width** puts the box right above the image, as wide as the image is displayed (after cropping and resizing, not its source pixels). **Image height** turns the box 90° against the image's left side, as long as the image is tall.
 
 With the tool active, click another image and **Add legend to selected image** again. The text shrinks if the names would not fit on one line.

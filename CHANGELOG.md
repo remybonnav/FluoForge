@@ -4,6 +4,11 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.74 (2026-12-04)
+
+- **Legend panel: clearer border options (P5-T4).** The **Border** check box was at the far end of its line, away from its word, and ran into **Background** above it. Now the word **Border** comes first with its check box right after it, **Border color** is on the same line, and a thin line separates them from **Background**. The colour swatches stay below. Nothing else changes: the options and the keyboard order are the same.
+- Development: `index.html` (the Legend panel's border options in a `.legend-border-row` after a `.panel-rule`), `style.css` (rules scoped to `#panel-legend`); `legend-regression` checks the word before its box (at most 8 px), one line with Border color, the divider in the theme's line colour and the swatches below, in all four themes.
+
 ## v0.1.73 (2026-12-04)
 
 - **Shorter channel names in legends (P5-T3).** A long channel name made a long legend that did not fit its panel. In a Channel legend, side labels and the Annotate tool's channel label, each channel is now written "Ch", its number, "-" and its name, in 10 characters at most: **Ch2-DAPI**, **Ch1-Membr.** (cut, ending in "."). A channel without a name (or named only "Ch 1") is **Ch1**. The whole name stays in the Channels panel, Image info and the figure report. Legends and labels already in a project keep their names, also when they are filled again. Quick figure headers are unchanged (a name over 10 characters is **Ch1**, **Ch2**…).
