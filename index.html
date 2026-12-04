@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="assets/FluoForge-app-icons/apple-touch-icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#07090C">
-<link rel="stylesheet" href="style.css?v=0.1.69">
+<link rel="stylesheet" href="style.css?v=0.1.70">
 </head>
 <body>
 
@@ -77,6 +77,7 @@
   <symbol id="i-check" viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9"/></symbol>
   <symbol id="i-close" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5 5 15"/></symbol>
   <symbol id="i-warning" viewBox="0 0 20 20"><path d="M10 3 2.5 16.5h15zM10 8v4"/><circle cx="10" cy="14.2" r=".6" fill="currentColor"/></symbol>
+  <symbol id="i-inspector" viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="1.5"/><rect x="12" y="3.5" width="5.5" height="13" rx="1.5" fill="currentColor" stroke="none" opacity=".45"/><path d="M12 3.5v13M14 7h2M14 10h2"/></symbol>
   <symbol id="i-calbar" viewBox="0 0 20 20"><rect x="7" y="2.5" width="6" height="15" rx="1"/><path d="M7 6.5h6M7 10h6M7 13.5h6"/></symbol>
 </svg>
 
@@ -271,6 +272,7 @@
     <span class="quick-sep" aria-hidden="true"></span>
     <button type="button" id="btn-copy-external" data-requires-document class="copy-out-btn" title="Copy for other software: put the page or the selection on the clipboard as an SVG picture, a PNG or SVG code, to paste into PowerPoint, Word, Keynote, Inkscape, Illustrator or Figma (Ctrl+Shift+C; also in the right-click menu)"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy out</button>
     <button type="button" id="btn-preferences" class="icon-btn" title="Preferences: snapping, default text and more, globally or for this project only (Ctrl+,)" aria-label="Preferences"><svg class="icon" aria-hidden="true"><use href="#i-prefs"/></svg></button>
+    <button type="button" id="inspector-drawer-btn" class="icon-btn" aria-controls="side-panel" aria-expanded="false" title="Inspector: show or hide the properties, layers and history (on a narrow screen they slide over the right of the canvas)" aria-label="Inspector"><svg class="icon" aria-hidden="true"><use href="#i-inspector"/></svg></button>
   </div>
 </header>
 
@@ -413,6 +415,7 @@
         <button type="button" id="tab-history" class="inspector-tab" role="tab" aria-selected="false" aria-controls="inspector-history" tabindex="-1" data-panel="panel-history" title="History. Drag this tab to the left, or press Alt+←, to keep the History panel open there">History</button>
         <span class="inspector-tabs-end"></span>
         <button type="button" id="inspector-collapse-all" class="icon-btn" title="Collapse all inspector sections" aria-label="Collapse all inspector sections"><svg class="icon" aria-hidden="true"><use href="#i-collapse"/></svg></button>
+        <button type="button" id="inspector-drawer-close" class="icon-btn" title="Hide the Inspector (Escape)" aria-label="Hide the Inspector"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
       <p id="inspector-context">No document open</p>
     </div>
@@ -1036,14 +1039,14 @@
 <script src="assets/vendor/jszip.min.js"></script>
 
 <!-- ======================= APP ======================= -->
-<script src="js/debug.js?v=0.1.69"></script>
-<script src="js/errors.js?v=0.1.69"></script>
-<script src="js/tiff.js?v=0.1.69"></script>
-<script type="module" src="js/app.js?v=0.1.69"></script>
+<script src="js/debug.js?v=0.1.70"></script>
+<script src="js/errors.js?v=0.1.70"></script>
+<script src="js/tiff.js?v=0.1.70"></script>
+<script type="module" src="js/app.js?v=0.1.70"></script>
 <script defer src="assets/vendor/svg2pdf.umd.min.js"></script>
-<script defer src="js/project.js?v=0.1.69"></script>
-<script defer src="js/autosave.js?v=0.1.69"></script>
-<script defer src="js/export.js?v=0.1.69"></script>
-<script defer src="js/main.js?v=0.1.69"></script>
+<script defer src="js/project.js?v=0.1.70"></script>
+<script defer src="js/autosave.js?v=0.1.70"></script>
+<script defer src="js/export.js?v=0.1.70"></script>
+<script defer src="js/main.js?v=0.1.70"></script>
 </body>
 </html>

@@ -752,3 +752,24 @@ body:not(.document-open) .panel,body:not(.document-open) .inspector-tabs,body:no
 .text-special-row{display:flex;flex-wrap:wrap;gap:3px;}
 .text-special-row button{width:28px;height:28px;padding:0;font-size:14px;line-height:1;}
 #text-superscript,#text-subscript{font-size:12px;}
+/* Tablets (P4-T8, js/ui/tablet.js): the canvas takes the fingers (two of them zoom and scroll; the browser does not
+   zoom the page there), the Inspector is a drawer below 1100 px, and phones get a large warning. */
+body.document-open #canvas-wrap{touch-action:none;}
+#inspector-drawer-btn,#inspector-drawer-close{display:none;}
+@media (max-width:1099.98px){
+  #main{overflow:hidden;}
+  #side-panel{position:absolute;top:0;right:0;bottom:0;z-index:40;width:min(var(--inspector-width),88vw);box-shadow:var(--shadow-menu);
+    transform:translateX(100%);visibility:hidden;transition:transform .18s ease,visibility 0s linear .18s;}
+  body.inspector-drawer-open #side-panel{transform:none;visibility:visible;transition:transform .18s ease;}
+  #inspector-drawer-btn,#inspector-drawer-close{display:inline-flex;}
+  #inspector-drawer-btn[aria-expanded=true]{background:var(--accent-dim);border-color:var(--accent);}
+}
+/* On a phone the page is wider than the screen: the bubble covers the screen (100vw × 100vh from the top-left), not the page. */
+.modal-backdrop.phone-warning-backdrop{inset:auto;left:0;top:0;width:100vw;height:100vh;z-index:1200;padding:12px;box-sizing:border-box;overflow:auto;}
+.modal.phone-warning-modal{width:min(520px,92vw);padding:28px;text-align:center;font-size:18px;line-height:1.5;color:var(--text);border:2px solid var(--accent);}
+.phone-warning-modal h2{font-size:22px;line-height:1.3;margin:8px 0 12px;}
+.phone-warning-modal p{margin:0 0 18px;}
+.phone-warning-icon{width:56px;height:56px;margin:0 auto;color:var(--accent);}
+.phone-warning-modal .btn-row{justify-content:center;}
+.phone-warning-modal button{font-size:18px;padding:12px 24px;min-height:48px;}
+.phone-warning-modal button:focus-visible{outline:3px solid var(--accent);outline-offset:3px;}

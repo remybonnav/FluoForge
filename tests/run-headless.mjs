@@ -15,12 +15,14 @@
       and offers "Update available, reload" when a new version is deployed.
    7. In Chromium and Firefox, the system's settings on first run (tests/system-preferences.mjs, P4-T7): its light or
       dark setting picks the theme until one is chosen, and its reduced-motion setting stops the animations.
+   8. In Chromium and Firefox, a tablet (tests/tablet.mjs, P4-T8): fingers pinch to zoom and scroll, one finger or a
+      pen works as the mouse, the Inspector is a drawer below 1100 px, and a phone gets the warning.
    Exits non-zero on any failure.
 
    Options: --browser=chromium|firefox   --suite=<name>   --skip-reference   --reference-only
             --make-reference   rewrite tests/fixtures/reference.* (only for an intended export change)
             --make-report      rewrite tests/fixtures/reference-report.* (only for an intended report change)
-            --suite=offline-install or --suite=system-preferences runs only step 6 or 7 */
+            --suite=offline-install, --suite=system-preferences or --suite=tablet runs only step 6, 7 or 8 */
 import { createServer } from 'node:http';
 import { readFile, writeFile, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -47,6 +49,7 @@ import { runMetafileRegressions } from './metafile-regression.mjs';
 import { runPostscriptRegressions } from './postscript-regression.mjs';
 import { runOfflineInstall } from './offline-install.mjs';
 import { runSystemPreferences } from './system-preferences.mjs';
+import { runTablet } from './tablet.mjs';
 import { check as checkVersion, describeMismatch } from '../scripts/release.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -213,7 +216,7 @@ try {
   else {
     const browsers = [chromium, firefox].filter(b => !args.browser || b.name() === args.browser);
     // Steps 6 and 7 open the app in browser contexts of their own (service worker, system settings).
-    const steps = { 'offline-install': runOfflineInstall, 'system-preferences': runSystemPreferences };
+    const steps = { 'offline-install': runOfflineInstall, 'system-preferences': runSystemPreferences, tablet: runTablet };
     const stepOnly = Object.keys(steps).includes(args.suite);
     if (!args['reference-only'] && !stepOnly) for (const browserType of browsers) logs.push(await runSuites(browserType, origin, results));
     for (const [suite, run] of Object.entries(steps)) {
