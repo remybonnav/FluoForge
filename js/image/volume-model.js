@@ -269,27 +269,39 @@ export function rowBands(rows, count) {
 
 // ---- the viewer without WebGL (js/image/volume-cpu.js): its smaller copy and its pictures ----
 /**
+ * One plane of a viewer's reduced copy (P5-T1): planes [z0, z1) of `planes` (each `width` × `height`) grouped
+ * into one, then averaged over `f` × `f` pixels. `pool` 'mean' averages every value of the block; 'max' keeps each
+ * pixel's brightest value over the slices first (so a maximum-intensity view keeps its brightness), then averages
+ * over the pixels. NaN values are left out; a block without any value is NaN. Returns a Float32Array, row by row.
+ */
+export function groupPlane(planes, z0, z1, width, height, f = 1, pool = 'mean') {
+  const nx = Math.ceil(width / f), ny = Math.ceil(height / f), sum = new Float64Array(nx * ny), count = new Uint32Array(nx * ny);
+  if (pool === 'max') {
+    const top = new Float32Array(width * height).fill(NaN);
+    for (let z = z0; z < z1; z++) { const p = planes[z]; for (let i = 0; i < top.length; i++) { const v = p[i]; if (v === v && !(v <= top[i])) top[i] = v; } }
+    planes = [top]; z0 = 0; z1 = 1;
+  }
+  for (let z = z0; z < z1; z++) {
+    const p = planes[z];
+    for (let y = 0; y < height; y++) {
+      const row = Math.floor(y / f) * nx, src = y * width;
+      for (let x = 0; x < width; x++) { const v = p[src + x]; if (v === v) { const i = row + Math.floor(x / f); sum[i] += v; count[i]++; } }
+    }
+  }
+  return Float32Array.from(sum, (s, i) => (count[i] ? s / count[i] : NaN));
+}
+
+/**
  * The viewer's copy of a stack: spec { key, width, height, sizeZ, spacing, channels: [{ planes, integer }] }, every
- * f × f pixels of fz slices averaged into one voxel (NaN left out; NaN where all are). Returns { key, dims, voxel
+ * f × f pixels of fz slices reduced into one voxel by groupPlane() (`pool` 'mean': averaged; 'max': each pixel's
+ * brightest slice, then averaged over the pixels; NaN left out, NaN where all are). Returns { key, dims, voxel
  * (source pixels a voxel spans), spacing, channels (Float32Array planes per channel), integer (per channel) }.
  */
-export function reduceVolume({ key, width, height, sizeZ, spacing, channels }, { f = 1, fz = 1 } = {}) {
+export function reduceVolume({ key, width, height, sizeZ, spacing, channels }, { f = 1, fz = 1, pool = 'mean' } = {}) {
   const nx = Math.ceil(width / f), ny = Math.ceil(height / f), nz = Math.ceil(sizeZ / fz);
   const copies = channels.map(ch => {
     if (f === 1 && fz === 1) return ch.planes.map(p => new Float32Array(p));
-    const planes = [], sum = new Float64Array(nx * ny), count = new Uint32Array(nx * ny);
-    for (let z = 0; z < nz; z++) {
-      sum.fill(0); count.fill(0);
-      for (let dz = 0; dz < fz && z * fz + dz < sizeZ; dz++) {
-        const p = ch.planes[z * fz + dz];
-        for (let y = 0; y < height; y++) {
-          const row = Math.floor(y / f) * nx, src = y * width;
-          for (let x = 0; x < width; x++) { const v = p[src + x]; if (v === v) { const i = row + Math.floor(x / f); sum[i] += v; count[i]++; } }
-        }
-      }
-      planes.push(Float32Array.from(sum, (s, i) => (count[i] ? s / count[i] : NaN)));
-    }
-    return planes;
+    return Array.from({ length: nz }, (_, z) => groupPlane(ch.planes, z * fz, Math.min(sizeZ, z * fz + fz), width, height, f, pool));
   });
   return { key, dims: [nx, ny, nz], voxel: [width / nx, height / ny, spacing * sizeZ / nz], spacing, channels: copies, integer: channels.map(ch => !!ch.integer) };
 }

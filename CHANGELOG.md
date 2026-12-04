@@ -4,6 +4,17 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.71 (2026-12-04)
+
+- **The 3D viewer follows the channel settings (P5-T1).**
+  - **Same brightness:** while you turn a large 3D view (a stack over the viewer's memory), the live viewer was much darker than the panel (31 % on a 900 × 900 × 316 stack), because its smaller copy averaged 4 × 4 pixels. It now keeps every pixel and groups slices instead, keeping each pixel's brightest slice for a maximum-intensity view: seen from the front it is exact; turned, it can be a little brighter (about 15 to 20 % on that stack). The viewer's memory is now 512 MB (it was 256 MB).
+  - **Nothing changes on entering:** until you move the view, the viewer stays hidden and the panel's own picture shows.
+  - **Live changes:** display range (fields, sliders, Auto, Full range, Reset to file), LUT, gamma, invert and channels shown, changed in the Channels panel while you turn a view, now show in the viewer at once. Before, they waited until the panel was rebuilt, and choosing a LUT ended navigation.
+  - **The cube badge selects its view,** so the Channels panel edits the view being turned (turning a channel on or off on the stack panel did not reach the view).
+- Development:
+  - `js/image/volume-gl.js`: `viewerSize` groups slices first (up to 8) before reducing X and Y; `GL_VIEWER.budget` (512 MB, replaceable by tests) replaces `VOLUME_BUDGET`; `js/image/volume-model.js`: new `groupPlane`, and `reduceVolume` takes `pool: 'mean' | 'max'`; `js/image/view3d-navigate.js` passes `max` for maximum intensity, `mean` for blending; `js/image/channels.js` calls `refreshNavigationDisplay` after every channel edit.
+  - new browser suite `view3d-channels-regression` (a 3-channel, 20-slice 12-bit stack made too large for the viewer, with the WebGL viewer and the processor's); `volume-render-regression` checks the grouping and the sizing rule.
+
 ## v0.1.70 (2026-12-04)
 
 - **Tablets (P4-T8).**

@@ -4,7 +4,7 @@
  */
 /* The live 3D viewer of browsers without WebGL2 (PI-T15): a computer without a graphics card (a virtual machine, a
    remote desktop), or a browser that turned WebGL off. Same use as js/image/volume-gl.js (setVolume, setDisplay,
-   draw, pixels, dispose), drawn by the processor instead: from a copy of the stack averaged to at most
+   draw, pixels, dispose), drawn by the processor instead: from a copy of the stack reduced (as the WebGL one) to at most
    CPU_VIEWER.maxSide voxels across (CPU_VIEWER.voxels in all), rendered in the compositing workers (the page stays
    responsive) by the same renderView() as the exact render, and coloured as the page is (volume-model.js
    viewerRows). Navigation (js/image/view3d-navigate.js) draws it coarsely while the view moves and sharp when it
@@ -23,12 +23,13 @@ export class CpuVolumeViewer {
     this.cpu = true; this.lost = false; this.volume = null; this.display = []; this.version = 0; this.drawn = null;
   }
 
-  /** As VolumeViewer.setVolume: { key, width, height, sizeZ, spacing, channels: [{ planes, integer }] }; returns { f, fz }. */
+  /** As VolumeViewer.setVolume: { key, width, height, sizeZ, spacing, channels: [{ planes, integer }], pool }; returns { f, fz }. */
   setVolume(spec) {
     // viewerSize() counts 2 bytes a voxel.
-    const size = viewerSize(spec.width, spec.height, spec.sizeZ, spec.channels.length, CPU_VIEWER.maxSide, CPU_VIEWER.voxels * 2), key = `${spec.key}|${size.f}|${size.fz}`;
+    const pool = spec.pool || 'mean', size = viewerSize(spec.width, spec.height, spec.sizeZ, spec.channels.length, CPU_VIEWER.maxSide, CPU_VIEWER.voxels * 2),
+      key = `${spec.key}|${size.f}|${size.fz}|${pool}`;
     if (this.volume && this.volume.key === key) return this.volume.size;
-    this.volume = { ...reduceVolume({ ...spec, key }, size), size };
+    this.volume = { ...reduceVolume({ ...spec, key }, { ...size, pool }), size };
     this.version++;
     return size;
   }

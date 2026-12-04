@@ -16,6 +16,7 @@ import { refreshCalibration } from '../ui/calibration-panel.js';
 import { autoRange, logBins, sliderLimits } from './composite-core.js';
 import { divergedChannels, groupLabel, groupMembers, groupOf, matchGroup, onComparisonChange, propagate, withGroupMembers, withMontageMembers } from './comparison.js';
 import { calibrationChanged, isView3D, refreshView3DControls } from './view3d.js';
+import { refreshNavigationDisplay } from './view3d-navigate.js';
 import { icon } from '../ui/icons.js';
 
 
@@ -51,6 +52,7 @@ function drawHistogram(row, hist, limits, ch) {
 export function selectedImages() { return selectedObjects(o => o.mfcType === 'mfcImage' && registry[o.mfcId]); }
 export function commitImages(images) {
   images.forEach(img => recomposite(img));
+  refreshNavigationDisplay(); // a 3D view being turned shows the new display at once (P5-T1)
   canvas.fire('object:modified', { target: canvas.getActiveObject() });
   // A comparison group may have diverged or come back together: update its badges.
   if (images.some(img => groupOf(img) != null)) refreshLayersPanel();
@@ -248,7 +250,7 @@ export function refreshChannelPanel() {
     row.querySelector('.ch-auto').addEventListener('click', () => run((p, h) => h && autoRange(h)));
     row.querySelector('.ch-full').addEventListener('click', () => run((p, h) => { const l = sliderLimits(h, isFloatData(p.data) ? 32 : p.bitDepth); return { min: l.lo, max: l.hi }; }));
     resetBtn.addEventListener('click', () => run(p => (Number.isFinite(p.fileMin) && Number.isFinite(p.fileMax) ? { min: p.fileMin, max: p.fileMax } : null)));
-    const recompositeAll = () => linked.forEach(img => recomposite(img));
+    const recompositeAll = () => { linked.forEach(img => recomposite(img)); refreshNavigationDisplay(); };
 
     minSlider.addEventListener('input', (e) => { commitMin(parseFloat(e.target.value)); recompositeAll(); });
     maxSlider.addEventListener('input', (e) => { commitMax(parseFloat(e.target.value)); recompositeAll(); });
