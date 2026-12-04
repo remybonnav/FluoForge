@@ -6,7 +6,8 @@
    selected, moved or changed, and nothing goes into the History. Three ways (P4-T1, P4-T2):
    - the Hand tool (H): a drag with the left button;
    - Space held down, with any tool: a drag with the left button (the tool comes back when Space is let go);
-   - the middle button, with any tool.
+   - the middle button, with any tool;
+   - a finger, with the Hand tool (two fingers zoom and scroll with any tool: js/ui/tablet.js, P4-T8).
    The pointer press that starts a pan never reaches Fabric, so no tool draws or selects meanwhile. */
 
 import { canvas, documentOpen } from '../core/state.js';
@@ -31,7 +32,7 @@ function down(event) {
   event.preventDefault();
 }
 function move(event) {
-  if (!drag) return;
+  if (!drag || event.pointerId !== drag.pointer) return; // only the finger (or button) that started the pan
   const w = wrap();
   w.scrollLeft = drag.left - (event.clientX - drag.x);
   w.scrollTop = drag.top - (event.clientY - drag.y);
@@ -91,4 +92,6 @@ export function deactivate() {
 }
 
 export const isPanning = () => !!drag;
+/** Ends a pan at once (a second finger makes it a pinch, js/ui/tablet.js). */
+export function stopPan() { if (drag) up(); }
 export const spacePanning = () => spaceHeld;

@@ -62,12 +62,18 @@ npm test
    - a dark or light system picks the dark or light theme, nothing is stored, and a change of the system's setting is followed;
    - a theme chosen in the View menu is kept;
    - with reduced motion, the panel chevrons, the toast and the spinner do not move, and without it they do.
-8. Exits non-zero on any failure.
+8. In Chromium and Firefox, checks a tablet (`tests/tablet.mjs`), with a touch screen emulated at 1024 × 768:
+   - two fingers pinch to zoom around the point between them and scroll, and select, move or record nothing;
+   - one finger taps to select and drags to move (after the short wait), scrolls from the pasteboard, and scrolls with the Hand tool;
+   - in Chromium, the same with the browser's own two-finger touches, and a pen that acts at once;
+   - the Inspector is a drawer below 1100 px (hidden and out of the Tab order, its button, Esc, a command opening it) and in its place at 1400 px;
+   - a phone-sized touch screen shows the warning, all on the screen, and a tablet or a narrow desktop window does not.
+9. Exits non-zero on any failure.
 
 Useful options, passed after `--`:
 
 - `--browser=chromium`
-- `--suite=zstack-regression` (or `--suite=offline-install` or `--suite=system-preferences` for step 6 or 7 alone)
+- `--suite=zstack-regression` (or `--suite=offline-install`, `--suite=system-preferences` or `--suite=tablet` for step 6, 7 or 8 alone)
 - `--skip-reference`
 - `--reference-only`
 

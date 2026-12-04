@@ -119,7 +119,17 @@ Five templates are built in:
 - **Tool rail** (left): **Select** (V), **Hand** (H: drag to scroll the page), **Crop** (C), **Inset** (I), **Text** (T), **Scale bar** (S), **Channel legend** (L), **Annotate**, for arrows and markers (A), **Shape** (R) and **Pen / Path** (P). Each button shows its key; pointing at it, or reaching it with Tab, shows its name.
 - **Options bar** (under the menu bar): what is selected, its exact position, size and rotation, and the actions that apply to it; **Align** and **Display** open small menus. With nothing selected it names the active tool and says, in one line, how to use it and where its options are. See [section 7](#7-selecting-moving-aligning-and-locking).
 - **Canvas**: the white page(s) on a checkered pasteboard. Objects left on the pasteboard are kept in the project but are not exported.
-- **Inspector** (right), in three tabs. **Properties** shows the panel of the active tool or of the selection (Channels for an image, Text for a text box, and so on) and **Check figure**; **Layers** and **History** have a tab each (← and → move between the tabs). Click a panel's title to collapse it to its title or open it again; the button at the top right collapses them all. Which panels are collapsed is remembered. Selecting objects never opens, closes or moves a panel. Drag the Inspector's left edge to make it wider or narrower. The page size, unit and resolution are in **File ▸ Document settings…** ([section 15](#15-pages-and-document-properties)).
+- **Inspector** (right), in three tabs. **Properties** shows the panel of the active tool or of the selection (Channels for an image, Text for a text box, and so on) and **Check figure**; **Layers** and **History** have a tab each (← and → move between the tabs). Click a panel's title to collapse it to its title or open it again; the button at the top right collapses them all. Which panels are collapsed is remembered. Selecting objects never opens, closes or moves a panel. Drag the Inspector's left edge to make it wider or narrower. The page size, unit and resolution are in **File ▸ Document settings…** ([section 15](#15-pages-and-document-properties)). In a window narrower than 1100 px the Inspector is a drawer: see [On a tablet](#on-a-tablet).
+
+### On a tablet
+
+FluoForge works on a tablet with a pen, in the browser, with a screen at least 1100 px wide for the full layout (a large tablet in landscape) or narrower with the Inspector as a drawer.
+
+- **A pen** works as the mouse: touch an object to select it, drag to move it or to draw with the active tool.
+- **One finger** works as the mouse too, after a very short wait. Tap an object to select it, drag it to move it. On the grey pasteboard around the page, or with the **Hand** tool (H), one finger scrolls the view.
+- **Two fingers** zoom and scroll the view: pinch them apart or together to zoom around the point between them, and move them together to scroll. Two fingers never select, move or change anything, and nothing goes into the History.
+- **Below 1100 px wide** the Inspector does not take room from the canvas: it slides in over the right of the canvas when you press the **Inspector** button at the right end of the top bar, and slides out with the same button, its **×** or **Esc**. A command that needs one of its panels (Grid, Panel letters, Check figure…) opens it.
+- **Phones are not supported**: on a touch screen less than 600 px on its short side, FluoForge says so in a large warning when it starts. **Continue anyway** closes it.
 
 ### Keeping panels open
 
