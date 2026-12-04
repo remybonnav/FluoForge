@@ -6,7 +6,7 @@
    - The four layouts of the example, each made from the Legend panel (its Layout buttons and its "Add side
      labels to selected panels" button): two quick-figure rows of 4 channels and two grid columns of 2;
      each label's side, length, gap, angle (−90° bottom to top, +90° top to bottom), band, fill, border
-     and colours (yellow and cyan keep their colour on the page, a white channel turns black);
+     and colours (yellow and cyan keep their colour on the page, a white channel turns black); names written "Ch1", "Ch2-GFP" (P5-T3);
    - they follow their panels: a drag, a resize, arrow keys, a typed position, a quick-figure crop (the
      row laid out again), a grid swap; names update (renamed channel, new colour) until edited;
    - one History step; undo; a deleted panel takes its name, the condition label shrinks; adding again
@@ -112,7 +112,7 @@ async function runSideLabelsRegressions() {
     return null;
   };
   const allPlaced = () => sideLabels().map(misplaced).filter(Boolean);
-  // A label's text in runs of one colour: "Ch 1:#ffff00".
+  // A label's text in runs of one colour: "Ch1:#ffff00".
   const runs = t => {
     const out = [];
     [...t.text].forEach((ch, k) => {
@@ -157,7 +157,7 @@ async function runSideLabelsRegressions() {
   let A = rowA.panels(), names = A.map(nameOf), cond = conditionOf(A[0]);
   assert('Each name is above its panel, as wide as it, 1 mm away, not turned', names.every((n, i) => n && n.mfcSideLabel.side === 'top' && !misplaced(n) && near(labelBox(n).width, panelBox(A[i]).width) && n.angle === 0 &&
     near(panelBox(A[i]).top - (labelBox(n).top + labelBox(n).height), mm)), allPlaced().join('; '));
-  assert('…in its channel colour on a black band: yellow, cyan, white, magenta', names.map(runs).join() === 'Ch 1:#ffff00,Ch 2:#00ffff,Ch 3:#ffffff,Ch 4:#ff00ff', names.map(runs).join());
+  assert('…in its channel colour on a black band: yellow, cyan, white, magenta', names.map(runs).join() === 'Ch1:#ffff00,Ch2:#00ffff,Ch3:#ffffff,Ch4:#ff00ff', names.map(runs).join());
   assert('…the bands are black, with no border, all one text size', names.every(n => n.backgroundColor === '#000000' && !n.mfcBorderWidth && n.fontSize === names[0].fontSize));
   assert('The condition label is on the left, as tall as the row, turned to read from bottom to top (−90°)',
     cond && cond.mfcSideLabel.for.length === 4 && cond.mfcSideLabel.side === 'left' && cond.angle === -90 && !misplaced(cond) && near(labelBox(cond).height, union(A).height) &&
@@ -174,7 +174,7 @@ async function runSideLabelsRegressions() {
   const B = rowB.panels(), namesB = B.map(nameOf), condB = conditionOf(B[0]);
   assert('Row, names below: each name below its panel, as wide as it, on the page (no band)', namesB.every((n, i) => n && n.mfcSideLabel.side === 'bottom' && !misplaced(n) && n.backgroundColor === '' &&
     near(labelBox(n).top - (panelBox(B[i]).top + panelBox(B[i]).height), mm)), allPlaced().join('; '));
-  assert('…yellow and cyan keep their colour on the page, the white channel turns black', namesB.map(runs).join() === 'Ch 1:#ffff00,Ch 2:#00ffff,Ch 3:#000000,Ch 4:#ff00ff', namesB.map(runs).join());
+  assert('…yellow and cyan keep their colour on the page, the white channel turns black', namesB.map(runs).join() === 'Ch1:#ffff00,Ch2:#00ffff,Ch3:#000000,Ch4:#ff00ff', namesB.map(runs).join());
   assert('The condition label "x" is on the right, as tall as the row, turned to read from top to bottom (+90°)',
     condB && condB.text === 'x' && condB.mfcSideLabel.side === 'right' && condB.angle === 90 && !misplaced(condB) && near(labelBox(condB).height, union(B).height), misplaced(condB));
 
@@ -183,7 +183,7 @@ async function runSideLabelsRegressions() {
   select(colC.panels()); add.click();
   const C = colC.panels(), namesC = C.map(nameOf), condC = conditionOf(C[0]);
   assert('Column, names on the left: each on a black band as tall as its panel, turned to read bottom to top', namesC.every((n, i) => n && n.mfcSideLabel.side === 'left' && n.angle === -90 && !misplaced(n) &&
-    n.backgroundColor === '#000000' && near(labelBox(n).height, panelBox(C[i]).height)) && namesC.map(runs).join() === 'Ch 1:#ffff00,Ch 2:#00ffff', allPlaced().join('; ') + namesC.map(runs).join());
+    n.backgroundColor === '#000000' && near(labelBox(n).height, panelBox(C[i]).height)) && namesC.map(runs).join() === 'Ch1:#ffff00,Ch2:#00ffff', allPlaced().join('; ') + namesC.map(runs).join());
   assert('The condition label is on top, horizontal, as wide as the column', condC && condC.mfcSideLabel.side === 'top' && condC.angle === 0 && !misplaced(condC) && near(labelBox(condC).width, union(C).width), misplaced(condC));
 
   // ---- Layout 4: column, names on the right, label below ----
@@ -245,12 +245,12 @@ async function runSideLabelsRegressions() {
   const [d0, d1] = colD.panels(), d0Top = panelBox(d0).top, d1Top = panelBox(d1).top;
   gridD.mfcGrid = GM.dropOn(gridD.mfcGrid, d0.mfcId, 1, 0); GR.relayout(gridD); MFC.pushHistory();
   assert('A grid swap: the panels change places and each name goes with its panel', near(panelBox(d0).top, d1Top, 1) && near(panelBox(d1).top, d0Top, 1) && !misplaced(nameOf(d0)) && !misplaced(nameOf(d1)) &&
-    nameOf(d0).text === 'Ch 1' && labelBox(nameOf(d0)).top > labelBox(nameOf(d1)).top, allPlaced().join('; '));
+    nameOf(d0).text === 'Ch1' && labelBox(nameOf(d0)).top > labelBox(nameOf(d1)).top, allPlaced().join('; '));
   assert('After all these changes, every label is against its panels', !allPlaced().length, allPlaced().join('; '));
 
   // ---- Names update; an edited name is kept ----
   rawOf(A[1]).channels[1].name = 'GFP'; rawOf(A[2]).channels[2].color = 'red'; MFC.pushHistory();
-  assert('A renamed channel and a new colour show in the names at the next step', nameOf(A[1]).text === 'GFP' && runs(nameOf(A[2])) === 'Ch 3:#ff0000' && !misplaced(nameOf(A[1])), runs(nameOf(A[2])));
+  assert('A renamed channel and a new colour show in the names at the next step', nameOf(A[1]).text === 'Ch2-GFP' && runs(nameOf(A[2])) === 'Ch3:#ff0000' && !misplaced(nameOf(A[1])), runs(nameOf(A[2])));
   nameOf(A[1]).set({ text: 'eGFP' }); MFC.pushHistory(); rawOf(A[1]).channels[1].name = 'Ch 2'; MFC.pushHistory();
   assert('A name whose text was edited keeps the user\'s text, and still follows its panel', nameOf(A[1]).text === 'eGFP' && nameOf(A[1]).mfcSideLabel.custom === true && !misplaced(nameOf(A[1])));
 
@@ -301,10 +301,10 @@ async function runSideLabelsRegressions() {
   const svgTexts = [...doc.querySelectorAll('text')].map(t => { const m = (t.parentNode.getAttribute('transform') || '').match(/matrix\(([^)]+)\)/), v = m ? m[1].trim().split(/[\s,]+/).map(Number) : [1, 0, 0, 1];
     return { text: t.textContent, fills: [...t.querySelectorAll('tspan')].map(s => (s.getAttribute('style') || '').match(/fill:\s*([^;]+)/)?.[1]?.trim()).filter(Boolean).join(' '), angle: Math.round(Math.atan2(v[1], v[0]) * 180 / Math.PI) }; });
   const svgOf = text => svgTexts.filter(t => t.text.trim() === text);
-  assert('SVG export: the names are text in their colours (yellow, cyan, magenta)', svgOf('Ch 1').some(t => /rgb\(255,255,0\)/.test(t.fills)) && svgOf('Ch 2').some(t => /rgb\(0,255,255\)/.test(t.fills)) && svgOf('Ch 4').some(t => /rgb\(255,0,255\)/.test(t.fills)),
+  assert('SVG export: the names are text in their colours (yellow, cyan, magenta)', svgOf('Ch1').some(t => /rgb\(255,255,0\)/.test(t.fills)) && svgOf('Ch2').some(t => /rgb\(0,255,255\)/.test(t.fills)) && svgOf('Ch4').some(t => /rgb\(255,0,255\)/.test(t.fills)),
     JSON.stringify(svgTexts.slice(0, 6)));
-  assert('…turned text stays turned: names at 0°, −90° and +90°, condition labels at −90° and +90°', [0, -90, 90].every(a => svgOf('Ch 1').some(t => t.angle === a)) && svgOf('WT').some(t => t.angle === -90) && svgOf('x').some(t => t.angle === 90),
-    JSON.stringify(svgOf('Ch 1').map(t => t.angle)) + JSON.stringify(svgOf('x')));
+  assert('…turned text stays turned: names at 0°, −90° and +90°, condition labels at −90° and +90°', [0, -90, 90].every(a => svgOf('Ch1').some(t => t.angle === a)) && svgOf('WT').some(t => t.angle === -90) && svgOf('x').some(t => t.angle === 90),
+    JSON.stringify(svgOf('Ch1').map(t => t.angle)) + JSON.stringify(svgOf('x')));
   assert('…the black bands and the white box are drawn', /fill:\s*rgb\(0,0,0\)|fill="rgb\(0,0,0\)"|fill="#000000"/.test(svg) && /rgb\(255,255,255\)|#ffffff/.test(svg));
 
   // Pixels: a raster (rgba, width) of page 1 at 1 page px per figure px; `x`, `y` in figure px.
@@ -324,9 +324,9 @@ async function runSideLabelsRegressions() {
     const edge = [-1, 0, 1].map(d => px(boxA.left + d, boxA.top + boxA.height / 2));
     assert(`${name}: the condition box has its black border`, edge.some(dark), edge.join(' / '));
     const h = spread(nameOf(rowA.panels()[0]), yellow), v = spread(nameOf(colC.panels()[0]), yellow), d = spread(nameOf(colD.panels()[1]), cyan);
-    assert(`${name}: "Ch 1" is yellow, written across above a panel and turned beside the columns`, h.n > 20 && h.w > h.h * 1.5 && v.n > 20 && v.h > v.w * 1.5 && d.n > 20 && d.h > d.w * 1.5, JSON.stringify([h, v, d]));
+    assert(`${name}: "Ch1" is yellow, written across above a panel and turned beside the columns`, h.n > 20 && h.w > h.h * 1.5 && v.n > 20 && v.h > v.w * 1.5 && d.n > 20 && d.h > d.w * 1.5, JSON.stringify([h, v, d]));
     const page2 = spread(nameOf(rowB.panels()[0]), yellow);
-    assert(`${name}: below the row, "Ch 1" is yellow on the page (white, no band)`, page2.n > 20 && isWhite(px(belowB.left + 3, belowB.top + belowB.height / 2)), JSON.stringify(page2));
+    assert(`${name}: below the row, "Ch1" is yellow on the page (white, no band)`, page2.n > 20 && isWhite(px(belowB.left + 3, belowB.top + belowB.height / 2)), JSON.stringify(page2));
   };
   const tiffOut = await MFC_EXPORT.buildTIFF({ page: 0 }), tbuf = await tiffOut.blob.arrayBuffer(), ifds = UTIF.decode(tbuf);
   UTIF.decodeImage(tbuf, ifds[0]);
@@ -339,7 +339,7 @@ async function runSideLabelsRegressions() {
   const pdfPage = await pdf.getPage(1), items = (await pdfPage.getTextContent()).items;
   // PDF y goes up: text read bottom to top has matrix [0, s, −s, 0], top to bottom [0, −s, s, 0].
   const turnOf = i => (Math.abs(i.transform[1]) < 1e-6 ? 0 : i.transform[1] > 0 ? -90 : 90);
-  const ch1 = items.filter(i => i.str.trim() === 'Ch 1').map(turnOf);
+  const ch1 = items.filter(i => i.str.trim() === 'Ch1').map(turnOf);
   assert('PDF export: the names and labels are text, turned as on the page (0°, −90°, +90°)', [0, -90, 90].every(a => ch1.includes(a)) && items.some(i => i.str.trim() === 'WT' && turnOf(i) === -90) && items.some(i => i.str.trim() === 'x' && turnOf(i) === 90),
     JSON.stringify(items.map(i => [i.str, turnOf(i)])));
   const vp = pdfPage.getViewport({ scale: MFC.getDocProps().dpi / 72 });

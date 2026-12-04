@@ -16,6 +16,7 @@ import { pushHistory } from '../core/history.js';
 import { getPreference } from '../core/preferences.js';
 import { canvas, currentTool, registry, takeId } from '../core/state.js';
 import { calibrationColours } from '../image/composite-core.js';
+import { legendName } from './channel-name.js';
 import { attachTextListeners } from './text.js';
 import { refreshLayersPanel } from '../ui/layers.js';
 import { selectedObjects } from '../ui/selection-bar.js';
@@ -53,12 +54,14 @@ export function headerColor(ch) {
   return contrast(color, LEGEND_BACKGROUNDS.white) < 1.05 ? '#000000' : color;
 }
 
-/** The shown channels of an image as [{ name, color }], in channel order. */
-export function legendEntries(img, background = 'black') {
+/** The shown channels of an image as [{ name, color }], in channel order. Names are legend names (P5-T3: "Ch1-DAPI",
+    10 characters at most, js/tools/channel-name.js); with `full`, the whole name, as before P5-T3 (labels made
+    before it keep their names when they are filled again). */
+export function legendEntries(img, background = 'black', { full = false } = {}) {
   const raw = registry[img.mfcId]?.rawImage;
   if (!raw) return [];
   return raw.channels.map((ch, i) => ({ ch, i })).filter(({ ch }) => ch.enabled)
-    .map(({ ch, i }) => ({ name: String(ch.name || `Ch ${i + 1}`).trim() || `Ch ${i + 1}`, color: legendColor(ch, background) }));
+    .map(({ ch, i }) => ({ name: full ? String(ch.name || `Ch ${i + 1}`).trim() || `Ch ${i + 1}` : legendName(ch.name, i), color: legendColor(ch, background) }));
 }
 
 /** The image's displayed box on the page: { left, top, width, height } (crop, scale, groups included). */

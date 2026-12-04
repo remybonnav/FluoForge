@@ -4,6 +4,11 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.73 (2026-12-04)
+
+- **Shorter channel names in legends (P5-T3).** A long channel name made a long legend that did not fit its panel. In a Channel legend, side labels and the Annotate tool's channel label, each channel is now written "Ch", its number, "-" and its name, in 10 characters at most: **Ch2-DAPI**, **Ch1-Membr.** (cut, ending in "."). A channel without a name (or named only "Ch 1") is **Ch1**. The whole name stays in the Channels panel, Image info and the figure report. Legends and labels already in a project keep their names, also when they are filled again. Quick figure headers are unchanged (a name over 10 characters is **Ch1**, **Ch2**…).
+- Development: new pure module `js/tools/channel-name.js` (`legendName`), used by `legendEntries` (`js/tools/legend.js`, `{ full }` for the whole name); new side labels and channel auto-labels store `shortNames: true` and only those are filled with legend names (no schema change, `docs/PROJECT-FORMAT.md`); new Node suite `channel-name-regression`, new browser suite `long-names-regression` with a project saved by 0.1.72 (`tests/fixtures/long-names-v0.1.72.fluoforge`); `legend-regression`, `side-labels-regression` and `annotate-regression` expect the new names.
+
 ## v0.1.72 (2026-12-04)
 
 - **Quick figure headers keep the channel's colour (P5-T2).** A channel shown in yellow had its header written in black (or a merge header's part), because on the white page a pale colour was replaced; the Channel legend showed it in yellow. Headers now take the channel's own colour, as the Channel legend does: yellow stays yellow. Only white or nearly white (Grays, for example) is written in black, so it still shows. Quick figures already in a project keep the colours they were made with.

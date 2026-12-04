@@ -155,12 +155,13 @@ export function followRoi(shape) {
 
 // ---- auto-labels ----
 const autoLabels = () => canvas.getObjects().filter(o => o.type === 'textbox' && o.mfcAutoLabel && typeof o.mfcAutoLabel === 'object');
-/** What an auto-label says now: { text, styles } or { error } when the image has nothing to show. */
-export function autoLabelContent(img, kind) {
+/** What an auto-label says now: { text, styles } or { error } when the image has nothing to show. Channel names are
+    legend names (P5-T3), or whole names with `full` (a label made before P5-T3, filled again). */
+export function autoLabelContent(img, kind, { full = false } = {}) {
   const raw = registry[img.mfcId]?.rawImage, stack = raw && raw.stack;
   if (!raw) return { error: 'The image has no data.' };
   if (kind === 'channels') {
-    const entries = legendEntries(img, 'black');
+    const entries = legendEntries(img, 'black', { full });
     return entries.length ? M.channelsText(entries) : { error: 'This image shows no channel: turn one on first.' };
   }
   if (kind === 'z') {
@@ -199,7 +200,7 @@ export function addAutoLabel(kind, images = null, { history = true, fontSize = n
     const label = makeText(content.text, {});
     label.set({ styles: content.styles, fill: annotateOptions.color, ...(fontSize > 0 ? { fontSize } : {}) });
     fitWidth(label);
-    label.mfcAutoLabel = { for: img.mfcId, kind, corner, ...M.insideOffset(corner, Math.max(1, ptToPx(2))), text: content.text };
+    label.mfcAutoLabel = { for: img.mfcId, kind, corner, ...M.insideOffset(corner, Math.max(1, ptToPx(2))), text: content.text, shortNames: true };
     canvas.insertAt(label, canvas.getObjects().indexOf(img) + 1);
     placeAuto(label, img);
     made.push(label);
@@ -225,7 +226,7 @@ export function refreshAnnotations() {
       const link = label.mfcAutoLabel;
       if (link.custom || label.isEditing) continue;
       if (label.text !== link.text) { link.custom = true; continue; } // the user's own text from now on
-      const content = autoLabelContent(img, link.kind);
+      const content = autoLabelContent(img, link.kind, { full: !link.shortNames });
       if (content.error || content.text === link.text) continue;
       label.set({ text: content.text, styles: content.styles });
       fitWidth(label);

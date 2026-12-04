@@ -70,9 +70,9 @@ function luminance(color) {
 /** A name's text and colours: the channels the panel shows, each in its colour. On a black band, a colour
     that would not show becomes white (as in the legend). On white or on the page (always white) only a
     white or near-white colour becomes black: yellow and cyan keep their colour, as in the example. */
-function nameContent(panel, band) {
-  const entries = band === 'black' ? legendEntries(panel, 'black')
-    : legendEntries(panel, 'transparent').map(e => ({ ...e, color: /^#[0-9a-f]{6}$/i.test(e.color) && luminance(e.color) > 0.95 ? '#000000' : e.color }));
+function nameContent(panel, band, full = false) {
+  const entries = band === 'black' ? legendEntries(panel, 'black', { full })
+    : legendEntries(panel, 'transparent', { full }).map(e => ({ ...e, color: /^#[0-9a-f]{6}$/i.test(e.color) && luminance(e.color) > 0.95 ? '#000000' : e.color }));
   const text = entries.map(e => e.name).join(' '), line = {};
   let at = 0;
   for (const e of entries) { for (let k = 0; k < e.name.length; k++) line[at + k] = { fill: e.color }; at += e.name.length + 1; }
@@ -120,7 +120,7 @@ export function refreshSideLabels() {
     if (link.kind === 'condition' && panels.length !== link.ids.length) label.mfcSideLabel = { ...label.mfcSideLabel, for: panels.map(p => p.mfcId) };
     if (link.kind !== 'name' || label.mfcSideLabel.custom || label.isEditing || !hasChannels(panels[0])) continue;
     if (label.text !== link.text) { label.mfcSideLabel = { ...label.mfcSideLabel, custom: true }; continue; } // the user's own text from now on
-    const content = nameContent(panels[0], link.band);
+    const content = nameContent(panels[0], link.band, !link.shortNames); // a label made before P5-T3 keeps whole names
     if (!content.text) continue;
     if (content.text !== label.text || JSON.stringify(content.styles) !== JSON.stringify(label.styles)) {
       label.set({ text: content.text, styles: content.styles });
@@ -176,7 +176,7 @@ export function addSideLabels(panels = selectedObjects(isPanel), options = sideL
   const thickness = S.thicknessFor(size);
   for (const { box, panel, text } of names) {
     box.set({ fontSize: size });
-    box.mfcSideLabel = { kind: 'name', for: panel.mfcId, side: o.nameSide, turn: o.nameTurn, gap, size: thickness, band: o.nameBand, text };
+    box.mfcSideLabel = { kind: 'name', for: panel.mfcId, side: o.nameSide, turn: o.nameTurn, gap, size: thickness, band: o.nameBand, text, shortNames: true };
     canvas.add(box); placeSideLabel(box); made.push(box);
   }
   if (condition) {

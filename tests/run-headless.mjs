@@ -42,6 +42,7 @@ import { runSideLabelsModelRegressions } from './side-labels-model-regression.mj
 import { runDespeckleModelRegressions } from './despeckle-model-regression.mjs';
 import { runPasteModelRegressions } from './paste-model-regression.mjs';
 import { runVolumeRenderRegressions } from './volume-render-regression.mjs';
+import { runChannelNameRegressions } from './channel-name-regression.mjs';
 import { runCalibrationModelRegressions } from './calibration-model-regression.mjs';
 import { runVectorModelRegressions } from './vector-model-regression.mjs';
 import { runPdfVectorModelRegressions } from './pdf-vector-model-regression.mjs';
@@ -185,6 +186,7 @@ async function nodeStep(results) {
     'despeckle-model-regression': runDespeckleModelRegressions,
     'paste-model-regression': runPasteModelRegressions,
     'volume-render-regression': runVolumeRenderRegressions,
+    'channel-name-regression': runChannelNameRegressions,
     'calibration-model-regression': runCalibrationModelRegressions,
     'vector-model-regression': runVectorModelRegressions,
     'pdf-vector-model-regression': runPdfVectorModelRegressions,

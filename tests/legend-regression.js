@@ -53,7 +53,7 @@ async function runLegendRegressions() {
   let box = canvas.getActiveObject();
   assert('"Add legend to selected image" adds one text box, selected, in one History step, the tool still active', texts().length === before + 1 && box.type === 'textbox' &&
     MFC.currentTool === 'legend' && MFC.getHistory().labels.length === stepsBefore + 1, MFC.getHistory().labels.length - stepsBefore);
-  assert('It lists the shown channels by name', box.text === 'DAPI FLAG WGA', box.text);
+  assert('It lists the shown channels by name, as "Ch" + number + "-" + name (P5-T3)', box.text === 'Ch1-DAPI Ch2-FLAG Ch3-WGA', box.text);
   assert('Each name is in its channel\'s colour: blue, green, red', wordColours(box).join() === '#0000ff,#00ff00,#ff0000', wordColours(box).join());
   assert('It is an ordinary text box: mfcType "text", no legend fields, no link to the image',
     box.mfcType === 'text' && !Object.keys(box).some(k => /legend/i.test(k)) && !Object.values(box).includes(img.mfcId) && box.textAlign === 'center' && box.mfcVAlign === 'middle');
@@ -98,7 +98,7 @@ async function runLegendRegressions() {
   // ---- Shown channels, LUTs, displayed size ----
   raw.channels[1].enabled = false; raw.channels[2].color = 'viridis';
   box = make();
-  assert('Only shown channels are listed; a LUT gives its colour at max (viridis: yellow)', box.text === 'DAPI WGA' && wordColours(box).join() === '#0000ff,#fde725', `${box.text} ${wordColours(box).join()}`);
+  assert('Only shown channels are listed; a LUT gives its colour at max (viridis: yellow)', box.text === 'Ch1-DAPI Ch3-WGA' && wordColours(box).join() === '#0000ff,#fde725', `${box.text} ${wordColours(box).join()}`);
   raw.channels[1].enabled = true; raw.channels[2].color = 'red'; canvas.remove(box);
   const second = images().find(o => o !== img && !o.angle && !o.group) || img, saved = [second.scaleX, second.scaleY];
   second.set({ scaleX: saved[0] * 0.5, scaleY: saved[1] * 0.5 }); second.setCoords();

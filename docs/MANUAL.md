@@ -552,7 +552,11 @@ Choose **Text** (`T`) and click where the label should go, including on top of a
 
 ### Channel legend
 
-Choose **Legend** (`L`) to open the **Channel legend** panel, select an image and click **Add legend to selected image**: a text box lists the image's shown channels, each name in its channel's colour (for example **FLAG** in green and **WGA** in red). The colour is the channel's colour table at its maximum, so a green channel is written in pure green and a viridis channel in yellow. Hidden channels are left out. Select several images to add a legend to each: each legend goes right above its own image. Choosing the tool adds nothing by itself; the button is greyed out until an image is selected.
+Choose **Legend** (`L`) to open the **Channel legend** panel, select an image and click **Add legend to selected image**: a text box lists the image's shown channels, each name in its channel's colour (for example **Ch2-FLAG** in green and **Ch3-WGA** in red). The colour is the channel's colour table at its maximum, so a green channel is written in pure green and a viridis channel in yellow. Hidden channels are left out.
+
+**Names in legends.** In a legend, a side label and the Annotate tool's channel label, each channel is written "Ch", its number, "-" and its name: **Ch2-DAPI**. Each name has at most 10 characters, "Ch2-" included; a longer one is cut and ends with ".": a channel 1 named *Membrane* is written **Ch1-Membr.**. A channel without a name, or named only "Ch 1", is written **Ch1**. The number is the channel's place in the file. The whole name stays in the Channels panel, Image info and the figure report, and you can always edit a legend's text. Labels made before version 0.1.73 keep the whole names they had. Quick figure headers follow their own rule (see [Headers](#quick-figure-split-channel-montage)).
+
+Select several images to add a legend to each: each legend goes right above its own image. Choosing the tool adds nothing by itself; the button is greyed out until an image is selected.
 
 While the tool is active, the **Channel legend** panel sets up the next legend:
 
