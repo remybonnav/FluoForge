@@ -198,6 +198,7 @@ Not an object of their own: a side label is a text box with `mfcSideLabel`, made
 | `turn` | `"up"` (−90°, reading bottom to top) or `"down"` (+90°, top to bottom), for the left and right sides. |
 | `gap`, `size` | The space from the panels and the band's thickness, in document px. A condition label on the names' side also leaves room for their band and gap. |
 | `band`, `text`, `custom` | Names only: `"black"`, `"white"` or `"none"`; the text last filled in from the channels; `true` once the user has edited the text, which is then kept. |
+| `shortNames` | Names only, since 0.1.73: `true` when the label writes legend names ("Ch1-DAPI", 10 characters at most). Absent (labels made before 0.1.73): whole channel names, as they were. |
 
 While editing, a label is placed again from its panels whenever they change, and a name is filled again from its panel's channels until `custom`. A label whose panels are all gone is removed; a damaged `mfcSideLabel` is ignored and the text box stays as it is.
 
@@ -281,6 +282,7 @@ A project whose `manifest.version` or `schema` is higher than this version knows
 |---|---|---|
 | before 2026-11-17 | v0.18, v0.19 | Manifest version 2: JSON, gzip or zip with `images/` (section 7). Exact dates are in the history of the earlier repository, which is not part of this one. |
 | before 2026-11-17 | by v0.22 | Manifest version 3 with `versions/`, `sources/` and states of schema 1. |
+| 2026-12-04 | 0.1.73 | No schema change: a side label of channel names (`mfcSideLabel`) and a channel auto-label (`mfcAutoLabel`, Annotate tool) may carry `shortNames: true`: they write legend names ("Ch1-DAPI", 10 characters at most) when filled again. Labels without it, made before 0.1.73, keep writing whole names, so older projects open unchanged. Older versions ignore the field and fill such a label with whole names. |
 | 2026-12-01 | 0.1.62 | Schema 11: an image of a Z stack may carry `display.view3d`, a 3D view of its stack (`schema-10-to-11.js`). 0.1.5 to 0.1.61 open such a project with "some content may not display" and show the stack's maximum projection in the view's frame instead. |
 | 2026-11-30 | 0.1.58 | Schema 10: an image channel may carry `despeckle: true` (`schema-9-to-10.js`). 0.1.5 to 0.1.57 open such a project with "some content may not display" and show the channel raw. |
 | 2026-11-25 | 0.1.34 | No schema change: `docProps` may hold `guides` (`[{ axis: "v" \| "h", pos }]`, in document px: a vertical guide at x = pos on every page, a horizontal one at y = pos) and `layoutGuides` (`{ marginMm, columns }`: margin guides, and whether the journal preset's column guides show). Older versions open such a project unchanged and ignore them. |
