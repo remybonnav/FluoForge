@@ -5,7 +5,7 @@
    - with a Z stack selected, each button, clicked, does what its menu item does (Arrange ▸ Grid… shows and
      focuses the Grid panel; Image ▸ Quick figure… and Image ▸ Series montage… open their dialogs), and the
      active tool does not change; the buttons are never pressed;
-   - the rail's arrow keys reach them from the Pen tool, Enter and Space run them, and the keyboard focus shows
+   - the rail's arrow keys reach them from the last tool (Freehand since P5-T10), Enter and Space run them, and the keyboard focus shows
      their title;
    - the menus are unchanged: the same three items, labels, actions and titles;
    - P5-T5: the Scale bar ("10 µm" above the bar), Shape (a rectangle and a filled circle) and Annotate (an arrow, an
@@ -89,8 +89,8 @@ export async function runRailCommands({ browserType, origin, log, openPage }) {
       await reset();
     }
 
-    // ---- the keyboard: arrows from the Pen tool, Enter and Space ----
-    await page.focus('#tool-path');
+    // ---- the keyboard: arrows from the last tool (Freehand, P5-T10), Enter and Space ----
+    await page.focus('#tool-freehand');
     await page.keyboard.press('ArrowDown');
     const first = await page.evaluate(() => document.activeElement.id);
     await page.keyboard.press('ArrowDown');
@@ -98,7 +98,7 @@ export async function runRailCommands({ browserType, origin, log, openPage }) {
       tipText: document.activeElement.querySelector('.tool-tip').textContent, outline: getComputedStyle(document.activeElement).outlineStyle }));
     await page.keyboard.press('Enter'); await page.waitForTimeout(150);
     const entered = await result();
-    assert('The rail\'s arrow keys go from the Pen tool to Grid, then Quick figure; focused from the keyboard, the button shows its title and a focus ring',
+    assert('The rail\'s arrow keys go from the last tool (Freehand) to Grid, then Quick figure; focused from the keyboard, the button shows its title and a focus ring',
       first === 'rail-grid' && second.id === 'rail-quick-figure' && second.tip === '1' && /Quick figure/.test(second.tipText) && second.outline !== 'none', JSON.stringify({ first, second }));
     assert('Enter runs the focused button (Quick figure opens its dialog)', /^quick-figure-backdrop/.test(entered.dialog || ''), JSON.stringify(entered));
     await reset();

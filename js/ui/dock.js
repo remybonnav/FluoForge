@@ -31,7 +31,7 @@ const PANEL_ICONS = {
 };
 /** The panel of each tool of the rail (dragging the tool moves its panel). */
 export const TOOL_PANELS = { crop: 'panel-crop', inset: 'panel-inset', text: 'panel-text', scalebar: 'panel-scalebar', legend: 'panel-legend',
-  annotate: 'panel-annotate', shape: 'panel-shape', path: 'panel-path' };
+  annotate: 'panel-annotate', shape: 'panel-shape', path: 'panel-path', freehand: 'panel-path' };
 const TABS = { 'panel-layers': ['tab-layers', 'inspector-layers'], 'panel-history': ['tab-history', 'inspector-history'] };
 
 const $ = id => document.getElementById(id);

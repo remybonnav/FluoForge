@@ -155,7 +155,7 @@ command('Export', 'export.report', 'Figure report…', { control: 'export-report
 // ---------------- Tools ----------------
 for (const [tool, label, key] of [['select', 'Select tool', 'V'], ['hand', 'Hand tool', 'H'], ['crop', 'Crop tool', 'C'], ['inset', 'Inset tool', 'I'],
   ['text', 'Text tool', 'T'], ['scalebar', 'Scale bar tool', 'S'], ['legend', 'Channel legend tool', 'L'], ['annotate', 'Annotate tool (arrows and markers)', 'A'],
-  ['shape', 'Shape tool', 'R'], ['path', 'Pen / Path tool', 'P']])
+  ['shape', 'Shape tool', 'R'], ['path', 'Pen / Path tool', 'P'], ['freehand', 'Freehand tool', 'B']])
   command('Tools', 'tool.' + tool, label, { control: 'tool-' + tool, keys: [key], title: label });
 
 // ---------------- Panels (kept open on the left or put back, P4-T1) ----------------
