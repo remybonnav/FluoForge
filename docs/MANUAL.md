@@ -410,7 +410,7 @@ Use the **Select** tool (`V`). Click an object to select it; Shift+click or drag
 - **Snapping**: while you drag, an object snaps to the edges and centre lines of the pages and of the other objects, and to the [guides](#rulers-and-guides). A dashed pink line shows the edge it snapped to. It also snaps to **equal spacing**: the same gap to its neighbour as two other objects of its row or column have, or centred between its two neighbours, with pink markers across the equal gaps. These lines are on screen only and never exported. Hold Alt to move freely. The **Snap** button in the top bar turns snapping on and off. Which edges snap, the snap distance, snapping to guides and to equal spacing are set in [Preferences](#preferences).
 - **Resize / rotate**: drag the handles. Hold Shift while rotating to snap to 45°.
 - **Exact values**: type **X**, **Y**, **W**, **H** and the rotation **Angle** in the options bar (page pixels). With **Ratio** ticked, the height follows the width. The two curved arrows rotate by a quarter turn.
-- **Duplicate** (Ctrl+D), **Copy / Paste** (Ctrl+C / Ctrl+V), **Delete** (Delete or Backspace). Ctrl+V also pastes pictures and plots copied in other software (see [Importing images](#3-importing-images)).
+- **Duplicate** (Ctrl+D), **Copy / Paste** (Ctrl+C / Ctrl+V, or **Copy** and **Paste** in the [right-click menu](#the-right-click-menu)), **Delete** (Delete or Backspace). Ctrl+V also pastes pictures and plots copied in other software (see [Importing images](#3-importing-images)).
 
 With two or more objects selected, the bar adds **Align**, a menu with left, centre, right, top, middle and bottom and the two **Distribute** (horizontally or vertically), and **Group** (Ctrl+G; Ctrl+Shift+G ungroups). The same are in the **Arrange** menu:
 
@@ -425,10 +425,17 @@ Right-click an object to select it and open its menu; right-click an empty part 
 - **Replace image…** (or **Fill frame…**) for one image or frame; **Lock position** (or **Unlock position**);
 - **Bring forward**, **Send backward**, **Bring to front**, **Send to back** (an item is greyed out when nothing is in front of or behind the selection; the page always stays behind);
 - **Group** (or **Ungroup** for a group) and **Crop to shape** for an image and a closed shape;
+- **Copy** (for a selection) and **Paste**, also in the empty page's menu: they do what Ctrl+C and Ctrl+V do, for those who use the mouse only (see below);
 - **Copy for other software…**, always last;
 - **Customise this menu…**, which opens [Preferences](#preferences) at the menu's items.
 
 You can add **Crop**, **Uncrop**, **Draw an inset**, **Link**, **Unlink**, **Lock** (the object can no longer be selected; unlock it in the Layers panel), **Duplicate**, **Delete**, **Zoom to selection** and **Remove shape crop**, and remove any of the default items, in **Preferences ▸ Context menu**. The menu's items are kept in this browser, for every project, not in the project; **Reset to default** gives the default menu back. Each item does what its button or shortcut does, and an item that changes the figure is one undo step.
+
+**Copy and Paste from the menu.** **Copy** copies the selection as Ctrl+C does, to paste in this figure or another one opened later in the same tab. **Paste** pastes it as one undo step:
+- right-clicked, the copy is centred on the point you clicked: on an empty part of a page (any page) or on an object;
+- from the keyboard (Menu key or Shift+F10), it lands where Ctrl+V puts it, a little offset from the originals.
+
+When nothing was copied in FluoForge, **Paste** asks the browser for what another application copied (a picture or a plot) and pastes it as Ctrl+V does. Some browsers ask first, or do not allow it from a menu: a message then says to press Ctrl+V. In a browser that cannot read the clipboard at all, **Paste** is greyed out until you copy something in FluoForge, and its tooltip says so. A right-click menu you customised in an earlier version keeps its items: add **Copy** and **Paste** in **Preferences ▸ Context menu**.
 
 ### Rulers and guides
 
@@ -786,7 +793,7 @@ It is a view only. The figure, the project, undo and the exports do not change, 
 | Text | Default font, size (document px) and colour of new text boxes; **Snap when resizing** (also in the Text panel) | Liberation Sans, 24, black; on |
 | Rulers and guides | Show rulers; show guides | On; on |
 | Units | Size units: **mm and pt** (positions and sizes in mm; stroke, outline and border widths, scale bar thickness and font sizes in pt, at the document's DPI) or **Document px** | mm and pt |
-| Context menu | The items of the [right-click menu](#the-right-click-menu), one tick each. Kept in this browser only (no *This project only*); **Reset to default** on the row | Image info, Modify points, Adjust crop, display settings, Replace image, Lock position, order, Group, Crop to shape, Copy for other software |
+| Context menu | The items of the [right-click menu](#the-right-click-menu), one tick each. Kept in this browser only (no *This project only*); **Reset to default** on the row | Image info, Modify points, Adjust crop, display settings, Replace image, Lock position, order, Group, Crop to shape, Copy, Paste, Copy for other software |
 
 A preference is **global**: it is saved in this browser and used by every project. Tick **This project only** on a row to give the open project its own value: it overrides the global preference in this project only, is saved with the project and follows undo and redo, and the row shows the global value beside it. Untick it to go back to the global value. The context menu's items are global only. **Reset global preferences** sets every global value back to its default; values of the open project are kept.
 
