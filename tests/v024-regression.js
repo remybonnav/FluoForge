@@ -94,10 +94,10 @@ async function runV024Regressions() {
   assert('Selecting a scale bar shows its panel in the Select tool',!document.getElementById('panel-scalebar').classList.contains('hidden')&&!info.classList.contains('hidden'));
   assert('The panel shows the bar length, image and pixel size',/20 µm/.test(info.textContent)&&/a\.png/.test(info.textContent)&&/0\.5 µm\/px/.test(info.textContent)&&/40 image px/.test(info.textContent));
   assert('The selection bar and layer name show the length',/Scale bar · 20 µm/.test(document.getElementById('sel-label').textContent));
-  fire('sb-length','change','10');
+  fire('sbs-length','change','10');
   const edited=canvas.getActiveObject();
   assert('Changing the length rebuilds the selected bar',edited.mfcLengthUm===10&&edited.getObjects()[0].width===20&&edited.getObjects()[1].text==='10 µm'&&edited.mfcId===bar.mfcId);
-  fire('sb-thickness','change','9');
+  fire('sbs-thickness','change','9');
   assert('Thickness edits apply to the selected bar',canvas.getActiveObject().getObjects()[0].height===9&&canvas.getActiveObject().mfcLengthUm===10);
   await MFC.undo();await MFC.undo();
   assert('Undo restores the earlier length',canvas.getObjects().find(o=>o.mfcType==='scalebar').mfcLengthUm===20);

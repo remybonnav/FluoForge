@@ -477,13 +477,25 @@ Cropping is never destructive: the full image stays in the project. **Uncrop** i
 Scale bars use the image's pixel size, so they stay correct when the panel is resized.
 
 1. Choose **Scale bar** (`S`) and select the image (or several images) that should get a bar.
-2. Set **Length (µm)**, **Thickness**, **Color**, **Show label**, **Corner** and **Margin** (% of the image).
+2. In the panel's **Next bar** section, set **Length (µm)**, **Thickness**, **Color**, **Show label**, **Label size**, **Label gap**, **Corner** and **Margin** (% of the image).
 3. A dashed preview appears on each selected image, and the panel tells you how long the bar will be on the page. Nothing is added yet.
 4. Click **Attach to corner** (the reference image) or **Attach to corner on all selected images**.
 
 ![Scale bar preview (50 µm = 94.5 px) on the two Merge panels, with the Scale Bar panel](images/05-scalebar.jpg)
 
-An attached bar follows its image when you move, resize or crop it. Selecting an existing bar (with any tool) shows its length in µm, its image, that image's pixel size and the bar's length in image and page pixels; changing a field then edits the selected bar(s). The Layers panel and the options bar also show each bar's length.
+An attached bar follows its image when you move, resize or crop it. The Layers panel and the options bar show each bar's length.
+
+**Editing a bar already placed.** Select it, with any tool. The panel's **Selected scale bar** section shows its length in µm, its image, that image's pixel size and the bar's length in image and page pixels, with its own fields:
+
+- **Length (µm)**: the bar is recalibrated against its image's pixel size, and its label follows ("20 µm").
+- **Thickness** and **Color** (the label takes the bar's colour).
+- **Show label**: add a label to a bar made without one, or remove it.
+- **Label size** and **Label gap**: the label's font size, and the space added between the label and the bar. With a gap of 0, the label sits a quarter of its size above the bar, so it never touches it. Bars made before FluoForge 0.1.78 read 16 px (about 3.8 pt at 300 dpi) with a gap of 0. Without a label, these two fields are greyed out; they show the style a label will take when you tick **Show label**.
+- **Corner** and **Margin**.
+
+Each change applies at once to every selected bar, as one step in History. A bar in a corner stays in its corner. These fields never change the **Next bar** settings, and the next bar's reference image and placement buttons are shown only with the Scale bar tool. Thickness, label size and gap are in pt, like the other sizes (or in document px, see [Preferences](#preferences)).
+
+*Example.* A bar placed at 50 µm without a label is too long for a small inset, and the journal wants the length written. Select the bar, type **20** in **Length (µm)** and press Enter: the bar is now 20 µm long. Tick **Show label** ("20 µm" appears above it), then set **Label size** to **8** pt. Your next bars are still made at 50 µm without a label.
 
 ## 10. Insets
 
@@ -794,7 +806,7 @@ It is a view only. The figure, the project, undo and the exports do not change, 
 | | Snap to equal spacing (the same gap as two other objects, or centred between neighbours) | On |
 | Text | Default font, size (document px) and colour of new text boxes; **Snap when resizing** (also in the Text panel) | Liberation Sans, 24, black; on |
 | Rulers and guides | Show rulers; show guides | On; on |
-| Units | Size units: **mm and pt** (positions and sizes in mm; stroke, outline and border widths, scale bar thickness and font sizes in pt, at the document's DPI) or **Document px** | mm and pt |
+| Units | Size units: **mm and pt** (positions and sizes in mm; stroke, outline and border widths, scale bar thickness and label gap, and font sizes in pt, at the document's DPI) or **Document px** | mm and pt |
 | Context menu | The items of the [right-click menu](#the-right-click-menu), one tick each. Kept in this browser only (no *This project only*); **Reset to default** on the row | Image info, Modify points, Adjust crop, display settings, Replace image, Lock position, order, Group, Crop to shape, Copy, Paste, Copy for other software |
 
 A preference is **global**: it is saved in this browser and used by every project. Tick **This project only** on a row to give the open project its own value: it overrides the global preference in this project only, is saved with the project and follows undo and redo, and the row shows the global value beside it. Untick it to go back to the global value. The context menu's items are global only. **Reset global preferences** sets every global value back to its default; values of the open project are kept.
