@@ -8,7 +8,8 @@
    - Smoothing 0 (set with the keyboard) keeps every point drawn;
    - a pen draws too (pointer events of type "pen", then the mouse events, as a browser sends them; in Chromium also
      a real pen of the browser), and in Chromium one real finger (after the short wait of P4-T8);
-   - Close the path joins the end to the start; an arrowhead chosen in the panel is drawn;
+   - Close the path joins the end to the start; coming back near the start highlights it and closes the line when
+     released, joining it smoothly, as with the Pen; going away again cancels it; an arrowhead chosen in the panel is drawn;
    - the result is an ordinary path: Modify points, Smooth path (fewer points, one step, undone by Undo), saved and
      reopened as it was, and a vector path in SVG and PDF (no image in either).
    Run alone: node tests/run-headless.mjs --suite=freehand [--browser=chromium] */
@@ -152,6 +153,47 @@ export async function runFreehand({ browserType, origin, log, openPage }) {
     await drawMouse(zig(await screen(820, 420), 60));
     const arrow = await $eval(() => { const a = MFC.getCanvas().getActiveObject(); return { end: a.mfcArrowEnd, closed: a.mfcPathClosed }; });
     assert('An end arrow chosen in the panel is on the freehand path', arrow.end === 'arrow' && !arrow.closed, JSON.stringify(arrow));
+
+    // ---- coming back to the start snaps and closes, as with the Pen (Close the path unticked) ----
+    await useTool(); await page.selectOption('#path-arrow-end', 'none'); // nothing selected: only the next line's arrow
+    const hint = () => $eval(() => ({ ring: MFC.getCanvas().getObjects().filter(o => o.mfcPathCloseHint).length,
+      z: (MFC.getCanvas().getObjects().find(o => o.mfcIsPathDraft) || { path: [[]] }).path.at(-1)[0], status: document.getElementById('path-status').textContent }));
+    const centre = await screen(800, 560);
+    const around = (to, r = 60) => Array.from({ length: 101 }, (_, i) => ({ x: centre.x + r * Math.cos(i / 100 * to), y: centre.y + r * Math.sin(i / 100 * to) }));
+    await useTool(); n0 = (await result()).index;
+    let ring = around(2 * Math.PI - 0.08); // ends 5 px short of the start
+    await page.mouse.move(ring[0].x, ring[0].y); await page.mouse.down();
+    for (const q of ring.slice(1, 60)) await page.mouse.move(q.x, q.y);
+    const halfway = await hint();
+    for (const q of ring.slice(60)) await page.mouse.move(q.x, q.y);
+    const near = await hint();
+    await page.mouse.up(); await page.waitForTimeout(50);
+    r = await result();
+    const join = await $eval(() => { const n = MFC.getCanvas().getActiveObject().mfcPathNodes[0], a = n.handleIn, b = n.handleOut;
+      return { smooth: !!(a && b), cross: a && b ? Math.abs((b.x - n.x) * (n.y - a.y) - (b.y - n.y) * (n.x - a.x)) / (Math.hypot(b.x - n.x, b.y - n.y) * Math.hypot(n.x - a.x, n.y - a.y)) : 1 }; });
+    assert('Halfway round, the start is not highlighted', halfway.ring === 0 && halfway.z !== 'Z', JSON.stringify(halfway));
+    assert('Back near the start (5 px), the start is highlighted, the line snaps onto it and the panel says to release', near.ring === 1 && near.z === 'Z' && /Release to close/.test(near.status), JSON.stringify(near));
+    assert('Released there, the line is a closed path (Close the path unticked), in one History step', r.kind === 'path' && r.closed && r.index === n0 + 1 &&
+      (await $eval(() => MFC.getCanvas().getActiveObject().path.at(-1)[0])) === 'Z', JSON.stringify(r));
+    assert('…joining its start smoothly: the start is a smooth point, its handles in line', join.smooth && join.cross < 1e-6, JSON.stringify(join));
+    assert('…no ring left on the page', (await hint()).ring === 0);
+    // Near the start, then away again: not closed.
+    await useTool();
+    ring = around(2 * Math.PI - 0.08);
+    await page.mouse.move(ring[0].x, ring[0].y); await page.mouse.down();
+    for (const q of ring.slice(1)) await page.mouse.move(q.x, q.y);
+    const nearAgain = await hint();
+    for (let i = 1; i <= 15; i++) await page.mouse.move(ring.at(-1).x + i * 4, ring.at(-1).y + i * 3);
+    const away = await hint();
+    await page.mouse.up(); await page.waitForTimeout(50);
+    r = await result();
+    assert('Moving away from the start again: the ring goes, and the line stays open', nearAgain.ring === 1 && away.ring === 0 && away.z !== 'Z' && r.kind === 'path' && !r.closed, JSON.stringify({ nearAgain, away, closed: r.closed }));
+    // A short scribble that never leaves its start does not close.
+    await useTool();
+    const s0 = await screen(1000, 560);
+    await drawMouse([s0, { x: s0.x + 8, y: s0.y + 4 }, { x: s0.x + 14, y: s0.y - 3 }, { x: s0.x + 6, y: s0.y - 8 }, { x: s0.x + 2, y: s0.y + 1 }]);
+    r = await result();
+    assert('A short line that never goes away from its start is not closed', r.kind === 'path' && !r.closed, JSON.stringify(r));
 
     // ---- one finger (Chromium: real touches of the browser, after the short wait of P4-T8) ----
     if (chromium) {

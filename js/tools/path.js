@@ -89,7 +89,7 @@ export function pathNodeWorld(path, node) {
 
 // Closing a path while drawing (PI-T5): with three nodes or more, the pointer near the first node
 // snaps onto it and highlights it; a click there closes the path.
-const CLOSE_DISTANCE_PX = 12;
+export const CLOSE_DISTANCE_PX = 12; // also the Freehand tool's (P5-T10)
 function nearFirstNode(...points) {
   const first = pathDraft && pathDraft.nodes[0];
   return !!first && pathDraft.nodes.length > 2 && points.some(q => q && distance(q, first) <= CLOSE_DISTANCE_PX / zoomLevel);

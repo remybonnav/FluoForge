@@ -540,10 +540,11 @@ To change a path later, right-click it and choose **Modify points** (or select i
 Choose **Freehand** (`B`) and drag with the mouse, a pen or one finger (on a tablet, after the short wait that tells one finger from two). The line follows the pointer while you draw. When you release it, it is smoothed into a few curves and becomes an ordinary path, the kind the Pen makes. Its colour, width, dash style and arrowheads are set in the **Pen / Path** panel, before or after drawing; **Modify points**, undo, saving and the SVG and PDF exports (vector curves) work as for any path. Drawing a line is one step in History, and the Select tool comes back with the new line selected.
 
 - **Smoothing** (in the Pen / Path panel, 3 px by default) is how far the smoothed line may pass from the points you drew, in screen pixels: it acts the same at every zoom, so zoom in to draw finer detail. Higher values give fewer, rounder curves. At **0**, every point drawn is kept, joined by straight segments.
-- **Close the path** joins the end of the line to its start, for an outline.
+- **Closing a line**, as with the Pen: come back to where you started. Once the line has gone away from its start, the start is highlighted when the pointer comes near it (12 screen pixels) and the line snaps onto it; release there and the line is closed, joining its start smoothly. Move away again to go on without closing.
+- **Close the path** closes every line you draw, wherever you release it, for outlines.
 - **Smooth path** smooths a selected path again from its points, with the Smoothing set: for example a line drawn at 0, or a Pen path with many points. It is one step in History.
 
-*Example.* To outline a cell by hand, zoom in on it, choose **Freehand**, tick **Close the path**, and drag around the cell. Released, the outline is a closed path of a few smooth points that stays within 3 screen pixels of what you drew; set a dashed style in the panel, or use it to [crop an image to its shape](#14-cropping-an-image-to-a-shape).
+*Example.* To outline a cell by hand, zoom in on it, choose **Freehand**, and drag around the cell back to where you started; when the start is highlighted, release. Released, the outline is a closed path of a few smooth points that stays within 3 screen pixels of what you drew; set a dashed style in the panel, or use it to [crop an image to its shape](#14-cropping-an-image-to-a-shape).
 
 ### Annotations (arrows, markers, ROIs, linked labels)
 
