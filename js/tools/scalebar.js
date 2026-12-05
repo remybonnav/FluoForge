@@ -42,7 +42,14 @@ export function computeScaleBarPxLength(refObj, entry, lengthUm) {
   return (nativePxLen / compositeToNativeRatio) * refObj.scaleX;
 }
 
-export function buildScaleBarGroup(onScreenPxLen, thickness, color, showLabel, lengthUm, id = 'sb' + takeId()) {
+/** The label's default style: 16 document px and no extra gap, as every bar made before P5-T9. */
+export const LABEL_SIZE = 16, LABEL_GAP = 0;
+/** The label's top sits LABEL_LEAD × its size above the bar, plus the gap: a quarter of the size clears the label's
+ * descenders ("µ") at any size, and a 16 px label sits 20 px above the bar, as before P5-T9. */
+const LABEL_LEAD = 1.25;
+
+/** A bar of the given page length. Its label, if shown, has `labelSize` px type, and its top sits `LABEL_LEAD × labelSize + labelGap` px above the bar's top. */
+export function buildScaleBarGroup(onScreenPxLen, thickness, color, showLabel, lengthUm, id = 'sb' + takeId(), { labelSize = LABEL_SIZE, labelGap = LABEL_GAP } = {}) {
   const bar = new fabric.Rect({
     left: 0, top: 0, width: onScreenPxLen, height: thickness,
     fill: color, originX: 'left', originY: 'top'
@@ -50,7 +57,7 @@ export function buildScaleBarGroup(onScreenPxLen, thickness, color, showLabel, l
   const items = [bar];
   if (showLabel) {
     items.push(new fabric.Text(lengthUm + ' µm', {
-      left: 0, top: -20, fontSize: 16, fill: color, fontFamily: 'Liberation Sans', originX: 'left', originY: 'top'
+      left: 0, top: -(LABEL_LEAD * labelSize + labelGap), fontSize: labelSize, fill: color, fontFamily: 'Liberation Sans', originX: 'left', originY: 'top'
     }));
   }
   const g = new fabric.Group(items, { left: 0, top: 0, originX: 'left', originY: 'top' });
@@ -59,27 +66,39 @@ export function buildScaleBarGroup(onScreenPxLen, thickness, color, showLabel, l
   return g;
 }
 
-export function readScaleBarFormValues() {
+/** The values of one section of the Scale bar panel: 'sb' is the next bar's, 'sbs' the selected bars'. Sizes are document px. */
+export function readScaleBarFormValues(prefix = 'sb') {
+  const field = name => document.getElementById(`${prefix}-${name}`);
+  const size = parseFloat(field('label-size').value), gap = parseFloat(field('label-gap').value);
   return {
-    lengthUm: parseFloat(document.getElementById('sb-length').value) || 50,
-    thickness: parseFloat(document.getElementById('sb-thickness').value) || 6,
-    color: document.getElementById('sb-color').value,
-    showLabel: document.getElementById('sb-showlabel').checked,
-    corner: document.getElementById('sb-corner').value,
-    marginPct: Math.max(0, parseFloat(document.getElementById('sb-margin').value) || 0)
+    lengthUm: parseFloat(field('length').value) || 50,
+    thickness: parseFloat(field('thickness').value) || 6,
+    color: field('color').value,
+    showLabel: field('showlabel').checked,
+    labelSize: size > 0 ? size : LABEL_SIZE,
+    labelGap: Number.isFinite(gap) ? Math.max(0, gap) : LABEL_GAP,
+    corner: field('corner').value,
+    marginPct: Math.max(0, parseFloat(field('margin').value) || 0)
   };
 }
+/** The label style of a bar's settings, for buildScaleBarGroup. */
+const labelStyle = p => ({ labelSize: p.labelSize, labelGap: p.labelGap });
 
 /** A scale bar's settings, read back from the bar itself, so bars made by any version can be shown and edited. */
 export function scaleBarProps(bar) {
   const [rect, label] = bar._objects || [];
+  const sy = Math.abs(bar.scaleY || 1), fontPx = label ? label.fontSize * Math.abs(label.scaleY || 1) : 0;
   const lengthUm = bar.mfcLengthUm != null ? bar.mfcLengthUm
     : (label && parseFloat(String(label.text).replace(',', '.')) > 0 ? parseFloat(String(label.text).replace(',', '.')) : null);
   return {
     lengthUm,
-    thickness: rect ? rect.height * Math.abs(bar.scaleY || 1) : 6,
+    thickness: rect ? rect.height * sy : 6,
     color: rect && typeof rect.fill === 'string' ? rect.fill : '#ffffff',
     showLabel: !!label,
+    // The label's style, read from the label itself (it is not a saved field): its font size, and the space between the
+    // bar's top and LABEL_LEAD × that size above it. A bar made before P5-T9 reads 16 px and 0 px. Null without a label.
+    labelSize: label ? fontPx * sy : null,
+    labelGap: label && rect ? Math.max(0, Math.round((rect.top - label.top - LABEL_LEAD * fontPx) * sy * 1000) / 1000) : null,
     corner: bar.mfcCorner || null,
     marginPct: bar.mfcMarginPct != null ? bar.mfcMarginPct : 5,
     lengthPx: rect ? rect.width * Math.abs(bar.scaleX || 1) : 0
@@ -107,7 +126,7 @@ export function placeScaleBarAtCorner(corner, marginPct) {
   const refId = document.getElementById('sb-ref-image').value;
   const entry = registry[refId];
   const refObj = canvas.getObjects().find(o => o.mfcId === refId);
-  const { lengthUm, thickness, color, showLabel } = readScaleBarFormValues();
+  const form = readScaleBarFormValues(), { lengthUm, thickness, color, showLabel } = form;
 
   if (!refObj || !entry || !entry.rawImage.voxelSizeUm) {
     MFC_UI.toast('No voxel size calibration found for that image — cannot compute scale bar length.');
@@ -115,7 +134,7 @@ export function placeScaleBarAtCorner(corner, marginPct) {
   }
   clearScaleBarPreview();
   const onScreenPxLen = computeScaleBarPxLength(refObj, entry, lengthUm);
-  const g = buildScaleBarGroup(onScreenPxLen, thickness, color, showLabel, lengthUm);
+  const g = buildScaleBarGroup(onScreenPxLen, thickness, color, showLabel, lengthUm, undefined, labelStyle(form));
   g.mfcAttachedTo = refObj.mfcId;
   g.mfcCorner = corner;
   g.mfcMarginPct = marginPct;
@@ -138,7 +157,7 @@ export function placeScaleBarOnSelectedImages(corner, marginPct) {
   // before bars are created and attached.
   canvas.discardActiveObject();
   clearScaleBarPreview();
-  const { lengthUm, thickness, color, showLabel } = readScaleBarFormValues();
+  const form = readScaleBarFormValues(), { lengthUm, thickness, color, showLabel } = form;
   const refSelectEl = document.getElementById('sb-ref-image');
   const created = [];
   let skipped = 0;
@@ -147,7 +166,7 @@ export function placeScaleBarOnSelectedImages(corner, marginPct) {
     const entry = registry[refObj.mfcId];
     if (!entry || !entry.rawImage.voxelSizeUm) { skipped++; return; }
     const onScreenPxLen = computeScaleBarPxLength(refObj, entry, lengthUm);
-    const g = buildScaleBarGroup(onScreenPxLen, thickness, color, showLabel, lengthUm);
+    const g = buildScaleBarGroup(onScreenPxLen, thickness, color, showLabel, lengthUm, undefined, labelStyle(form));
     g.mfcAttachedTo = refObj.mfcId;
     g.mfcLengthUm = lengthUm;
     if (corner) { g.mfcCorner = corner; g.mfcMarginPct = marginPct; }
@@ -199,7 +218,7 @@ export function refreshScaleBarPreview() {
     // Inside a multi-selection an image's own scale is relative to the selection.
     const scale = fabric.util.qrDecompose(img.calcTransformMatrix()).scaleX;
     const px = form.lengthUm / shownPixelSizeUm(entry.rawImage) * entry.workingScale * scale;
-    const g = buildScaleBarGroup(px, form.thickness, form.color, form.showLabel, form.lengthUm, null);
+    const g = buildScaleBarGroup(px, form.thickness, form.color, form.showLabel, form.lengthUm, null, labelStyle(form));
     delete g.mfcId; delete g.mfcType;
     g.set({ selectable: false, evented: false, excludeFromExport: true, objectCaching: false, opacity: 0.85 });
     g.mfcIsPreview = true;
@@ -222,7 +241,8 @@ export function refreshScaleBarPreview() {
   canvas.requestRenderAll();
 }
 
-// ---- selected scale bars: their settings are shown in the panel, and the panel edits them ----
+// ---- selected scale bars: the panel's "Selected scale bar" section shows their settings and edits them. It has
+// its own fields (sbs-*), so selecting or editing a bar never changes the next bar's settings (sb-*, P5-T9). ----
 export function selectedScaleBars() { return selectedObjects(o => o.mfcType === 'scalebar'); }
 export function refreshScaleBarPanel() {
   const panel = document.getElementById('panel-scalebar');
@@ -231,16 +251,28 @@ export function refreshScaleBarPanel() {
   panel.classList.toggle('hidden', !(bars.length || currentTool === 'scalebar'));
   const info = document.getElementById('sb-selected-info');
   info.classList.toggle('hidden', !bars.length);
-  document.getElementById('sb-place-actions').classList.toggle('hidden', !!bars.length && currentTool !== 'scalebar');
+  // The next bar's section (reference image, settings, placement) belongs to the Scale bar tool.
+  document.getElementById('sb-next').classList.toggle('hidden', currentTool !== 'scalebar');
   if (!bars.length) return;
-  const p = scaleBarProps(bars[0]);
+  const all = bars.map(scaleBarProps), p = all[0];
   const setValue = (id, value) => { const el = document.getElementById(id); if (document.activeElement !== el) el.value = value; };
-  if (p.lengthUm != null) setValue('sb-length', p.lengthUm);
-  setValue('sb-thickness', Math.round(p.thickness * 100) / 100);
-  setValue('sb-color', toHexColor(p.color) || '#ffffff');
-  document.getElementById('sb-showlabel').checked = p.showLabel;
-  if (p.corner) setValue('sb-corner', p.corner);
-  setValue('sb-margin', p.marginPct);
+  if (p.lengthUm != null) setValue('sbs-length', p.lengthUm);
+  setValue('sbs-thickness', Math.round(p.thickness * 100) / 100);
+  setValue('sbs-color', toHexColor(p.color) || '#ffffff');
+  document.getElementById('sbs-showlabel').checked = p.showLabel;
+  // The label's size and gap: the first labelled bar's; without any label, the style a label ticked on would take.
+  const labelled = all.find(q => q.showLabel);
+  if (labelled) {
+    setValue('sbs-label-size', Math.round(labelled.labelSize * 100) / 100);
+    setValue('sbs-label-gap', Math.round(labelled.labelGap * 100) / 100);
+  }
+  for (const id of ['sbs-label-size', 'sbs-label-gap']) {
+    const el = document.getElementById(id);
+    el.disabled = !labelled;
+    if (labelled) el.removeAttribute('title'); else el.title = 'No label: tick Show label to add one with this style';
+  }
+  if (p.corner) setValue('sbs-corner', p.corner);
+  setValue('sbs-margin', p.marginPct);
   const lines = bars.slice(0, 4).map(bar => {
     const q = scaleBarProps(bar), img = canvas.getObjects().find(o => o.mfcId === bar.mfcAttachedTo);
     const entry = img && registry[img.mfcId], voxel = entry && shownPixelSizeUm(entry.rawImage);
@@ -263,7 +295,7 @@ export function rebuildScaleBar(bar, p) {
   const old = scaleBarProps(bar), oldBox = bar.getBoundingRect(true, true);
   const px = img && entry && entry.rawImage.voxelSizeUm ? computeScaleBarPxLength(img, entry, p.lengthUm)
     : (old.lengthUm > 0 ? old.lengthPx * p.lengthUm / old.lengthUm : old.lengthPx);
-  const g = buildScaleBarGroup(px, p.thickness, p.color, p.showLabel, p.lengthUm, bar.mfcId);
+  const g = buildScaleBarGroup(px, p.thickness, p.color, p.showLabel, p.lengthUm, bar.mfcId, labelStyle(p));
   for (const key of ['mfcAttachedTo', 'mfcLocked', 'mfcPositionLocked']) if (bar[key] != null) g[key] = bar[key];
   g.mfcLengthUm = p.lengthUm;
   if (p.corner) { g.mfcCorner = p.corner; g.mfcMarginPct = p.marginPct; }
@@ -279,11 +311,12 @@ export function rebuildScaleBar(bar, p) {
   return g;
 }
 
-/** Applies one changed scale bar field (length, thickness, color, label, corner, margin) to every selected bar. Returns false when no bar is selected. */
+/** Applies one changed field of the "Selected scale bar" section (length, thickness, color, label, labelSize, labelGap,
+ * corner, margin) to every selected bar, as one History step. Returns false when no bar is selected. */
 export function applyScaleBarFieldToSelection(field) {
   const bars = selectedScaleBars();
   if (!bars.length) return false;
-  const form = readScaleBarFormValues();
+  const form = readScaleBarFormValues('sbs');
   const others = canvas.getActiveObjects().filter(o => !bars.includes(o));
   canvas.discardActiveObject();
   const rebuilt = bars.map(bar => {
@@ -293,6 +326,9 @@ export function applyScaleBarFieldToSelection(field) {
     if (field === 'thickness') p.thickness = form.thickness;
     if (field === 'color') p.color = form.color;
     if (field === 'label') p.showLabel = form.showLabel;
+    // A label added now takes the section's style; one already there keeps its own unless that field changed.
+    if (p.labelSize == null || field === 'labelSize') p.labelSize = form.labelSize;
+    if (p.labelGap == null || field === 'labelGap') p.labelGap = form.labelGap;
     if (field === 'corner') p.corner = form.corner;
     if (field === 'margin') { p.marginPct = form.marginPct; if (!p.corner) p.corner = form.corner; }
     return rebuildScaleBar(bar, p);
@@ -306,9 +342,10 @@ export function applyScaleBarFieldToSelection(field) {
   return true;
 }
 
-/** A scale bar panel field changed: edit the selected bars, or update the preview of a new bar. */
-export function onScaleBarFieldChanged(field, committed) {
-  if (committed && applyScaleBarFieldToSelection(field)) return;
+/** A Scale bar panel field changed. In the "Selected scale bar" section (`section` 'selected'), a committed change edits
+ * the selected bars; in the next bar's section, it updates the preview of the bar the buttons would add. */
+export function onScaleBarFieldChanged(field, committed, section = 'next') {
+  if (section === 'selected') { if (committed) applyScaleBarFieldToSelection(field); return; }
   refreshScaleBarPreview();
 }
 
