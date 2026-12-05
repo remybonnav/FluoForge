@@ -9,7 +9,11 @@
    - the Layers panel names each group; an unlinked object highlights nothing;
    - Link and Unlink say what they will do in their tooltips; unlinking one panel removes only it;
    - the badge passes the mouse on to the canvas, follows the four themes, and nothing is added to the
-     figure or its export. */
+     figure or its export.
+   P5-T8: telling groups apart. The colours are colour-blind-safe, seen on white and dark pages and unlike the
+   selection's blue; two groups shown get two colours (outlines and badges) and numbers, whatever the order of
+   selection; a group keeps its colour while shown; one group alone looks as before (amber, no number); the Layers
+   panel shows the same number and colour; an image in two groups gets two badges and two outlines; four themes. */
 async function runLinkedPanelsRegressions() {
   const checks = [];
   const assert = (name, ok, detail) => { if (!ok) throw new Error(name + (detail != null ? ': ' + detail : '')); checks.push(name); };
@@ -153,10 +157,103 @@ async function runLinkedPanelsRegressions() {
       assert(`Theme ${name}: the badge is drawn in the theme's colours, readable`, cs.display !== 'none' && contrast(cs.color, cs.backgroundColor) >= 4.5 && cs.backgroundColor !== 'rgba(0, 0, 0, 0)', `${cs.color} on ${cs.backgroundColor}`);
     }
 
+    // ================= P5-T8: a colour (and, with several groups, a number) per group =================
+    const PALETTE = LP.LINK_COLOURS.map(c => c.value);
+    const hexRgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+    const css = hex => `rgb(${hexRgb(hex).join(', ')})`;
+    // The palette: amber first; seen on white and dark pages; apart from each other and from the selection's blues
+    // in normal vision and with deuteranopia, protanopia and tritanopia (Machado 2009, severity 1; CIELAB ΔE).
+    const linear = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+    const MACHADO = { normal: [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+      deuteranopia: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]],
+      protanopia: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+      tritanopia: [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.3039]] };
+    const lab = ([r, g, b]) => { const X = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.9505, Y = 0.2126 * r + 0.7152 * g + 0.0722 * b, Z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.089;
+      const f = t => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116); return [116 * f(Y) - 16, 500 * (f(X) - f(Y)), 200 * (f(Y) - f(Z))]; };
+    const seen = (hex, m) => lab(MACHADO[m].map(row => Math.min(1, Math.max(0, row.reduce((sum, k, j) => sum + k * linear(hexRgb(hex)[j]), 0)))));
+    const SELECTION = ['#5b8cff', '#b2ccff']; // the contained-selection border and Fabric's selection border
+    let closest = Infinity, pair = '';
+    for (const m of Object.keys(MACHADO)) { const all = [...PALETTE, ...SELECTION];
+      for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { if (j >= PALETTE.length && i >= PALETTE.length) continue;
+        const d = Math.hypot(...seen(all[i], m).map((x, k) => x - seen(all[j], m)[k])); if (d < closest) { closest = d; pair = `${all[i]}/${all[j]} ${m}`; } } }
+    const lumHex = hex => contrast(css(hex), 'rgb(0, 0, 0)');
+    assert('The group colours: amber first, four colours, seen on white and dark pages (contrast at least 2:1 with white and with black)',
+      PALETTE[0] === LP.LINK_OUTLINE && PALETTE.length === 4 && PALETTE.every(hex => contrast(css(hex), 'rgb(255, 255, 255)') >= 2 && lumHex(hex) >= 2), PALETTE.join());
+    assert('…told apart from each other and from the selection\'s blue, also with deuteranopia, protanopia and tritanopia (ΔE at least 15)', closest >= 15, `${closest.toFixed(1)} ${pair}`);
+
+    const badgeInfo = () => badges().map(b => ({ id: b.dataset.id, group: b.dataset.group || '', colour: b.style.borderColor, tag: b.querySelector('.link-tag')?.textContent || '', title: b.title, box: b.getBoundingClientRect() }));
+    /** Whether a dashed outline `pad` screen px outside o's box is drawn in the colour `hex`. The outlines' drawing calls
+        are recorded during one render (the canvas paints only the part in view, P4-T5, so its pixels are not read). */
+    const outlineAt = (o, pad, hex) => {
+      const drawn = [], own = ctx.strokeRect;
+      ctx.strokeRect = function (x, y, w, h) { drawn.push({ c: String(this.strokeStyle).toLowerCase(), x, y, w, h }); return own.call(this, x, y, w, h); };
+      try { canvas().renderAll(); } finally { delete ctx.strokeRect; if (ctx.strokeRect !== own) ctx.strokeRect = own; }
+      const b = o.getBoundingRect(true, true), p = pad / canvas().viewportTransform[0], near = (a, z) => Math.abs(a - z) < 0.5;
+      return drawn.some(d => d.c === hex && near(d.x, b.left - p) && near(d.y, b.top - p) && near(d.w, b.width + 2 * p) && near(d.h, b.height + 2 * p));
+    };
+    const fresh = async () => { canvas().discardActiveObject(); canvas().renderAll(); await frame(); };
+    const [AMBER, GREEN] = PALETTE;
+    // A quick-figure panel other than img1 (img1 also has its inset) and another one of the row, to see its outline.
+    const panel = row.find(o => o !== source), other = row.find(o => o !== source && o !== panel) || source;
+    await theme('light');
+    const twoGroups = async (...chosen) => {
+      await fresh(); await select(...chosen);
+      const info = badgeInfo(), cmp = info.filter(b => b.group === 'comparison:' + group), mtg = info.filter(b => b.group === 'montage:' + montage.mfcMontageGroup);
+      return { info, ok: cmp.length === 2 && mtg.length === row.length && cmp.length + mtg.length === info.length &&
+        cmp.every(b => b.colour === css(AMBER) && b.tag === '1' && b.title.endsWith(', group 1, outlined in amber')) &&
+        mtg.every(b => b.colour === css(GREEN) && b.tag === '2' && b.title.endsWith(', group 2, outlined in green')) };
+    };
+    let two = await twoGroups(c2, panel);
+    assert('Two images of two groups selected (a comparison group and a quick figure): each group\'s badges in its own colour with its number (1 amber, 2 green), named in the tooltip',
+      two.ok, JSON.stringify(two.info.map(b => [b.group, b.colour, b.tag, b.title.slice(-30)])));
+    assert('…and each group\'s other images outlined in its colour (the raster image amber, a quick-figure panel green)',
+      outlineAt(raster, 3, AMBER) && !outlineAt(raster, 3, GREEN) && outlineAt(other, 3, GREEN) && !outlineAt(other, 3, AMBER));
+    two = await twoGroups(panel, c2);
+    assert('…the same colours and numbers when selected in the other order (by group, not by the order of selection)', two.ok, JSON.stringify(two.info.map(b => [b.group, b.colour, b.tag])));
+    // c2 leaves the selection (as a Shift+click takes it out: the selection is updated, never cleared); the quick figure stays shown.
+    canvas().setActiveObject(panel); canvas().renderAll(); await frame();
+    let info = badgeInfo();
+    assert('A group keeps its colour while it is shown; alone, its badges carry no number', info.length === row.length && info.every(b => b.colour === css(GREEN) && !b.tag && !/group \d, outlined/.test(b.title)), JSON.stringify(info.map(b => [b.colour, b.tag])));
+    await fresh(); await select(panel);
+    info = badgeInfo();
+    assert('One group selected looks as before: amber badges without a number, an amber outline, the tooltip as before',
+      info.length === row.length && info.every(b => b.colour === css(AMBER) && !b.tag && b.title.endsWith(`(${row.length} images)`)) && outlineAt(other, 3, AMBER), JSON.stringify(info.map(b => [b.colour, b.tag, b.title])));
+
+    // The Layers panel: the same number in the same colour, while two groups are shown.
+    await twoGroups(c2, panel); MFC.refreshLayersPanel(); await frame();
+    const tagsOf = o => [...(rowOf(o)?.querySelectorAll('.link-tag') || [])].map(t => t.textContent + ':' + t.style.backgroundColor + ':' + (t.previousElementSibling?.title || ''));
+    const layerCmp = tagsOf(raster), layerMtg = tagsOf(other);
+    assert('The Layers panel shows each group\'s number in its colour after its chain, and names it',
+      layerCmp.length === 1 && layerCmp[0].startsWith('1:' + css(AMBER) + ':') && /Comparison group \d+ .*, group 1, outlined in amber$/.test(layerCmp[0]) &&
+      layerMtg.length === 1 && layerMtg[0].startsWith('2:' + css(GREEN) + ':') && /, group 2, outlined in green$/.test(layerMtg[0]), JSON.stringify({ layerCmp, layerMtg }));
+    await fresh(); MFC.refreshLayersPanel(); await frame();
+    assert('…and no number with nothing selected (the Layers panel as before)', !document.querySelector('#layers-list .link-tag'));
+
+    // An image in two groups: img1 (with its inset img3) linked to c1 in a new comparison group.
+    await select(source, c1); MFC.refreshSelectionBar(); $('obj-link-compare').click(); await frame();
+    const both = source.mfcCompareGroup;
+    assert('Setting up: img1 is in a comparison group and has an inset', Number.isInteger(both) && both !== group && c1.mfcCompareGroup === both);
+    await fresh(); await select(c1, inset);
+    const mine = badgeInfo().filter(b => b.id === source.mfcId).sort((a, b) => b.box.left - a.box.left);
+    const apart = mine.length === 2 && (mine[0].box.left >= mine[1].box.right || mine[1].box.left >= mine[0].box.right);
+    assert('An image in two groups gets two badges, one per group, side by side in its top-right corner, in two colours with their numbers',
+      apart && mine[0].group === 'comparison:' + both && mine[0].colour === css(AMBER) && mine[0].tag === '1' && mine[1].group === 'insets:' + source.mfcId && mine[1].colour === css(GREEN) && mine[1].tag === '2' &&
+      mine.every(b => inside(badges().find(x => x.dataset.group === b.group && x.dataset.id === b.id), source)), JSON.stringify(mine.map(b => [b.group, b.colour, b.tag, Math.round(b.box.left), Math.round(b.box.right)])));
+    assert('…and two outlines, one in each colour (amber inside, green outside)', outlineAt(source, 3, AMBER) && outlineAt(source, 7, GREEN) && !outlineAt(source, 7, AMBER));
+
+    // Four themes: the number reads on its colour (black text), and the badge keeps its group's ring.
+    for (const name of ['light', 'sage', 'dark', 'slate']) {
+      await theme(name); await twoGroups(c2, panel);
+      const tags = [...document.querySelectorAll('.link-badges .link-tag')].map(t => { const cs = getComputedStyle(t); return { c: cs.color, bg: cs.backgroundColor, size: t.getBoundingClientRect().height, ratio: contrast(cs.color, cs.backgroundColor) }; });
+      const rings = badges().map(b => getComputedStyle(b).borderTopColor);
+      assert(`Theme ${name}: every group number reads on its colour (at least 4.5:1) and each badge keeps its group's ring`,
+        tags.length === badges().length && tags.every(t => t.ratio >= 4.5 && t.size >= 12) && rings.every(c => [css(AMBER), css(GREEN)].includes(c)), JSON.stringify({ tags: tags.slice(0, 3), rings }));
+    }
+
     // ---- not part of the figure ----
     assert('Nothing is added to the figure: the same objects, none saved with a badge or outline', canvas().getObjects().length === objectsBefore && !MFC_PROJECT.captureState().objects.some(o => /link-badge|linked/i.test(o.type || '')));
     const svg = (await MFC_EXPORT.buildSVG()).svg;
-    assert('…nor to the SVG export', !/f0a020/i.test(svg) && !/link-badge/.test(svg));
+    assert('…nor to the SVG export', LP.LINK_COLOURS.every(c => !svg.toLowerCase().includes(c.value)) && !/link-badge|link-tag/.test(svg));
   } finally {
     await theme(savedTheme);
     canvas().discardActiveObject(); canvas().requestRenderAll();
