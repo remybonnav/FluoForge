@@ -11,6 +11,7 @@ import { installMemoryStatus } from '../ui/memory-status.js';
 import { installAppUpdate } from '../ui/app-update.js';
 import { installAccessibility } from '../ui/a11y.js';
 import { installTablet } from '../ui/tablet.js';
+import { installRailCommands } from '../ui/rail-commands.js';
 import { setZoom, zoomAnchor, zoomLevel } from './zoom.js';
 import { clearSnapGuides, drawSnapGuides, snapObjectPosition, snapTextResize } from '../layout/snap.js';
 import { cropAspectMode, cropRect, keepCropSquare, syncCropFieldsFromRect } from '../tools/crop.js';
@@ -66,6 +67,7 @@ export function init() {
   installAppUpdate(); // offline service worker, "Update available, reload", files opened from the system (P4-T6)
   installAccessibility(); // dialogs keep the focus, arrow keys in toolbars (P4-T7)
   installTablet(); // pinch zoom, the Inspector drawer of narrow screens, the phone warning (P4-T8)
+  installRailCommands(); // Grid, Quick figure and Series montage on the tool rail (P5-T6)
 
   canvas.on('object:modified', (e) => {
     const obj = e.target;
