@@ -84,6 +84,7 @@
     { "name": "v0.1.71", "kind": "release", "what": "reference figure saved by FluoForge 0.1.71 (schema 11)" },
     { "name": "v0.1.72", "kind": "release", "what": "reference figure saved by FluoForge 0.1.72 (schema 11)" },
     { "name": "v0.1.73", "kind": "release", "what": "reference figure saved by FluoForge 0.1.73 (schema 11)" },
-    { "name": "v0.1.74", "kind": "release", "what": "reference figure saved by FluoForge 0.1.74 (schema 11)" }
+    { "name": "v0.1.74", "kind": "release", "what": "reference figure saved by FluoForge 0.1.74 (schema 11)" },
+    { "name": "v0.1.75", "kind": "release", "what": "reference figure saved by FluoForge 0.1.75 (schema 11)" }
   ]
 }

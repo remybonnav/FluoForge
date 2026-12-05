@@ -17,12 +17,15 @@
       dark setting picks the theme until one is chosen, and its reduced-motion setting stops the animations.
    8. In Chromium and Firefox, a tablet (tests/tablet.mjs, P4-T8): fingers pinch to zoom and scroll, one finger or a
       pen works as the mouse, the Inspector is a drawer below 1100 px, and a phone gets the warning.
+   9. In Chromium and Firefox, the tool rail's figure commands (tests/rail-commands.mjs, P5-T6), with the real mouse
+      and keyboard: Grid, Quick figure and Series montage do what their menu items do; the Scale bar, Shape and
+      Annotate icons (P5-T5).
    Exits non-zero on any failure.
 
    Options: --browser=chromium|firefox   --suite=<name>   --skip-reference   --reference-only
             --make-reference   rewrite tests/fixtures/reference.* (only for an intended export change)
             --make-report      rewrite tests/fixtures/reference-report.* (only for an intended report change)
-            --suite=offline-install, --suite=system-preferences or --suite=tablet runs only step 6, 7 or 8 */
+            --suite=offline-install, --suite=system-preferences, --suite=tablet or --suite=rail-commands runs only step 6, 7, 8 or 9 */
 import { createServer } from 'node:http';
 import { readFile, writeFile, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -51,6 +54,7 @@ import { runPostscriptRegressions } from './postscript-regression.mjs';
 import { runOfflineInstall } from './offline-install.mjs';
 import { runSystemPreferences } from './system-preferences.mjs';
 import { runTablet } from './tablet.mjs';
+import { runRailCommands } from './rail-commands.mjs';
 import { check as checkVersion, describeMismatch } from '../scripts/release.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -218,7 +222,7 @@ try {
   else {
     const browsers = [chromium, firefox].filter(b => !args.browser || b.name() === args.browser);
     // Steps 6 and 7 open the app in browser contexts of their own (service worker, system settings).
-    const steps = { 'offline-install': runOfflineInstall, 'system-preferences': runSystemPreferences, tablet: runTablet };
+    const steps = { 'offline-install': runOfflineInstall, 'system-preferences': runSystemPreferences, tablet: runTablet, 'rail-commands': runRailCommands };
     const stepOnly = Object.keys(steps).includes(args.suite);
     if (!args['reference-only'] && !stepOnly) for (const browserType of browsers) logs.push(await runSuites(browserType, origin, results));
     for (const [suite, run] of Object.entries(steps)) {
