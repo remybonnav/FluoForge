@@ -150,7 +150,7 @@ async function runInterfaceRegressions() {
 
     // ================= The tool rail and the options bar =================
     const railButtons = [...document.querySelectorAll('#tool-rail .tool-btn')];
-    assert('Each tool is an icon from the sprite, with its key on the button and in its title', railButtons.length === 10 && railButtons.every(b => {
+    assert('Each tool is an icon from the sprite, with its key on the button and in its title', railButtons.length === 11 && railButtons.every(b => { // 11 with Freehand (P5-T10)
       const k = b.querySelector('.tool-key')?.textContent; return b.querySelector('svg use')?.getAttribute('href').startsWith('#i-') && k && b.title.includes(`(${k})`) && b.getAttribute('aria-label') && b.getAttribute('aria-keyshortcuts') === k;
     }), railButtons.map(b => b.id).join());
     assert('…with a tooltip shown when it has the keyboard focus', railButtons.every(b => b.querySelector('.tool-tip')?.textContent === b.title));

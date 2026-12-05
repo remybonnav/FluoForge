@@ -102,7 +102,7 @@ const MFC_UI = (function () {
     if (force) { document.dispatchEvent(new CustomEvent('mfc:show-panel', { detail: id })); setPanelExpanded(panel, true); panel.scrollIntoView({ block: 'nearest' }); }
   }
   function focusSelection(object, tool, force = false) {
-    const tools = {crop:'panel-crop',text:'panel-text',scalebar:'panel-scalebar',shape:'panel-shape',path:'panel-path',inset:'panel-inset',legend:'panel-legend',annotate:'panel-annotate'};
+    const tools = {crop:'panel-crop',text:'panel-text',scalebar:'panel-scalebar',shape:'panel-shape',path:'panel-path',freehand:'panel-path',inset:'panel-inset',legend:'panel-legend',annotate:'panel-annotate'};
     let panel = tool !== 'select' ? tools[tool] : null;
     if (!panel && object) {
       panel = object.mfcShapeKind === 'path' ? 'panel-path' : object.type === 'textbox' ? 'panel-text' :
