@@ -4,6 +4,11 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.76 (2026-12-05)
+
+- **Copy and Paste in the right-click menu (P5-T7).** For those who use the mouse only: **Copy** (with a selection) and **Paste** (also in the empty page's menu) do what Ctrl+C and Ctrl+V do. Right-clicked, **Paste** centres the copy on the point you clicked, on any page; from the keyboard (Menu key or Shift+F10) it puts it where Ctrl+V does. One paste is one undo step. When nothing was copied in FluoForge, **Paste** reads a picture or plot copied in another application from the browser's clipboard, as Ctrl+V does; if the browser does not allow it, a message says to press Ctrl+V. **Paste** is greyed out, with a tooltip saying why, when there is nothing it can paste. Both are in the default menu and can be removed in **Preferences ▸ Context menu**; a menu you customised before keeps its items. **Copy for other software…** is unchanged.
+- Development: two actions `copy` and `paste` in `js/ui/context-actions.js` (default menu, before `copy-external`); `pasteSelection({ at })` (`js/core/clipboard.js`) centres the paste on a page point, the empty page's menu now keeps the point right-clicked (`js/image/display-settings.js`); `markCopied` and `pasteFromSystemClipboard` (`js/core/paste-external.js`: the copy marker written with `navigator.clipboard.writeText`, the paste read with `navigator.clipboard.read`); new headless step `context-copy-paste` (Chromium and Firefox, real mouse and keyboard); `context-menu-regression`, `copy-entry-points-regression` and `histogram-display-regression` expect the two new items.
+
 ## v0.1.75 (2026-12-05)
 
 - **Clearer tool icons (P5-T5).** The **Scale bar** icon now shows "10 µm" above its bar, the **Shape** icon a rectangle with a filled circle, and the **Annotate** icon an arrow, an arrowhead alone and its "z=2 t=5" labels, so each says what the tool makes. Their names, titles and keys are unchanged. Chosen from a mock-up, like the three new icons below.
