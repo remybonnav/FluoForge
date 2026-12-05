@@ -68,12 +68,18 @@ npm test
    - in Chromium, the same with the browser's own two-finger touches, and a pen that acts at once;
    - the Inspector is a drawer below 1100 px (hidden and out of the Tab order, its button, Esc, a command opening it) and in its place at 1400 px;
    - a phone-sized touch screen shows the warning, all on the screen, and a tablet or a narrow desktop window does not.
-9. Exits non-zero on any failure.
+9. In Chromium and Firefox, checks the tool rail's figure commands (`tests/rail-commands.mjs`), with the real mouse and keyboard:
+   - without a figure, Grid, Quick figure and Series montage are disabled, their title saying why;
+   - each one, clicked, does what its menu item does (the Grid panel, the Quick figure and Series montage dialogs), without changing the active tool or staying pressed;
+   - the rail's arrow keys reach them, Enter and Space run them, and the keyboard focus shows their title;
+   - the menus keep their three items;
+   - the Scale bar, Shape and Annotate icons (P5-T5): their text inside the icon and at least 4 px tall, drawn in the button's colour in all four themes, with the tools' names, titles and keys unchanged.
+10. Exits non-zero on any failure.
 
 Useful options, passed after `--`:
 
 - `--browser=chromium`
-- `--suite=zstack-regression` (or `--suite=offline-install`, `--suite=system-preferences` or `--suite=tablet` for step 6, 7 or 8 alone)
+- `--suite=zstack-regression` (or `--suite=offline-install`, `--suite=system-preferences`, `--suite=tablet` or `--suite=rail-commands` for step 6, 7, 8 or 9 alone)
 - `--skip-reference`
 - `--reference-only`
 

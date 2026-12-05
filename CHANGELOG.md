@@ -4,6 +4,12 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.75 (2026-12-05)
+
+- **Clearer tool icons (P5-T5).** The **Scale bar** icon now shows "10 µm" above its bar, the **Shape** icon a rectangle with a filled circle, and the **Annotate** icon an arrow, an arrowhead alone and its "z=2 t=5" labels, so each says what the tool makes. Their names, titles and keys are unchanged. Chosen from a mock-up, like the three new icons below.
+- **Grid, Quick figure and Series montage on the tool rail (P5-T6).** Three buttons at the bottom of the tool rail, after a line, with icons drawn for microscopy figures: **Grid** (panels in rows and columns, with column and row labels), **Quick figure** (a green, a magenta and a merged panel) and **Series montage** (a stack becoming a strip). Each does what its menu item does (**Arrange ▸ Grid…**, **Image ▸ Quick figure…**, **Image ▸ Series montage…**); they do not change the tool in use. Without a figure they are greyed out, and their title says why. The rail's arrow keys reach them, and Enter or Space runs them. The menus are unchanged.
+- Development: new module `js/ui/rail-commands.js` (each `.rail-cmd` button runs its `data-action` through the action registry), installed at start-up; three icons in the sprite (`i-rail-grid`, `i-rail-quick-figure`, `i-rail-series`) and new `i-scalebar`, `i-shape` and `i-arrow` (their text at a fixed width, `textLength`, so every browser draws it alike); `.rail-cmd` shares the tool buttons' style; new headless step `rail-commands` (Chromium and Firefox, real mouse and keyboard).
+
 ## v0.1.74 (2026-12-04)
 
 - **Legend panel: clearer border options (P5-T4).** The **Border** check box was at the far end of its line, away from its word, and ran into **Background** above it. Now the word **Border** comes first with its check box right after it, **Border color** is on the same line, and a thin line separates them from **Background**. The colour swatches stay below. Nothing else changes: the options and the keyboard order are the same.
