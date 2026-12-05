@@ -12,6 +12,7 @@ import { setTool } from './tool-switch.js';
 import { applyLockState, refuseLocked } from '../ui/locks.js';
 import { selectedObjects } from '../ui/selection-bar.js';
 import { pathArrowGeometry, pathStrokeCommands } from './path-arrows.js';
+import { refreshFreehandPanel } from './freehand.js';
 
 export { pathArrowGeometry, pathStrokeCommands };
 
@@ -88,7 +89,7 @@ export function pathNodeWorld(path, node) {
 
 // Closing a path while drawing (PI-T5): with three nodes or more, the pointer near the first node
 // snaps onto it and highlights it; a click there closes the path.
-const CLOSE_DISTANCE_PX = 12;
+export const CLOSE_DISTANCE_PX = 12; // also the Freehand tool's (P5-T10)
 function nearFirstNode(...points) {
   const first = pathDraft && pathDraft.nodes[0];
   return !!first && pathDraft.nodes.length > 2 && points.some(q => q && distance(q, first) <= CLOSE_DISTANCE_PX / zoomLevel);
@@ -517,7 +518,8 @@ export function togglePathClosed() {
 export function refreshPathPanel() {
   const panel=document.getElementById('panel-path');if(!panel)return;
   const active=canvas?selectedObjects(o=>o.mfcShapeKind==='path')[0]:null,isPath=!!active;
-  panel.classList.toggle('hidden',!(isPath||currentTool==='path'));
+  panel.classList.toggle('hidden',!(isPath||currentTool==='path'||currentTool==='freehand')); // the Freehand tool uses this panel too (P5-T10)
+  refreshFreehandPanel(active);
   if(!isPath){document.getElementById('path-node-actions').classList.add('hidden');return;}
   // Node editing and closing work on one path at a time.
   const single=active===canvas.getActiveObject();

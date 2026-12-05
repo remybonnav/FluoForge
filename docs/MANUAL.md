@@ -116,7 +116,7 @@ Five templates are built in:
 ![The FluoForge workspace: the menu bar, the options bar for the selected image, the tool rail on the left, the page and the Inspector's Properties tab with the Channels panel](images/03-import-channels.jpg)
 
 - **Menu bar** (top): **File** (new figure, templates, open, save, versions, import, **Document settings…**, preferences), **Edit** (undo, redo, copy, paste, duplicate, delete, select all on the page, copy for other software), **View** (zoom, fit page, rulers, snapping, guides, the colour-vision preview, the theme, the panels kept open, the **command palette** and the **keyboard shortcuts**), **Arrange** (align, distribute, group, crop to shape, the stacking order, **Grid…**, **Panel letters…**, lock position, add page), **Image** (import, replace, **Quick figure…**, **Series montage…**, 3D view, display settings, crop, image info) and **Export**. The figure's name and its save state are in the middle. On the right, always in view: **Undo** and **Redo**, zoom (− / + / 1:1 / fit the selection), the page menu and **Add page**, the [colour-vision preview](#colour-vision-and-grey-scale-preview) (the eye), **Copy out** and **Preferences**. A menu opens with a click; pointing at the next one opens it. From the keyboard: Tab to the menu bar, ← and → move between the menus, ↓ or Enter opens one, ↑ and ↓ move in it, Enter chooses, Esc closes it. Items with a shortcut show it. An item that does not apply to the selection is greyed out. **Ctrl+K** opens the [command palette](#21-keyboard-shortcuts), which finds any command by typing part of its name, and **?** lists every shortcut.
-- **Tool rail** (left): **Select** (V), **Hand** (H: drag to scroll the page), **Crop** (C), **Inset** (I), **Text** (T), **Scale bar** (S), **Channel legend** (L), **Annotate**, for arrows and markers (A), **Shape** (R) and **Pen / Path** (P). Each button shows its key; pointing at it, or reaching it with Tab, shows its name. The icons say what each tool makes: the Scale bar icon shows "10 µm" above its bar, Shape a rectangle and a circle, Annotate an arrow, an arrowhead and its labels. Below them, after a line, three figure commands: **Grid** (rows and columns of panels, with labels), **Quick figure** (a row of single-channel panels and their merge) and **Series montage** (a strip of slices or time points from one stack). Each does exactly what its menu item does (**Arrange ▸ Grid…**, **Image ▸ Quick figure…**, **Image ▸ Series montage…**); they are not tools, so the tool in use stays.
+- **Tool rail** (left): **Select** (V), **Hand** (H: drag to scroll the page), **Crop** (C), **Inset** (I), **Text** (T), **Scale bar** (S), **Channel legend** (L), **Annotate**, for arrows and markers (A), **Shape** (R), **Pen / Path** (P) and **Freehand** (B). Each button shows its key; pointing at it, or reaching it with Tab, shows its name. The icons say what each tool makes: the Scale bar icon shows "10 µm" above its bar, Shape a rectangle and a circle, Annotate an arrow, an arrowhead and its labels. Below them, after a line, three figure commands: **Grid** (rows and columns of panels, with labels), **Quick figure** (a row of single-channel panels and their merge) and **Series montage** (a strip of slices or time points from one stack). Each does exactly what its menu item does (**Arrange ▸ Grid…**, **Image ▸ Quick figure…**, **Image ▸ Series montage…**); they are not tools, so the tool in use stays.
 - **Options bar** (under the menu bar): what is selected, its exact position, size and rotation, and the actions that apply to it; **Align** and **Display** open small menus. With nothing selected it names the active tool and says, in one line, how to use it and where its options are. See [section 7](#7-selecting-moving-aligning-and-locking).
 - **Canvas**: the white page(s) on a checkered pasteboard. Objects left on the pasteboard are kept in the project but are not exported.
 - **Inspector** (right), in three tabs. **Properties** shows the panel of the active tool or of the selection (Channels for an image, Text for a text box, and so on) and **Check figure**; **Layers** and **History** have a tab each (← and → move between the tabs). Click a panel's title to collapse it to its title or open it again; the button at the top right collapses them all. Which panels are collapsed is remembered. Selecting objects never opens, closes or moves a panel. Drag the Inspector's left edge to make it wider or narrower. The page size, unit and resolution are in **File ▸ Document settings…** ([section 15](#15-pages-and-document-properties)). In a window narrower than 1100 px the Inspector is a drawer: see [On a tablet](#on-a-tablet).
@@ -477,13 +477,25 @@ Cropping is never destructive: the full image stays in the project. **Uncrop** i
 Scale bars use the image's pixel size, so they stay correct when the panel is resized.
 
 1. Choose **Scale bar** (`S`) and select the image (or several images) that should get a bar.
-2. Set **Length (µm)**, **Thickness**, **Color**, **Show label**, **Corner** and **Margin** (% of the image).
+2. In the panel's **Next bar** section, set **Length (µm)**, **Thickness**, **Color**, **Show label**, **Label size**, **Label gap**, **Corner** and **Margin** (% of the image).
 3. A dashed preview appears on each selected image, and the panel tells you how long the bar will be on the page. Nothing is added yet.
 4. Click **Attach to corner** (the reference image) or **Attach to corner on all selected images**.
 
 ![Scale bar preview (50 µm = 94.5 px) on the two Merge panels, with the Scale Bar panel](images/05-scalebar.jpg)
 
-An attached bar follows its image when you move, resize or crop it. Selecting an existing bar (with any tool) shows its length in µm, its image, that image's pixel size and the bar's length in image and page pixels; changing a field then edits the selected bar(s). The Layers panel and the options bar also show each bar's length.
+An attached bar follows its image when you move, resize or crop it. The Layers panel and the options bar show each bar's length.
+
+**Editing a bar already placed.** Select it, with any tool. The panel's **Selected scale bar** section shows its length in µm, its image, that image's pixel size and the bar's length in image and page pixels, with its own fields:
+
+- **Length (µm)**: the bar is recalibrated against its image's pixel size, and its label follows ("20 µm").
+- **Thickness** and **Color** (the label takes the bar's colour).
+- **Show label**: add a label to a bar made without one, or remove it.
+- **Label size** and **Label gap**: the label's font size, and the space added between the label and the bar. With a gap of 0, the label sits a quarter of its size above the bar, so it never touches it. Bars made before FluoForge 0.1.78 read 16 px (about 3.8 pt at 300 dpi) with a gap of 0. Without a label, these two fields are greyed out; they show the style a label will take when you tick **Show label**.
+- **Corner** and **Margin**.
+
+Each change applies at once to every selected bar, as one step in History. A bar in a corner stays in its corner. These fields never change the **Next bar** settings, and the next bar's reference image and placement buttons are shown only with the Scale bar tool. Thickness, label size and gap are in pt, like the other sizes (or in document px, see [Preferences](#preferences)).
+
+*Example.* A bar placed at 50 µm without a label is too long for a small inset, and the journal wants the length written. Select the bar, type **20** in **Length (µm)** and press Enter: the bar is now 20 µm long. Tick **Show label** ("20 µm" appears above it), then set **Label size** to **8** pt. Your next bars are still made at 50 µm without a label.
 
 ## 10. Insets
 
@@ -522,6 +534,17 @@ Choose **Pen / Path** (`P`) to draw lines, arrows and free outlines.
 To change a path later, right-click it and choose **Modify points** (or select it and click **Edit nodes**): drag nodes and handles, double-click a segment to insert a node, and use **Corner / Smooth**, **Delete node**, **Straight segment / Curve segment** and **Close path**. While you edit, the right-click menu also has **Add point here** (on the segment nearest to where you clicked), **Delete point** (the selected one) and **Done modifying points**. Hold Alt while dragging a smooth node's handle to break the symmetry. Escape, **Done editing** or a click outside the path returns to normal selection; the whole edit is one step in History, so one Undo takes it back.
 
 ![The arrow in inset B in node-editing mode, with its two nodes and the Pen / Path panel](images/08-pen-path.jpg)
+
+### Freehand drawing
+
+Choose **Freehand** (`B`) and drag with the mouse, a pen or one finger (on a tablet, after the short wait that tells one finger from two). The line follows the pointer while you draw. When you release it, it is smoothed into a few curves and becomes an ordinary path, the kind the Pen makes. Its colour, width, dash style and arrowheads are set in the **Pen / Path** panel, before or after drawing; **Modify points**, undo, saving and the SVG and PDF exports (vector curves) work as for any path. Drawing a line is one step in History, and the Select tool comes back with the new line selected.
+
+- **Smoothing** (in the Pen / Path panel, 3 px by default) is how far the smoothed line may pass from the points you drew, in screen pixels: it acts the same at every zoom, so zoom in to draw finer detail. Higher values give fewer, rounder curves. At **0**, every point drawn is kept, joined by straight segments.
+- **Closing a line**, as with the Pen: come back to where you started. Once the line has gone away from its start, the start is highlighted when the pointer comes near it (12 screen pixels) and the line snaps onto it; release there and the line is closed, joining its start smoothly. Move away again to go on without closing.
+- **Close the path** closes every line you draw, wherever you release it, for outlines.
+- **Smooth path** smooths a selected path again from its points, with the Smoothing set: for example a line drawn at 0, or a Pen path with many points. It is one step in History.
+
+*Example.* To outline a cell by hand, zoom in on it, choose **Freehand**, and drag around the cell back to where you started; when the start is highlighted, release. Released, the outline is a closed path of a few smooth points that stays within 3 screen pixels of what you drew; set a dashed style in the panel, or use it to [crop an image to its shape](#14-cropping-an-image-to-a-shape).
 
 ### Annotations (arrows, markers, ROIs, linked labels)
 
@@ -794,7 +817,7 @@ It is a view only. The figure, the project, undo and the exports do not change, 
 | | Snap to equal spacing (the same gap as two other objects, or centred between neighbours) | On |
 | Text | Default font, size (document px) and colour of new text boxes; **Snap when resizing** (also in the Text panel) | Liberation Sans, 24, black; on |
 | Rulers and guides | Show rulers; show guides | On; on |
-| Units | Size units: **mm and pt** (positions and sizes in mm; stroke, outline and border widths, scale bar thickness and font sizes in pt, at the document's DPI) or **Document px** | mm and pt |
+| Units | Size units: **mm and pt** (positions and sizes in mm; stroke, outline and border widths, scale bar thickness and label gap, and font sizes in pt, at the document's DPI) or **Document px** | mm and pt |
 | Context menu | The items of the [right-click menu](#the-right-click-menu), one tick each. Kept in this browser only (no *This project only*); **Reset to default** on the row | Image info, Modify points, Adjust crop, display settings, Replace image, Lock position, order, Group, Crop to shape, Copy, Paste, Copy for other software |
 
 A preference is **global**: it is saved in this browser and used by every project. Tick **This project only** on a row to give the open project its own value: it overrides the global preference in this project only, is saved with the project and follows undo and redo, and the row shows the global value beside it. Untick it to go back to the global value. The context menu's items are global only. **Reset global preferences** sets every global value back to its default; values of the open project are kept.
@@ -827,6 +850,7 @@ Press **?** (or choose **View ▸ Keyboard shortcuts…**) for the full list, by
 | `S` | Scale bar tool |
 | `R` | Shape tool |
 | `P` | Pen / Path tool |
+| `B` | Freehand tool |
 | `I` | Inset tool |
 | `L` | Channel legend tool |
 | `A` | Annotate tool (arrows, markers, ROIs, linked labels) |

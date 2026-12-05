@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="assets/FluoForge-app-icons/apple-touch-icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#07090C">
-<link rel="stylesheet" href="style.css?v=0.1.77">
+<link rel="stylesheet" href="style.css?v=0.1.79">
 </head>
 <body>
 
@@ -35,6 +35,7 @@
   <symbol id="i-legend" viewBox="0 0 20 20"><circle cx="4.5" cy="5" r="1.4" fill="currentColor"/><circle cx="4.5" cy="10" r="1.4" fill="currentColor"/><circle cx="4.5" cy="15" r="1.4" fill="currentColor"/><path d="M8 5h9M8 10h9M8 15h6"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 20 20"><path d="M2 18 8.5 11.5M4.8 11.4h3.7v3.7"/><path d="M18 12 12.2 13.7l2.6 2.6z" fill="currentColor" stroke="currentColor" stroke-width="1"/><text x="1" y="6.6" font-size="5.4" textLength="8.4" lengthAdjust="spacingAndGlyphs" font-family="Liberation Sans, Arial, sans-serif" font-weight="700" fill="currentColor" stroke="none">z=2</text><text x="10.8" y="6.6" font-size="5.4" textLength="8.4" lengthAdjust="spacingAndGlyphs" font-family="Liberation Sans, Arial, sans-serif" font-weight="700" fill="currentColor" stroke="none">t=5</text></symbol>
   <symbol id="i-shape" viewBox="0 0 20 20"><rect x="2" y="3" width="11" height="8.5" rx="1"/><circle cx="13" cy="13" r="4.6" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-freehand" viewBox="0 0 20 20"><path d="M2.5 15c1.6-5.5 3.6-7.4 5-5.2s1.6 5.6 4 3.6 2.2-8.4 4.6-9.4 2 2.4 1.4 4"/></symbol>
   <symbol id="i-pen" viewBox="0 0 20 20"><path d="M3.5 16.5l1.2-4.3 8.6-8.6a1.6 1.6 0 0 1 2.3 0l.8.8a1.6 1.6 0 0 1 0 2.3l-8.6 8.6zM11.8 5.1l3.1 3.1"/></symbol>
   <symbol id="i-inset" viewBox="0 0 20 20"><rect x="2.5" y="2.5" width="6" height="6" rx=".5"/><rect x="9.5" y="9.5" width="8" height="8" rx=".8"/><path d="M8.5 2.5l9 7M2.5 8.5l7 9" stroke-dasharray="1.5 2"/></symbol>
   <symbol id="i-channels" viewBox="0 0 20 20"><circle cx="7.5" cy="8" r="4.2"/><circle cx="12.5" cy="8" r="4.2"/><circle cx="10" cy="12.3" r="4.2"/></symbol>
@@ -353,6 +354,7 @@
     <span class="rail-sep" aria-hidden="true"></span>
     <button type="button" id="tool-shape" data-requires-document class="tool-btn" data-tool="shape" aria-pressed="false" aria-label="Shape" aria-keyshortcuts="R" title="Rectangle/square tool (R): box, ellipse or line"><svg class="icon" aria-hidden="true"><use href="#i-shape"/></svg><span class="tool-key" aria-hidden="true">R</span></button>
     <button type="button" id="tool-path" data-requires-document class="tool-btn" data-tool="path" aria-pressed="false" aria-label="Pen" aria-keyshortcuts="P" title="Pen / Path tool (P)"><svg class="icon" aria-hidden="true"><use href="#i-pen"/></svg><span class="tool-key" aria-hidden="true">P</span></button>
+    <button type="button" id="tool-freehand" data-requires-document class="tool-btn" data-tool="freehand" aria-pressed="false" aria-label="Freehand" aria-keyshortcuts="B" title="Freehand tool (B): drag to draw a line, smoothed into a few curves when you release it"><svg class="icon" aria-hidden="true"><use href="#i-freehand"/></svg><span class="tool-key" aria-hidden="true">B</span></button>
     <span class="rail-sep" aria-hidden="true"></span>
     <!-- Figure commands (P5-T6): each runs its menu item (js/ui/rail-commands.js); not tools, never pressed. -->
     <button type="button" id="rail-grid" data-requires-document class="rail-cmd" data-action="arrange.grid" aria-label="Grid" title="Grid…"><svg class="icon" aria-hidden="true"><use href="#i-rail-grid"/></svg></button>
@@ -645,33 +647,53 @@
 
     <section id="panel-scalebar" class="panel hidden">
       <h3>Scale Bar</h3>
-      <div id="sb-selected-info" class="sb-selected-info hidden">
-        <p class="sb-info-title">Selected scale bar</p>
+      <div id="sb-selected-info" class="sb-selected-info hidden" role="group" aria-labelledby="sb-selected-title">
+        <h4 id="sb-selected-title" class="sb-info-title">Selected scale bar</h4>
         <p class="sb-info-text"></p>
-        <p class="hint">Changing length, thickness, color, label, corner or margin below updates the selected scale bar(s).</p>
+        <p class="hint">These fields edit the selected scale bar(s): each change applies at once, as one undo step. They do not change the next bar's settings.</p>
+        <label title="Length the bar stands for, in micrometres; the bar is recalibrated against its image's pixel size">Length (µm) <input type="number" id="sbs-length" value="50" step="any" min="0"></label>
+        <label title="Thickness of the bar">Thickness (px) <input type="number" id="sbs-thickness" value="6" step="1" min="0"></label>
+        <label title="Colour of the bar and its label">Color <input type="color" id="sbs-color" value="#ffffff"></label>
+        <label title="Show the length as a label above the bar"><input type="checkbox" id="sbs-showlabel"> Show label</label>
+        <label title="Font size of the label">Label size (px) <input type="number" id="sbs-label-size" value="16" step="1" min="1"></label>
+        <label title="Extra space between the bar and its label; 0 keeps the usual spacing (a quarter of the label size)">Label gap (px) <input type="number" id="sbs-label-gap" value="0" step="1" min="0"></label>
+        <label title="Corner of the image the bar is attached to">Corner
+          <select id="sbs-corner">
+            <option value="bottom-right">Bottom right</option>
+            <option value="bottom-left">Bottom left</option>
+            <option value="top-right">Top right</option>
+            <option value="top-left">Top left</option>
+          </select>
+        </label>
+        <label title="Distance from the image's edges, in % of the image's size">Margin (% of image) <input type="number" id="sbs-margin" value="5" step="1" min="0" max="40"></label>
       </div>
-      <label>Reference image
-        <select id="sb-ref-image"></select>
-      </label>
-      <label>Length (µm) <input type="number" id="sb-length" value="50" step="any"></label>
-      <label>Thickness (px) <input type="number" id="sb-thickness" value="6" step="1"></label>
-      <label>Color <input type="color" id="sb-color" value="#ffffff"></label>
-      <label><input type="checkbox" id="sb-showlabel" checked> Show label</label>
-      <label>Corner
-        <select id="sb-corner">
-          <option value="bottom-right">Bottom right</option>
-          <option value="bottom-left">Bottom left</option>
-          <option value="top-right">Top right</option>
-          <option value="top-left">Top left</option>
-        </select>
-      </label>
-      <label>Margin (% of image) <input type="number" id="sb-margin" value="5" step="1" min="0" max="40"></label>
-      <div id="sb-place-actions">
-        <button id="sb-place-corner">Attach to corner</button>
-        <button id="sb-place-corner-multi">Attach to corner on all selected images</button>
-        <p id="sb-preview-status" class="hint" role="status"></p>
+      <div id="sb-next" role="group" aria-labelledby="sb-next-title">
+        <h4 id="sb-next-title">Next bar</h4>
+        <label title="The image the next bar is calibrated against and attached to">Reference image
+          <select id="sb-ref-image"></select>
+        </label>
+        <label title="Length the next bar stands for, in micrometres">Length (µm) <input type="number" id="sb-length" value="50" step="any"></label>
+        <label title="Thickness of the next bar">Thickness (px) <input type="number" id="sb-thickness" value="6" step="1"></label>
+        <label title="Colour of the next bar and its label">Color <input type="color" id="sb-color" value="#ffffff"></label>
+        <label title="Show the length as a label above the next bar"><input type="checkbox" id="sb-showlabel" checked> Show label</label>
+        <label title="Font size of the next bar's label">Label size (px) <input type="number" id="sb-label-size" value="16" step="1" min="1"></label>
+        <label title="Extra space between the next bar and its label; 0 keeps the usual spacing (a quarter of the label size)">Label gap (px) <input type="number" id="sb-label-gap" value="0" step="1" min="0"></label>
+        <label title="Corner of the image the next bar is attached to">Corner
+          <select id="sb-corner">
+            <option value="bottom-right">Bottom right</option>
+            <option value="bottom-left">Bottom left</option>
+            <option value="top-right">Top right</option>
+            <option value="top-left">Top left</option>
+          </select>
+        </label>
+        <label title="Distance from the image's edges, in % of the image's size">Margin (% of image) <input type="number" id="sb-margin" value="5" step="1" min="0" max="40"></label>
+        <div id="sb-place-actions">
+          <button id="sb-place-corner">Attach to corner</button>
+          <button id="sb-place-corner-multi">Attach to corner on all selected images</button>
+          <p id="sb-preview-status" class="hint" role="status"></p>
+        </div>
+        <p class="hint">Scale bars are always placed by attaching to a corner of an image — select the reference image (or several) above, pick a corner, and click a button. Attached bars automatically follow that image if you move or resize it, and stay correctly calibrated if you rescale it.</p>
       </div>
-      <p class="hint">Scale bars are always placed by attaching to a corner of an image — select the reference image (or several) above, pick a corner, and click a button. Attached bars automatically follow that image if you move or resize it, and stay correctly calibrated if you rescale it.</p>
     </section>
 
     <section id="panel-legend" class="panel hidden">
@@ -828,7 +850,7 @@
 
     <section id="panel-path" class="panel hidden">
       <h3>Pen / Path</h3>
-      <div class="btn-row">
+      <div class="btn-row" id="path-mode-row">
         <button id="path-mode-straight" class="toggle-btn active path-wide-button">Straight</button>
         <button id="path-mode-bezier" class="toggle-btn path-wide-button">Bézier</button>
       </div>
@@ -872,9 +894,15 @@
           <option value="open">Open arrow</option>
         </select>
       </label>
+      <div id="path-freehand-options" class="hidden">
+        <label class="freehand-smoothing-row" title="How far the smoothed line may pass from the points drawn, in screen pixels (the same at every zoom); 0 keeps every point">Smoothing
+          <input type="range" id="freehand-smoothing" min="0" max="20" step="0.5" value="3"> <output id="freehand-smoothing-value" for="freehand-smoothing">3 px</output></label>
+        <label id="freehand-close-label" title="Join the end of the line to its start"><input type="checkbox" id="freehand-close"> Close the path</label>
+      </div>
       <div class="btn-row path-edit-actions">
         <button id="path-edit-nodes" class="path-wide-button">Edit nodes</button>
         <button id="path-close-toggle" class="path-wide-button">Close path</button>
+        <button id="path-smooth" class="path-wide-button" title="Smooth the selected path again from its points">Smooth path</button>
       </div>
       <div id="path-node-actions" class="hidden">
         <div class="btn-row path-edit-actions">
@@ -889,7 +917,8 @@
         <button id="path-edit-done">Done editing</button>
       </div>
       <p id="path-status" class="hint" role="status">Click to add nodes; drag a node while placing it to create Bézier handles.</p>
-      <p class="hint">Double-click or Enter finishes. Escape cancels. Click the first node to close. Shift constrains to 45° angles. Ctrl snaps to nearby nodes and object edges. In node editing, Alt breaks smooth handles.</p>
+      <p id="freehand-hint" class="hint hidden">Drag with the mouse, a pen or one finger to draw. When you release, the line is smoothed into a few curves: Smoothing is how far it may pass from what you drew, in screen pixels; 0 keeps every point. To close it, come back to where you started: the start is highlighted, release there. It is an ordinary path: its stroke, arrows and points are edited as for the Pen. Smooth path smooths a selected path again.</p>
+      <p id="path-pen-hint" class="hint">Double-click or Enter finishes. Escape cancels. Click the first node to close. Shift constrains to 45° angles. Ctrl snaps to nearby nodes and object edges. In node editing, Alt breaks smooth handles.</p>
     </section>
 
     <section id="panel-inset" class="panel hidden">
@@ -1053,14 +1082,14 @@
 <script src="assets/vendor/jszip.min.js"></script>
 
 <!-- ======================= APP ======================= -->
-<script src="js/debug.js?v=0.1.77"></script>
-<script src="js/errors.js?v=0.1.77"></script>
-<script src="js/tiff.js?v=0.1.77"></script>
-<script type="module" src="js/app.js?v=0.1.77"></script>
+<script src="js/debug.js?v=0.1.79"></script>
+<script src="js/errors.js?v=0.1.79"></script>
+<script src="js/tiff.js?v=0.1.79"></script>
+<script type="module" src="js/app.js?v=0.1.79"></script>
 <script defer src="assets/vendor/svg2pdf.umd.min.js"></script>
-<script defer src="js/project.js?v=0.1.77"></script>
-<script defer src="js/autosave.js?v=0.1.77"></script>
-<script defer src="js/export.js?v=0.1.77"></script>
-<script defer src="js/main.js?v=0.1.77"></script>
+<script defer src="js/project.js?v=0.1.79"></script>
+<script defer src="js/autosave.js?v=0.1.79"></script>
+<script defer src="js/export.js?v=0.1.79"></script>
+<script defer src="js/main.js?v=0.1.79"></script>
 </body>
 </html>

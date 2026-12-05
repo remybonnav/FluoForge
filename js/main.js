@@ -102,7 +102,7 @@ const MFC_UI = (function () {
     if (force) { document.dispatchEvent(new CustomEvent('mfc:show-panel', { detail: id })); setPanelExpanded(panel, true); panel.scrollIntoView({ block: 'nearest' }); }
   }
   function focusSelection(object, tool, force = false) {
-    const tools = {crop:'panel-crop',text:'panel-text',scalebar:'panel-scalebar',shape:'panel-shape',path:'panel-path',inset:'panel-inset',legend:'panel-legend',annotate:'panel-annotate'};
+    const tools = {crop:'panel-crop',text:'panel-text',scalebar:'panel-scalebar',shape:'panel-shape',path:'panel-path',freehand:'panel-path',inset:'panel-inset',legend:'panel-legend',annotate:'panel-annotate'};
     let panel = tool !== 'select' ? tools[tool] : null;
     if (!panel && object) {
       panel = object.mfcShapeKind === 'path' ? 'panel-path' : object.type === 'textbox' ? 'panel-text' :
@@ -535,10 +535,12 @@ window.addEventListener('DOMContentLoaded', async () => {
     const margin = parseFloat(document.getElementById('sb-margin').value) || 5;
     MFC.placeScaleBarOnSelectedImages(corner, margin);
   });
-  // Typing previews a new bar; a committed change (change event) edits the selected bars.
-  [['sb-length','length'],['sb-thickness','thickness'],['sb-color','color'],['sb-showlabel','label'],['sb-corner','corner'],['sb-margin','margin']].forEach(([id, field]) => {
-    document.getElementById(id).addEventListener('input', () => MFC.onScaleBarFieldChanged(field, false));
-    document.getElementById(id).addEventListener('change', () => MFC.onScaleBarFieldChanged(field, true));
+  // Two sections (P5-T9): the next bar's fields (sb-*) update its preview; the selected bars' fields (sbs-*) edit them when committed.
+  const sbFields = [['length','length'],['thickness','thickness'],['color','color'],['showlabel','label'],['label-size','labelSize'],['label-gap','labelGap'],['corner','corner'],['margin','margin']];
+  sbFields.forEach(([name, field]) => {
+    document.getElementById('sb-' + name).addEventListener('input', () => MFC.onScaleBarFieldChanged(field, false));
+    document.getElementById('sb-' + name).addEventListener('change', () => MFC.onScaleBarFieldChanged(field, true));
+    document.getElementById('sbs-' + name).addEventListener('change', () => MFC.onScaleBarFieldChanged(field, true, 'selected'));
   });
   document.getElementById('sb-ref-image').addEventListener('change', () => MFC.onScaleBarFieldChanged('ref', false));
 
@@ -665,7 +667,7 @@ function attachColorPalettesToAllInputs() {
   const IMAGEJ = [['#FF0000', 'Red'], ['#00FF00', 'Green'], ['#0000FF', 'Blue'], ['#FF00FF', 'Magenta'], ['#00FFFF', 'Cyan'], ['#FFFF00', 'Yellow']];
   const PALETTE = [...IMAGEJ, null, ...NORMAL, ...PASTEL, ...DARK, ...GRAYS];
 
-  ['text-color', 'text-bg-color', 'text-border-color', 'shape-stroke-color', 'shape-fill-color', 'path-stroke-color', 'sb-color', 'inset-stroke-color', 'legend-border-color', 'letters-color'].forEach(id => {
+  ['text-color', 'text-bg-color', 'text-border-color', 'shape-stroke-color', 'shape-fill-color', 'path-stroke-color', 'sb-color', 'sbs-color', 'inset-stroke-color', 'legend-border-color', 'letters-color'].forEach(id => {
     const input = document.getElementById(id);
     if (input) attachColorPalette(input, PALETTE);
   });

@@ -3,7 +3,7 @@
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* Size fields in print units (P3-T4). The selection bar's X, Y, W and H show mm; stroke and outline
-   widths, scale bar thickness, text border width and font size show pt; Preferences → Units → "Size
+   widths, scale bar thickness and label gap, text border width and font sizes show pt; Preferences → Units → "Size
    units: px" keeps document px. The editor's code still reads and writes these fields in document px:
    each field's `value` converts between the px the code uses and the unit shown, at the document's dpi.
    A value the code wrote reads back exactly (not from its rounded display). Each field gets a unit
@@ -17,7 +17,8 @@ import { formatValue, fromPx, stepFor, toPx, unitFor } from '../core/units.js';
 export const SIZE_FIELDS = [
   ['obj-x', 'length'], ['obj-y', 'length'], ['obj-width', 'length'], ['obj-height', 'length'],
   ['shape-stroke-width', 'line'], ['path-stroke-width', 'line'], ['inset-stroke-width', 'line'], ['sb-thickness', 'line'], ['text-border-width', 'line'],
-  ['text-size', 'font']
+  ['sbs-thickness', 'line'], ['sb-label-gap', 'line'], ['sbs-label-gap', 'line'],
+  ['text-size', 'font'], ['sb-label-size', 'font'], ['sbs-label-size', 'font']
 ];
 let native = null; // the inputs' own value property (set when installing: not in Node)
 const dpi = () => (docProps && docProps.dpi > 0 ? docProps.dpi : 300);
