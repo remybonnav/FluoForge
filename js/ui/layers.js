@@ -11,8 +11,10 @@ import { scaleBarProps } from '../tools/scalebar.js';
 import { applyLockState, applySelectionLock, refuseLocked, setPositionLock } from './locks.js';
 import { refreshSelectionBar } from './selection-bar.js';
 import { divergedChannels, groupLabel, groupMembers, groupOf, matchGroup, onComparisonChange } from '../image/comparison.js';
-import { linkedGroupsOf } from './linked-panels.js';
+import { groupStyles, groupTag, linkedGroupsOf, styleText } from './linked-panels.js';
 import { icon } from './icons.js';
+
+let shownStyles = new Map(); // the colour and number of each link group shown on the canvas (P5-T8)
 
 // ---- layers panel ----
 export function layerLabel(o) {
@@ -57,6 +59,7 @@ export function refreshLayersPanel() {
   const objs = layerObjects();
   const activeIds = new Set((canvas.getActiveObjects ? canvas.getActiveObjects() : []).map(o => o.mfcId));
   const scrollTop = listEl.scrollTop;
+  shownStyles = groupStyles();
 
   if (!objs.length) {
     listEl.removeAttribute('role');
@@ -101,7 +104,7 @@ export function refreshLayersPanel() {
     const group = groupOf(o);
     if (group != null) name.after(...comparisonMarks(o, group));
     // Quick figure, series and inset links are named too (PI-T10).
-    linkedGroupsOf(o).filter(g => g.kind !== 'comparison').reverse().forEach(g => name.after(linkMark(g)));
+    linkedGroupsOf(o).filter(g => g.kind !== 'comparison').reverse().forEach(g => name.after(...linkMark(g)));
     name.addEventListener('click', () => selectLayer(o));
     row.querySelector('.layer-eye').addEventListener('click', (e) => { e.stopPropagation(); toggleLayerVisibility(o); });
     row.querySelector('.layer-lock').addEventListener('click', (e) => { e.stopPropagation(); toggleLayerLock(o); });
@@ -128,6 +131,14 @@ function moveAmongNames(event, listEl, name) {
   if (next) next.focus();
 }
 
+/** P5-T8: while two or more groups are shown on the canvas, a group's chain is followed by its number in its colour. */
+function withGroupTag(chain, key) {
+  const style = shownStyles.get(key), tag = groupTag(style);
+  if (!tag) return [chain];
+  chain.title += styleText(style); chain.setAttribute('aria-label', chain.title);
+  chain.dataset.group = key;
+  return [chain, tag];
+}
 /** The chain icon of a quick figure, series or inset link, naming the group. */
 function linkMark(g) {
   const chain = document.createElement('span');
@@ -137,7 +148,7 @@ function linkMark(g) {
   chain.title = g.name + ' (' + g.members.length + ' images)' + (g.kind === 'insets' ? ': each inset shows part of the source image' : ': views of one image, linked in range, LUT, gamma, invert and crop');
   chain.setAttribute('aria-label', chain.title);
   chain.dataset.link = g.kind;
-  return chain;
+  return withGroupTag(chain, g.key);
 }
 /** The chain icon of a comparison group member, and a warning badge when the group's settings differ. */
 function comparisonMarks(o, id) {
@@ -148,7 +159,8 @@ function comparisonMarks(o, id) {
   chain.innerHTML = LAYER_ICONS.chain;
   chain.title = groupLabel(id) + ' (' + members.length + ' images): range, LUT and gamma are linked';
   chain.setAttribute('aria-label', chain.title);
-  if (!diverged.length) return [chain];
+  const marks = withGroupTag(chain, 'comparison:' + id);
+  if (!diverged.length) return marks;
   const badge = document.createElement('button');
   badge.type = 'button';
   badge.className = 'layer-diverged';
@@ -157,7 +169,7 @@ function comparisonMarks(o, id) {
     diverged.map(i => i + 1).join(', ') + '. Click to match the group to ' + (o.mfcFileName || 'this image') + '.';
   badge.setAttribute('aria-label', badge.title);
   badge.addEventListener('click', e => { e.stopPropagation(); matchGroup(o); });
-  return [chain, badge];
+  return [...marks, badge];
 }
 onComparisonChange(() => refreshLayersPanel());
 
