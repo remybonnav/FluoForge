@@ -17,7 +17,11 @@ export function copySelection() {
   const objects = withGridMembers(canvas.getActiveObjects()); // a grid is copied with its panels and labels
   if (objects.length) clipboardObj = objects.map(o => MFC_PROJECT.serializeObject(o, true));
 }
-export async function pasteSelection() {
+/**
+ * Pastes the copied objects as one History step. at: a page point (the place right-clicked, P5-T7) to centre
+ * them on; without it they land a little offset from the originals, as Ctrl+V puts them.
+ */
+export async function pasteSelection({ at = null } = {}) {
   if (!clipboardObj) return;
   const items = JSON.parse(JSON.stringify(clipboardObj)), idMap = new Map();
   const visit = (o, fn) => { fn(o); (o.objects || []).forEach(child => visit(child, fn)); if (o.clipPath) visit(o.clipPath, fn); };
@@ -57,8 +61,17 @@ export async function pasteSelection() {
     item.left += 24; item.top += 24;
     const obj = await MFC_PROJECT.restoreObject(item); canvas.add(obj); pasted.push(obj);
   }
+  if (at && Number.isFinite(at.x) && Number.isFinite(at.y) && pasted.length) centreOn(pasted, at);
   canvas.setActiveObject(pasted.length === 1 ? pasted[0] : new fabric.ActiveSelection(pasted, { canvas }));
   renumberLetters(); // pasted lettered panels take their place in the reading order
   canvas.requestRenderAll(); pushHistory(); refreshChannelPanel(); refreshScaleBarRefList();
+}
+/** Moves objects together so the centre of their bounding box is at the page point `at`. */
+function centreOn(objects, at) {
+  const boxes = objects.map(o => { o.setCoords(); return o.getBoundingRect(true, true); });
+  const left = Math.min(...boxes.map(b => b.left)), top = Math.min(...boxes.map(b => b.top));
+  const right = Math.max(...boxes.map(b => b.left + b.width)), bottom = Math.max(...boxes.map(b => b.top + b.height));
+  const dx = at.x - (left + right) / 2, dy = at.y - (top + bottom) / 2;
+  objects.forEach(o => { o.set({ left: o.left + dx, top: o.top + dy }); o.setCoords(); });
 }
 export async function duplicateSelection() { copySelection(); await pasteSelection(); }

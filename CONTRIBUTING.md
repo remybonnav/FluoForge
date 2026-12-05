@@ -74,12 +74,18 @@ npm test
    - the rail's arrow keys reach them, Enter and Space run them, and the keyboard focus shows their title;
    - the menus keep their three items;
    - the Scale bar, Shape and Annotate icons (P5-T5): their text inside the icon and at least 4 px tall, drawn in the button's colour in all four themes, with the tools' names, titles and keys unchanged.
-10. Exits non-zero on any failure.
+10. In Chromium and Firefox, checks Copy and Paste in the right-click menu (`tests/context-copy-paste.mjs`), with the real mouse and keyboard:
+   - right-click Copy, then Paste on the empty page, duplicates the objects centred on the point clicked, on the same page and on another page, in one undo step; Paste from an object's menu too;
+   - the keyboard path (Shift+F10, the Menu key, the arrow keys and Enter), Paste then placing the objects where Ctrl+V does;
+   - with nothing copied in FluoForge, Paste reads the browser's clipboard (a picture), says to press Ctrl+V when the browser refuses, and is disabled with its reason when the browser cannot read it;
+   - in Chromium, with the real clipboard: menu Copy leaves FluoForge's marker, so Ctrl+V pastes the objects, and Paste reads a picture copied elsewhere;
+   - a customised menu saved by an older version loads unchanged, and Preferences offers the new items.
+11. Exits non-zero on any failure.
 
 Useful options, passed after `--`:
 
 - `--browser=chromium`
-- `--suite=zstack-regression` (or `--suite=offline-install`, `--suite=system-preferences`, `--suite=tablet` or `--suite=rail-commands` for step 6, 7, 8 or 9 alone)
+- `--suite=zstack-regression` (or `--suite=offline-install`, `--suite=system-preferences`, `--suite=tablet`, `--suite=rail-commands` or `--suite=context-copy-paste` for step 6, 7, 8, 9 or 10 alone)
 - `--skip-reference`
 - `--reference-only`
 

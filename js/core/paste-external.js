@@ -28,16 +28,63 @@ function elsewhere() {
     !!(el && (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) || el.isContentEditable));
 }
 
+const newMarker = () => { const n = clipboardObj.length; return `FluoForge: ${n} object${n === 1 ? '' : 's'} copied, to paste in FluoForge (copy ${++copies})`; };
+
 /** The copy event after Ctrl+C: FluoForge objects copied leave a marker as the clipboard's text. */
 function onCopy(event) {
   if (elsewhere() || !event.clipboardData) return;
   const selection = window.getSelection && window.getSelection();
   if (selection && !selection.isCollapsed && String(selection).trim()) return; // text selected in the page: the browser copies it
   if (!canvas.getActiveObjects().length || !clipboardObj) return;
-  const n = clipboardObj.length;
-  marker = `FluoForge: ${n} object${n === 1 ? '' : 's'} copied, to paste in FluoForge (copy ${++copies})`;
+  marker = newMarker();
   event.clipboardData.setData('text/plain', marker);
   event.preventDefault();
+}
+
+/**
+ * Copy in the right-click menu (P5-T7): the objects were just copied (copySelection); the marker goes on the
+ * system clipboard as Ctrl+C's copy event puts it, so a later Ctrl+V still knows they were copied last. A browser
+ * that refuses to write the clipboard leaves it as it was: Ctrl+V then pastes what it holds, the menu's Paste
+ * still pastes the objects.
+ */
+export async function markCopied() {
+  if (!clipboardObj) return false;
+  const text = newMarker();
+  try { await navigator.clipboard.writeText(text); marker = text; return true; }
+  catch (e) { return false; }
+}
+
+/** Whether the browser can be asked for its clipboard from a menu (navigator.clipboard.read). */
+export const canReadClipboard = () => !!(navigator.clipboard && typeof navigator.clipboard.read === 'function');
+
+const CLIPBOARD_TEXT = ['text/plain', 'text/html', 'image/svg+xml'];
+/** The browser's clipboard (navigator.clipboard.read), as the paste event's data: files and texts. */
+async function readClipboard() {
+  const files = [], texts = {};
+  for (const item of await navigator.clipboard.read()) {
+    for (const type of item.types) {
+      const blob = await item.getType(type);
+      if (CLIPBOARD_TEXT.includes(type)) { if (!(type in texts)) texts[type] = await blob.text(); }
+      else if (P.PASTE_TYPES[type]) files.push(new File([blob], '', { type }));
+    }
+  }
+  return { files, getData: type => texts[type] || '' };
+}
+
+/**
+ * Paste in the right-click menu (P5-T7) when nothing was copied in FluoForge: what another application copied,
+ * read from the browser's clipboard and pasted as Ctrl+V pastes it (PI-T16). A browser that does not allow it
+ * (no navigator.clipboard.read, permission refused) gets a message: press Ctrl+V.
+ */
+export async function pasteFromSystemClipboard() {
+  const keys = /Mac|iPhone|iPad/.test(navigator.platform || '') ? 'Cmd+V' : 'Ctrl+V';
+  let data = null;
+  try { if (canReadClipboard()) data = await readClipboard(); } catch (e) { data = null; }
+  if (!data) {
+    MFC_UI.toast(`The browser does not let FluoForge read the clipboard from this menu. Press ${keys} to paste what another application copied.`);
+    return { kind: 'refused' };
+  }
+  return pasteFromClipboard(data);
 }
 
 /** What the paste event carries, for paste-model.js. */

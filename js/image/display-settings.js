@@ -185,8 +185,9 @@ export function installImageMenu() {
       openImageMenu(event.clientX, event.clientY, { scope: 'selection' });
       return;
     }
-    // The empty page: copy the page under the pointer.
+    // The empty page: copy the page under the pointer; Paste puts the copied objects where it was clicked (P5-T7).
     canvas.discardActiveObject(); canvas.requestRenderAll();
+    menuPoint = { x: p.x, y: p.y };
     openImageMenu(event.clientX, event.clientY, { scope: 'page', page });
   });
 }

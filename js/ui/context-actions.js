@@ -8,9 +8,10 @@
    Each action calls the same function as its button in the selection bar, the Layers panel or a
    shortcut, so the menu never does anything those do not. */
 
-import { registerAction } from '../core/actions.js';
+import { actionById, registerAction, shortcutText } from '../core/actions.js';
 import { canvas, isHelper, registry } from '../core/state.js';
-import { duplicateSelection } from '../core/clipboard.js';
+import { clipboardObj, copySelection, duplicateSelection, pasteSelection } from '../core/clipboard.js';
+import { canReadClipboard, markCopied, pasteFromSystemClipboard } from '../core/paste-external.js';
 import { pushHistory } from '../core/history.js';
 import { zoomToSelection } from '../core/zoom.js';
 import { copiedDisplaySettings, copyDisplaySettings, pasteDisplaySettings, refreshDisplayButtons } from '../image/display-settings.js';
@@ -154,7 +155,25 @@ registerAction({ id: 'release-clip', group: 'arrange', menu: 'optional', option:
   label: 'Remove shape crop', title: 'Remove the shape crop and give the shape back as an editable shape',
   run: ctx => releaseShapeCrop(single(ctx)) });
 
-// ---- always last ----
+// ---- always last: copy and paste (P5-T7), then copy for other software ----
+// Copy and Paste do what Ctrl+C and Ctrl+V do (edit.copy, edit.paste), for those who use the mouse only.
+// Right-clicked, Paste centres the objects on the point clicked; from the keyboard (Menu key, Shift+F10) it
+// places them where Ctrl+V does.
+const keysOf = id => () => shortcutText(actionById(id));
+registerAction({ id: 'copy', group: 'copy', menu: 'default', option: 'Copy',
+  applies: ctx => ctx.objects.length > 0,
+  label: 'Copy', shortcut: keysOf('edit.copy'),
+  title: ctx => 'Copy ' + what(ctx) + ', to paste in this figure or another (Paste, or Ctrl+V)',
+  run: () => { copySelection(); return markCopied(); } });
+registerAction({ id: 'paste', group: 'copy', menu: 'default', option: 'Paste',
+  enabled: () => !!clipboardObj || canReadClipboard(),
+  label: 'Paste', shortcut: keysOf('edit.paste'),
+  title: ctx => (clipboardObj
+    ? 'Paste the ' + (clipboardObj.length === 1 ? 'object' : clipboardObj.length + ' objects') + ' copied in FluoForge' + (ctx.point ? ', centred where you right-clicked' : '') + ' (one undo step)'
+    : canReadClipboard() ? 'Paste a picture or a plot copied in another application (nothing was copied in FluoForge)'
+      : 'Nothing to paste: copy objects in FluoForge first. To paste from another application, press Ctrl+V'),
+  run: ctx => (clipboardObj ? pasteSelection({ at: ctx.point }) : pasteFromSystemClipboard())
+    .catch(error => MFC_ERRORS.report(error, { title: 'Could not paste' })) });
 registerAction({ id: 'copy-external', group: 'copy', menu: 'default', option: 'Copy for other software…',
   label: 'Copy for other software…',
   title: ctx => { const t = ctx.copy || { scope: 'page' }; return 'Copy ' + (t.scope === 'selection' ? 'the selection' : 'page ' + ((t.page ?? 0) + 1)) +
