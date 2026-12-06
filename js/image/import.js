@@ -153,12 +153,13 @@ function applyComposite(fabricImg, newCanvas) {
   // A 3D view (PI-T15) whose frame changed size (its Width or Height): it shows the whole new frame, at the same
   // print scale and centre, and what is attached to it follows.
   const raw = registry[fabricImg.mfcId] && registry[fabricImg.mfcId].rawImage;
-  if (raw && raw.stack && raw.view3d) {
+  // Orthogonal views (P5-T11) whose size changed (their gap, or a new depth) keep their top-left corner, so XY stays where it was.
+  if (raw && raw.stack && (raw.view3d || raw.ortho)) {
     const geometry = `${raw.width}x${raw.height}`;
     if (fabricImg.__view3dGeometry && fabricImg.__view3dGeometry !== geometry) {
-      const centre = fabricImg.getCenterPoint();
+      const anchor = raw.ortho ? ['left', 'top'] : ['center', 'center'], at = fabricImg.getPointByOrigin(...anchor);
       fabricImg.set({ width: newCanvas.width, height: newCanvas.height, cropX: 0, cropY: 0, mfcRawWidth: raw.width, mfcRawHeight: raw.height });
-      fabricImg.setPositionByOrigin(centre, 'center', 'center');
+      fabricImg.setPositionByOrigin(at, ...anchor);
       fabricImg.setCoords();
       fabricImg.__view3dGeometry = geometry;
       syncAttachments(fabricImg);

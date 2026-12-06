@@ -33,6 +33,7 @@ export const pixelSizeOf = img => positive(rawOf(img) && rawOf(img).voxelSizeUm)
 export function shownPixelSizeUm(raw) {
   const um = positive(raw && raw.voxelSizeUm);
   if (!um) return null;
+  if (raw.ortho && raw.stack && raw.orthoInfo && raw.orthoInfo.settings.zoom > 0) return um / raw.orthoInfo.settings.zoom; // orthogonal views zoomed in (P5-T11)
   return raw.view3d && raw.stack && raw.view3dInfo && raw.view3dInfo.zoom > 0 ? um / raw.view3dInfo.zoom : um;
 }
 
