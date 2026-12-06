@@ -15,7 +15,8 @@ import { fileCalibration, zStepOf } from './calibration.js';
 import { refreshCalibration } from '../ui/calibration-panel.js';
 import { autoRange, logBins, sliderLimits } from './composite-core.js';
 import { divergedChannels, groupLabel, groupMembers, groupOf, matchGroup, onComparisonChange, propagate, withGroupMembers, withMontageMembers } from './comparison.js';
-import { calibrationChanged, isView3D, refreshView3DControls } from './view3d.js';
+import { isView3D, refreshView3DControls } from './view3d.js';
+import { depthChanged, isOrtho, refreshOrthoControls } from './ortho.js';
 import { refreshNavigationDisplay } from './view3d-navigate.js';
 import { icon } from '../ui/icons.js';
 
@@ -70,6 +71,7 @@ export function refreshChannelPanel() {
 
   refreshStackControls(images);
   refreshView3DControls(images); // a 3D view's own section, and "Add 3D view" for one Z stack (PI-T15)
+  refreshOrthoControls(images); // an ortho panel's own section, and "Add orthogonal views" (P5-T11)
   if (!images.length) {
     listEl.innerHTML = '<p class="hint">Select an image to edit its channels.</p>';
     nameEl.textContent = '';
@@ -312,8 +314,9 @@ onComparisonChange(() => refreshChannelPanel());
 /** Z / time controls: shown when a selected image is a Z stack or time series. */
 export function refreshStackControls(images) {
   const box = document.getElementById('channel-stack');
-  // A 3D view shows its stack in its own section (js/image/view3d.js), not as a projection or a slice.
-  const stacked = images.filter(img => !isView3D(img)).map(img => registry[img.mfcId].rawImage).filter(r => r.stack);
+  // A 3D view shows its stack in its own section (js/image/view3d.js), not as a projection or a slice; so do
+  // orthogonal views (js/image/ortho.js).
+  const stacked = images.filter(img => !isView3D(img) && !isOrtho(img)).map(img => registry[img.mfcId].rawImage).filter(r => r.stack);
   box.classList.toggle('hidden', !stacked.length);
   if (!stacked.length) return;
   const raw = stacked[0], st = raw.stack;
@@ -342,7 +345,7 @@ export function refreshStackControls(images) {
  * `commit` records an undo step; without it (slider dragging) only the preview updates.
  */
 export async function applyStackPlane(change, commit) {
-  const images = selectedImages().filter(img => registry[img.mfcId].rawImage.stack && !isView3D(img));
+  const images = selectedImages().filter(img => registry[img.mfcId].rawImage.stack && !isView3D(img) && !isOrtho(img));
   if (!images.length) return;
   // The settings change at once (so the controls and history see them); the planes follow when
   // a projection, computed off the main thread, is ready.
@@ -377,9 +380,9 @@ export function applyPixelSize(value) {
     registry[img.mfcId].rawImage.voxelSizeUm = (isFinite(v) && v > 0) ? v : null;
     updateScaleBarsForImage(img);
   });
-  // A 3D view's depth follows (PI-T15): the step is recorded once it shows its new size.
+  // A 3D view's depth follows (PI-T15), and an ortho panel's (P5-T11): the step is recorded once they show it.
   const done = () => { refreshChannelPanel(); canvas.fire('object:modified', { target: canvas.getActiveObject() }); };
-  const views = calibrationChanged(images);
+  const views = depthChanged(images);
   if (views) views.then(done); else done();
 }
 
@@ -392,7 +395,7 @@ export function resetPixelSize() {
     updateScaleBarsForImage(img);
   });
   const done = () => { refreshChannelPanel(); canvas.fire('object:modified', { target: canvas.getActiveObject() }); };
-  const views = calibrationChanged(images);
+  const views = depthChanged(images);
   if (views) views.then(done); else done();
 }
 

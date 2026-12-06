@@ -221,6 +221,16 @@ export async function runMigrationRegressions() {
   assert('10→11: only the number changes (a schema-10 stack shows its projection or slice, never a 3D view) and the input is untouched',
     v11.schema === 11 && v10state.schema === 10 && JSON.stringify({ ...v11, schema: 10 }) === JSON.stringify(v10state) && !('view3d' in v11.objects[0].display));
 
+  // --- schema-11-to-12.js alone -------------------------------------------------------------
+  const { migrate: m1112 } = await import(pathToFileURL(join(ROOT, 'js/migrations/schema-11-to-12.js')).href);
+  const v11state = deepFrozen({ schema: 11, docProps: { pages: 1, dpi: 300 }, nextId: 14, objects: [
+    { type: 'image', mfcType: 'mfcImage', mfcId: 'a', display: { channels: [], zMode: 'slice', zIndex: 4, tIndex: 0 } },
+    { type: 'image', mfcType: 'mfcImage', mfcId: 'b', display: { channels: [], zMode: 'max', zIndex: 0, tIndex: 0,
+      view3d: { mode: 'max', rotation: [0, 0, 0, 1], zoom: null, pan: [0, 0], frame: null, opacity: 0.5, tIndex: 0 } } }] });
+  const v12 = m1112(v11state);
+  assert('11→12: only the number changes (a schema-11 stack or 3D view is never orthogonal views) and the input is untouched',
+    v12.schema === 12 && v11state.schema === 11 && JSON.stringify({ ...v12, schema: 11 }) === JSON.stringify(v11state) && v12.objects.every(o => !('ortho' in o.display)));
+
   assert('Migrations use no browser objects', !/\b(window|document|fabric|MFC\w*)\b/.test(files.map(f => readFileSync(join(ROOT, 'js/migrations', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n')));
 
   // --- The fixture library ------------------------------------------------------------------

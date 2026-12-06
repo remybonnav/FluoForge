@@ -129,6 +129,7 @@ command('Image', 'image.quick-figure', 'Quick figure…', { control: 'btn-quick-
 command('Image', 'image.series', 'Series montage…', { control: 'btn-series',
   title: 'Series montage: the selected Z stack or time series becomes a strip or grid of linked panels, one per slice or frame, labelled with its position or time' });
 command('Image', 'image.view3d', 'Add 3D view', { control: 'ch-add-view3d', title: 'Add a 3D view of the selected Z stack next to it' });
+command('Image', 'image.ortho', 'Add orthogonal views', { control: 'ch-add-ortho', title: 'Add orthogonal views (XY, XZ, YZ) of the selected Z stack next to it' });
 command('Image', 'image.copy-display', 'Copy display settings', { control: 'obj-copy-display',
   title: 'Copy the display settings of the selected image: each channel\'s LUT, min, max, gamma, invert and on/off, and its brightness and contrast' });
 command('Image', 'image.paste-display', 'Paste display settings', { control: 'obj-paste-display', title: 'Paste the copied display settings on the selected images' });

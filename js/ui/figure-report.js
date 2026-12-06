@@ -72,6 +72,18 @@ function projectionOf(raw, image) {
       viewPixelSizeUm: v.pixelSizeUm ? round(v.pixelSizeUm / v.zoom, 6) : null,
       depthPxPerSlice: round(v.spacing, 4), depthToScale: !!v.toScale, interpolation: 'bilinear' };
   }
+  // Orthogonal views of the stack (P5-T11): where they cut it, how thick the side views are, and their depth scale.
+  if (raw.ortho && raw.orthoInfo) {
+    const v = raw.orthoInfo, o = v.settings, um = (px, size) => (size ? round(px * size, 6) : null);
+    return { mode: 'ortho', label: 'Orthogonal views', views: 'XY at Z (top left), XZ at Y (below), YZ at X (right)',
+      xPx: o.x, yPx: o.y, slice: o.z + 1, xUm: um(o.x, v.pixelSizeUm), yUm: um(o.y, v.pixelSizeUm), zUm: um(o.z, v.zStepUm),
+      sideViewThickness: o.thickness, sideViews: o.thickness > 1 ? `maximum intensity over ${o.thickness} planes centred on X and Y` : 'one plane',
+      crosshair: o.crosshair.show ? { color: o.crosshair.color, widthPt: o.crosshair.width } : null, gapPx: o.gap, zoom: round(o.zoom, 4),
+      viewWidth: v.layout.width, viewHeight: v.layout.height, depthPx: v.layout.D,
+      sizeZ: stack.sizeZ, firstSlice: o.z + 1, lastSlice: o.z + 1, sizeT: stack.sizeT, frame: o.tIndex + 1,
+      zStepUm: round(v.zStepUm ?? null, 6), pixelSizeUm: round(v.pixelSizeUm ?? null, 6), viewPixelSizeUm: v.pixelSizeUm ? round(v.pixelSizeUm / o.zoom, 6) : null,
+      depthPxPerSlice: round(v.spacing, 4), depthToScale: !!v.toScale, interpolation: 'none (nearest voxel)' };
+  }
   const mode = Z_LABELS[raw.zMode] ? raw.zMode : stack.sizeZ > 1 ? 'max' : 'slice';
   const z = Math.min(Math.max(0, raw.zIndex | 0), stack.sizeZ - 1), t = Math.min(Math.max(0, raw.tIndex | 0), stack.sizeT - 1);
   const all = mode !== 'slice' && stack.sizeZ > 1;
@@ -180,6 +192,9 @@ function projectionText(p) {
   if (p.mode === '3d') return `3D view (${p.rendering}${p.opacity != null ? `, opacity ${Math.round(p.opacity * 100)} %` : ''}) of Z slices ${p.firstSlice}–${p.lastSlice}, ` +
     `turned ${p.turnDeg}°, tilted ${p.tiltDeg}°${p.rollDeg ? `, rolled ${p.rollDeg}°` : ''}, zoom ${round(p.zoom * 100, 1)} %, ` +
     (p.depthToScale ? `depth to scale (${p.depthPxPerSlice} px per slice)` : 'depth not to scale (Z step or pixel size not set)') + frame;
+  if (p.mode === 'ortho') return `orthogonal views (XY at Z slice ${p.slice} of ${p.sizeZ}, XZ at Y ${p.yPx} px, YZ at X ${p.xPx} px; ` +
+    `side views ${p.sideViewThickness > 1 ? `the maximum over ${p.sideViewThickness} planes` : 'one plane thick'})${p.zoom !== 1 ? `, zoom ${round(p.zoom * 100, 1)} %` : ''}, ` +
+    (p.depthToScale ? `depth to scale (${p.depthPxPerSlice} px per slice)` : 'depth not to scale (Z step or pixel size not set)') + frame;
   if (p.mode === 'slice') return p.sizeZ > 1 ? `Z slice ${p.firstSlice} of ${p.sizeZ}${frame}` : frame.slice(2);
   return `${p.label.toLowerCase()} of Z slices ${p.firstSlice}–${p.lastSlice}${frame}`;
 }
@@ -201,7 +216,7 @@ export function methodsParagraph(report) {
       (p.fieldOfViewUm ? ` (${p.fieldOfViewUm.width} × ${p.fieldOfViewUm.height} µm)` : '');
     if (p.shapeMask) text += `, masked to ${/^[aeiou]/.test(p.shapeMask) ? 'an' : 'a'} ${p.shapeMask}`;
     const projection = projectionText(p.projection);
-    if (projection) text += `, as a ${projection}`.replace('as a Z slice', 'showing Z slice').replace('as a time frame', 'at time frame');
+    if (projection) text += `, as a ${projection}`.replace('as a Z slice', 'showing Z slice').replace('as a time frame', 'at time frame').replace('as a orthogonal', 'as orthogonal');
     const shown = p.channels.filter(c => c.shown).map(c => `${c.name} in ${c.lut} (display range ${c.min}–${c.max}` +
       (c.gamma !== 1 ? `, gamma ${c.gamma}` : '') + (c.invert ? ', inverted' : '') + (c.despeckle ? ', despeckled' : '') + ')');
     text += shown.length ? `; ${list(shown)}` : '; no channel shown';
@@ -218,6 +233,12 @@ export function methodsParagraph(report) {
       'the vertical axis, then tilted about the horizontal axis, then rolled in the view (maximum intensity: the brightest value along each line ' +
       'of sight; blending: front-to-back alpha compositing, the opacity of one slice thickness in proportion to the display range). ' +
       'A scale bar on a 3D view holds for lengths parallel to the view.');
+  // P5-T11: how orthogonal views are cut from the stack.
+  if (panels.some(p => p.projection && p.projection.mode === 'ortho'))
+    parts.push('Orthogonal views show the XY plane at one Z slice, the XZ plane through the crosshair\'s Y (below it) and the YZ plane through its X ' +
+      '(on its right), cut from the raw planes of the Z stack: each pixel is one voxel (nearest, never interpolated), the depth scaled by the Z step ' +
+      'and the pixel size. A side view thicker than one plane shows the maximum intensity over that many rows (XZ) or columns (YZ) centred on the crosshair. ' +
+      'The crosshair is drawn as lines over the pixels, not in them.');
   // PI-T14: despeckle changes the pixels shown, so the paragraph says how and that the data were not.
   const despeckled = panels.filter(p => p.channels.some(c => c.shown && c.despeckle));
   if (despeckled.length)
@@ -296,7 +317,10 @@ export function toCSV(report) {
       [p.printed.widthMm], [p.printed.heightMm], [p.effectivePpi.x], [p.effectivePpi.y], [p.exportedPx.width], [p.exportedPx.height],
       [report.figure.dpi], [c.channel], [c.name, 1], [c.shown], [c.lut, 1], [c.min], [c.max], [c.gamma], [c.invert], [c.despeckle],
       ...(z && z.mode === '3d' ? [[z.rendering], [z.turnDeg], [z.tiltDeg], [z.rollDeg], [z.zoom], [z.panPx[0]], [z.panPx[1]], [z.opacity ?? ''], [z.depthPxPerSlice], [z.depthToScale]]
-        : Array.from({ length: 10 }, () => ['']))];
+        // Orthogonal views (P5-T11): where they cut the stack, in the rendering's words (z_first and z_last are its slice).
+        : z && z.mode === 'ortho' ? [[`orthogonal views at X ${z.xPx} px, Y ${z.yPx} px, Z slice ${z.slice}, side views ${z.sideViewThickness} plane${z.sideViewThickness > 1 ? 's' : ''} thick`, 1],
+          [''], [''], [''], [z.zoom], [''], [''], [''], [z.depthPxPerSlice], [z.depthToScale]]
+          : Array.from({ length: 10 }, () => ['']))];
     rows.push(cells.map(([v, text]) => csvField(v, text)).join(','));
   }
   return rows.join('\r\n') + '\r\n';

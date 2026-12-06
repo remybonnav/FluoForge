@@ -89,6 +89,8 @@
     { "name": "v0.1.76", "kind": "release", "what": "reference figure saved by FluoForge 0.1.76 (schema 11)" },
     { "name": "v0.1.77", "kind": "release", "what": "reference figure saved by FluoForge 0.1.77 (schema 11)" },
     { "name": "v0.1.78", "kind": "release", "what": "reference figure saved by FluoForge 0.1.78 (schema 11)" },
-    { "name": "v0.1.79", "kind": "release", "what": "reference figure saved by FluoForge 0.1.79 (schema 11)" }
+    { "name": "v0.1.79", "kind": "release", "what": "reference figure saved by FluoForge 0.1.79 (schema 11)" },
+    { "name": "v0.1.80", "kind": "release", "what": "reference figure saved by FluoForge 0.1.80 (schema 12)" },
+    { "name": "v0.1.80-ortho", "kind": "feature", "what": "a 2-channel, 8-slice 16-bit Z stack whose values encode x, y and z (0.5 µm/px, Z step 1 µm) and its orthogonal views at X 12, Y 9, slice 6, side views the maximum over 3 planes, gap 6 px, zoom 150 % about (16, 12, 4.5), a magenta crosshair 1 pt wide (P5-T11: display.ortho, cut from the raw planes, depth to scale, the crosshair as vector lines), saved by FluoForge 0.1.80 (schema 12)" }
   ]
 }

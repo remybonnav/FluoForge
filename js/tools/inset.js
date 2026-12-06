@@ -86,6 +86,11 @@ export function makeInsetContour(left, top, width, height, sourceImg) {
 /** An inset of a 3D view would not follow the view when it is turned (PI-T15): refused, with what to do instead. */
 function refusedFor3DView(sourceImg) {
   const raw = sourceImg && registry[sourceImg.mfcId] && registry[sourceImg.mfcId].rawImage;
+  // Orthogonal views (P5-T11) neither: an inset would cut across the three views and not follow the crosshair.
+  if (raw && raw.stack && raw.ortho) {
+    MFC_UI.toast('An inset of orthogonal views is not available: zoom into the views themselves (their crosshair badge, or Zoom in the Orthogonal views section), or make the inset from the Z stack panel.');
+    return true;
+  }
   if (!(raw && raw.stack && raw.view3d)) return false;
   MFC_UI.toast('An inset of a 3D view is not available: zoom into the view itself (its cube badge), or duplicate it (Ctrl+D) and zoom the copy.');
   return true;

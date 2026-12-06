@@ -339,6 +339,46 @@ Channels are computed side by side in up to 4 background workers.
 
 The figure report and **Image info** say which panels are 3D views and how: rendering, turn, tilt, roll, zoom, pan, size, opacity, slices, Z step, pixel size and whether the depth is to scale. **Duplicate** gives a second 3D view to turn apart, for example to show two sides. A series montage, **Replace image…** and another 3D view are made from the stack panel, not from a 3D view. An inset of a 3D view is not available: zoom into the view, or into a duplicate of it.
 
+### Orthogonal views of a Z stack
+
+Select a Z stack and click **Add orthogonal views** (Channels panel, under the Z display, next to **Add 3D view**; also in the command palette). A new panel appears to the right of the stack, as in Fiji's Orthogonal Views:
+
+- **XY** (top left): the slice Z;
+- **XZ** (below it): row Y of every slice, the depth going down;
+- **YZ** (on its right): column X of every slice, the depth going right.
+
+The depth is to scale: each slice is *Z step ÷ pixel size* pixels deep (for a stack of 0.3 µm slices at 0.295 µm/px, about 1 px), so a cell looks as round from the side as from above. The views are separated by a black gap (10 px of the stack by default), and the corner bottom right is black. Every pixel is one voxel of the raw stack, never interpolated. Like a 3D view, the panel is a view of the same file and is linked to the stack panel, so their ranges, LUTs and gamma stay the same. It starts at the middle of the stack (or at the slice the stack panel shows), and adding it is one undo step.
+
+A **crosshair** shows where the views cut the stack: a vertical line at X through XY and XZ, a horizontal line at Y through XY and YZ, and the slice Z marked across XZ and YZ. It is drawn as lines over the pixels, never in them: SVG and PDF exports have it as vector lines, its width in points on the page whatever the panel's size.
+
+**Exploring.** Click the crosshair badge in the panel's top-left corner, or **Explore** in the Orthogonal views section. The panel is outlined, with **Fit** and **Done** above it, and the mouse and keys now act on the views only:
+
+| Do | To |
+|---|---|
+| Drag in XY | move X and Y (the crosshair follows the pointer) |
+| Drag in XZ / in YZ | move X and Z / Y and Z |
+| Wheel, PageUp / PageDown, or , and . | change the slice (Shift: 10 at a time) |
+| Arrow keys | move X and Y by one pixel (Shift: 10) |
+| Ctrl+wheel, + and − | zoom the three views together, about the pointer |
+| Space+drag, middle-drag or right-drag | pan |
+| 0 or Home, or **Fit** | the whole stack again |
+| Esc, Enter, **Done** or a click outside the panel | finish |
+
+The whole visit is one undo step. While exploring, the panel and the page do not move, shortcuts such as Delete do nothing to the figure, and the Channels panel stays usable (ranges, colours, channels shown and the section's fields). The crosshair moves at once; the views follow as fast as they can be cut from the stack. On a large stack this takes a moment: on a 900 × 900 px, 4-channel, 316-slice stack (2 GB), moving Z or Y takes about 6 or 18 ms a channel, moving X about 50–75 ms a channel (YZ reads one value from every row of every slice), plus drawing the panel.
+
+Zoomed in, each view shows a part of its plane, each pixel of the stack covering several pixels of the view (still never interpolated). A scale bar on the panel follows the zoom.
+
+When the panel is selected, the **Orthogonal views** section of the Channels panel sets:
+
+- **X px**, **Y px** (from 0, from the left and the top) and **Z slice** (from 1), by number;
+- **Thickness**: 1 shows one plane; more shows, in XZ and YZ, the maximum intensity over that many rows or columns centred on Y and X (XY stays the one slice);
+- **Gap px** between the views (0 to 500);
+- **Zoom %** (100 is the whole stack) and **Fit**;
+- **Crosshair** on or off, its **Width pt** and its colour;
+- the **time frame**, for a time series.
+
+Each change is one undo step. Outside exploring, the panel is an ordinary panel: move it, resize it, crop it, add scale bars, letters and legends. Its views are cut again from the raw planes for every preview and export, at full resolution. The figure report and **Image info** list X, Y and Z (in pixels and µm), the side views' thickness, the zoom and whether the depth is to scale. A series montage, **Replace image…**, an inset and orthogonal views of the panel are made from the stack panel instead.
+
 ### Series montage (a strip or grid of slices or frames)
 
 **Image ▸ Series montage…** turns the selected Z stack or time series into a strip or grid of panels, one per chosen slice or frame. The dialog asks for:

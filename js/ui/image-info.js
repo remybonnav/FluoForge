@@ -70,6 +70,15 @@ export function imageInfoRows(raw, img = null) {
     rows.push(['3D depth', v.toScale ? `To scale: ${Math.round(v.spacing * 1000) / 1000} px per slice (Z step ${v.zStepUm} µm ÷ pixel size ${v.pixelSizeUm} µm/px)`
       : 'Not to scale: the Z step or pixel size is not set, so slices are drawn 1 px apart']);
   }
+  // P5-T11: orthogonal views of the stack: where they cut it, the side views' thickness and the depth scale.
+  const o = raw.ortho && raw.stack ? raw.orthoInfo : null;
+  if (o) {
+    const s = o.settings;
+    rows.push(['Orthogonal views', `XY at slice ${s.z + 1} of ${raw.stack.sizeZ}, XZ at Y ${s.y} px, YZ at X ${s.x} px; side views ${s.thickness > 1 ? `the maximum over ${s.thickness} planes` : 'one plane thick'}` +
+      `${s.zoom > 1 ? `, zoom ${Math.round(s.zoom * 1000) / 10} %` : ''}${raw.stack.sizeT > 1 ? `, time frame ${s.tIndex + 1} of ${raw.stack.sizeT}` : ''}; ${o.layout.width} × ${o.layout.height} px, gap ${s.gap} px`]);
+    rows.push(['Orthogonal depth', o.toScale ? `To scale: ${Math.round(o.spacing * 1000) / 1000} px per slice (Z step ${o.zStepUm} µm ÷ pixel size ${o.pixelSizeUm} µm/px)`
+      : o.capped ? 'Not to scale: limited to 8192 px' : 'Not to scale: the Z step or pixel size is not set, so each slice is 1 px deep']);
+  }
   // PI-T14: despeckle changes the pixels shown and exported (not the raw data), so it is stated here.
   const despeckled = raw.channels.map((c, i) => (c.despeckle ? String(c.name || `Ch ${i + 1}`) : null)).filter(Boolean);
   // P4-T5: what the image holds in memory now (a stack decodes only the planes shown, plus a small cache).

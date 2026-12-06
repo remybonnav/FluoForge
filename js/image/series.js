@@ -46,6 +46,7 @@ export function seriesRefusal(img, axis) {
   if (seriesSize(img, axis) < 2) return `${name} is not a ${axis === 'z' ? 'Z stack' : 'time series'}.`;
   if (montageOf(img)) return `${name} is already part of a quick figure or series montage.`;
   if (registry[img.mfcId].rawImage.view3d) return `${name} is a 3D view: make the series from its Z stack panel.`;
+  if (registry[img.mfcId].rawImage.ortho) return `${name} is orthogonal views: make the series from its Z stack panel.`;
   if (img.group && img.group.type !== 'activeSelection') return `${name} is inside a group: ungroup it first.`;
   if (((img.angle || 0) % 360 + 360) % 360) return `${name} is rotated: set its angle to 0 first.`;
   if (img.clipPath) return `${name} is cropped to a shape: remove the shape crop first.`;

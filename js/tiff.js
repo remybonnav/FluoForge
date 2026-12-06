@@ -1017,6 +1017,7 @@ const MFC_TIFF = (function () {
     const stack = raw && raw.stack;
     if (!stack) return raw;
     if (raw.view3d) { await ensureView3D(raw); return raw; } // a 3D view renders its planes instead (PI-T15)
+    if (raw.ortho) { await ensureOrtho(raw); return raw; } // so do orthogonal views (P5-T11)
     if (!Z_MODES[raw.zMode]) raw.zMode = stack.sizeZ > 1 ? 'max' : 'slice';
     raw.zIndex = Math.min(Math.max(0, raw.zIndex | 0), stack.sizeZ - 1);
     raw.tIndex = Math.min(Math.max(0, raw.tIndex | 0), stack.sizeT - 1);
@@ -1245,6 +1246,59 @@ const MFC_TIFF = (function () {
     return raw.view3dInfo;
   }
 
+  // ---- Orthogonal views of a Z stack (P5-T11; js/image/ortho-model.js) ----
+  // An ortho panel is an image whose `ortho` settings ({ x, y, z, tIndex, thickness, crosshair, gap, zoom, center },
+  // plus the typed Z step `zStepUm` at run time) turn its stack's raw planes into one plane per channel: XY at Z,
+  // XZ below, YZ on the right, cut on the main thread from the frame of Z planes the stack keeps (P4-T5). Each
+  // channel's last cut is kept, so moving the crosshair cuts again only the views it moves, and an unchanged view
+  // keeps the very same array (the compositing workers keep their copy of it).
+  const ORTHO_URL = new URL('image/ortho-model.js', SCRIPT_URL).href;
+  let orthoPromise = null;
+  const loadOrtho = () => (orthoPromise ||= import(ORTHO_URL));
+  const orthoTickets = new WeakMap(), orthoCuts = new WeakMap();
+  /** Lets the page handle its events and draw, then goes on (a message, not a timer, so it is never clamped). */
+  const yieldToPage = () => new Promise(resolve => { const channel = new MessageChannel(); channel.port1.onmessage = () => { channel.port1.close(); resolve(); }; channel.port2.postMessage(0); });
+
+  /**
+   * Points an ortho panel's channels at their planes and sets its width and height (the three views'). Only the
+   * latest call for an image changes it. Returns what the panel is (also kept as raw.orthoInfo): { layout,
+   * settings, spacing, toScale, tIndex, zStepUm, pixelSizeUm, stackWidth, stackHeight, sizeZ }.
+   */
+  async function ensureOrtho(raw) {
+    const stack = raw.stack, [M, V] = await Promise.all([loadOrtho(), loadVolume()]);
+    const source = raw.stackSize || { width: raw.width, height: raw.height };
+    raw.stackSize = source; // the stack's own plane size (raw.width and height become the panel's)
+    const dims = { width: source.width, height: source.height, sizeZ: stack.sizeZ, sizeT: stack.sizeT };
+    const o = M.normalizeOrtho(raw.ortho, dims), zStepUm = raw.ortho.zStepUm ?? null;
+    const { spacing, toScale } = V.sliceSpacing(zStepUm ?? stack.zStepUm, raw.voxelSizeUm);
+    const layout = M.orthoLayout({ ...dims, spacing, toScale }, o.gap);
+    const ticket = (orthoTickets.get(raw) || 0) + 1;
+    orthoTickets.set(raw, ticket);
+    const volumes = await track(Promise.all(raw.channels.map((ch, c) => (c < stack.sizeC ? stack.planesAt(c, o.tIndex) : null))));
+    if (orthoTickets.get(raw) !== ticket) return raw.orthoInfo;
+    const cuts = orthoCuts.get(raw) || [], key = JSON.stringify([o.x, o.y, o.z, o.tIndex, o.thickness, o.zoom, o.center, layout.width, layout.height, layout.D]); // not the crosshair: it is not in the pixels
+    orthoCuts.set(raw, cuts);
+    const outs = [];
+    let started = performance.now();
+    for (let c = 0; c < raw.channels.length; c++) {
+      if (!volumes[c]) continue;
+      const last = cuts[c];
+      if (last && last.key === key && last.planes === volumes[c]) { outs[c] = last.out; continue; }
+      // A large stack's side view reads one value of every row of every plane (the liver stack: about 50 ms a
+      // channel): after 30 ms, the page draws and takes the pointer between two channels (the crosshair follows
+      // it meanwhile); a newer call for this image then takes over.
+      if (performance.now() - started > 30) { await yieldToPage(); if (orthoTickets.get(raw) !== ticket) return raw.orthoInfo; started = performance.now(); }
+      outs[c] = M.renderOrtho(volumes[c], layout, o, last || null);
+      cuts[c] = { key, planes: volumes[c], layout, o, out: outs[c] };
+    }
+    raw.channels.forEach((ch, c) => { if (outs[c]) ch.data = outs[c]; });
+    raw.width = layout.width; raw.height = layout.height;
+    raw.orthoInfo = { layout, settings: o, spacing: layout.spacing, toScale: layout.toScale, capped: layout.capped, tIndex: o.tIndex,
+      zStepUm: zStepUm ?? stack.zStepUm ?? null, pixelSizeUm: raw.voxelSizeUm ?? null, stackWidth: source.width, stackHeight: source.height, sizeZ: stack.sizeZ };
+    memoryChanged();
+    return raw.orthoInfo;
+  }
+
   // ---- the 3D viewer of browsers without WebGL2 (PI-T15; js/image/volume-cpu.js) ----
   // Its smaller copy of the stack goes to each worker once (a second slot there, so the exact render's volume
   // stays), and every picture is split into one band of rows per worker; on the main thread when there are none.
@@ -1289,6 +1343,7 @@ const MFC_TIFF = (function () {
    */
   async function composite(imgData, scale, region = null, targetWidth = null, targetHeight = null, { cache = false } = {}) {
     if (imgData.view3d && imgData.stack) await ensureView3D(imgData); // its planes, rendered from the raw planes (PI-T15)
+    if (imgData.ortho && imgData.stack) await ensureOrtho(imgData); // the three views' planes, cut from the raw planes (P5-T11)
     const { area, width, height } = compositeSize(imgData, scale, region, targetWidth, targetHeight);
     const geometry = `${imgData.width}x${imgData.height}|${area.x},${area.y},${area.width},${area.height}|${width}x${height}`;
     const planeOf = data => ({ key: keyOf(data), data });
@@ -1444,6 +1499,8 @@ const MFC_TIFF = (function () {
     workingScale,
     selectPlane,
     ensureView3D,
+    ensureOrtho,
+    loadOrtho,
     viewerPicture,
     loadVolume,
     stackDimensions,
