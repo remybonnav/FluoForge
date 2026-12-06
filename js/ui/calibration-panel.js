@@ -15,7 +15,7 @@ import { withMontageMembers } from '../image/comparison.js';
 import { currentCalibration, fileCalibration } from '../image/calibration.js';
 import { differenceWarning, positive, sameValue, showNumber } from '../image/calibration-model.js';
 import { refreshChannelPanel, resetPixelSize } from '../image/channels.js';
-import { calibrationChanged } from '../image/view3d.js';
+import { depthChanged } from '../image/ortho.js';
 import { selectedObjects } from './selection-bar.js';
 
 const FIELDS = {
@@ -84,8 +84,8 @@ export function applyCalibration(field, value) {
     canvas.requestRenderAll();
     refreshChannelPanel(); // the Z line, the fields and the warnings
   };
-  // A 3D view's depth follows its Z step (PI-T15): the step is recorded once it shows its new size.
-  const views = calibrationChanged(images);
+  // A 3D view's depth follows its Z step (PI-T15), and an ortho panel's (P5-T11): the step is recorded once they show it.
+  const views = depthChanged(images);
   if (views) views.then(done); else done();
 }
 

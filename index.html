@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="assets/FluoForge-app-icons/apple-touch-icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#07090C">
-<link rel="stylesheet" href="style.css?v=0.1.79">
+<link rel="stylesheet" href="style.css?v=0.1.80">
 </head>
 <body>
 
@@ -466,6 +466,7 @@
           <input type="number" class="rv-input" id="ch-tframe-val" min="1" max="1" step="1" value="1">
         </div>
         <button type="button" id="ch-add-view3d" class="hidden" title="Add a 3D view of this Z stack next to it: the whole stack in a black frame, to turn, zoom and pan freely (its cube badge), by maximum intensity or blending, its depth to scale from the Z step and pixel size. It is a view of the same file, linked to this panel's display (one undo step).">Add 3D view</button>
+        <button type="button" id="ch-add-ortho" class="hidden" title="Add orthogonal views of this Z stack next to it, as in Fiji: XY at a slice, XZ below it and YZ on its right, cut from the raw planes with the depth to scale, and a crosshair to move (its badge). It is a view of the same file, linked to this panel's display (one undo step).">Add orthogonal views</button>
         <hr class="panel-rule">
       </div>
       <div id="channel-view3d" class="hidden" role="group" aria-labelledby="ch-view3d-title">
@@ -504,6 +505,31 @@
           <label class="hint" for="ch-view3d-time-val">time frame</label>
           <input type="range" id="ch-view3d-time" min="1" max="1" step="1" value="1" aria-label="Time frame of the 3D view" title="The time frame shown in 3D">
           <input type="number" class="rv-input" id="ch-view3d-time-val" min="1" max="1" step="1" value="1" title="The time frame shown in 3D">
+        </div>
+        <hr class="panel-rule">
+      </div>
+      <div id="channel-ortho" class="hidden" role="group" aria-labelledby="ch-ortho-title">
+        <h3 id="ch-ortho-title">Orthogonal views</h3>
+        <p class="hint" id="ch-ortho-info" role="status"></p>
+        <button type="button" id="ch-ortho-explore" class="primary-button" aria-pressed="false" title="Enter the panel (the same as its crosshair badge): drag in a view to move the crosshair, the wheel or PageUp/PageDown change the slice, arrows move X and Y, Ctrl+wheel zooms, Space+drag pans. Esc, Enter or a click outside the panel keeps the position (one undo step).">Explore</button>
+        <div class="view3d-fields">
+          <label title="X of the crosshair, in pixels from the left (0 to the width − 1): YZ shows this column">X px<input type="number" class="rv-input" id="ch-ortho-x" min="0" step="1"></label>
+          <label title="Y of the crosshair, in pixels from the top (0 to the height − 1): XZ shows this row">Y px<input type="number" class="rv-input" id="ch-ortho-y" min="0" step="1"></label>
+          <label title="The slice XY shows (1 to the number of slices), marked on XZ and YZ">Z slice<input type="number" class="rv-input" id="ch-ortho-z" min="1" step="1"></label>
+          <label title="How many planes the side views show: 1 is one plane; more is the maximum intensity over that many rows (XZ) and columns (YZ), centred on Y and X">Thickness<input type="number" class="rv-input" id="ch-ortho-thickness" min="1" max="999" step="1"></label>
+          <label title="The black gap between the views, in pixels of the stack (0 to 500)">Gap px<input type="number" class="rv-input" id="ch-ortho-gap" min="0" max="500" step="1"></label>
+          <label title="Zoom, in percent: 100 % shows the whole stack; more magnifies the three views together, each source pixel then covering several pixels (never interpolated)">Zoom %<input type="number" class="rv-input" id="ch-ortho-zoom" min="100" max="3200" step="any"></label>
+          <label title="Show the crosshair: lines at X and Y, and Z marked on the side views (vector lines in SVG and PDF, never in the pixels)"><input type="checkbox" id="ch-ortho-show"> Crosshair</label>
+          <label title="Width of the crosshair's lines on the page, in points, whatever the panel's size">Width pt<input type="number" class="rv-input" id="ch-ortho-width" min="0.05" max="20" step="0.05"></label>
+        </div>
+        <label title="Colour of the crosshair">Crosshair colour <input type="color" id="ch-ortho-color" value="#ffff00"></label>
+        <div class="view3d-buttons" role="group" aria-label="Zoom">
+          <button type="button" id="ch-ortho-fit" title="Zoom out to the whole stack (100 %)">Fit</button>
+        </div>
+        <div class="range-row" id="ch-ortho-time-row">
+          <label class="hint" for="ch-ortho-time-val">time frame</label>
+          <input type="range" id="ch-ortho-time" min="1" max="1" step="1" value="1" aria-label="Time frame of the orthogonal views" title="The time frame the orthogonal views show">
+          <input type="number" class="rv-input" id="ch-ortho-time-val" min="1" max="1" step="1" value="1" title="The time frame the orthogonal views show">
         </div>
         <hr class="panel-rule">
       </div>
@@ -1082,14 +1108,14 @@
 <script src="assets/vendor/jszip.min.js"></script>
 
 <!-- ======================= APP ======================= -->
-<script src="js/debug.js?v=0.1.79"></script>
-<script src="js/errors.js?v=0.1.79"></script>
-<script src="js/tiff.js?v=0.1.79"></script>
-<script type="module" src="js/app.js?v=0.1.79"></script>
+<script src="js/debug.js?v=0.1.80"></script>
+<script src="js/errors.js?v=0.1.80"></script>
+<script src="js/tiff.js?v=0.1.80"></script>
+<script type="module" src="js/app.js?v=0.1.80"></script>
 <script defer src="assets/vendor/svg2pdf.umd.min.js"></script>
-<script defer src="js/project.js?v=0.1.79"></script>
-<script defer src="js/autosave.js?v=0.1.79"></script>
-<script defer src="js/export.js?v=0.1.79"></script>
-<script defer src="js/main.js?v=0.1.79"></script>
+<script defer src="js/project.js?v=0.1.80"></script>
+<script defer src="js/autosave.js?v=0.1.80"></script>
+<script defer src="js/export.js?v=0.1.80"></script>
+<script defer src="js/main.js?v=0.1.80"></script>
 </body>
 </html>

@@ -52,6 +52,7 @@ import { installLegendPanel } from './tools/legend.js';
 import { installSideLabels } from './tools/side-labels.js';
 import { installPasteExternal } from './core/paste-external.js';
 import { installView3D } from './image/view3d.js';
+import { installOrtho } from './image/ortho.js';
 import { installQuickFigure } from './ui/quick-figure-dialog.js';
 import { installSeriesMontage } from './ui/series-dialog.js';
 import { installCalibration } from './ui/calibration-panel.js';
@@ -111,6 +112,7 @@ installMenubar(); // the menus (P4-T1)
 installLegendPanel();
 installSideLabels();
 installView3D(); // 3D views of a Z stack (PI-T15)
+installOrtho(); // orthogonal views of a Z stack (P5-T11)
 installPasteExternal(); // Ctrl+V of images and plots copied in other software (PI-T16)
 installQuickFigure();
 installSeriesMontage();

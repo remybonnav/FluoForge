@@ -6,7 +6,7 @@
    The file format is described in docs/PROJECT-FORMAT.md. */
 const MFC_PROJECT = (() => {
   const FORMAT = 3;   // manifest.version
-  const SCHEMA = 11;   // state.schema written by captureState; equals CURRENT_SCHEMA in js/migrations/index.js
+  const SCHEMA = 12;   // state.schema written by captureState; equals CURRENT_SCHEMA in js/migrations/index.js
   // Migrations are ES modules (pure functions on JSON), loaded the first time a project is opened.
   const MIGRATIONS_URL = new URL('migrations/index.js', document.currentScript?.src || new URL('js/', document.baseURI)).href;
   let migrations = null;
@@ -90,6 +90,13 @@ const MFC_PROJECT = (() => {
       if (raw.stack && raw.view3d) {
         const v = raw.view3d;
         json.display.view3d = { mode: v.mode, rotation: v.rotation.slice(), zoom: v.zoom ?? null, pan: v.pan.slice(), frame: v.frame ? v.frame.slice() : null, opacity: v.opacity, tIndex: v.tIndex };
+      }
+      // Orthogonal views of the stack (schema 12): where they cut it and how they look; their planes are cut again
+      // from the raw planes. x, y, center in source px; z, tIndex 0-based; thickness in planes; crosshair width in pt.
+      if (raw.stack && raw.ortho) {
+        const o = raw.ortho, c = o.crosshair;
+        json.display.ortho = { x: o.x, y: o.y, z: o.z, tIndex: o.tIndex, thickness: o.thickness, crosshair: { show: !!c.show, color: c.color, width: c.width },
+          gap: o.gap, zoom: o.zoom, center: o.center.slice() };
       }
     }
     if (obj.clipPath) json.clipPath = serializeObject(obj.clipPath);
@@ -177,6 +184,13 @@ const MFC_PROJECT = (() => {
       // A 3D view (schema 11): its settings checked and complete, and the Z step the image uses: typed on it
       // (mfcZStepUm), else the file's.
       if (raw.view3d) raw.view3d = { ...(await MFC_TIFF.loadVolume()).normalizeView3D(raw.view3d), zStepUm: Number(json.mfcZStepUm) > 0 ? Number(json.mfcZStepUm) : null };
+      // Orthogonal views (schema 12): the same, checked against the stack (MFC_TIFF.ensureOrtho cuts the planes).
+      if (raw.ortho && !raw.stack) delete raw.ortho; // not a stack (the file was changed): shown as an image
+      if (raw.ortho) {
+        const stackSize = { width: original.width, height: original.height }, s = raw.stack;
+        raw.stackSize = stackSize;
+        raw.ortho = { ...(await MFC_TIFF.loadOrtho()).normalizeOrtho(raw.ortho, { ...stackSize, sizeZ: s.sizeZ, sizeT: s.sizeT }), zStepUm: Number(json.mfcZStepUm) > 0 ? Number(json.mfcZStepUm) : null };
+      }
       await MFC_TIFF.selectPlane(raw); // Z slice / projection and time frame saved with the object
       const workingScale = json.workingScale || MFC_TIFF.workingScale(raw.width, raw.height);
       obj = new fabric.Image(forExport ? document.createElement('canvas') : await MFC_TIFF.composite(raw, workingScale, null, null, null, { cache: true }), options);
