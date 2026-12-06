@@ -28,7 +28,7 @@
    Options: --browser=chromium|firefox   --suite=<name>   --skip-reference   --reference-only
             --make-reference   rewrite tests/fixtures/reference.* (only for an intended export change)
             --make-report      rewrite tests/fixtures/reference-report.* (only for an intended report change)
-            --suite=offline-install, --suite=system-preferences, --suite=tablet, --suite=rail-commands, --suite=context-copy-paste, --suite=freehand or --suite=ortho
+            --suite=offline-install, --suite=system-preferences, --suite=tablet, --suite=rail-commands, --suite=context-copy-paste, --suite=freehand, --suite=ortho or --suite=cli
             runs only step 6, 7, 8, 9 or 10 */
 import { createServer } from 'node:http';
 import { readFile, writeFile, stat } from 'node:fs/promises';
@@ -64,6 +64,7 @@ import { runRailCommands } from './rail-commands.mjs';
 import { runContextCopyPaste } from './context-copy-paste.mjs';
 import { runFreehand } from './freehand.mjs';
 import { runOrtho } from './ortho.mjs';
+import { runCli } from './cli.mjs';
 import { check as checkVersion, describeMismatch } from '../scripts/release.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -234,7 +235,7 @@ try {
     const browsers = [chromium, firefox].filter(b => !args.browser || b.name() === args.browser);
     // Steps 6 and 7 open the app in browser contexts of their own (service worker, system settings).
     const steps = { 'offline-install': runOfflineInstall, 'system-preferences': runSystemPreferences, tablet: runTablet, 'rail-commands': runRailCommands,
-      'context-copy-paste': runContextCopyPaste, freehand: runFreehand, ortho: runOrtho };
+      'context-copy-paste': runContextCopyPaste, freehand: runFreehand, ortho: runOrtho, cli: runCli };
     const stepOnly = Object.keys(steps).includes(args.suite);
     if (!args['reference-only'] && !stepOnly) for (const browserType of browsers) logs.push(await runSuites(browserType, origin, results));
     for (const [suite, run] of Object.entries(steps)) {

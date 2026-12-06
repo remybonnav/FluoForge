@@ -155,7 +155,7 @@ export function runReleaseRegressions() {
   // --- Documentation -------------------------------------------------------------------------
   const slug = heading => heading.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
   const anchors = file => new Set(readFileSync(file, 'utf8').replace(/```[\s\S]*?```/g, '').split('\n').filter(l => /^#{1,6} /.test(l)).map(l => slug(l.replace(/^#+ /, ''))));
-  const docs = ['README.md', 'CONTRIBUTING.md', 'CHANGELOG.md', 'docs/MANUAL.md', 'docs/PROJECT-FORMAT.md'];
+  const docs = ['README.md', 'CONTRIBUTING.md', 'CHANGELOG.md', 'docs/MANUAL.md', 'docs/PROJECT-FORMAT.md', 'docs/AGENTS.md'];
   let links = 0;
   for (const doc of docs) {
     const text = readFileSync(join(ROOT, doc), 'utf8').replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]*`/g, '');
