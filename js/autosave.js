@@ -17,7 +17,7 @@ const MFC_AUTOSAVE = (() => {
         '). Your figure is not affected: save it to a file with Save Project (Ctrl+S). To free space, remove old site data for this page in the browser settings.';
       if (!warnedFull) {
         warnedFull = true;
-        MFC_UI.toast('Browser storage is full: recovery drafts are paused. Save your project to a file.');
+        MFC_UI.toast('Browser storage is full: recovery drafts are paused. Save your project to a file.', { kind: 'warning' });
       }
     } else {
       el.textContent = 'Browser recovery unavailable: ' + (error && error.message || error) + '. Save your project manually.';

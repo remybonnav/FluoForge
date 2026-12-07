@@ -4,6 +4,11 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.83 (2026-12-07)
+
+- **Messages in the middle of the window (P6-T1).** Messages were small, at the bottom, and gone after 2.6 s, so they were easy to miss. They now appear in the middle of the window, in larger text, in the colours of the theme. Information closes after 5 seconds, or at once with a click, its **×** or **Esc**. **Warnings** (headed "Warning"), such as an image without a pixel size for a scale bar, browser storage full, no graphics card for the 3D viewer, a project saved by a newer version, or a 3D or orthogonal view whose depth is not to scale, stay until you close them, even when another message comes after them. **Errors** are shown in the same place, larger, and stay until **Dismiss**. Messages never take the keyboard focus from the figure.
+- Development: `MFC_UI.toast(message, { kind: 'warning' })` (`js/main.js`): information for 5 s, warnings until closed and kept above newer messages; `#message-stack` in `index.html` holds them and the error box (`js/errors.js`); `#toast` is still the latest message's text; `style.css` (`--warning` in each theme); warnings marked in `js/autosave.js`, `js/project.js`, `js/tools/scalebar.js`, `js/image/replace.js`, `js/image/view3d.js`, `js/image/view3d-navigate.js` and `js/image/ortho.js`; new browser suite `messages-regression`.
+
 ## v0.1.82 (2026-12-07)
 
 - **Millimetres as a document unit (P5-T12a).** The New figure dialog and **Document settings** now offer **mm** beside cm, inches and pixels. Changing the unit converts the size already typed (18 × 12 cm become 180 × 120 mm), and a journal width chosen in mm fills the size in mm. Rulers and guides count in mm; the SVG export writes the page size in mm, as before for pages in pixels. The automation API and the command line (`docs/AGENTS.md`) accept `unit: "mm"`. Figures in mm are saved in format 13: an older FluoForge opening one says it comes from a newer version. Older projects open as before.

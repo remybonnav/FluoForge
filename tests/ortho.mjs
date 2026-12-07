@@ -64,6 +64,8 @@ export async function runOrtho({ browserType, origin, log, openPage }) {
         exploring: !!document.querySelector('.ortho-explore'), focus: document.activeElement && document.activeElement.className, scroll: [scrollX, scrollY], zoomPage: MFC.getZoomLevel(), left: p.left };
     });
     await $eval(async () => { window.__EX = await import(new URL('js/image/ortho-explore.js', document.baseURI).href); });
+    // The message about the new panel is in the middle of the window (P6-T1): closed, as a user would, before exploring.
+    await $eval(() => { const box = document.getElementById('toast-box'); if (box && !box.classList.contains('hidden')) box.querySelector('.message-close').click(); });
     const s0 = await state();
     assert('"Add orthogonal views" clicked adds the panel (X 20, Y 15, slice 5), every pixel its voxel', s0.count === 2 && s0.x === 20 && s0.y === 15 && s0.z === 4 && !s0.wrong, JSON.stringify(s0));
     // Its badge, clicked with the mouse.

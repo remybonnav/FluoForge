@@ -104,7 +104,8 @@ export async function addOrtho(img = selectedImages()[0], settings = {}) {
   MFC_UI.toast(`Added orthogonal views of ${img.mfcFileName || 'the stack'}: ${describeOrtho(info)}` +
     (info.toScale ? `, depth to scale (${fmt(info.spacing)} px per slice).` : `. Their depth is not to scale: ${info.capped ? 'it is limited to 8192 px' : 'set the Z step and pixel size in the Channels panel'}.`) +
     ' Click its crosshair badge to move the crosshair.' +
-    (img.cropX || img.cropY || img.width < (img.getElement()?.width || img.width) ? ' It shows the whole stack, not the panel\'s crop.' : ''));
+    (img.cropX || img.cropY || img.width < (img.getElement()?.width || img.width) ? ' It shows the whole stack, not the panel\'s crop.' : ''),
+    { kind: info.toScale ? 'info' : 'warning' }); // a depth not to scale is a warning (P6-T1)
   return panel;
 }
 
