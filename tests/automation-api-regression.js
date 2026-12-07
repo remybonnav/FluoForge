@@ -36,7 +36,7 @@ async function runAutomationApiRegressions() {
       listed.find(c => c.id === 'image.quick-figure').label === 'Quick figure…');
 
     // ---- a figure ----
-    assert('newFigure refuses a unit the dialog does not offer, saying which it takes', await rejects(F.newFigure({ unit: 'mm' }), /Unknown unit "mm": use cm, in or px/));
+    assert('newFigure refuses a unit the dialog does not offer, saying which it takes', await rejects(F.newFigure({ unit: 'pt' }), /Unknown unit "pt": use mm, cm, in or px/));
     assert('…and a size that is not positive, in the dialog\'s words', await rejects(F.newFigure({ width: -3 }), /Enter a positive width, height, and DPI\./));
     const fig = await F.newFigure({ name: 'API figure', width: 18, height: 8, unit: 'cm', dpi: 300 });
     assert('newFigure makes the figure the dialog would', MFC.hasDocument && fig.name === 'API figure' && fig.unit === 'cm' && fig.width === 18 && fig.dpi === 300 && fig.pageWidthPx === MFC.docPropsToPixels(MFC.getDocProps()).width);

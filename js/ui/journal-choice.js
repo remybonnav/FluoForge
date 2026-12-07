@@ -42,9 +42,11 @@ export async function attachJournalChoice(modal) {
     const p = current();
     if (p) {
       const unit = $('m-unit'), height = $('m-height');
-      const currentCm = unit.value === 'cm' ? parseFloat(height.value) : unit.value === 'in' ? parseFloat(height.value) * 2.54 : parseFloat(height.value) / parseFloat($('m-dpi').value) * 2.54;
+      const currentCm = unit.value === 'mm' ? parseFloat(height.value) / 10 : unit.value === 'cm' ? parseFloat(height.value) : unit.value === 'in' ? parseFloat(height.value) * 2.54 : parseFloat(height.value) / parseFloat($('m-dpi').value) * 2.54;
       const page = pageForPreset(p, Number.isFinite(currentCm) && currentCm > 0 ? currentCm : 10);
-      unit.value = 'cm'; $('m-width').value = round(page.width); height.value = round(page.height);
+      // In mm when the dialog shows mm; otherwise in cm, as the presets are written.
+      if (unit.value === 'mm') { $('m-width').value = round(page.width * 10); height.value = round(page.height * 10); }
+      else { unit.value = 'cm'; $('m-width').value = round(page.width); height.value = round(page.height); }
     }
     describe();
   };

@@ -22,6 +22,11 @@ export async function runGuidesModelRegressions() {
   assert('…labelled 0, 1, 2 … 10, at their positions', labels.join() === '0,1,2,3,4,5,6,7,8,9,10' && near(cm.ticks.find(t => t.value === 1).pos, 300 / 2.54), labels.join());
   const zoomed = M.rulerTicks(0, 300, 0, 'cm', 300, 4);
   assert('Zoomed in (×4): mm ticks and a label every 2 mm', zoomed.minor === 0.1 && zoomed.major === 0.2);
+  // Millimetres (P5-T12a): the same lengths as cm, numbered in mm.
+  const mmRuler = M.rulerTicks(0, 1181.1, 0, 'mm', 300, 0.5), mm1 = M.rulerTicks(0, 1181.1, 0, 'mm', 300, 1);
+  assert('mm at 300 dpi: 300 / 25.4 px per mm; at zoom 0.5 ticks every 2 mm, labels every 10 mm (0, 10 … 100); at 100 % every mm, labels every 5 mm',
+    near(M.pxPerUnit('mm', 300), 300 / 25.4) && mmRuler.minor === 2 && mmRuler.major === 10 && mmRuler.ticks.filter(t => t.major).map(t => M.tickLabel(t.value)).join() === '0,10,20,30,40,50,60,70,80,90,100' &&
+    near(mmRuler.ticks.find(t => t.value === 10).pos, cm.ticks.find(t => t.value === 1).pos) && mm1.minor === 1 && mm1.major === 5, `${mmRuler.minor} ${mmRuler.major} ${mm1.minor} ${mm1.major}`);
   const inch = M.rulerTicks(0, 900, 0, 'in', 300, 1);
   assert('Inches at 100 %: ticks every eighth, a label every quarter', inch.minor === 0.125 && inch.major === 0.25 && inch.ticks.filter(t => t.major).slice(0, 5).map(t => M.tickLabel(t.value)).join() === '0,0.25,0.5,0.75,1');
   const inchOut = M.rulerTicks(0, 900, 0, 'in', 300, 0.1);

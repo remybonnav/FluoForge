@@ -168,11 +168,11 @@ export async function run(id) {
 }
 
 // ---------------- figure, import, selection ----------------
-/** A new figure, as File ▸ New figure… does: { name, width, height, unit ('cm', 'in' or 'px', as the dialog offers), dpi, pages }. */
+/** A new figure, as File ▸ New figure… does: { name, width, height, unit ('mm', 'cm', 'in' or 'px', as the dialog offers), dpi, pages }. */
 export async function newFigure({ name = 'Untitled Figure', width = 18, height = 12, unit = 'cm', dpi = 300, pages = 1 } = {}) {
   const props = { name: String(name).trim() || 'Untitled Figure', width: Number(width), height: Number(height), unit, dpi: Math.round(Number(dpi)),
     pages: Math.min(50, Math.max(1, Math.round(Number(pages)) || 1)) };
-  if (!['cm', 'in', 'px'].includes(unit)) throw failure(`Unknown unit "${unit}": use cm, in or px, as the New figure dialog does (18 cm, not 180 mm).`);
+  if (!['mm', 'cm', 'in', 'px'].includes(unit)) throw failure(`Unknown unit "${unit}": use mm, cm, in or px, as the New figure dialog does.`);
   const pixels = docPropsToPixels(props);
   if (!Number.isFinite(pixels.width + pixels.height) || pixels.width < 1 || pixels.height < 1 || !(props.dpi > 0)) throw failure('Enter a positive width, height, and DPI.');
   await MFC_PROJECT.createProject(props);
