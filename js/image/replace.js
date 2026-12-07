@@ -213,7 +213,7 @@ export async function replaceImage(img, file, { carry = 'ask' } = {}) {
   canvas.requestRenderAll();
   pushHistory();
   refreshChannelPanel(); refreshScaleBarRefList(); refreshLayersPanel();
-  MFC_UI.toast(`Replaced with ${file.name}${row.length > 1 ? ` (${row.length} linked panels)` : ''}.` + (keep ? ` Settings kept for ${names.join(', ')}.` : '') + warning);
+  MFC_UI.toast(`Replaced with ${file.name}${row.length > 1 ? ` (${row.length} linked panels)` : ''}.` + (keep ? ` Settings kept for ${names.join(', ')}.` : '') + warning, { kind: warning ? 'warning' : 'info' });
   return img;
 }
 
@@ -294,7 +294,7 @@ export async function fillFrame(frame, file, { carry = 'ask' } = {}) {
   canvas.requestRenderAll();
   pushHistory();
   refreshChannelPanel(); refreshScaleBarRefList(); refreshLayersPanel();
-  MFC_UI.toast(`${file.name} fills ${made.length === 1 ? 'the frame' : made.length + ' frames'}.` + (keep ? ` Settings kept for ${names.join(', ')}.` : '') + (notes.length ? ' ' + notes.join(' ') : '') + warning);
+  MFC_UI.toast(`${file.name} fills ${made.length === 1 ? 'the frame' : made.length + ' frames'}.` + (keep ? ` Settings kept for ${names.join(', ')}.` : '') + (notes.length ? ' ' + notes.join(' ') : '') + warning, { kind: warning ? 'warning' : 'info' });
   return made;
 }
 

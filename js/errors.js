@@ -65,7 +65,8 @@ const MFC_ERRORS = (() => {
     box.addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); hide(); } });
     row.append(copyButton, dismiss);
     box.append(title, message, link, row, fallback);
-    document.body.append(box);
+    // In the message area in the middle of the window (P6-T1), with the other messages; else on the page.
+    (document.getElementById('message-stack') || document.body).append(box);
   }
 
   function hide() { if (box) { box.classList.add('hidden'); last = null; } }

@@ -129,7 +129,7 @@ export function placeScaleBarAtCorner(corner, marginPct) {
   const form = readScaleBarFormValues(), { lengthUm, thickness, color, showLabel } = form;
 
   if (!refObj || !entry || !entry.rawImage.voxelSizeUm) {
-    MFC_UI.toast('No voxel size calibration found for that image — cannot compute scale bar length.');
+    MFC_UI.toast('No voxel size calibration found for that image — cannot compute scale bar length.', { kind: 'warning' });
     return;
   }
   clearScaleBarPreview();
@@ -182,7 +182,7 @@ export function placeScaleBarOnSelectedImages(corner, marginPct) {
     refSelectEl.value = imgs[imgs.length - 1].mfcId;
   }
   if (skipped) {
-    MFC_UI.toast(`Added ${created.length} scale bar(s) — skipped ${skipped} image(s) without voxel-size calibration.`);
+    MFC_UI.toast(`Added ${created.length} scale bar(s) — skipped ${skipped} image(s) without voxel-size calibration.`, { kind: 'warning' });
   } else {
     MFC_UI.toast(`Added scale bars to ${created.length} image(s).`);
   }

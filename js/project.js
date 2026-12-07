@@ -532,7 +532,7 @@ const MFC_PROJECT = (() => {
       // the 0.1.0 reset were numbered 0.18 to 0.24, and any new kind of content bumps the schema anyway.
       const newer = opened.newer || next.formatVersion > FORMAT;
       status(newer ? newerNotice(next.appVersion) : 'Opened ' + file.name); document.querySelector('.document-start-modal')?.remove();
-      if (newer) MFC_UI.toast(newerNotice(next.appVersion));
+      if (newer) MFC_UI.toast(newerNotice(next.appVersion), { kind: 'warning' });
       announceFile(handle);
     } catch (error) { status('Load failed: ' + error.message); throw error; }
     finally { busy = false; MFC_UI.hideSavingDialog(); }

@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="assets/FluoForge-app-icons/apple-touch-icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#07090C">
-<link rel="stylesheet" href="style.css?v=0.1.82">
+<link rel="stylesheet" href="style.css?v=0.1.83">
 </head>
 <body>
 
@@ -1099,7 +1099,13 @@
   </div>
 </div>
 
-<div id="toast" class="hidden"></div>
+<!-- Messages, in the middle of the window (P6-T1): the latest message (#toast is its text), warnings kept open above it, errors (js/errors.js). -->
+<div id="message-stack">
+  <div id="toast-box" class="message-box hidden" role="status" aria-live="polite" data-kind="info">
+    <div class="message-body"><p class="message-kind" hidden>Warning</p><p id="toast" class="message-text"></p></div>
+    <button type="button" class="message-close icon-btn" title="Close this message (Esc)" aria-label="Close this message"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+</div>
 
 <!-- ======================= LIBRARIES ======================= -->
 <script src="assets/vendor/fabric.min.js"></script>
@@ -1109,14 +1115,14 @@
 <script src="assets/vendor/jszip.min.js"></script>
 
 <!-- ======================= APP ======================= -->
-<script src="js/debug.js?v=0.1.82"></script>
-<script src="js/errors.js?v=0.1.82"></script>
-<script src="js/tiff.js?v=0.1.82"></script>
-<script type="module" src="js/app.js?v=0.1.82"></script>
+<script src="js/debug.js?v=0.1.83"></script>
+<script src="js/errors.js?v=0.1.83"></script>
+<script src="js/tiff.js?v=0.1.83"></script>
+<script type="module" src="js/app.js?v=0.1.83"></script>
 <script defer src="assets/vendor/svg2pdf.umd.min.js"></script>
-<script defer src="js/project.js?v=0.1.82"></script>
-<script defer src="js/autosave.js?v=0.1.82"></script>
-<script defer src="js/export.js?v=0.1.82"></script>
-<script defer src="js/main.js?v=0.1.82"></script>
+<script defer src="js/project.js?v=0.1.83"></script>
+<script defer src="js/autosave.js?v=0.1.83"></script>
+<script defer src="js/export.js?v=0.1.83"></script>
+<script defer src="js/main.js?v=0.1.83"></script>
 </body>
 </html>

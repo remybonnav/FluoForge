@@ -6,7 +6,7 @@
   color-scheme:light;
   --bg:#f3f1f8; --bg2:#fbfaff; --panel:#ffffff; --border:#d9d4e5;
   --text:#2c2940; --text-dim:#646074; --accent:#76609e; --accent-dim:#ece5f7;
-  --danger:#ab3653; --canvas:#eae6f0; --canvas-grid:#e4dfeb; --focus:#faf6ff;
+  --danger:#ab3653; --canvas:#eae6f0; --canvas-grid:#e4dfeb; --focus:#faf6ff; --warning:#9a5b00;
   --pastel-a:#e4dcf4; --pastel-b:#dcefe8; --pastel-c:#fae3d7;
   /* Spacing, corner radius and type scale (P4-T1), the same in every theme. */
   --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px;
@@ -20,21 +20,21 @@
   color-scheme:light;
   --bg:#eef3ef; --bg2:#f8fbf8; --panel:#ffffff; --border:#cedcd1;
   --text:#263b31; --text-dim:#576b60; --accent:#44785d; --accent-dim:#dceee1;
-  --danger:#a73d4e; --canvas:#e5eee7; --canvas-grid:#dce7df; --focus:#f4fbf5;
+  --danger:#a73d4e; --canvas:#e5eee7; --canvas-grid:#dce7df; --focus:#f4fbf5; --warning:#8f5600;
   --pastel-a:#d5e8db; --pastel-b:#e8dff2; --pastel-c:#f4e7ce;
 }
 :root[data-theme=dark]{
   color-scheme:dark;
   --bg:#211e29; --bg2:#282431; --panel:#302a3b; --border:#494055;
   --text:#f0ebf7; --text-dim:#bdb2cd; --accent:#c7acde; --accent-dim:#4d3c60;
-  --danger:#f49aaf; --canvas:#25212e; --canvas-grid:#2c2735; --focus:#393043;
+  --danger:#f49aaf; --canvas:#25212e; --canvas-grid:#2c2735; --focus:#393043; --warning:#f2c26b;
   --pastel-a:#69567d; --pastel-b:#405a56; --pastel-c:#67514f;
 }
 :root[data-theme=slate]{
   color-scheme:dark;
   --bg:#20242b; --bg2:#272c34; --panel:#2e343e; --border:#464f5c;
   --text:#edf0f5; --text-dim:#b2bccb; --accent:#acc6e6; --accent-dim:#37475b;
-  --danger:#f0a0ad; --canvas:#22272e; --canvas-grid:#282e37; --focus:#35404e;
+  --danger:#f0a0ad; --canvas:#22272e; --canvas-grid:#282e37; --focus:#35404e; --warning:#f0c674;
   --pastel-a:#50637b; --pastel-b:#415b54; --pastel-c:#655851;
 }
 *{box-sizing:border-box;}
@@ -572,16 +572,24 @@ body:not(.document-open) .panel,body:not(.document-open) .inspector-tabs,body:no
 .ch-despeckle-label{margin-left:0;}
 
 /* ---------------- toast ---------------- */
-#toast{
-  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
-  background:#000c;color:#fff;padding:8px 16px;border-radius:20px;
-  font-size:12.5px;z-index:200;transition:opacity .3s;
-}
+/* Messages (P6-T1): in the middle of the window, large, on the theme's panel colour; the edge says what kind.
+   Information closes after 5 s (or a click, its button, Esc); warnings and errors stay until closed. */
+#message-stack{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1000;width:min(560px,calc(100vw - 40px));
+  display:flex;flex-direction:column;align-items:stretch;gap:var(--space-2);pointer-events:none;}
+#message-stack > *{pointer-events:auto;}
+.message-box{display:flex;align-items:flex-start;gap:var(--space-3);background:var(--panel);color:var(--text);border:1px solid var(--border);
+  border-left:6px solid var(--accent);border-radius:var(--radius-l);padding:14px 16px;box-shadow:0 12px 36px rgba(0,0,0,.3);
+  font-size:var(--font-l);line-height:1.45;cursor:pointer;transition:opacity .2s;}
+.message-box[data-kind=warning]{border-left-color:var(--warning);}
+.message-body{flex:1;min-width:0;}
+.message-kind{margin:0 0 4px;font-weight:650;color:var(--warning);}
+.message-text{margin:0;overflow-wrap:anywhere;}
+.message-close{flex:none;width:28px;height:28px;padding:0;border-radius:var(--radius-m);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;}
+.message-close:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 
-/* error message with "Copy details" (js/errors.js); stays until dismissed */
-#error-toast{position:fixed;right:20px;bottom:20px;z-index:300;width:min(420px,calc(100vw - 40px));
-  background:var(--panel);color:var(--text);border:1px solid var(--border);border-left:4px solid var(--danger);
-  border-radius:8px;padding:10px 14px;box-shadow:0 8px 28px rgba(0,0,0,.25);font-size:13px;}
+/* error message with "Copy details" (js/errors.js); stays until dismissed; in the message area (P6-T1) */
+#error-toast{width:100%;background:var(--panel);color:var(--text);border:1px solid var(--border);border-left:6px solid var(--danger);
+  border-radius:var(--radius-l);padding:14px 16px;box-shadow:0 12px 36px rgba(0,0,0,.3);font-size:var(--font-l);line-height:1.45;}
 #error-toast .error-title{margin:0 0 4px;font-weight:600;color:var(--danger);}
 #error-toast .error-message{margin:0 0 8px;overflow-wrap:anywhere;}
 #error-toast .error-link{display:block;margin:0 0 8px;color:var(--accent);text-decoration:underline;overflow-wrap:anywhere;}
