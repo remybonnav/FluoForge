@@ -4,6 +4,11 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.82 (2026-12-07)
+
+- **Millimetres as a document unit (P5-T12a).** The New figure dialog and **Document settings** now offer **mm** beside cm, inches and pixels. Changing the unit converts the size already typed (18 × 12 cm become 180 × 120 mm), and a journal width chosen in mm fills the size in mm. Rulers and guides count in mm; the SVG export writes the page size in mm, as before for pages in pixels. The automation API and the command line (`docs/AGENTS.md`) accept `unit: "mm"`. Figures in mm are saved in format 13: an older FluoForge opening one says it comes from a newer version. Older projects open as before.
+- Development: `convertLength` (`js/ui/page-units.js`), `docPropsToPixels` (`js/core/pages.js`), `pxPerUnit` and the ruler steps (`js/layout/guides-model.js`), templates' page size (`js/layout/template-model.js`), journal presets in the dialog (`js/ui/journal-choice.js`) and `newFigure` (`js/core/automation.js`) know mm; schema 13 (`js/migrations/schema-12-to-13.js`, `docs/PROJECT-FORMAT.md`), fixtures `v0.1.82` and `v0.1.82-mm`; new Node suite `units-mm-model-regression`, new browser suite `mm-unit-regression`; `guides-model-regression` checks mm rulers, `page-units-regression` the new unit list.
+
 ## v0.1.81 (2026-12-06)
 
 - **Driving FluoForge from a coding agent (P5-T12).** An agent working in a terminal or a browser (Claude Code, Codex, Antigravity…) can now build a figure and export it without guessing at the interface, as explained in the new guide **[docs/AGENTS.md](docs/AGENTS.md)**:

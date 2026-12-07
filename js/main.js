@@ -219,6 +219,7 @@ function showDocPropsModal(onConfirm) {
       </label>
       <label class="modal-field">Unit
         <select id="m-unit" class="modal-narrow">
+          <option value="mm">mm</option>
           <option value="cm" selected>cm</option>
           <option value="in">inches</option>
           <option value="px">pixels</option>

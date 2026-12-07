@@ -116,7 +116,8 @@ export function closeDocument() {
 
 export function docPropsToPixels(props) {
   let w = props.width, h = props.height;
-  if (props.unit === 'cm') { w = (w / 2.54) * props.dpi; h = (h / 2.54) * props.dpi; }
+  if (props.unit === 'mm') { w = (w / 25.4) * props.dpi; h = (h / 25.4) * props.dpi; } // millimetres (schema 13)
+  else if (props.unit === 'cm') { w = (w / 2.54) * props.dpi; h = (h / 2.54) * props.dpi; }
   else if (props.unit === 'in') { w = w * props.dpi; h = h * props.dpi; }
   return { width: Math.round(w), height: Math.round(h) };
 }

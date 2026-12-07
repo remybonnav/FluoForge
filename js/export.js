@@ -224,7 +224,7 @@ const MFC_EXPORT = (() => {
   }
   /** The SVG with its physical size on the root element (width="101.6mm" height="67.7333mm"), the viewBox
       staying in document pixels. Without units, Inkscape and Illustrator read the size as CSS pixels (96 per
-      inch), so a 600 dpi page opened 6.25 times too large. The unit is the document's (cm or in), mm for
+      inch), so a 600 dpi page opened 6.25 times too large. The unit is the document's (mm, cm or in), mm for
       documents in pixels; at most 4 decimals. Used for SVG files only: rasterising and the PDF keep pixels. */
   function svgWithPhysicalSize(svg, { width, height, dpi, unit = 'px' }) {
     const [name, perInch] = unit === 'in' ? ['in', 1] : unit === 'cm' ? ['cm', 2.54] : ['mm', 25.4];

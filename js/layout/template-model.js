@@ -185,7 +185,7 @@ const PREVIEW_COLOUR = /^(#[0-9a-f]{3,8}|rgba?\(\s*[\d.]+%?\s*,\s*[\d.]+%?\s*,\s
 export const previewColour = (value, fallback) => (typeof value === 'string' && PREVIEW_COLOUR.test(value.trim()) && !/^(none|transparent)$/i.test(value.trim()) ? value.trim() : fallback);
 /** The page size of a template in px (as js/core/pages.js docPropsToPixels). */
 function pagePixels(d) {
-  const k = d.unit === 'cm' ? d.dpi / 2.54 : d.unit === 'in' ? d.dpi : 1;
+  const k = d.unit === 'mm' ? d.dpi / 25.4 : d.unit === 'cm' ? d.dpi / 2.54 : d.unit === 'in' ? d.dpi : 1;
   return { width: Math.round(d.width * k), height: Math.round(d.height * k) };
 }
 /** An object's box on the page: { x, y, w, h } before rotation, and its angle about (left, top). */

@@ -231,6 +231,19 @@ export async function runMigrationRegressions() {
   assert('11→12: only the number changes (a schema-11 stack or 3D view is never orthogonal views) and the input is untouched',
     v12.schema === 12 && v11state.schema === 11 && JSON.stringify({ ...v12, schema: 11 }) === JSON.stringify(v11state) && v12.objects.every(o => !('ortho' in o.display)));
 
+  // --- schema-12-to-13.js alone -------------------------------------------------------------
+  const { migrate: m1213 } = await import(pathToFileURL(join(ROOT, 'js/migrations/schema-12-to-13.js')).href);
+  const v12state = deepFrozen({ schema: 12, docProps: { name: 'Figure', width: 18, height: 12, unit: 'cm', dpi: 300, pages: 1 }, nextId: 3, objects: [{ type: 'rect', mfcId: 'r1' }] });
+  const v13 = m1213(v12state);
+  assert('12→13: a page in cm (or in, or px) only changes the number, and the input is untouched',
+    v13.schema === 13 && v12state.schema === 12 && JSON.stringify({ ...v13, schema: 12 }) === JSON.stringify(v12state));
+  const scripted = deepFrozen({ schema: 10, docProps: { name: 'despeckle fixture', width: 120, height: 80, unit: 'mm', dpi: 300 }, objects: [] });
+  const opened = migrateState(scripted).state;
+  assert('12→13: a page saved with unit "mm" before mm existed (drawn as 120 × 80 px) stays 120 × 80 px: unit "px", the same numbers',
+    opened.schema === CURRENT_SCHEMA && opened.docProps.unit === 'px' && opened.docProps.width === 120 && opened.docProps.height === 80 && scripted.docProps.unit === 'mm');
+  assert('12→13: …and so does any other unit the app did not know; px, cm and in are kept', ['pt', 'furlong', undefined].every(unit => m1213({ schema: 12, docProps: { width: 5, height: 5, unit } }).docProps.unit === 'px') &&
+    ['px', 'cm', 'in'].every(unit => m1213({ schema: 12, docProps: { width: 5, height: 5, unit } }).docProps.unit === unit));
+
   assert('Migrations use no browser objects', !/\b(window|document|fabric|MFC\w*)\b/.test(files.map(f => readFileSync(join(ROOT, 'js/migrations', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n')));
 
   // --- The fixture library ------------------------------------------------------------------

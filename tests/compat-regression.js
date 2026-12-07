@@ -38,6 +38,11 @@ async function runCompatRegressions() {
   for(const fixture of index.fixtures){
     const dir='tests/compat/'+fixture.name+'/';
     const expected=await (await fetchOk(dir+'expected.json')).json();
+    // Schema 13 (0.1.82, js/migrations/schema-12-to-13.js): a page saved earlier with a unit the app did not know
+    // (a script's "mm") was drawn in pixels; it now opens with unit "px" and the same numbers, so the same page.
+    const before=(v,ref)=>{const a=String(v||'0').split('.').map(Number),b=ref.split('.').map(Number);for(let i=0;i<3;i++)if((a[i]||0)!==b[i])return (a[i]||0)<b[i];return false;};
+    const page=expected.summary&&expected.summary.docProps;
+    if(page&&before(expected.recordedBy&&expected.recordedBy.appVersion,'0.1.82')&&!['px','cm','in'].includes(page.unit))page.unit='px';
     const file=await (await fetchOk(dir+expected.project)).blob();
     const exportSvg=await (await fetchOk(dir+'export.svg')).text();
     const label=`${fixture.name} (${fixture.what})`;
