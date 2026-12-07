@@ -41,8 +41,11 @@ export async function importFiles(fileList) {
       if (isEPSFile(file)) { await (await import('./eps-import.js')).importEPS(file); continue; } // EPS (P3-T10c)
       if (isMetafileFile(file)) { await (await import('./metafile-import.js')).importMetafile(file); continue; } // EMF, WMF (P3-T10b)
       const isTiff = /\.tiff?$/i.test(file.name);
-      const rawImage = isTiff ? await MFC_TIFF.decodeFile(file) : await MFC_TIFF.decodeRasterImage(file);
-      await addImageToCanvas(rawImage, file);
+      // A large file takes a while: after half a second, "Opening cells.tif…" until it is on the page (P6-T2).
+      await MFC_UI.whileWaiting(`Opening ${file.name}…`, async () => {
+        const rawImage = isTiff ? await MFC_TIFF.decodeFile(file) : await MFC_TIFF.decodeRasterImage(file);
+        await addImageToCanvas(rawImage, file);
+      });
     } catch (err) {
       // Nothing was added: decoding happens before the image touches the canvas.
       if (err.name === 'ImportCancelled') MFC_UI.toast(err.message);

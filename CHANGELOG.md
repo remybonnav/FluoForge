@@ -4,6 +4,11 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.84 (2026-12-07)
+
+- **A "please wait" message for slow actions (P6-T2).** Opening a large image file or a project, adding a 3D view and drawing it after turning it gave no sign that something was happening. When one of them takes more than half a second, a box with a spinner now says what is happening, with the file's name ("Opening liver3D.tif…", "Opening figure.fluoforge…", "Making the 3D view of …", "Drawing the 3D view…"), until it is done. Quick actions show nothing, and opening a project no longer flashes "Loading project…".
+- Development: `MFC_UI.whileWaiting(label, work)` (`js/main.js`): the Saving dialog's look in its own box, shown after 500 ms, the label as text, closed when the work ends (also on an error: `hideSavingDialog`, called by error reports, closes it); used by `importFiles` (`js/image/import.js`), `decodeImageFile` (`js/image/replace.js`), `loadProject` (`js/project.js`) and the 3D view (`js/image/view3d.js`: adding, a committed change, the render after turning); new browser suite `waiting-regression`.
+
 ## v0.1.83 (2026-12-07)
 
 - **Messages in the middle of the window (P6-T1).** Messages were small, at the bottom, and gone after 2.6 s, so they were easy to miss. They now appear in the middle of the window, in larger text, in the colours of the theme. Information closes after 5 seconds, or at once with a click, its **×** or **Esc**. **Warnings** (headed "Warning"), such as an image without a pixel size for a scale bar, browser storage full, no graphics card for the 3D viewer, a project saved by a newer version, or a 3D or orthogonal view whose depth is not to scale, stay until you close them, even when another message comes after them. **Errors** are shown in the same place, larger, and stay until **Dismiss**. Messages never take the keyboard focus from the figure.

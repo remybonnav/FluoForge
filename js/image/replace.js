@@ -37,7 +37,8 @@ const CHANNEL_KEYS = ['enabled', 'color', 'min', 'max', 'gamma', 'invert', 'desp
 /** Decodes a file as Import Image does (TIFF, OME-TIFF and ImageJ TIFF, or a browser raster). */
 export async function decodeImageFile(file) {
   if (MICROSCOPE_FORMATS.test(file.name)) throw microscopeFormatError(file.name);
-  return /\.tiff?$/i.test(file.name) ? MFC_TIFF.decodeFile(file) : MFC_TIFF.decodeRasterImage(file);
+  // After half a second, "Opening new.tif…" while it is decoded (P6-T2).
+  return MFC_UI.whileWaiting(`Opening ${file.name}…`, () => (/\.tiff?$/i.test(file.name) ? MFC_TIFF.decodeFile(file) : MFC_TIFF.decodeRasterImage(file)));
 }
 
 /** A view of a decoded file with its own channel settings (pixel arrays are shared, read-only). */
