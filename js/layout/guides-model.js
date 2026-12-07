@@ -3,7 +3,7 @@
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* Rulers, guides and smart guides (P3-T7), the pure part: no DOM, no Fabric.
-   - Ruler ticks in the document unit (cm with mm ticks, inches with eighths, or px), spaced for the zoom.
+   - Ruler ticks in the document unit (mm, cm with mm ticks, inches with eighths, or px), spaced for the zoom.
    - Guides: `docProps.guides`, a list of { axis: 'v' | 'h', pos } in document px (a vertical guide at x =
      pos on every page; a horizontal one at y = pos). Layout guides are not stored: a margin (mm) and the
      column widths of the journal preset, measured from the margin, on every page.
@@ -11,8 +11,9 @@
      the row (or column), or the object centres itself between its two neighbours. */
 
 /** Document px per unit. */
-export const pxPerUnit = (unit, dpi) => (unit === 'cm' ? dpi / 2.54 : unit === 'in' ? dpi : 1);
+export const pxPerUnit = (unit, dpi) => (unit === 'mm' ? dpi / 25.4 : unit === 'cm' ? dpi / 2.54 : unit === 'in' ? dpi : 1);
 const STEPS = {
+  mm: [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000],
   cm: [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200],
   in: [0.125, 0.25, 0.5, 1, 2, 5, 10, 20, 50],
   px: [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]

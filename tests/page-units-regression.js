@@ -84,7 +84,7 @@ async function runPageUnitsRegressions() {
   const tip = $('doc-unit').closest('label');
   $('btn-docprops').click(); await frame(); // File ▸ Document settings… (P4-T1)
   $('doc-unit').focus();
-  assert('The unit select takes the keyboard focus and stays a plain select (its options unchanged)', document.activeElement === $('doc-unit') && [...$('doc-unit').options].map(o => o.value).join() === 'px,cm,in' && !!tip);
+  assert('The unit select takes the keyboard focus and stays a plain select (its options unchanged)', document.activeElement === $('doc-unit') && [...$('doc-unit').options].map(o => o.value).join() === 'px,mm,cm,in' && !!tip);
   MFC_UI.closeDocumentSettings();
   return checks;
 }

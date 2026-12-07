@@ -3,17 +3,19 @@
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* Page width and height follow the Unit choice. In the Document Properties panel and the Create a figure
-   dialog, choosing another unit (cm, inches, pixels) converts the width and height already there:
-   21 × 29.7 cm become 8.27 × 11.69 in, or 2480 × 3508 px at 300 DPI. Pixels go through the DPI field.
+   dialog, choosing another unit (mm, cm, inches, pixels) converts the width and height already there:
+   21 × 29.7 cm become 210 × 297 mm, 8.27 × 11.69 in, or 2480 × 3508 px at 300 DPI. Pixels go through the DPI field.
    Each field shows a rounded number (two decimals, whole pixels) but keeps the exact value behind it,
    so going back to the first unit gives the same numbers and applying the page keeps its pixel size.
    A number the user types is used as typed. */
 
-/** Converts a length between 'cm', 'in' and 'px' (px at `dpi`). */
+/** Millimetres per unit of length (px has none: it goes through the DPI). */
+const MM_PER = { mm: 1, cm: 10, in: 25.4 };
+/** Converts a length between 'mm', 'cm', 'in' and 'px' (px at `dpi`). */
 export function convertLength(value, from, to, dpi) {
   if (from === to) return value;
-  const inches = from === 'cm' ? value / 2.54 : from === 'in' ? value : value / dpi;
-  return to === 'cm' ? inches * 2.54 : to === 'in' ? inches : inches * dpi;
+  const mm = MM_PER[from] ? value * MM_PER[from] : (value / dpi) * 25.4;
+  return MM_PER[to] ? mm / MM_PER[to] : (mm / 25.4) * dpi;
 }
 /** The text shown for a length: whole pixels after a conversion to px, otherwise at most two decimals. */
 export function formatLength(value, unit) {

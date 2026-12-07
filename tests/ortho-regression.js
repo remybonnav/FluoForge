@@ -285,7 +285,7 @@ async function runOrthoRegressions() {
     // ---- save and reopen ----
     select(ortho()); await typed('ch-ortho-zoom', 300); await typed('ch-ortho-thickness', 2);
     const state = MFC_PROJECT.captureState(), saved = state.objects.find(o => o.mfcId === ortho().mfcId).display.ortho;
-    assert('Saved (schema 12) with its settings: X, Y, Z, time point, thickness, crosshair, gap, zoom and centre', state.schema === 12 && saved.x === settings().x && saved.y === settings().y &&
+    assert('Saved (schema 12 or later) with its settings: X, Y, Z, time point, thickness, crosshair, gap, zoom and centre', state.schema >= 12 && saved.x === settings().x && saved.y === settings().y &&
       saved.z === settings().z && saved.tIndex === 0 && saved.thickness === 2 && saved.crosshair.show === true && saved.crosshair.color === '#00ffff' && saved.crosshair.width === 0.5 &&
       saved.gap === 10 && saved.zoom === 3 && equal(saved.center, settings().center) && !('zStepUm' in saved), JSON.stringify(saved));
     const beforeSave = raw().channels.map(ch => ch.data.slice()), linesBefore = JSON.stringify(lines());

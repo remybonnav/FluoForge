@@ -88,7 +88,7 @@ It writes `out/example.svg`, `out/example.pdf` and `out/example.tiff`, the same 
 
 | `do` | Arguments | Gives |
 |---|---|---|
-| `newFigure` | `name`, `width`, `height`, `unit` (`cm`, `in` or `px`), `dpi`, `pages` | the figure's settings |
+| `newFigure` | `name`, `width`, `height`, `unit` (`mm`, `cm`, `in` or `px`), `dpi`, `pages` | the figure's settings |
 | `importFile` | `file` (a path), `name` (optional: the file name the app sees) | the new object's id (a list when several, as for a PDF) |
 | `quickFigure` | `images` (ids); optional `channels` and `merges` (channel numbers from 0), `grey`, `mergeFirst`, `gapMm` | `{ montages, panels, headers }`; `panels` left to right, the merge last unless `mergeFirst` |
 | `scaleBar` | `image`; optional `lengthUm`, `thicknessPt`, `color`, `label`, `labelSizePt`, `labelGapPt`, `corner` (`top-left`, `top-right`, `bottom-left`, `bottom-right`), `marginPct` | the bar's id |

@@ -79,7 +79,7 @@ The workspace starts empty. From there:
 | Project name | Used for the project file and every export file name. |
 | Journal / Width preset | Optional. Choose a journal (Nature, Science, Cell Press, PNAS, JCI, PLOS ONE or JCB) or **Generic** (85, 114 or 174 mm), and one of its figure widths, such as single column, 1.5 column, double column or full page: the width and height are filled in, in cm, with the height kept within the journal's maximum. The line below gives the journal's text sizes, resolution and formats, and the author guidelines they were read from, with the date. The [figure check](#checking-the-figure-before-export) then uses the journal's text limits. Only values stated in each journal's guidelines are included; journals whose guidelines could not be read are not listed. The presets are in `presets/journals.json`. |
 | Width / Height | Page size, in the chosen unit. The default 21 × 14.8 cm is A5 landscape (half an A4 page). |
-| Unit | Pixels, cm or inches. Changing it converts the width and height already typed: 21 × 29.7 cm become 8.27 × 11.69 inches, or 2480 × 3508 pixels at 300 DPI. |
+| Unit | Millimetres, cm, inches or pixels. Changing it converts the width and height already typed: 21 × 29.7 cm become 210 × 297 mm, 8.27 × 11.69 inches, or 2480 × 3508 pixels at 300 DPI. A journal width chosen while the unit is mm fills the size in mm. |
 | DPI | Output resolution. At 300 DPI a 21 cm page is 2480 pixels wide. Size fields in the editor show mm and pt at this resolution (or pixels, see [Preferences](#preferences)). |
 | Pages | Number of pages (all the same size). You can add pages later. |
 
@@ -481,7 +481,7 @@ When nothing was copied in FluoForge, **Paste** asks the browser for what anothe
 
 ### Rulers and guides
 
-Rulers run along the top and left of the canvas, in the document's unit: centimetres with millimetre ticks, inches with eighths, or pixels. They count from the top-left corner of the page, and the left ruler starts again at each page. The selection is shaded on both. **View ▸ Rulers** shows or hides them.
+Rulers run along the top and left of the canvas, in the document's unit: millimetres, centimetres with millimetre ticks, inches with eighths, or pixels. Guides are placed and listed in that unit too. They count from the top-left corner of the page, and the left ruler starts again at each page. The selection is shaded on both. **View ▸ Rulers** shows or hides them.
 
 - **Make a guide**: drag from the left ruler onto the page for a vertical guide, or from the top ruler for a horizontal one.
 - **Move a guide**: drag it on the canvas, with the Select tool.
@@ -749,7 +749,7 @@ Every change is a step in the **History** panel (the Inspector's **History** tab
 |---|---|---|
 | **TIFF (flattened RGB)** | One RGB image per page, losslessly compressed (Deflate by default), with the DPI written in the file. | Journals that want raster figures. |
 | **PNG** | One image per page, with the DPI written in the file. | Slides, the web, quick previews. |
-| **SVG** | One file per page, at the page's real size (in mm, or in cm or inches for documents in those units), so Inkscape and Illustrator open it at the right size at any DPI. Text, shapes, paths, arrows, scale bars and clip paths stay as vectors; each image is embedded (cropped) at the output resolution, never enlarged beyond its source pixels. | Final touches in Inkscape or Illustrator. |
+| **SVG** | One file per page, at the page's real size (in mm, or in cm or inches for documents in those units; the page is a whole number of pixels, so 180 mm at 300 DPI is written 180.0013 mm), so Inkscape and Illustrator open it at the right size at any DPI. Text, shapes, paths, arrows, scale bars and clip paths stay as vectors; each image is embedded (cropped) at the output resolution, never enlarged beyond its source pixels. | Final touches in Inkscape or Illustrator. |
 | **PDF** | One PDF with one page per figure page; vectors stay vectors and the Liberation fonts are embedded. | Submission and sharing. |
 
 Images are always re-composited from the original channel data at full resolution, never from the screen preview. A panel printed smaller than its source is averaged down from the source pixels; a panel printed larger keeps its source resolution and is never enlarged. Dashed outlines keep their dash lengths in Inkscape and when resized. Export files are named after the project (characters that are not allowed in file names are replaced), and multi-page SVG, TIFF and PNG exports add `_page-1`, `_page-2`, … Objects on the pasteboard (outside a page) are not exported.
