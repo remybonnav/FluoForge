@@ -516,26 +516,28 @@ const MFC_PROJECT = (() => {
   }
   async function loadProject(file, handle = null) {
     if (busy) return; busy = true;
-    MFC_UI.showSavingDialog('Loading project…');
     try {
-      const next = await readArchive(file);
-      const opened = await migrateState(next.states[next.currentVersionId]);
-      await restoreState(opened.state); context = next; fileHandle = handle;
-      if (opened.applied.length) {
-        // The file's state stays untouched in context.states; the first save adds the migrated
-        // figure as a new version instead of overwriting it (prepareSave). What was just opened
-        // is, by definition, what the file holds, so it counts as saved.
-        next.originalVersionId = next.currentVersionId;
-        next.savedFingerprint = fingerprint(captureState());
-      }
-      // Newer means a later format or schema. App version numbers cannot tell: versions from before
-      // the 0.1.0 reset were numbered 0.18 to 0.24, and any new kind of content bumps the schema anyway.
-      const newer = opened.newer || next.formatVersion > FORMAT;
-      status(newer ? newerNotice(next.appVersion) : 'Opened ' + file.name); document.querySelector('.document-start-modal')?.remove();
-      if (newer) MFC_UI.toast(newerNotice(next.appVersion), { kind: 'warning' });
-      announceFile(handle);
+      // After half a second, "Opening figure.fluoforge…" until it is open (P6-T2); nothing for a quick one.
+      await MFC_UI.whileWaiting(`Opening ${file && file.name ? file.name : 'the project'}…`, async () => {
+        const next = await readArchive(file);
+        const opened = await migrateState(next.states[next.currentVersionId]);
+        await restoreState(opened.state); context = next; fileHandle = handle;
+        if (opened.applied.length) {
+          // The file's state stays untouched in context.states; the first save adds the migrated
+          // figure as a new version instead of overwriting it (prepareSave). What was just opened
+          // is, by definition, what the file holds, so it counts as saved.
+          next.originalVersionId = next.currentVersionId;
+          next.savedFingerprint = fingerprint(captureState());
+        }
+        // Newer means a later format or schema. App version numbers cannot tell: versions from before
+        // the 0.1.0 reset were numbered 0.18 to 0.24, and any new kind of content bumps the schema anyway.
+        const newer = opened.newer || next.formatVersion > FORMAT;
+        status(newer ? newerNotice(next.appVersion) : 'Opened ' + file.name); document.querySelector('.document-start-modal')?.remove();
+        if (newer) MFC_UI.toast(newerNotice(next.appVersion), { kind: 'warning' });
+        announceFile(handle);
+      });
     } catch (error) { status('Load failed: ' + error.message); throw error; }
-    finally { busy = false; MFC_UI.hideSavingDialog(); }
+    finally { busy = false; }
     await MFC_AUTOSAVE.offerRecovery(context.projectId);
   }
   const newerNotice = version => `Saved by FluoForge ${version ? 'v' + version : '(a newer version)'}; some content may not display.`;

@@ -225,6 +225,49 @@ const MFC_UI = (function () {
   }
   function hideSavingDialog() {
     if (savingBackdrop) { savingBackdrop.remove(); savingBackdrop = null; }
+    hideWaiting(); // an error reported during a slow action must not leave the screen blocked either (P6-T2)
+  }
+
+  // ---- "please wait" (P6-T2): the Saving dialog's look, for actions that last more than half a second ----
+  const WAIT_AFTER_MS = 500;
+  const waits = []; // the actions waited for, the latest last
+  let waitTimer = 0, waitBackdrop = null;
+  function showWaiting() {
+    waitTimer = 0;
+    if (!waits.length) return;
+    if (!waitBackdrop) {
+      waitBackdrop = document.createElement('div');
+      waitBackdrop.className = 'modal-backdrop waiting-backdrop';
+      const box = document.createElement('div'), spinner = document.createElement('div'), text = document.createElement('p');
+      box.className = 'modal saving-modal waiting-modal'; box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite');
+      spinner.className = 'spinner'; text.className = 'saving-msg waiting-msg';
+      box.append(spinner, text); waitBackdrop.append(box);
+      document.body.append(waitBackdrop);
+    }
+    waitBackdrop.querySelector('.waiting-msg').textContent = waits[waits.length - 1].label; // a file's name: text, never HTML
+  }
+  function hideWaiting() {
+    waits.length = 0;
+    clearTimeout(waitTimer); waitTimer = 0;
+    if (waitBackdrop) { waitBackdrop.remove(); waitBackdrop = null; }
+  }
+  /**
+   * Runs `work` (a function, or a promise) and, when it is still running after half a second, shows `label` (as
+   * "Opening cells.tif…") with a spinner until it ends. Quick actions show nothing. Several at once show the latest.
+   * Resolves or rejects as `work` does.
+   */
+  async function whileWaiting(label, work) {
+    const entry = { label: String(label) };
+    waits.push(entry);
+    if (waitBackdrop) showWaiting();
+    else if (!waitTimer) waitTimer = setTimeout(showWaiting, WAIT_AFTER_MS);
+    try { return await (typeof work === 'function' ? work() : work); }
+    finally {
+      const at = waits.indexOf(entry);
+      if (at >= 0) waits.splice(at, 1);
+      if (!waits.length) hideWaiting();
+      else if (waitBackdrop) showWaiting();
+    }
   }
 
   /** Page navigator (top bar) and page count (Document panel) follow the document's pages. */
@@ -238,7 +281,7 @@ const MFC_UI = (function () {
   }
 
   installMessages(); // the message area is in the page before this script (index.html)
-  return { toast, showSavingDialog, hideSavingDialog, initInspector, applyTheme, setPanelExpanded,
+  return { toast, showSavingDialog, hideSavingDialog, whileWaiting, initInspector, applyTheme, setPanelExpanded,
     focusPanel, focusSelection, updateDocumentState, refreshPageControls, refreshDocTitle, openDocumentSettings, closeDocumentSettings };
 })();
 

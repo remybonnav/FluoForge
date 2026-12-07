@@ -55,7 +55,9 @@ export function describeView3D(info) {
 /** Waits until the views have their new planes on the page, then their scale bars follow and (with `record`) one step is recorded. */
 async function settle(images, record) {
   images.forEach(img => recomposite(img));
-  await MFC_TIFF.whenIdle();
+  // A committed change (not a slider being dragged) shows "please wait" if its exact render takes a while (P6-T2).
+  if (record) await MFC_UI.whileWaiting('Drawing the 3D view…', MFC_TIFF.whenIdle());
+  else await MFC_TIFF.whenIdle();
   images.forEach(img => updateScaleBarsForImage(img)); // a new zoom changes what a micrometre is in the view
   canvas.requestRenderAll();
   if (record) pushHistory();
@@ -73,9 +75,12 @@ export async function addView3D(img = selectedImages()[0], settings = {}) {
   const view = { ...raw, channels: raw.channels.map(c => ({ ...c })), stackSize: { width: raw.width, height: raw.height },
     view3d: { ...normalizeView3D({ tIndex: raw.tIndex || 0, ...settings }), zStepUm: positive(img.mfcZStepUm) } };
   delete view.view3dInfo;
-  await MFC_TIFF.selectPlane(view); // renders the planes from the raw ones
   const workingScale = MFC_TIFF.workingScale(raw.width, raw.height); // the stack's: a view's preview stays about the stack's size
-  const element = await MFC_TIFF.composite(view, workingScale, null, null, null, { cache: true });
+  // A large stack takes a while to render: after half a second, a "please wait" message until it is done (P6-T2).
+  const element = await MFC_UI.whileWaiting(`Making the 3D view of ${img.mfcFileName || 'the stack'}…`, async () => {
+    await MFC_TIFF.selectPlane(view); // renders the planes from the raw ones
+    return MFC_TIFF.composite(view, workingScale, null, null, null, { cache: true });
+  });
   const id = 'img' + takeId();
   registry[id] = { rawImage: view, sourceId: entry.sourceId, sourceBlob: entry.sourceBlob, workingScale };
   // The same print scale as the stack panel (document px per source px), placed to its right.
@@ -196,7 +201,8 @@ export function installView3D() {
     showPicture,
     // A view navigated to a new camera: its scale bars follow now (the History step is recorded next); then its exact render.
     applied: img => updateScaleBarsForImage(img),
-    recomposite: img => { recomposite(img); MFC_TIFF.whenIdle().then(() => { canvas.requestRenderAll(); refreshChannelPanel(); }); },
+    // After turning: the exact render, with "please wait" when it takes more than half a second (P6-T2).
+    recomposite: img => { recomposite(img); MFC_UI.whileWaiting('Drawing the 3D view…', MFC_TIFF.whenIdle()).then(() => { canvas.requestRenderAll(); refreshChannelPanel(); }); },
     refresh: () => refreshChannelPanel()
   });
   onNavigationChange(camera => { if (!$('channel-view3d').classList.contains('hidden')) showCamera(camera); });
