@@ -95,6 +95,7 @@
     { "name": "v0.1.81", "kind": "release", "what": "reference figure saved by FluoForge 0.1.81 (schema 12)" },
     { "name": "v0.1.82", "kind": "release", "what": "reference figure saved by FluoForge 0.1.82 (schema 13)" },
     { "name": "v0.1.82-mm", "kind": "feature", "what": "a figure of 180 × 60 mm at 300 dpi (P5-T12a: docProps.unit \"mm\", 2126 × 709 px) with the sample image's quick figure and a 10 µm scale bar, made with the command line, saved by FluoForge 0.1.82 (schema 13)" },
-    { "name": "v0.1.83", "kind": "release", "what": "reference figure saved by FluoForge 0.1.83 (schema 13)" }
+    { "name": "v0.1.83", "kind": "release", "what": "reference figure saved by FluoForge 0.1.83 (schema 13)" },
+    { "name": "v0.1.84", "kind": "release", "what": "reference figure saved by FluoForge 0.1.84 (schema 13)" }
   ]
 }
