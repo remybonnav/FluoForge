@@ -196,7 +196,7 @@ function draw(time) {
   if (!s) return;
   if (s.viewer.lost) { // the graphics card took the viewer back (driver reset, too much memory)
     finishNavigation();
-    MFC_UI.toast('The graphics card stopped the 3D viewer. The view is kept as it was last drawn; turn it again, or use the fields of the 3D view section.');
+    MFC_UI.toast('The graphics card stopped the 3D viewer. The view is kept as it was last drawn; turn it again, or use the fields of the 3D view section.', { kind: 'warning' });
     return;
   }
   if (s.last && s.moving) { const dt = time - s.last; s.quality = dt > 45 ? Math.max(0.25, s.quality * 0.8) : dt < 22 ? Math.min(1, s.quality * 1.15) : s.quality; }
@@ -364,7 +364,7 @@ export async function startNavigation(img) {
   if (viewer.cpu) viewer.clear();
   if (viewer.cpu && !toldCpu) {
     toldCpu = true;
-    MFC_UI.toast('This browser has no WebGL2 (no graphics card, or WebGL turned off): the 3D view is drawn by the processor while you move it, coarser and slower. The panel and exports are not affected.');
+    MFC_UI.toast('This browser has no WebGL2 (no graphics card, or WebGL turned off): the 3D view is drawn by the processor while you move it, coarser and slower. The panel and exports are not affected.', { kind: 'warning' });
   }
   const view = normalizeView3D(raw.view3d);
   await uploadVolume(viewer, raw, info, view.mode);

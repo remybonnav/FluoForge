@@ -153,14 +153,61 @@ const MFC_UI = (function () {
     if (docSettingsOpener && docSettingsOpener.isConnected) docSettingsOpener.focus();
     docSettingsOpener = null;
   }
+  // ---- messages (P6-T1): in the middle of the window, large; information for 5 s, warnings until closed ----
+  const MESSAGE_MS = 5000, KEPT_WARNINGS = 3;
   let toastTimer;
-  function toast(msg) {
-    const el = document.getElementById('toast');
-    el.textContent = msg;
-    el.classList.remove('hidden');
-    el.style.opacity = '1';
+  /** Closes a message box: the latest message's box is hidden (it is used again), a kept warning removed. */
+  function closeMessage(box) {
+    if (!box) return;
+    if (box.id === 'toast-box') { clearTimeout(toastTimer); box.classList.add('hidden'); }
+    else box.remove();
+  }
+  /** Connects a box's closing: a click on it or on its button. */
+  function closable(box) {
+    box.addEventListener('click', () => closeMessage(box));
+  }
+  /** A warning still open when a newer message comes: kept above it, until closed. */
+  function keepWarning(text) {
+    const stack = document.getElementById('message-stack'), latest = document.getElementById('toast-box');
+    const box = latest.cloneNode(true);
+    box.removeAttribute('id'); box.classList.add('message-kept');
+    const p = box.querySelector('.message-text'); p.removeAttribute('id'); p.textContent = text;
+    closable(box);
+    stack.insertBefore(box, latest);
+    const kept = stack.querySelectorAll('.message-kept');
+    for (let i = 0; i < kept.length - KEPT_WARNINGS; i++) kept[i].remove();
+  }
+  /**
+   * Shows a message in the middle of the window. kind 'info' (the default) closes after 5 s; 'warning' stays until
+   * it is closed (a click on it, its × or Esc), and a newer message does not hide it. The focus never moves.
+   */
+  function toast(msg, { kind = 'info' } = {}) {
+    const box = document.getElementById('toast-box'), text = document.getElementById('toast');
+    if (!box || !text) return;
+    if (!box.classList.contains('hidden') && box.dataset.kind === 'warning' && text.textContent) keepWarning(text.textContent);
+    const warning = kind === 'warning';
+    text.textContent = msg;
+    box.dataset.kind = warning ? 'warning' : 'info';
+    box.querySelector('.message-kind').hidden = !warning;
+    box.setAttribute('role', warning ? 'alert' : 'status');
+    box.setAttribute('aria-live', warning ? 'assertive' : 'polite');
+    box.classList.remove('hidden');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.classList.add('hidden'), 300); }, 2600);
+    if (!warning) toastTimer = setTimeout(() => closeMessage(box), MESSAGE_MS);
+  }
+  /** Esc closes the latest message shown (the figure's own Esc still works). */
+  function installMessages() {
+    const box = document.getElementById('toast-box');
+    if (!box || box.__ff) return;
+    box.__ff = true;
+    closable(box);
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      const latest = document.getElementById('toast-box');
+      if (latest && !latest.classList.contains('hidden')) { closeMessage(latest); return; }
+      const kept = document.querySelectorAll('#message-stack .message-kept');
+      if (kept.length) closeMessage(kept[kept.length - 1]);
+    });
   }
 
   let savingBackdrop = null;
@@ -190,6 +237,7 @@ const MFC_UI = (function () {
     document.getElementById('doc-remove-page').disabled = count < 2;
   }
 
+  installMessages(); // the message area is in the page before this script (index.html)
   return { toast, showSavingDialog, hideSavingDialog, initInspector, applyTheme, setPanelExpanded,
     focusPanel, focusSelection, updateDocumentState, refreshPageControls, refreshDocTitle, openDocumentSettings, closeDocumentSettings };
 })();

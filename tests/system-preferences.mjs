@@ -33,7 +33,7 @@ export async function runSystemPreferences({ browserType, origin, log }) {
     const chevron = document.querySelector('.panel-toggle .panel-chevron');
     MFC_UI.showSavingDialog('Saving…');
     const spinner = getComputedStyle(document.querySelector('.spinner'));
-    const result = { chevron: getComputedStyle(chevron).transitionDuration, toast: getComputedStyle(document.getElementById('toast')).transitionDuration,
+    const result = { chevron: getComputedStyle(chevron).transitionDuration, toast: getComputedStyle(document.getElementById('toast-box')).transitionDuration,
       spinner: spinner.animationName, spinnerDuration: spinner.animationDuration };
     MFC_UI.hideSavingDialog();
     return result;
