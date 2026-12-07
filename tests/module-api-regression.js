@@ -27,7 +27,7 @@ async function runModuleApiRegressions() {
   const GETTERS=['currentTool','hasDocument'];
   // Globals the page defines today: the vendored libraries, MFC, and the function declarations of the classic scripts.
   const GLOBALS=('JSZip MFC UTIF attachColorPalette attachColorPalettesToAllInputs clearImmediate copyGLTo2DDrawImage copyGLTo2DPutImageData '+
-    'fabric jsdom jspdf pako resizeCanvasIfNeeded setImmediate showAboutDialog showDocPropsModal svg2pdf syncDocPropsPanel '+
+    'FluoForge fabric jsdom jspdf pako resizeCanvasIfNeeded setImmediate showAboutDialog showDocPropsModal svg2pdf syncDocPropsPanel '+
     'updateDocPixelPreview virtualWindow').split(' ');
 
   const modules=[...document.querySelectorAll('script[type="module"]')].map(s=>s.getAttribute('src'));

@@ -828,6 +828,15 @@ Errors come first, then warnings, then information. Click a finding to select it
 
 To dismiss a finding for this project, click **Dismiss…**, type why (for example "printed at the journal's column width") and press Enter. Dismissed findings are listed under **Dismissed**, where **Restore** brings one back. They are saved with the project, follow undo and redo, and appear with their notes in the figure report.
 
+### From a coding agent or a script
+
+A coding agent (Claude Code, Codex, Antigravity…) or a script can build a figure and export it without the mouse. **[docs/AGENTS.md](AGENTS.md)** explains both ways:
+
+- **One command** on a computer with the FluoForge folder and its development tools (`npm install`): `node tools/fluoforge-cli.mjs figure.json --out out` runs a short JSON "figure script" (new figure, import, quick figure, scale bar, panel letters, channel settings, export) in a headless browser and writes the SVG, PDF, TIFF or PNG files.
+- **In the page**, `window.FluoForge` offers the same calls to an agent that drives a browser itself.
+
+Both do what the interface does, through the same code, so the files are those of the same figure made by hand. Nothing is sent anywhere: the app opens no port and accepts no remote control, and the command reads only the files its script names.
+
 ## 20. Themes
 
 **View ▸ Theme** switches the interface between Light · Lavender, Light · Sage, Dark · Plum and Dark · Slate. It does not change the figure, and the choice is remembered in this browser.

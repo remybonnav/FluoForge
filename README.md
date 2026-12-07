@@ -23,7 +23,7 @@ Import TIFF stacks straight from ImageJ/Fiji, choose which channels to show and 
 
 The interface has a menu bar (File, Edit, View, Arrange, Image, Export), a tool rail on the left (each tool with its key, and the Grid, Quick figure and Series montage commands), an options bar for the selection or the tool, and an Inspector with Properties, Layers and History tabs (up to 200 undo steps; undo and redo stay instant on figures of 60 panels and more, because only what changed is redrawn). Any panel can be kept open on the left of the canvas, which widens to fit it, or at the top of Properties: drag its title bar (or a tool from the rail) there, or press Alt+← or Alt+→ on its title. **Ctrl+K** opens a command palette that finds any command by name, **?** lists every keyboard shortcut, and Space-drag or the middle button scrolls the page with any tool.
 
-The **[user manual](docs/MANUAL.md)** explains every tool step by step, with screenshots.
+The **[user manual](docs/MANUAL.md)** explains every tool step by step, with screenshots. Coding agents (Claude Code, Codex, Antigravity…) can build and export a figure from a short JSON script with one command, or through `window.FluoForge` in the page: see **[docs/AGENTS.md](docs/AGENTS.md)**.
 
 ### Run it locally
 
