@@ -3,7 +3,7 @@
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* Replace image and fill frames (P3-T6).
-   "Replace image…" (selection bar), or a file dropped onto an image, swaps the image's source and keeps
+   "Replace image…" (selection bar), or a file dropped onto an image (after asking, P6-T3), swaps the image's source and keeps
    the panel: its frame (place, size and angle on the page), its id and so everything linked to it — grid
    cell, panel letter, labels, comparison group, quick-figure row, scale bar and inset outlines. The new
    file is cropped from its centre to fill the same frame. Inset outlines stay where they are on the page
@@ -93,6 +93,48 @@ export function askCarry(names, fileName) {
     requestAnimationFrame(() => { if (backdrop.isConnected && !backdrop.contains(document.activeElement)) keep.focus(); }); // Firefox, right after a drop
   });
 }
+/**
+ * The question asked when a file is dropped on an image (P6-T3): "Replace cells.tif with new.tif?".
+ * Resolves to 'replace', 'add' (import it as a new image) or 'cancel' (Esc). Replace has the focus (Enter).
+ */
+export function askReplaceDrop(img, file) {
+  return new Promise(resolve => {
+    const opener = document.activeElement;
+    const backdrop = document.createElement('div'); backdrop.className = 'modal-backdrop replace-ask-backdrop';
+    const dialog = document.createElement('div'); dialog.className = 'modal replace-modal';
+    dialog.setAttribute('role', 'dialog'); dialog.setAttribute('aria-modal', 'true'); dialog.setAttribute('aria-labelledby', 'replace-ask-title');
+    const title = document.createElement('h2'); title.id = 'replace-ask-title';
+    title.textContent = `Replace ${img.mfcFileName || 'this image'} with ${file.name}?`; // names from files: text, never HTML
+    const text = document.createElement('p');
+    text.textContent = 'Replace keeps the panel (its place, size, letter, labels and links) and shows the new file in it. Add as a new image keeps this one and imports the file as another image.';
+    const button = (id, label, tip) => { const b = document.createElement('button'); b.type = 'button'; b.id = id; b.textContent = label; b.title = tip; return b; };
+    const cancel = button('replace-ask-cancel', 'Cancel', 'Leave the figure as it is (Esc)');
+    const add = button('replace-ask-add', 'Add as a new image', `Keep ${img.mfcFileName || 'this image'} and import ${file.name} as a new image`);
+    const replace = button('replace-ask-replace', 'Replace', `Show ${file.name} in this panel instead (Enter)`); replace.className = 'primary-button';
+    const buttons = [cancel, add, replace];
+    const row = document.createElement('div'); row.className = 'btn-row'; row.append(...buttons);
+    dialog.append(title, text, row); backdrop.append(dialog); document.body.append(backdrop);
+    const done = value => { backdrop.remove(); if (opener && opener.focus) opener.focus(); resolve(value); };
+    replace.addEventListener('click', () => done('replace'));
+    add.addEventListener('click', () => done('add'));
+    cancel.addEventListener('click', () => done('cancel'));
+    backdrop.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done('cancel'); }
+      else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); (buttons.includes(document.activeElement) ? document.activeElement : replace).click(); }
+      else if (e.key === 'Tab') {
+        e.preventDefault();
+        const i = buttons.indexOf(document.activeElement), n = buttons.length;
+        buttons[((i < 0 ? n - 1 : i) + (e.shiftKey ? n - 1 : 1)) % n].focus();
+      }
+    });
+    let moved = false; // the user moved the focus (Tab) before the frame below
+    backdrop.addEventListener('keydown', e => { if (e.key === 'Tab') moved = true; }, true);
+    replace.focus();
+    // Firefox, right after a drop: the focus did not stick and the dialog code (js/ui/a11y.js) gave it to the first button.
+    requestAnimationFrame(() => { if (backdrop.isConnected && !moved && document.activeElement !== replace) replace.focus(); });
+  });
+}
+
 async function decideCarry(names, fileName, carry) {
   if (!names.length) return false;
   if (carry === 'ask') return askCarry(names, fileName);
@@ -339,9 +381,10 @@ export function installReplace() {
     if (file && target) await replaceOrFill(target, file);
     target = null;
   });
-  // A single file dropped on an image or frame replaces it or fills it; anything else imports as before.
+  // A single file dropped on an image asks first (P6-T3): replace it, add the file as a new image, or
+  // cancel. Dropped on an empty frame, it fills it at once. Anything else imports as before.
   const wrap = document.getElementById('canvas-wrap');
-  wrap.addEventListener('drop', e => {
+  wrap.addEventListener('drop', async e => {
     const files = e.dataTransfer && e.dataTransfer.files;
     if (!documentOpen || !files || files.length !== 1) return;
     canvas.discardActiveObject();
@@ -349,7 +392,11 @@ export function installReplace() {
     if (!t) return;
     e.preventDefault(); e.stopPropagation(); // instead of Import Image
     document.getElementById('drop-hint').classList.add('hidden');
-    replaceOrFill(t, files[0]);
+    const file = files[0];
+    if (isFrame(t)) { replaceOrFill(t, file); return; }
+    const answer = await askReplaceDrop(t, file);
+    if (answer === 'replace') await replaceOrFill(t, file);
+    else if (answer === 'add') await MFC.importFiles([file]);
   }, true);
 }
 

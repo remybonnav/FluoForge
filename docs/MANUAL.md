@@ -216,7 +216,7 @@ Real figures often mix micrographs with plots. Import a plot as **SVG**, **PDF**
 
 ### Replacing an image
 
-Select an image and click **Replace image…** in the options bar, or drop an image file onto the image. The panel keeps its place and size on the page, its letter, its labels, its grid cell, its scale bar and its insets; only the image changes.
+Select an image and click **Replace image…** in the options bar, or drop an image file onto the image. A file dropped on an image first asks "Replace *cells.tif* with *new.tif*?": **Replace** (Enter), **Add as a new image** (the file is imported as another image, the panel is left as it is) or **Cancel** (Esc). **Replace image…** does not ask, and neither does a file dropped on an empty frame of a template. The panel keeps its place and size on the page, its letter, its labels, its grid cell, its scale bar and its insets; only the image changes.
 
 - The new file is cropped from its centre to fill the same frame. Crop it again if you need another part.
 - Inset outlines stay where they are on the page, and their insets show the new image there.

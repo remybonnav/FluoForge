@@ -95,6 +95,8 @@ async function runTemplatesRegressions() {
     const cell = box(grid), count = canvas.getObjects().length, source2 = reg.img2.sourceId;
     canvas.discardActiveObject();
     dropAt(byId('img2').getCenterPoint(), [tiff('dropped.tif', { w: 60, h: 120, c: 2 })]);
+    await until(() => document.querySelector('.replace-ask-backdrop'), 'the question (P6-T3)');
+    document.getElementById('replace-ask-replace').click();
     await until(() => reg.img2 && reg.img2.sourceId !== source2, 'the drop');
     img2 = byId('img2');
     assert('Dropping a file on a panel replaces it (no new image is imported)', canvas.getObjects().length === count && img2.mfcFileName === 'dropped.tif' && img2.mfcRawHeight === 120);
