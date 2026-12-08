@@ -4,6 +4,11 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.85 (2026-12-08)
+
+- **A file dropped on an image asks first (P6-T3).** Dropping a file onto an image used to replace it at once, which was easy to do by accident. It now asks "Replace *cells.tif* with *new.tif*?", with **Replace** (Enter), **Add as a new image** and **Cancel** (Esc). **Replace image…** in the options bar, a deliberate choice, does not ask, and a file dropped on an empty frame of a template still fills it at once.
+- Development: `askReplaceDrop(image, file)` in `js/image/replace.js` (resolves to 'replace', 'add' or 'cancel'), used by the canvas drop handler for images only; new browser suite `replace-drop-regression`; `templates-regression` answers Replace for its drop on a panel.
+
 ## v0.1.84 (2026-12-07)
 
 - **A "please wait" message for slow actions (P6-T2).** Opening a large image file or a project, adding a 3D view and drawing it after turning it gave no sign that something was happening. When one of them takes more than half a second, a box with a spinner now says what is happening, with the file's name ("Opening liver3D.tif…", "Opening figure.fluoforge…", "Making the 3D view of …", "Drawing the 3D view…"), until it is done. Quick actions show nothing, and opening a project no longer flashes "Loading project…".
