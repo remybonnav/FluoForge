@@ -48,7 +48,6 @@ import { applyCrop, applyCropFieldsToRect, cancelCrop, cropToShape, cropToShapeP
 import { applyExactSizeToSelectedContour, applyInsetContourStyle, createInsetFromContour, loadInsetSizePreferences, refreshInsetPanel, saveInsetSizePreferences, setInsetAspectMode } from './tools/inset.js';
 import { applyPathStyle, cancelPathDrawing, deleteSelectedPathNode, enterPathEdit, exitPathEdit, finishPathDrawing, handlePathKey, insertPathNode, installPathControls, pathArrowGeometry, refreshPathPanel, setPathDefaultMode, setSelectedIncomingSegment, setSelectedNodeType, togglePathClosed } from './tools/path.js';
 import { onScaleBarFieldChanged, placeScaleBarAtCorner, placeScaleBarOnSelectedImages, refreshScaleBarPanel, refreshScaleBarPreview, refreshScaleBarRefList, scaleBarProps } from './tools/scalebar.js';
-import { installLegendPanel } from './tools/legend.js';
 import { installSideLabels } from './tools/side-labels.js';
 import { installPasteExternal } from './core/paste-external.js';
 import { installView3D } from './image/view3d.js';
@@ -110,7 +109,6 @@ export const MFC = {
 
 window.MFC = MFC;
 installMenubar(); // the menus (P4-T1)
-installLegendPanel();
 installSideLabels();
 installView3D(); // 3D views of a Z stack (PI-T15)
 installOrtho(); // orthogonal views of a Z stack (P5-T11)

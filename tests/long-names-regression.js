@@ -7,8 +7,9 @@
    - a project saved by FluoForge 0.1.72 (tests/fixtures/long-names-v0.1.72.fluoforge: a Channel legend, side labels
      and a channel auto-label of a 25-character name) opens with every text unchanged, and its side label and
      auto-label still write whole names when they are filled again (a channel turned off, undone);
-   - on the same image, a new Channel legend, new side labels (which replace the old ones, as before) and a new
-     channel auto-label write the 10-character form; they keep it when filled again, and after save and reopen;
+   - on the same image, new channel labels (side labels, which replace the old ones, as before) and a new
+     channel auto-label write the 10-character form (P6-T4: the one-box Channel legend can no longer be added;
+     the old one stays as it was); they keep it when filled again, and after save and reopen;
    - the Channels panel and Image info still show the whole name; quick figure headers keep their rule (Ch1). */
 async function runLongNamesRegressions() {
   const checks = [];
@@ -45,27 +46,26 @@ async function runLongNamesRegressions() {
   // ---- new labels on the same image ----
   const before = new Set(boxes());
   canvas.discardActiveObject(); canvas.setActiveObject(image());
-  L.addChannelLegend([image()]);
   SL.addSideLabels([image()], { ...SL.sideLabelOptions });
   A.addAutoLabel('channels', [image()]);
   await MFC_TIFF.whenIdle();
   const made = () => boxes().filter(t => !before.has(t));
   assert('New side labels replace the panel\'s old ones, as before P5-T3; the old legend and auto-label stay',
     boxes().filter(t => kind(t) === 'side').length === 1 && texts([...before].filter(t => canvas.getObjects().includes(t))) === `auto:${LONG} DAPI | legend:${LONG} DAPI`);
-  assert('A new Channel legend, new side labels and a new channel auto-label write "Ch1-" and the name in 10 characters, ending in "."',
-    texts(made()) === `auto:${SHORT} Ch2-DAPI | legend:${SHORT} Ch2-DAPI | side:${SHORT} Ch2-DAPI`, texts(made()));
-  const legend = made().find(t => kind(t) === 'legend'), first = legend.styles && legend.styles[0];
+  assert('New channel labels and a new channel auto-label write "Ch1-" and the name in 10 characters, ending in "."',
+    texts(made()) === `auto:${SHORT} Ch2-DAPI | side:${SHORT} Ch2-DAPI`, texts(made()));
+  const label = made().find(t => kind(t) === 'side'), first = label.styles && label.styles[0];
   assert('…each name keeps its channel\'s colour, letter by letter', first && first[0].fill === L.legendColor(raw().channels[0], 'black') &&
     first[SHORT.length + 1].fill === L.legendColor(raw().channels[1], 'black') && !first[SHORT.length], JSON.stringify(first).slice(0, 200));
   raw().channels[1].enabled = false; MFC.recomposite(image()); await MFC_TIFF.whenIdle(); step();
-  assert('New side labels and auto-labels, filled again, keep the short form', texts(made()) === `auto:${SHORT} | legend:${SHORT} Ch2-DAPI | side:${SHORT}`, texts(made()));
+  assert('New side labels and auto-labels, filled again, keep the short form', texts(made()) === `auto:${SHORT} | side:${SHORT}`, texts(made()));
   raw().channels[1].enabled = true; MFC.recomposite(image()); await MFC_TIFF.whenIdle(); step();
 
   // ---- save and reopen ----
   const next = MFC_PROJECT.prepareSave(true, 'long-names'), archive = await MFC_PROJECT.buildArchive(next); await MFC_PROJECT.commitSave(next);
   await open(archive, 'long-names.fluoforge'); step();
   assert('Saved and reopened: the old labels keep whole names and the new ones the short form, also once filled again',
-    texts(boxes()) === `auto:${SHORT} Ch2-DAPI | auto:${LONG} DAPI | legend:${SHORT} Ch2-DAPI | legend:${LONG} DAPI | side:${SHORT} Ch2-DAPI`, texts(boxes()));
+    texts(boxes()) === `auto:${SHORT} Ch2-DAPI | auto:${LONG} DAPI | legend:${LONG} DAPI | side:${SHORT} Ch2-DAPI`, texts(boxes()));
 
   // ---- whole names elsewhere ----
   canvas.discardActiveObject(); canvas.setActiveObject(image()); MFC.refreshChannelPanel();

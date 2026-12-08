@@ -4,6 +4,14 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.86 (2026-12-08)
+
+- **The Channel legend tool is now the Panel label tool (P6-T4).** Its key is still L. The word "legend" is gone from the interface: the tool, its panel, the command palette and the manual speak of **channel labels** (each panel's channels in their colours) and **condition labels** (one name for a group of panels).
+  - One **Add labels** button at the top of the panel replaces "Add legend to selected image" and "Add side labels to selected panels". The panel has two parts, **Channel label** and **Condition label**, each under a line with its tick box: tick one or both, and Add labels adds exactly that to the selected panels, in one undo step. The settings of a part not ticked are greyed out.
+  - **Which panels get channel labels:** with several rows selected (or columns, for labels on the left or right), every row gets its own, or only the outer one on the labels' side: the top row, the bottom row, the first or the last column. Rows are found from where the panels are, so panels placed by hand work. A note says the labels then name that row's channels, and a warning says when a panel of another row shows other channels.
+  - The one text box listing all of an image's channels can no longer be added. Such boxes already in figures are ordinary text boxes: they open and are edited as before. Existing side labels open, follow their panels and are edited as before. No change to the project format.
+- Development: `js/tools/legend.js` keeps the channel colours and names and shows the panel (`addChannelLegend`, its options and controls are removed); `addSideLabels` takes `nameOn`, `labelOn` and `nameScope` ('every' or 'outer'); `linesOf`, `outerLine` and `scopeWords` in `js/layout/side-labels-model.js`; new browser suite `panel-label-regression` in place of `legend-regression`; `side-labels-regression`, `long-names-regression` and `side-labels-model-regression` follow the new panel.
+
 ## v0.1.85 (2026-12-08)
 
 - **A file dropped on an image asks first (P6-T3).** Dropping a file onto an image used to replace it at once, which was easy to do by accident. It now asks "Replace *cells.tif* with *new.tif*?", with **Replace** (Enter), **Add as a new image** and **Cancel** (Esc). **Replace image…** in the options bar, a deliberate choice, does not ask, and a file dropped on an empty frame of a template still fills it at once.

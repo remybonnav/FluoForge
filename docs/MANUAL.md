@@ -116,7 +116,7 @@ Five templates are built in:
 ![The FluoForge workspace: the menu bar, the options bar for the selected image, the tool rail on the left, the page and the Inspector's Properties tab with the Channels panel](images/03-import-channels.jpg)
 
 - **Menu bar** (top): **File** (new figure, templates, open, save, versions, import, **Document settings…**, preferences), **Edit** (undo, redo, copy, paste, duplicate, delete, select all on the page, copy for other software), **View** (zoom, fit page, rulers, snapping, guides, the colour-vision preview, the theme, the panels kept open, the **command palette** and the **keyboard shortcuts**), **Arrange** (align, distribute, group, crop to shape, the stacking order, **Grid…**, **Panel letters…**, lock position, add page), **Image** (import, replace, **Quick figure…**, **Series montage…**, 3D view, display settings, crop, image info) and **Export**. The figure's name and its save state are in the middle. On the right, always in view: **Undo** and **Redo**, zoom (− / + / 1:1 / fit the selection), the page menu and **Add page**, the [colour-vision preview](#colour-vision-and-grey-scale-preview) (the eye), **Copy out** and **Preferences**. A menu opens with a click; pointing at the next one opens it. From the keyboard: Tab to the menu bar, ← and → move between the menus, ↓ or Enter opens one, ↑ and ↓ move in it, Enter chooses, Esc closes it. Items with a shortcut show it. An item that does not apply to the selection is greyed out. **Ctrl+K** opens the [command palette](#21-keyboard-shortcuts), which finds any command by typing part of its name, and **?** lists every shortcut.
-- **Tool rail** (left): **Select** (V), **Hand** (H: drag to scroll the page), **Crop** (C), **Inset** (I), **Text** (T), **Scale bar** (S), **Channel legend** (L), **Annotate**, for arrows and markers (A), **Shape** (R), **Pen / Path** (P) and **Freehand** (B). Each button shows its key; pointing at it, or reaching it with Tab, shows its name. The icons say what each tool makes: the Scale bar icon shows "10 µm" above its bar, Shape a rectangle and a circle, Annotate an arrow, an arrowhead and its labels. Below them, after a line, three figure commands: **Grid** (rows and columns of panels, with labels), **Quick figure** (a row of single-channel panels and their merge) and **Series montage** (a strip of slices or time points from one stack). Each does exactly what its menu item does (**Arrange ▸ Grid…**, **Image ▸ Quick figure…**, **Image ▸ Series montage…**); they are not tools, so the tool in use stays.
+- **Tool rail** (left): **Select** (V), **Hand** (H: drag to scroll the page), **Crop** (C), **Inset** (I), **Text** (T), **Scale bar** (S), **Panel label** (L), **Annotate**, for arrows and markers (A), **Shape** (R), **Pen / Path** (P) and **Freehand** (B). Each button shows its key; pointing at it, or reaching it with Tab, shows its name. The icons say what each tool makes: the Scale bar icon shows "10 µm" above its bar, Shape a rectangle and a circle, Annotate an arrow, an arrowhead and its labels. Below them, after a line, three figure commands: **Grid** (rows and columns of panels, with labels), **Quick figure** (a row of single-channel panels and their merge) and **Series montage** (a strip of slices or time points from one stack). Each does exactly what its menu item does (**Arrange ▸ Grid…**, **Image ▸ Quick figure…**, **Image ▸ Series montage…**); they are not tools, so the tool in use stays.
 - **Options bar** (under the menu bar): what is selected, its exact position, size and rotation, and the actions that apply to it; **Align** and **Display** open small menus. With nothing selected it names the active tool and says, in one line, how to use it and where its options are. See [section 7](#7-selecting-moving-aligning-and-locking).
 - **Canvas**: the white page(s) on a checkered pasteboard. Objects left on the pasteboard are kept in the project but are not exported.
 - **Inspector** (right), in three tabs. **Properties** shows the panel of the active tool or of the selection (Channels for an image, Text for a text box, and so on) and **Check figure**; **Layers** and **History** have a tab each (← and → move between the tabs). Click a panel's title to collapse it to its title or open it again; the button at the top right collapses them all. Which panels are collapsed is remembered. Selecting objects never opens, closes or moves a panel. Drag the Inspector's left edge to make it wider or narrower. The page size, unit and resolution are in **File ▸ Document settings…** ([section 15](#15-pages-and-document-properties)). In a window narrower than 1100 px the Inspector is a drawer: see [On a tablet](#on-a-tablet).
@@ -378,7 +378,7 @@ When the panel is selected, the **Orthogonal views** section of the Channels pan
 - **Crosshair** on or off, its **Width pt** and its colour;
 - the **time frame**, for a time series.
 
-Each change is one undo step. Outside exploring, the panel is an ordinary panel: move it, resize it, crop it, add scale bars, letters and legends. Its views are cut again from the raw planes for every preview and export, at full resolution. The figure report and **Image info** list X, Y and Z (in pixels and µm), the side views' thickness, the zoom and whether the depth is to scale. A series montage, **Replace image…**, an inset and orthogonal views of the panel are made from the stack panel instead.
+Each change is one undo step. Outside exploring, the panel is an ordinary panel: move it, resize it, crop it, add scale bars, letters and panel labels. Its views are cut again from the raw planes for every preview and export, at full resolution. The figure report and **Image info** list X, Y and Z (in pixels and µm), the side views' thickness, the zoom and whether the depth is to scale. A series montage, **Replace image…**, an inset and orthogonal views of the panel are made from the stack panel instead.
 
 ### Series montage (a strip or grid of slices or frames)
 
@@ -431,7 +431,7 @@ Panels of a Quick figure can go into a grid: in fill mode, cells of the same siz
 - **Merges** (the menu): after the channel panels, or before them.
 - **Gap (mm)**: the space between panels on the printed figure (1 mm by default).
 
-**Headers.** A channel's header is its name, in its colour, when the name is 10 characters or fewer; a longer name (or none) gives **Ch1**, **Ch2**, **Ch3**… by the channel's number. A merge's header names its channels joined with " + ", each in its channel's colour (for example "DAPI + Ch2 + Actin"). The colour is the channel's own, as in the Channel legend: a yellow channel's header is yellow. Only a colour that would not show on the white page (white or nearly white, such as Grays) is written in black. The dialog's choices, merges included, are kept until the page is closed.
+**Headers.** A channel's header is its name, in its colour, when the name is 10 characters or fewer; a longer name (or none) gives **Ch1**, **Ch2**, **Ch3**… by the channel's number. A merge's header names its channels joined with " + ", each in its channel's colour (for example "DAPI + Ch2 + Actin"). The colour is the channel's own, as in channel labels: a yellow channel's header is yellow. Only a colour that would not show on the white page (white or nearly white, such as Grays) is written in black. The dialog's choices, merges included, are kept until the page is closed.
 
 The row fits the page's width. The panels are views of the same image, stored once in the project, and stay linked: changing a channel's range, LUT, gamma or invert, or the brightness and contrast, on any panel changes it on all of them (a grey panel stays grey). Cropping one panel (or **Uncrop**) crops the whole row, which is laid out again with the same gap. Turning channels on or off stays per panel. A merge stores which channels it shows, as its panel's own channel settings, so it keeps them when the project is saved and reopened. The headers are ordinary text boxes. Copying and pasting panels of a quick figure makes a separate one: the copies stay linked to each other, not to the panels they were copied from. An image that is rotated, inside a group or cropped to a shape is not used; straighten or ungroup it first.
 
@@ -600,7 +600,7 @@ The tool stays active for the next mark or ROI on the same image; press `V` (Sel
 
 **Labels linked to the image.** Select an image, choose **Annotate**, then click:
 
-- **Channels**: the shown channel names, each in its channel's colour (as the [channel legend](#channel-legend)), in the top-left corner.
+- **Channels**: the shown channel names, each in its channel's colour (as [channel labels](#panel-labels)), in the top-left corner.
 - **Z position**: for a slice, its depth from the first slice ("z = 3.5 µm", or "z 8/25" when the file has no Z step); for a projection, the depth it covers ("MIP z 0–12 µm"). Bottom-left corner.
 - **Time**: the time of the frame shown, frame × interval ("t = 2:30 min"). The interval comes from the file (ImageJ `finterval`, in its time unit, or OME `TimeIncrement`); type it in the Channels panel's **Frame interval (s)** when the file has none, or to replace it. Without an interval, the frame number ("t 6/40"). Top-right corner.
 - **Magnification**: for an inset made with the Inset tool, how much larger it shows its source pixels than the source image does ("3×"). Bottom-right corner.
@@ -623,51 +623,43 @@ Choose **Text** (`T`) and click where the label should go, including on top of a
 
 ![A caption box with a grey background and border, centred vertically](images/09b-text-box.jpg)
 
-### Channel legend
+### Panel labels
 
-Choose **Legend** (`L`) to open the **Channel legend** panel, select an image and click **Add legend to selected image**: a text box lists the image's shown channels, each name in its channel's colour (for example **Ch2-FLAG** in green and **Ch3-WGA** in red). The colour is the channel's colour table at its maximum, so a green channel is written in pure green and a viridis channel in yellow. Hidden channels are left out.
+Choose **Panel label** (`L`) to open the **Panel label** panel. It adds two kinds of labels to the panels you select:
 
-**Names in legends.** In a legend, a side label and the Annotate tool's channel label, each channel is written "Ch", its number, "-" and its name: **Ch2-DAPI**. Each name has at most 10 characters, "Ch2-" included; a longer one is cut and ends with ".": a channel 1 named *Membrane* is written **Ch1-Membr.**. A channel without a name, or named only "Ch 1", is written **Ch1**. The number is the channel's place in the file. The whole name stays in the Channels panel, Image info and the figure report, and you can always edit a legend's text. Labels made before version 0.1.73 keep the whole names they had. Quick figure headers follow their own rule (see [Headers](#quick-figure-split-channel-montage)).
+- a **channel label** against one side of each panel, as long as that side: the channels the panel shows, each in its colour (for example **Ch2-FLAG** in green and **Ch3-WGA** in red);
+- a **condition label**: one name for all the selected panels (a treatment or genotype, for example), as long as all of them together.
 
-Select several images to add a legend to each: each legend goes right above its own image. Choosing the tool adds nothing by itself; the button is greyed out until an image is selected.
+Select the panels (a [quick figure](#quick-figure-split-channel-montage) row, a column of a [layout grid](#6-laying-out-panels-with-the-grid-tool), several rows, or any panels you placed), tick **Channel label**, **Condition label** or both, and click **Add labels** at the top of the panel. Everything is added in one step, which **Undo** takes back. The button is greyed out until panels are selected and at least one label is ticked, and the line under it says how many panels (and rows) the labels go against. Choosing the tool adds nothing by itself.
 
-While the tool is active, the **Channel legend** panel sets up the next legend:
+**Names in labels.** In a channel label and the Annotate tool's channel label, each channel is written "Ch", its number, "-" and its name: **Ch2-DAPI**. Each name has at most 10 characters, "Ch2-" included; a longer one is cut and ends with ".": a channel 1 named *Membrane* is written **Ch1-Membr.**. A channel without a name, or named only "Ch 1", is written **Ch1**. The number is the channel's place in the file. The whole name stays in the Channels panel, Image info and the figure report, and you can always edit a label's text. Labels made before version 0.1.73 keep the whole names they had. Quick figure headers follow their own rule (see [Headers](#quick-figure-split-channel-montage)). The colour is the channel's colour table at its maximum, so a green channel is written in pure green and a viridis channel in yellow. Hidden channels are left out.
 
-- **Background**: black (default), white or transparent. On black or white, a colour that would not show (white or yellow on white, black on black) is written in black or white instead.
-- **Border**: its check box, right after the word, turns it on (default) or off; **Border color**, on the same line, sets its colour (black by default). A thin line separates these from **Background**.
-- **Size from**: **Image width** puts the box right above the image, as wide as the image is displayed (after cropping and resizing, not its source pixels). **Image height** turns the box 90° against the image's left side, as long as the image is tall.
+**Layout.** Pointing at a layout button (or moving to it with Tab) shows a small example: 3 channels and 2 conditions, with empty placeholder panels, the channel labels Ch 1, Ch 2 and Ch 3, and the condition labels Control and Treated. The four layouts:
 
-With the tool active, click another image and **Add legend to selected image** again. The text shrinks if the names would not fit on one line.
-
-The tool only creates the legend: the result is an ordinary text box, not linked to the image. Rename the channels, change colours, background or border afterwards with the [Text panel](#13-text-and-captions), like any text; the legend options never change an existing text box, so your edits are kept.
-
-#### Side labels
-
-The **Side labels** part of the same panel adds two kinds of labels to a row or a column of panels:
-
-- a **channel name** against one side of each panel, as long as that side: the channels the panel shows, each in its colour;
-- one **condition name** for all the selected panels (a treatment or genotype, for example), as long as all of them together.
-
-Select the panels (a [quick figure](#quick-figure-split-channel-montage) row, a column of a [layout grid](#6-laying-out-panels-with-the-grid-tool), or any panels you placed), click one of the four **Layout** buttons, and click **Add side labels to selected panels**. Everything is added in one step, which **Undo** takes back. Pointing at a layout button (or moving to it with Tab) shows a small example: 3 channels and 2 conditions, with empty placeholder panels, the channel names Ch 1, Ch 2 and Ch 3, and the conditions Control and Treated.
-
-The four layouts:
-
-| Layout | Channel names | Condition name |
+| Layout | Channel labels | Condition label |
 |---|---|---|
-| **Row: channel names above, condition name on the left** | above each panel, in its channel colour on a black band as wide as the panel | on the left, a white box with a black border, turned to read from bottom to top, as tall as the panels |
-| **Row: channel names below, condition name on the right** | below each panel, in colour on the page (no band) | on the right, turned to read from top to bottom |
-| **Column: channel names on the left, condition name on top** | on the left of each panel, on a black band as tall as the panel, reading from bottom to top | above the column, as wide as the panels |
-| **Column: channel names on the right, condition name below** | on the right, reading from top to bottom | below the column |
+| **Row: channel labels above, condition label on the left** | above each panel, in its channel colour on a black band as wide as the panel | on the left, a white box with a black border, turned to read from bottom to top, as tall as the panels |
+| **Row: channel labels below, condition label on the right** | below each panel, in colour on the page (no band) | on the right, turned to read from top to bottom |
+| **Column: channel labels on the left, condition label on top** | on the left of each panel, on a black band as tall as the panel, reading from bottom to top | above the column, as wide as the panels |
+| **Column: channel labels on the right, condition label below** | on the right, reading from top to bottom | below the column |
 
-Change any option below the layout buttons and no button stays chosen; a line says the options are **Custom**:
+Change any option below the layout buttons and no button stays chosen; a line says the options are **Custom**. **Gap (mm)** is the space between the panels and their labels (1 mm by default). Then come the two parts, each under a line with its tick box; the settings of a part that is not ticked are greyed out:
 
-- **Channel name side** (top, bottom, left, right, or none for no channel names), **Channel name band** (black, white, or none: on the page) and **Channel name reads** (bottom to top or top to bottom, for channel names on the left or right).
-- **Condition name side** (or none for no condition name), **Condition name** (its text, "Condition" by default), **Condition name fill** (white, black or none), **Condition name border** and its colour, and **Condition name reads**.
-- **Gap (mm)**: the space between the panels and their labels (1 mm by default).
+- **Channel label**: **Which panels**, **Side** (top, bottom, left or right), **Band** (black, white, or none: on the page) and **Reads** (bottom to top or top to bottom, for labels on the left or right).
+- **Condition label**: **Text** ("Condition" by default), **Side**, **Fill** (white, black or none), **Border** and **Border color**, and **Reads**.
 
-A channel name lists the channels its panel shows, each in its colour (a merge panel lists all of them). On a black band a colour that would not show is written in white. On a white band or on the page only white is written in black: yellow and cyan keep their colour. When the condition name is on the same side as the channel names, it goes outside them. All the labels of one click have one text size, made smaller when a channel name or the condition name would not fit.
+**Which panels get channel labels.** With several rows of panels selected (or several columns, for labels on the left or right), choose:
 
-The labels stay against their panels: they follow when the panels are moved (dragged, with the arrow keys or by typing a position), resized, cropped (a quick-figure row cropped and laid out again) or swapped in a grid. Rename a channel or change its colour, and its channel name follows at once. Edit a channel name's text and your text is kept. Deleting a panel deletes its channel name, and the condition name shrinks to the panels left. To change the labels of some panels, select them and add side labels again: their old labels are replaced. Copying panels with their labels makes a copy linked to the copied panels; a label copied without its panels is plain text. The labels are ordinary text boxes: font, size and colours can be changed with the [Text panel](#13-text-and-captions). They are exported as text, turned as on the page, in SVG and PDF, and drawn in TIFF and PNG.
+- **Every row**: each row gets its own channel labels;
+- **Only the top row** (the words follow the side: **Only the bottom row**, **Only the first column**, **Only the last column**): only the row or column on the labels' side gets them. They name the channels of that row's images: a note says so, and a warning tells you if a panel in another row shows other channels.
+
+Rows and columns are found from where the panels are on the page, so this works for panels placed by hand. *Example:* two rows placed by hand, control above and KO below: select both rows, tick **Channel label** only, choose **Only the top row** and click **Add labels**; then select each row in turn, tick **Condition label** only, type "Control" or "KO" and click **Add labels**.
+
+A channel label lists the channels its panel shows, each in its colour (a merge panel lists all of them). On a black band a colour that would not show is written in white. On a white band or on the page only white is written in black: yellow and cyan keep their colour. When the condition label is on the same side as the channel labels, it goes outside them. All the labels of one click have one text size, made smaller when a channel label or the condition label would not fit.
+
+The labels stay against their panels: they follow when the panels are moved (dragged, with the arrow keys or by typing a position), resized, cropped (a quick-figure row cropped and laid out again) or swapped in a grid. Rename a channel or change its colour, and its channel label follows at once. Edit a channel label's text and your text is kept. Deleting a panel deletes its channel label, and the condition label shrinks to the panels left. To change the labels of some panels, select them and click **Add labels** again: their old labels of the kinds ticked are replaced. Copying panels with their labels makes a copy linked to the copied panels; a label copied without its panels is plain text. The labels are ordinary text boxes: font, size and colours can be changed with the [Text panel](#13-text-and-captions). They are exported as text, turned as on the page, in SVG and PDF, and drawn in TIFF and PNG.
+
+**Before version 0.1.86** the tool was called Channel legend and could also add one text box listing all of an image's channels. Such boxes in your figures are ordinary text boxes: they open, and are edited with the Text panel, as before.
 
 ## 14. Cropping an image to a shape
 
@@ -902,7 +894,7 @@ Press **?** (or choose **View ▸ Keyboard shortcuts…**) for the full list, by
 | `P` | Pen / Path tool |
 | `B` | Freehand tool |
 | `I` | Inset tool |
-| `L` | Channel legend tool |
+| `L` | Panel label tool |
 | `A` | Annotate tool (arrows, markers, ROIs, linked labels) |
 | Ctrl+S | Save project |
 | Ctrl+Shift+S | Save as… |
