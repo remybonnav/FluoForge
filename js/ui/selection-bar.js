@@ -55,7 +55,7 @@ export const TOOL_HINTS = {
   inset: ['Inset tool', 'Drag on an image to outline the region to magnify; hold Shift for the other shape.'],
   text: ['Text tool', 'Click on the page to add a text box, or drag to draw one of that size.'],
   scalebar: ['Scale bar tool', 'Select images, choose a corner in the Scale Bar panel and click Attach to corner.'],
-  legend: ['Channel legend tool', 'Select an image and click Add legend to selected image in the Channel legend panel.'],
+  legend: ['Panel label tool', 'Select panels, tick Channel label, Condition label or both, and click Add labels in the Panel label panel.'],
   annotate: ['Annotate tool', 'Select an image, then click to place the chosen mark, or drag for an ROI.'],
   shape: ['Shape tool', 'Drag on the page to draw a box, an ellipse or a line; hold Shift for a square or a circle.'],
   path: ['Pen tool', 'Click to add nodes, drag to curve; double-click or Enter finishes, Esc cancels.']

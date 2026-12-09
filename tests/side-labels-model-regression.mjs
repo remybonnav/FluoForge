@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Remy Bonnavion
-/* PI-T11: the side labels' pure model (js/layout/side-labels-model.js), in Node: the four layouts and
+/* PI-T11: the side labels' pure model (P6-T4: channel labels and condition labels, the tick boxes, rows and
+   columns found from the panels' places and the outer one on a side) (js/layout/side-labels-model.js), in Node: the four layouts and
    which one a set of options is, the bands on each side (place, length, offset), the text box of a turned
    band (its width runs along the panel, −90° reading bottom to top, +90° top to bottom), a condition label
    outside the names, the text size that fits, the options' checks and a link read from a file (not trusted).
@@ -35,6 +36,28 @@ export async function runSideLabelsModelRegressions() {
   assert('Invalid options become the defaults; valid ones stay', odd.nameSide === 'top' && odd.nameBand === 'black' && odd.nameTurn === 'up' && odd.labelSide === 'none' &&
     odd.labelFill === 'white' && odd.labelBorder === true && odd.labelBorderColor === '#000000' && odd.labelTurn === 'down' && odd.labelText === 'Condition' && odd.gapMm === 1, JSON.stringify(odd));
   assert('The gap is at most 50 mm', S.normalizeOptions({ gapMm: 400 }).gapMm === 50 && S.normalizeOptions({ gapMm: 0 }).gapMm === 0);
+  // P6-T4: the Panel label panel's tick boxes and the choice of panels for channel labels.
+  assert('P6-T4: both labels ticked and every row by default; the ticks and the choice are kept, anything else is the default',
+    opts.nameOn === true && opts.labelOn === true && opts.nameScope === 'every' && S.normalizeOptions({ nameOn: false, labelOn: false, nameScope: 'outer' }).nameOn === false &&
+    S.normalizeOptions({ nameOn: false, labelOn: false, nameScope: 'outer' }).labelOn === false && S.normalizeOptions({ nameScope: 'outer' }).nameScope === 'outer' &&
+    S.normalizeOptions({ nameOn: 'no', nameScope: 'top' }).nameOn === true && S.normalizeOptions({ nameScope: 'top' }).nameScope === 'every' && S.presetOf({ ...opts, nameScope: 'outer', labelOn: false }) === 'row-top-left');
+
+  // ---- P6-T4: rows and columns from the panels' places, and the outer one on a side ----
+  // Two rows of three placed by hand: not quite aligned, different sizes, given in no order.
+  const hand = [{ left: 230, top: 12, width: 100, height: 90 }, { left: 0, top: 130, width: 100, height: 100 }, { left: 0, top: 0, width: 100, height: 100 },
+    { left: 118, top: 4, width: 100, height: 100 }, { left: 120, top: 135, width: 100, height: 96 }, { left: 233, top: 128, width: 98, height: 100 }];
+  assert('P6-T4: panels placed by hand form two rows (top to bottom), each in reading order of the list', same(S.linesOf(hand, 'top'), [[0, 2, 3], [1, 4, 5]]) && same(S.linesOf(hand, 'bottom'), [[0, 2, 3], [1, 4, 5]]),
+    JSON.stringify(S.linesOf(hand, 'top')));
+  assert('…and three columns (left to right) for a side on the left or right', same(S.linesOf(hand, 'left'), [[1, 2], [3, 4], [0, 5]]), JSON.stringify(S.linesOf(hand, 'left')));
+  assert('The outer one on each side: the top row, the bottom row, the first column, the last column',
+    same(S.outerLine(hand, 'top'), [0, 2, 3]) && same(S.outerLine(hand, 'bottom'), [1, 4, 5]) && same(S.outerLine(hand, 'left'), [1, 2]) && same(S.outerLine(hand, 'right'), [0, 5]));
+  assert('One row: it is the outer row; no panels: none', same(S.outerLine(hand.slice(0, 1).concat(hand.slice(2, 4)), 'top'), [0, 1, 2]) && same(S.outerLine([], 'top'), []) && same(S.linesOf([], 'left'), []));
+  assert('A tall panel beside two short ones stacked: rows go by the panels\' centres (the tall one joins the second short one)',
+    same(S.linesOf([{ left: 0, top: 0, width: 50, height: 40 }, { left: 0, top: 50, width: 50, height: 40 }, { left: 60, top: 0, width: 50, height: 90 }], 'top'), [[0], [1, 2]]));
+  assert('The words follow the side: "Only the top row", "Only the bottom row", "Only the first column", "Only the last column"; "Every row" or "Every column"',
+    S.scopeWords('top').outer === 'Only the top row' && S.scopeWords('bottom').outer === 'Only the bottom row' && S.scopeWords('left').outer === 'Only the first column' &&
+    S.scopeWords('right').outer === 'Only the last column' && S.scopeWords('top').every === 'Every row: each row gets its own' && S.scopeWords('left').every === 'Every column: each column gets its own' &&
+    S.scopeWords('bottom').line === 'row' && S.scopeWords('right').line === 'column');
 
   // ---- bands ----
   const box = { left: 100, top: 200, width: 300, height: 150 };
@@ -91,8 +114,8 @@ export async function runSideLabelsModelRegressions() {
   assert('Column, names on the right: turned +90°, as tall as the panel; the condition below, horizontal',
     nr.left > pr.left + pr.width && nr.height === pr.height && nr.angle === 90 && cr.top > Math.max(...panelsOf(colPrev).slice(0, 3).map(p => p.top + p.height)) && cr.angle === 0);
   assert('Row, names below: no band', S.layoutPreview('row-bottom-right').items.filter(i => i.kind === 'name').every(i => i.fill === ''));
-  assert('Each layout is described in words', S.describeLayout('row-top-left') === 'Example with 3 channels and 2 conditions, each condition a row of panels: channel names above each panel, on black bands; condition names on the left, in white boxes with a border, turned to read from bottom to top.' &&
-    /column of panels: channel names on the right of each panel, on black bands, turned to read from top to bottom; condition names below/.test(S.describeLayout('column-right-bottom')) && S.describeLayout('x') === '');
+  assert('Each layout is described in words', S.describeLayout('row-top-left') === 'Example with 3 channels and 2 conditions, each condition a row of panels: channel labels above each panel, on black bands; condition labels on the left, in white boxes with a border, turned to read from bottom to top.' &&
+    /column of panels: channel labels on the right of each panel, on black bands, turned to read from top to bottom; condition labels below/.test(S.describeLayout('column-right-bottom')) && S.describeLayout('x') === '');
   return checks;
 }
 
