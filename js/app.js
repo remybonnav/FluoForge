@@ -57,7 +57,7 @@ import { installQuickFigure } from './ui/quick-figure-dialog.js';
 import { installSeriesMontage } from './ui/series-dialog.js';
 import { installCalibration } from './ui/calibration-panel.js';
 import { applyShapeStyle, installCurveControls, refreshShapePanel, setShapeAspectMode, setShapeKind } from './tools/shape.js';
-import { applyTextAlign, applyTextBorder, applyTextBoxSize, applyTextStyle, applyTextVerticalAlign, attachTextListeners, centerTextInBox, effectiveFontSize, normalizeTextScale, refreshTextPanel } from './tools/text.js';
+import { applyTextAlign, applyTextBorder, applyTextBoxSize, applyTextStyle, applyTextVerticalAlign, attachTextListeners, centerTextInBox, effectiveFontSize, installMatchSize, normalizeTextScale, refreshTextPanel } from './tools/text.js';
 import { setTool } from './tools/tool-switch.js';
 import { installMenubar } from './ui/menubar.js';
 import './ui/dock.js'; // panels kept open on the left or in Properties; set up when main.js has built the panels (mfc:panels-built)
@@ -126,3 +126,4 @@ installTemplates();
 installGuides();
 installAnnotate();
 installTextExtras();
+installMatchSize(); // Match size in the Text panel (P6-T5)

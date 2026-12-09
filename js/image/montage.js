@@ -78,8 +78,12 @@ function refusal(img) {
   return null;
 }
 
+/** The headers' one text size (P6-T5): the largest that fits every header in `w`, so a short name has the
+    same size as a long one beside it. */
+export const headerFontSize = (headers, w) => Math.min(...headers.map(h => fitFontSize(h.text, w)));
+
 /** Places the panels (by column, and by row for a series grid) and headers of a row from `origin`, with
-    panels of `w` × `h` page px. */
+    panels of `w` × `h` page px. The headers get one size (headerFontSize). */
 export function layoutRow(group, origin, w, h) {
   const gap = group.panels[0].mfcMontageGap || 0;
   for (const panel of group.panels) {
@@ -87,8 +91,9 @@ export function layoutRow(group, origin, w, h) {
     panel.setCoords();
     syncAttachments(panel);
   }
+  const size = group.headers.length ? headerFontSize(group.headers, w) : 0;
   for (const header of group.headers) {
-    header.set({ width: w, fontSize: fitFontSize(header.text, w), left: origin.x + header.mfcMontageColumn * (w + gap) });
+    header.set({ width: w, fontSize: size, left: origin.x + header.mfcMontageColumn * (w + gap) });
     header.initDimensions();
     header.set({ top: origin.y - header.height - Math.min(gap, header.height * 0.25) });
     header.setCoords();
