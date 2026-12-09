@@ -2,12 +2,15 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  * Copyright (C) 2026 Remy Bonnavion
  */
-/* Side labels (PI-T11), made from the Legend panel: select a row or a column of panels and click
-   "Add side labels to selected panels".
-   - Channel names: one text box per panel, against the chosen side, as long as that side: the channels
-     the panel shows, each in its colour, on a black or white band or on the page (no band).
+/* Panel labels (PI-T11; P6-T4), made from the Panel label panel: select panels, tick Channel label,
+   Condition label or both, and click "Add labels".
+   - Channel labels: one text box per panel, against the chosen side, as long as that side: the channels
+     the panel shows, each in its colour, on a black or white band or on the page (no band). With several
+     rows (or columns) selected, every row gets its own, or only the outer one on that side (the top row,
+     the bottom row, the first or the last column): then they name that row's channels, and a warning says
+     so when another row shows other channels.
    - A condition label: one text box for all the selected panels, as long as all of them together, with
-     its own text ("Condition"), box fill and border. On the same side as the names, it goes outside them.
+     its own text ("Condition"), box fill and border. On the same side as the channel labels, it goes outside them.
    On the left or right the text is turned 90° (reading bottom to top or top to bottom).
    Each label is an ordinary text box with `mfcSideLabel` { kind: "name" | "condition", for (a panel id,
    or the panels' ids for a condition), side, turn, gap (px), size (the band's thickness, px), band
@@ -16,7 +19,8 @@
    before every History step, so any other change (typed position, alignment) is followed too. Names are
    filled again before every History step (renamed channels, new colours) until their text is edited.
    A deleted panel takes its name with it; a condition label keeps its other panels, or goes with the
-   last one. Adding side labels again to the same panels replaces theirs. */
+   last one. Adding labels again to the same panels replaces theirs. In the saved file a channel label is
+   still kind "name" and a condition label kind "condition" (no format change in P6-T4). */
 
 import { onBeforeHistoryStep, pushHistory } from '../core/history.js';
 import { getPreference } from '../core/preferences.js';
@@ -143,9 +147,12 @@ function makeBox(text, extra) {
     Returns the labels made. Labels of the same kind already on these panels are replaced. */
 export function addSideLabels(panels = selectedObjects(isPanel), options = sideLabelOptions) {
   const o = S.normalizeOptions(options);
+  // The panel's tick boxes (P6-T4): a label not ticked is not added (as a side of "none" before).
+  if (!o.nameOn) o.nameSide = 'none';
+  if (!o.labelOn) o.labelSide = 'none';
   panels = panels.filter(isPanel);
-  if (!panels.length) { MFC_UI.toast('Select the panels first (a row or a column): the labels go against them.'); return []; }
-  if (o.nameSide === 'none' && o.labelSide === 'none') { MFC_UI.toast('Choose a side for the channel names or for the condition name.'); return []; }
+  if (!panels.length) { MFC_UI.toast('Select the panels first: the labels go against them.'); return []; }
+  if (o.nameSide === 'none' && o.labelSide === 'none') { MFC_UI.toast('Tick Channel label, Condition label or both to add labels.'); return []; }
   canvas.discardActiveObject(); // page coordinates for every panel
   const ids = new Set(panels.map(p => p.mfcId)), gap = mmToPx(o.gapMm), made = [];
   // Replaced: these panels' names, and condition labels over any of them.
@@ -157,8 +164,16 @@ export function addSideLabels(panels = selectedObjects(isPanel), options = sideL
   const base = Math.max(1, getPreference('text.fontSize'));
   let size = base;
   const names = [];
+  let other = 0; // panels of the other rows showing other channels than the outer row's ("Only the top row")
   if (o.nameSide !== 'none') {
-    for (const panel of panels) {
+    let named = panels;
+    if (o.nameScope === 'outer') {
+      const outer = new Set(S.outerLine(panels.map(boxOf), o.nameSide).map(i => panels[i]));
+      named = panels.filter(p => outer.has(p));
+      const shown = new Set(named.filter(hasChannels).map(p => nameContent(p, o.nameBand).text));
+      other = panels.filter(p => !outer.has(p) && hasChannels(p) && !shown.has(nameContent(p, o.nameBand).text)).length;
+    }
+    for (const panel of named) {
       if (!hasChannels(panel)) continue;
       const content = nameContent(panel, o.nameBand);
       if (!content.text) continue;
@@ -190,6 +205,10 @@ export function addSideLabels(panels = selectedObjects(isPanel), options = sideL
   canvas.requestRenderAll();
   pushHistory();
   refreshLayersPanel();
+  if (other) {
+    const words = S.scopeWords(o.nameSide);
+    MFC_UI.toast(`Channel labels were added to ${words.outerName} only: they name the channels of its images. ${other === 1 ? '1 panel' : `${other} panels`} in the other ${words.line}s ${other === 1 ? 'shows' : 'show'} other channels.`, { kind: 'warning' });
+  }
   return made;
 }
 
@@ -201,7 +220,7 @@ export function setSideLabelOption(key, value) {
   refreshSideLabelControls();
 }
 
-const CONTROLS = { nameSide: 'side-name-side', nameBand: 'side-name-band', nameTurn: 'side-name-turn', labelSide: 'side-label-side', labelText: 'side-label-text',
+const CONTROLS = { nameOn: 'label-channel', labelOn: 'label-condition', nameSide: 'side-name-side', nameBand: 'side-name-band', nameTurn: 'side-name-turn', labelSide: 'side-label-side', labelText: 'side-label-text',
   labelFill: 'side-label-fill', labelBorder: 'side-label-border', labelBorderColor: 'side-label-border-color', labelTurn: 'side-label-turn', gapMm: 'side-gap' };
 
 // ---- layout buttons and their previews (PI-T11a) ----
@@ -249,7 +268,8 @@ function hideLayoutPreview() {
   document.querySelectorAll('.side-layout-btn').forEach(b => b.removeAttribute('aria-describedby'));
 }
 
-/** Shows the options of the next side labels and whether there are panels to label. */
+/** Shows the options of the next labels and whether there are panels to label. Each part's settings are
+    greyed out while its tick box is off (P6-T4). */
 export function refreshSideLabelControls() {
   const buttons = document.querySelectorAll('.side-layout-btn');
   if (!buttons.length) return;
@@ -262,20 +282,34 @@ export function refreshSideLabelControls() {
     if (!el || document.activeElement === el && el.type !== 'checkbox' && el.tagName !== 'SELECT') continue;
     if (el.type === 'checkbox') el.checked = sideLabelOptions[key]; else el.value = sideLabelOptions[key];
   }
-  const o = sideLabelOptions;
-  document.getElementById('side-name-turn').disabled = !S.isTurned(o.nameSide);
-  document.getElementById('side-name-band').disabled = o.nameSide === 'none';
-  for (const id of ['side-label-text', 'side-label-fill', 'side-label-border']) document.getElementById(id).disabled = o.labelSide === 'none';
-  document.getElementById('side-label-border-color').disabled = o.labelSide === 'none' || !o.labelBorder;
-  document.getElementById('side-label-turn').disabled = !S.isTurned(o.labelSide);
+  const o = sideLabelOptions, words = S.scopeWords(o.nameSide);
+  // Which panels get channel labels: the words follow the side ("Only the top row", "Only the last column"…).
+  const every = document.getElementById('side-name-scope-every'), outer = document.getElementById('side-name-scope-outer');
+  every.checked = o.nameScope === 'every'; outer.checked = o.nameScope === 'outer';
+  document.getElementById('side-name-scope-every-text').textContent = words.every;
+  document.getElementById('side-name-scope-outer-text').textContent = words.outer;
+  const note = document.getElementById('side-name-scope-note');
+  note.textContent = `The labels name the channels of ${words.outerName}'s images. If another ${words.line} shows other channels, you are warned.`;
+  note.hidden = o.nameScope !== 'outer' || !o.nameOn;
+  for (const id of ['side-name-side', 'side-name-band', 'side-name-scope-every', 'side-name-scope-outer']) document.getElementById(id).disabled = !o.nameOn;
+  document.getElementById('side-name-turn').disabled = !o.nameOn || !S.isTurned(o.nameSide);
+  for (const id of ['side-label-text', 'side-label-side', 'side-label-fill', 'side-label-border']) document.getElementById(id).disabled = !o.labelOn;
+  document.getElementById('side-label-border-color').disabled = !o.labelOn || !o.labelBorder;
+  document.getElementById('side-label-turn').disabled = !o.labelOn || !S.isTurned(o.labelSide);
+  document.querySelectorAll('#panel-legend .label-part').forEach(part => part.classList.toggle('off', !o[part.dataset.part]));
   const panels = canvas ? selectedObjects(isPanel) : [];
-  document.getElementById('side-add').disabled = !panels.length;
-  document.getElementById('side-status').textContent = panels.length
-    ? `The labels go against the ${panels.length === 1 ? 'selected panel' : `${panels.length} selected panels`}.`
-    : 'Select a row or a column of panels to add side labels.';
+  const ticked = o.nameOn || o.labelOn;
+  document.getElementById('labels-add').disabled = !panels.length || !ticked;
+  let status = 'Select the panels to label (a row, a column, or several rows).';
+  if (panels.length) {
+    const lines = S.linesOf(panels.map(boxOf), o.nameSide).length;
+    status = `The labels go against the ${panels.length === 1 ? 'selected panel' : `${panels.length} selected panels`}${lines > 1 ? ` (${lines} ${words.line}s)` : ''}.`;
+    if (!ticked) status = 'Tick Channel label, Condition label or both.';
+  }
+  document.getElementById('labels-status').textContent = status;
 }
 
-/** Connects the Side labels controls and the history hook (once, when the editor loads). */
+/** Connects the Panel label controls and the history hook (once, when the editor loads). */
 export function installSideLabels() {
   const on = (id, event, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(event, fn); };
   document.querySelectorAll('.side-layout-btn').forEach(button => {
@@ -292,6 +326,7 @@ export function installSideLabels() {
     else if (key === 'gapMm') on(id, 'change', e => setSideLabelOption(key, parseFloat(e.target.value)));
     else on(id, 'change', e => setSideLabelOption(key, e.target.type === 'checkbox' ? e.target.checked : e.target.value));
   }
-  on('side-add', 'click', () => addSideLabels());
+  for (const id of ['side-name-scope-every', 'side-name-scope-outer']) on(id, 'change', e => { if (e.target.checked) setSideLabelOption('nameScope', e.target.value); });
+  on('labels-add', 'click', () => addSideLabels());
   onBeforeHistoryStep(refreshSideLabels);
 }

@@ -21,7 +21,7 @@ const WIDTHS = { leftWidth: [220, 520], rightWidth: [260, 560] };
 const ICONS_WIDTH = 48;
 const NAMES = {
   'panel-plot': 'Plot', 'panel-channels': 'Channels', 'panel-crop': 'Crop', 'panel-letters': 'Panel letters', 'panel-grid': 'Grid',
-  'panel-scalebar': 'Scale bar', 'panel-legend': 'Channel legend', 'panel-annotate': 'Annotate', 'panel-shape': 'Shape', 'panel-path': 'Pen / Path',
+  'panel-scalebar': 'Scale bar', 'panel-legend': 'Panel label', 'panel-annotate': 'Annotate', 'panel-shape': 'Shape', 'panel-path': 'Pen / Path',
   'panel-inset': 'Inset', 'panel-text': 'Text', 'panel-check': 'Check figure', 'panel-layers': 'Layers', 'panel-history': 'History'
 };
 const PANEL_ICONS = {

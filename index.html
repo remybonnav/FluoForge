@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="assets/FluoForge-app-icons/apple-touch-icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#07090C">
-<link rel="stylesheet" href="style.css?v=0.1.85">
+<link rel="stylesheet" href="style.css?v=0.1.86">
 </head>
 <body>
 
@@ -349,7 +349,7 @@
     <span class="rail-sep" aria-hidden="true"></span>
     <button type="button" id="tool-text" data-requires-document class="tool-btn" data-tool="text" aria-pressed="false" aria-label="Text" aria-keyshortcuts="T" title="Text tool (T)"><svg class="icon" aria-hidden="true"><use href="#i-text"/></svg><span class="tool-key" aria-hidden="true">T</span></button>
     <button type="button" id="tool-scalebar" data-requires-document class="tool-btn" data-tool="scalebar" aria-pressed="false" aria-label="Scale bar" aria-keyshortcuts="S" title="Scale bar tool (S)"><svg class="icon" aria-hidden="true"><use href="#i-scalebar"/></svg><span class="tool-key" aria-hidden="true">S</span></button>
-    <button type="button" id="tool-legend" data-requires-document class="tool-btn" data-tool="legend" aria-pressed="false" aria-label="Channel legend" aria-keyshortcuts="L" title="Channel legend tool (L): opens the Channel legend panel; select an image and click Add legend to selected image for a text box with its channel names in their colours"><svg class="icon" aria-hidden="true"><use href="#i-legend"/></svg><span class="tool-key" aria-hidden="true">L</span></button>
+    <button type="button" id="tool-legend" data-requires-document class="tool-btn" data-tool="legend" aria-pressed="false" aria-label="Panel label" aria-keyshortcuts="L" title="Panel label tool (L): channel labels and condition labels for the selected panels. Opens the Panel label panel: select panels, tick the labels and click Add labels"><svg class="icon" aria-hidden="true"><use href="#i-legend"/></svg><span class="tool-key" aria-hidden="true">L</span></button>
     <button type="button" id="tool-annotate" data-requires-document class="tool-btn" data-tool="annotate" aria-pressed="false" aria-label="Arrows and markers" aria-keyshortcuts="A" title="Annotate tool (A): arrows and markers. Select an image first, then click to place arrows, arrowheads, asterisks and markers, or drag for a dashed ROI, linked to the image; also its channel, Z, time or magnification label"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg><span class="tool-key" aria-hidden="true">A</span></button>
     <span class="rail-sep" aria-hidden="true"></span>
     <button type="button" id="tool-shape" data-requires-document class="tool-btn" data-tool="shape" aria-pressed="false" aria-label="Shape" aria-keyshortcuts="R" title="Rectangle/square tool (R): box, ellipse or line"><svg class="icon" aria-hidden="true"><use href="#i-shape"/></svg><span class="tool-key" aria-hidden="true">R</span></button>
@@ -723,89 +723,79 @@
     </section>
 
     <section id="panel-legend" class="panel hidden">
-      <h3>Channel legend</h3>
-      <p class="hint">Select an image and click <strong>Add legend to selected image</strong>: a text box lists its shown channels, each name in its channel's colour. These options set up the next legend; the text box it makes is an ordinary one, edited with the Text panel.</p>
-      <label title="Box background: black, white or none">Background
-        <select id="legend-background">
-          <option value="black">Black</option>
-          <option value="white">White</option>
-          <option value="transparent">Transparent</option>
-        </select>
-      </label>
-      <hr class="panel-rule legend-rule">
-      <div class="legend-border-row">
-        <label class="legend-border-check" title="Draw a border around the legend box">Border <input type="checkbox" id="legend-border" checked></label>
-        <label title="Colour of the legend's border">Border color <input type="color" id="legend-border-color" value="#000000"></label>
-      </div>
-      <label title="Width: the box is as wide as the image is displayed, above it. Height: as long as the image is tall, turned 90° on its left side">Size from
-        <select id="legend-fit">
-          <option value="width">Image width (above)</option>
-          <option value="height">Image height (left side)</option>
-        </select>
-      </label>
-      <button id="legend-add" title="Add a channel legend to each selected image">Add legend to selected image</button>
-      <p id="legend-status" class="hint" role="status"></p>
-      <h4>Side labels</h4>
-      <p class="hint">Two kinds of side labels: a <strong>channel name</strong> against each panel (its channels, in their colours), and one <strong>condition name</strong> for all the selected panels (for example the treatment). Select a row or a column of panels, choose a layout and click <strong>Add side labels to selected panels</strong>. The labels follow their panels when they are moved, resized or laid out again.</p>
+      <h3>Panel label</h3>
+      <p class="hint">Select panels, tick the labels you want and click <strong>Add labels</strong>. A <strong>channel label</strong> names a panel's channels in their colours; a <strong>condition label</strong> names a group of panels (a treatment, a genotype). Labels follow their panels when they are moved, resized or laid out again.</p>
+      <button type="button" id="labels-add" class="primary-button labels-add" title="Add the ticked labels to the selected panels, in one undo step (labels of the same kind they already have are replaced)">Add labels</button>
+      <p id="labels-status" class="hint" role="status"></p>
       <div class="side-layouts" role="group" aria-labelledby="side-layouts-title" title="One of the four usual layouts; point at one to see an example">
         <span id="side-layouts-title" class="side-layouts-title">Layout</span>
-        <button type="button" class="side-layout-btn" data-side-layout="row-top-left" aria-pressed="true">Row: channel names above, condition name on the left</button>
-        <button type="button" class="side-layout-btn" data-side-layout="row-bottom-right" aria-pressed="false">Row: channel names below, condition name on the right</button>
-        <button type="button" class="side-layout-btn" data-side-layout="column-left-top" aria-pressed="false">Column: channel names on the left, condition name on top</button>
-        <button type="button" class="side-layout-btn" data-side-layout="column-right-bottom" aria-pressed="false">Column: channel names on the right, condition name below</button>
+        <button type="button" class="side-layout-btn" data-side-layout="row-top-left" aria-pressed="true">Row: channel labels above, condition label on the left</button>
+        <button type="button" class="side-layout-btn" data-side-layout="row-bottom-right" aria-pressed="false">Row: channel labels below, condition label on the right</button>
+        <button type="button" class="side-layout-btn" data-side-layout="column-left-top" aria-pressed="false">Column: channel labels on the left, condition label on top</button>
+        <button type="button" class="side-layout-btn" data-side-layout="column-right-bottom" aria-pressed="false">Column: channel labels on the right, condition label below</button>
         <p id="side-layout-custom" class="hint" role="status"></p>
       </div>
       <div id="side-layout-preview" class="side-layout-preview" hidden></div>
-      <label title="The side of each panel where its channel name goes, or none">Channel name side
-        <select id="side-name-side">
-          <option value="top">Top</option>
-          <option value="bottom">Bottom</option>
-          <option value="left">Left</option>
-          <option value="right">Right</option>
-          <option value="none">None</option>
-        </select>
-      </label>
-      <label title="The band behind the channel name: black, white, or none (the page)">Channel name band
-        <select id="side-name-band">
-          <option value="black">Black</option>
-          <option value="white">White</option>
-          <option value="none">None</option>
-        </select>
-      </label>
-      <label title="How a channel name on the left or right is turned: reading from bottom to top, or from top to bottom">Channel name reads
-        <select id="side-name-turn">
-          <option value="up">Bottom to top</option>
-          <option value="down">Top to bottom</option>
-        </select>
-      </label>
-      <label title="The side of the panels where the condition name goes, or none">Condition name side
-        <select id="side-label-side">
-          <option value="left">Left</option>
-          <option value="right">Right</option>
-          <option value="top">Top</option>
-          <option value="bottom">Bottom</option>
-          <option value="none">None</option>
-        </select>
-      </label>
-      <label title="The condition name's text (for example the treatment or genotype)">Condition name <input type="text" id="side-label-text" value="Condition" maxlength="200"></label>
-      <label title="The condition name's box fill: white, black, or none (the page)">Condition name fill
-        <select id="side-label-fill">
-          <option value="white">White</option>
-          <option value="black">Black</option>
-          <option value="none">None</option>
-        </select>
-      </label>
-      <label title="Draw a border around the condition name's box"><input type="checkbox" id="side-label-border" checked> Condition name border</label>
-      <label title="Colour of the condition name's border">Condition name border color <input type="color" id="side-label-border-color" value="#000000"></label>
-      <label title="How a condition name on the left or right is turned: reading from bottom to top, or from top to bottom">Condition name reads
-        <select id="side-label-turn">
-          <option value="up">Bottom to top</option>
-          <option value="down">Top to bottom</option>
-        </select>
-      </label>
       <label title="The space between the panels and their labels, in mm">Gap (mm) <input type="number" id="side-gap" value="1" min="0" max="50" step="0.5"></label>
-      <button id="side-add" title="Add the channel names and the condition name against the selected panels (replacing the side labels they have)">Add side labels to selected panels</button>
-      <p id="side-status" class="hint" role="status"></p>
+      <div class="label-part" data-part="nameOn" role="group" aria-labelledby="label-channel-title">
+        <label class="label-part-head" id="label-channel-title" title="Add channel labels: each panel's shown channels, in their colours, against it"><input type="checkbox" id="label-channel" checked> Channel label</label>
+        <div class="label-scope" role="radiogroup" aria-labelledby="side-name-scope-title">
+          <span id="side-name-scope-title">Which panels, when several rows or columns are selected</span>
+          <label title="Every row (or column) of the selected panels gets its own channel labels"><input type="radio" name="side-name-scope" id="side-name-scope-every" value="every" checked> <span id="side-name-scope-every-text">Every row: each row gets its own</span></label>
+          <label title="Only the row (or column) on the labels' side gets channel labels: the top row, the bottom row, the first or the last column"><input type="radio" name="side-name-scope" id="side-name-scope-outer" value="outer"> <span id="side-name-scope-outer-text">Only the top row</span></label>
+          <p id="side-name-scope-note" class="hint label-scope-note" hidden></p>
+        </div>
+        <label title="The side of each panel where its channel label goes">Side
+          <select id="side-name-side">
+            <option value="top">Top</option>
+            <option value="bottom">Bottom</option>
+            <option value="left">Left</option>
+            <option value="right">Right</option>
+          </select>
+        </label>
+        <label title="The band behind the channel label: black, white, or none (the page)">Band
+          <select id="side-name-band">
+            <option value="black">Black</option>
+            <option value="white">White</option>
+            <option value="none">None</option>
+          </select>
+        </label>
+        <label title="How a channel label on the left or right is turned: reading from bottom to top, or from top to bottom">Reads
+          <select id="side-name-turn">
+            <option value="up">Bottom to top</option>
+            <option value="down">Top to bottom</option>
+          </select>
+        </label>
+      </div>
+      <div class="label-part" data-part="labelOn" role="group" aria-labelledby="label-condition-title">
+        <label class="label-part-head" id="label-condition-title" title="Add a condition label: one name for all the selected panels (for example the treatment or genotype)"><input type="checkbox" id="label-condition" checked> Condition label</label>
+        <label title="The condition label's text (for example the treatment or genotype)">Text <input type="text" id="side-label-text" value="Condition" maxlength="200"></label>
+        <label title="The side of the panels where the condition label goes">Side
+          <select id="side-label-side">
+            <option value="left">Left</option>
+            <option value="right">Right</option>
+            <option value="top">Top</option>
+            <option value="bottom">Bottom</option>
+          </select>
+        </label>
+        <label title="The condition label's box fill: white, black, or none (the page)">Fill
+          <select id="side-label-fill">
+            <option value="white">White</option>
+            <option value="black">Black</option>
+            <option value="none">None</option>
+          </select>
+        </label>
+        <div class="label-border-row">
+          <label class="label-border-check" title="Draw a border around the condition label's box">Border <input type="checkbox" id="side-label-border" checked></label>
+          <label title="Colour of the condition label's border">Border color <input type="color" id="side-label-border-color" value="#000000"></label>
+        </div>
+        <label title="How a condition label on the left or right is turned: reading from bottom to top, or from top to bottom">Reads
+          <select id="side-label-turn">
+            <option value="up">Bottom to top</option>
+            <option value="down">Top to bottom</option>
+          </select>
+        </label>
+      </div>
     </section>
     <section id="panel-annotate" class="panel hidden">
       <h3>Annotate</h3>
@@ -1115,14 +1105,14 @@
 <script src="assets/vendor/jszip.min.js"></script>
 
 <!-- ======================= APP ======================= -->
-<script src="js/debug.js?v=0.1.85"></script>
-<script src="js/errors.js?v=0.1.85"></script>
-<script src="js/tiff.js?v=0.1.85"></script>
-<script type="module" src="js/app.js?v=0.1.85"></script>
+<script src="js/debug.js?v=0.1.86"></script>
+<script src="js/errors.js?v=0.1.86"></script>
+<script src="js/tiff.js?v=0.1.86"></script>
+<script type="module" src="js/app.js?v=0.1.86"></script>
 <script defer src="assets/vendor/svg2pdf.umd.min.js"></script>
-<script defer src="js/project.js?v=0.1.85"></script>
-<script defer src="js/autosave.js?v=0.1.85"></script>
-<script defer src="js/export.js?v=0.1.85"></script>
-<script defer src="js/main.js?v=0.1.85"></script>
+<script defer src="js/project.js?v=0.1.86"></script>
+<script defer src="js/autosave.js?v=0.1.86"></script>
+<script defer src="js/export.js?v=0.1.86"></script>
+<script defer src="js/main.js?v=0.1.86"></script>
 </body>
 </html>

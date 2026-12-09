@@ -383,14 +383,23 @@ body:not(.document-open) .panel,body:not(.document-open) .inspector-tabs,body:no
   border-radius:5px;padding:4px 6px;width:120px;font-size:12.5px;
 }
 .panel input[type=color]{width:44px;height:26px;padding:0;border:1px solid var(--border);background:none;}
-/* The Legend panel's border options (P5-T4): a divider from Background, then "Border" with its box right after it
-   and "Border color" on the same line. */
-#panel-legend .legend-rule{margin:4px 0 10px;}
-#panel-legend .legend-border-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:12px;row-gap:8px;margin-bottom:8px;}
-#panel-legend .legend-border-row label{margin-bottom:0;}
-#panel-legend .legend-border-row .color-palette{flex-basis:100%;margin:0;} /* the colour swatches (js/main.js) on their own line below */
-#panel-legend .legend-border-check{justify-content:flex-start;gap:6px;}
-#panel-legend .legend-border-check input{margin:0;}
+/* The Panel label panel (P6-T4): Add labels at the top, then the two parts, Channel label and Condition label,
+   each under a rule with its tick box as heading; a part not ticked is greyed out (its controls are disabled).
+   The condition label's "Border" with its box right after it and "Border color" on the same line (as P5-T4). */
+#panel-legend .labels-add{width:100%;margin-top:8px;}
+#panel-legend .label-part{border-top:1px solid var(--border);margin-top:10px;padding-top:8px;}
+#panel-legend .label-part-head{justify-content:flex-start;gap:8px;font-size:13px;font-weight:650;color:var(--text);}
+#panel-legend .label-part-head input{margin:0;width:15px;height:15px;accent-color:var(--accent);}
+#panel-legend .label-part.off > label:not(.label-part-head),#panel-legend .label-part.off .label-scope,#panel-legend .label-part.off .label-border-row{opacity:.5;}
+#panel-legend .label-scope{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;font-size:12.5px;color:var(--text-dim);}
+#panel-legend .label-scope label{justify-content:flex-start;gap:6px;margin:0;color:var(--text);}
+#panel-legend .label-scope input{margin:0;accent-color:var(--accent);}
+#panel-legend .label-scope-note{color:var(--warning);margin:2px 0 0;}
+#panel-legend .label-border-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:12px;row-gap:8px;margin-bottom:8px;}
+#panel-legend .label-border-row label{margin-bottom:0;}
+#panel-legend .label-border-row .color-palette{flex-basis:100%;margin:0;} /* the colour swatches (js/main.js) on their own line below */
+#panel-legend .label-border-check{justify-content:flex-start;gap:6px;}
+#panel-legend .label-border-check input{margin:0;}
 .color-palette{display:flex;flex-wrap:wrap;gap:4px;margin:-4px 0 8px;justify-content:flex-end;}
 .color-palette .palette-break{flex-basis:100%;height:0;}
 .color-palette .palette-label{font-size:10.5px;color:var(--text-dim);margin-right:auto;align-self:center;}

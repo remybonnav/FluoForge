@@ -4,7 +4,7 @@
  */
 /* Side labels (PI-T11), the pure part: no Fabric, no page, so it runs in Node (tests/side-labels-model-
    regression.mjs). A side label is a text box against one side of its panels, as long as that side:
-   - a channel name (kind "name"): one per panel, the channels the panel shows, on a band or none;
+   - a channel label (kind "name"): one per panel, the channels the panel shows, on a band or none;
    - a condition label (kind "condition"): one for several panels, as long as all of them together.
    On the left or right the text is turned 90°, reading bottom to top ("up", −90°) or top to bottom
    ("down", +90°). When both are on the same side, the condition label goes outside the names.
@@ -72,6 +72,35 @@ export function fitFontSize(size, textWidth, length) {
 /** A band's thickness for a text size. */
 export const thicknessFor = fontSize => Math.max(1, Math.round(fontSize * 1.6));
 
+/**
+ * The rows (`side` top or bottom) or columns (left or right) the boxes form on the page, found from their
+ * places (panels placed by hand included): a box whose centre lies within a row's span joins it. Returns
+ * lists of indices into `boxes`, rows from top to bottom (columns from left to right).
+ */
+export function linesOf(boxes, side) {
+  const across = !isTurned(side), start = b => (across ? b.top : b.left), size = b => (across ? b.height : b.width);
+  const order = boxes.map((b, i) => i).sort((i, j) => (start(boxes[i]) + size(boxes[i]) / 2) - (start(boxes[j]) + size(boxes[j]) / 2));
+  const lines = [];
+  for (const i of order) {
+    const b = boxes[i], centre = start(b) + size(b) / 2, line = lines[lines.length - 1];
+    if (line && centre >= line.from && centre <= line.to) { line.ids.push(i); line.from = Math.min(line.from, start(b)); line.to = Math.max(line.to, start(b) + size(b)); }
+    else lines.push({ ids: [i], from: start(b), to: start(b) + size(b) });
+  }
+  return lines.map(l => l.ids.sort((i, j) => i - j));
+}
+/** The indices of the boxes in the outer row or column on `side`: the top row, the bottom row, the first or the last column (P6-T4). */
+export function outerLine(boxes, side) {
+  const lines = linesOf(boxes, side);
+  if (!lines.length) return [];
+  return side === 'bottom' || side === 'right' ? lines[lines.length - 1] : lines[0];
+}
+/** The words for the channel labels' choice of panels on a side: "Only the top row", "Every row"… (P6-T4). */
+export function scopeWords(side) {
+  const line = isTurned(side) ? 'column' : 'row';
+  const outer = { top: 'the top row', bottom: 'the bottom row', left: 'the first column', right: 'the last column' }[side] || 'the top row';
+  return { line, every: `Every ${line}: each ${line} gets its own`, outer: `Only ${outer}`, outerName: outer };
+}
+
 /** The options of the next side labels, complete: invalid or missing values become the first layout's. */
 export function normalizeOptions(o = {}) {
   const base = PRESETS['row-top-left'], pick = (v, list, d) => (list.includes(v) ? v : d);
@@ -84,6 +113,9 @@ export function normalizeOptions(o = {}) {
     labelTurn: pick(o.labelTurn, TURNS, base.labelTurn),
     labelText: typeof o.labelText === 'string' ? o.labelText : 'Condition',
     gapMm: Number.isFinite(o.gapMm) && o.gapMm >= 0 ? Math.min(50, o.gapMm) : 1,
+    // P6-T4: which labels Add labels adds (the panel's two tick boxes), and which panels get channel labels.
+    nameOn: typeof o.nameOn === 'boolean' ? o.nameOn : true, labelOn: typeof o.labelOn === 'boolean' ? o.labelOn : true,
+    nameScope: o.nameScope === 'outer' ? 'outer' : 'every',
   };
 }
 
@@ -110,8 +142,8 @@ export function describeLayout(name) {
   const p = PRESETS[name];
   if (!p) return '';
   const across = !isTurned(p.nameSide);
-  const names = `channel names ${NAME_WORDS[p.nameSide]} each panel, ${p.nameBand === 'none' ? 'on the page (no band)' : `on ${p.nameBand} bands`}${isTurned(p.nameSide) ? `, ${READ_WORDS[p.nameTurn]}` : ''}`;
-  const condition = `condition names ${SIDE_WORDS[p.labelSide]}, in ${p.labelFill === 'none' ? 'no box' : `${p.labelFill} boxes${p.labelBorder ? ' with a border' : ''}`}${isTurned(p.labelSide) ? `, ${READ_WORDS[p.labelTurn]}` : ''}`;
+  const names = `channel labels ${NAME_WORDS[p.nameSide]} each panel, ${p.nameBand === 'none' ? 'on the page (no band)' : `on ${p.nameBand} bands`}${isTurned(p.nameSide) ? `, ${READ_WORDS[p.nameTurn]}` : ''}`;
+  const condition = `condition labels ${SIDE_WORDS[p.labelSide]}, in ${p.labelFill === 'none' ? 'no box' : `${p.labelFill} boxes${p.labelBorder ? ' with a border' : ''}`}${isTurned(p.labelSide) ? `, ${READ_WORDS[p.labelTurn]}` : ''}`;
   return `Example with 3 channels and 2 conditions, each condition a ${across ? 'row' : 'column'} of panels: ${names}; ${condition}.`;
 }
 
