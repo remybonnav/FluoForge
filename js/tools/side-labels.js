@@ -160,9 +160,10 @@ export function addSideLabels(panels = selectedObjects(isPanel), options = sideL
     return link.kind === 'name' ? o.nameSide !== 'none' && ids.has(link.ids[0]) : o.labelSide !== 'none' && link.ids.some(id => ids.has(id)); });
   old.forEach(l => canvas.remove(l));
 
-  // One text size for the whole set: the default, smaller when a name or the label would not fit.
+  // P6-T5: the channel labels added together share one size, the largest that fits every one of them (the
+  // default, smaller when a name would not fit); the condition label has its own size, found the same way.
   const base = Math.max(1, getPreference('text.fontSize'));
-  let size = base;
+  let nameSize = base, conditionSize = base;
   const names = [];
   let other = 0; // panels of the other rows showing other channels than the outer row's ("Only the top row")
   if (o.nameSide !== 'none') {
@@ -178,7 +179,7 @@ export function addSideLabels(panels = selectedObjects(isPanel), options = sideL
       const content = nameContent(panel, o.nameBand);
       if (!content.text) continue;
       const box = makeBox(content.text, { styles: content.styles, fill: textColourOn(o.nameBand), backgroundColor: S.BANDS[o.nameBand] });
-      size = Math.min(size, S.fitFontSize(base, textWidth(content.text, box, base), S.lengthAlong(boxOf(panel), o.nameSide)));
+      nameSize = Math.min(nameSize, S.fitFontSize(base, textWidth(content.text, box, base), S.lengthAlong(boxOf(panel), o.nameSide)));
       names.push({ box, panel, text: content.text });
     }
   }
@@ -186,18 +187,17 @@ export function addSideLabels(panels = selectedObjects(isPanel), options = sideL
   if (o.labelSide !== 'none') {
     const text = o.labelText.trim() ? o.labelText : 'Condition';
     condition = makeBox(text, { fill: textColourOn(o.labelFill), backgroundColor: S.FILLS[o.labelFill] });
-    size = Math.min(size, S.fitFontSize(base, textWidth(text, condition, base), S.lengthAlong(S.unionBox(panels.map(boxOf)), o.labelSide)));
+    conditionSize = S.fitFontSize(base, textWidth(text, condition, base), S.lengthAlong(S.unionBox(panels.map(boxOf)), o.labelSide));
   }
-  const thickness = S.thicknessFor(size);
   for (const { box, panel, text } of names) {
-    box.set({ fontSize: size });
-    box.mfcSideLabel = { kind: 'name', for: panel.mfcId, side: o.nameSide, turn: o.nameTurn, gap, size: thickness, band: o.nameBand, text, shortNames: true };
+    box.set({ fontSize: nameSize });
+    box.mfcSideLabel = { kind: 'name', for: panel.mfcId, side: o.nameSide, turn: o.nameTurn, gap, size: S.thicknessFor(nameSize), band: o.nameBand, text, shortNames: true };
     canvas.add(box); placeSideLabel(box); made.push(box);
   }
   if (condition) {
-    condition.set({ fontSize: size });
-    if (o.labelBorder) Object.assign(condition, { mfcBorderWidth: Math.max(1, Math.round(size / 12)), mfcBorderColor: o.labelBorderColor });
-    condition.mfcSideLabel = { kind: 'condition', for: panels.map(p => p.mfcId), side: o.labelSide, turn: o.labelTurn, gap, size: thickness };
+    condition.set({ fontSize: conditionSize });
+    if (o.labelBorder) Object.assign(condition, { mfcBorderWidth: Math.max(1, Math.round(conditionSize / 12)), mfcBorderColor: o.labelBorderColor });
+    condition.mfcSideLabel = { kind: 'condition', for: panels.map(p => p.mfcId), side: o.labelSide, turn: o.labelTurn, gap, size: S.thicknessFor(conditionSize) };
     canvas.add(condition); placeSideLabel(condition); made.push(condition);
   }
   if (!made.length) { MFC_UI.toast('None of the selected panels shows a channel to name.'); canvas.requestRenderAll(); return made; }
