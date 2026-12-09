@@ -9,6 +9,7 @@ import { pushHistory } from '../core/history.js';
 import { getPreference, setGlobalPreference } from '../core/preferences.js';
 import { zoomLevel } from '../core/zoom.js';
 import { align } from '../layout/align.js';
+import { thicknessFor } from '../layout/side-labels-model.js';
 import { refuseLocked } from '../ui/locks.js';
 import { refreshSelectionBar } from '../ui/selection-bar.js';
 
@@ -29,6 +30,8 @@ export function refreshTextPanel() {
   document.getElementById('text-font').value = active.fontFamily || 'Arial';
   const sizeField = document.getElementById('text-size');
   if (document.activeElement !== sizeField) sizeField.value = Math.round(effectiveFontSize(active) * 100) / 100; // px; the field may show pt
+  const matchButton = document.getElementById('text-match-size');
+  if (matchButton) matchButton.disabled = !matchSizeTarget(boxes);
   document.getElementById('text-color').value = /^#/.test(active.fill) ? active.fill : '#000000';
   const hasBg = active.backgroundColor && /^#/.test(active.backgroundColor);
   document.getElementById('text-bg-enabled').checked = !!hasBg;
@@ -339,6 +342,40 @@ export function applyTextStyle(prop, value) {
   canvas.renderAll(); // synchronous — don't rely solely on the scheduled requestRenderAll
   canvas.fire('object:modified', { target: canvas.getActiveObject() });
   refreshTextPanel();
+}
+
+/** The text boxes of the selection whose sizes Match size would change, and the size: the smallest of them. */
+export function matchSizeTarget(boxes = getSelectedTextboxes()) {
+  if (boxes.length < 2) return null;
+  const size = Math.round(Math.min(...boxes.map(effectiveFontSize)) * 100) / 100;
+  return boxes.some(b => Math.abs(effectiveFontSize(b) - size) > 0.005) ? { boxes, size } : null;
+}
+
+/**
+ * Match size (P6-T5): gives the selected text boxes and labels one text size, the smallest of them, so each
+ * still fits its place. A side label's band takes the thickness of its new size, as if they had been added
+ * together. One History step; the selection stays.
+ */
+export function matchTextSize() {
+  const target = matchSizeTarget();
+  if (!target) { refreshTextPanel(); return; }
+  const { boxes, size } = target;
+  canvas.discardActiveObject(); // page coordinates, so side labels can be placed against their panels again
+  for (const box of boxes) {
+    applyTextStyleToBox(box, 'fontSize', size, false);
+    if (box.mfcSideLabel && box.mfcSideLabel.size) box.mfcSideLabel = { ...box.mfcSideLabel, size: thicknessFor(size) };
+  }
+  pushHistory(); // places the side labels again
+  canvas.setActiveObject(new fabric.ActiveSelection(boxes, { canvas }));
+  canvas.requestRenderAll();
+  refreshTextPanel();
+  refreshSelectionBar();
+}
+
+/** Wires the Text panel's Match size button. */
+export function installMatchSize() {
+  const button = document.getElementById('text-match-size');
+  if (button) button.addEventListener('click', matchTextSize);
 }
 
 export function applyTextAlign(align) {

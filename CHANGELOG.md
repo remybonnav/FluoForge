@@ -4,6 +4,15 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.87 (2026-12-09)
+
+- **Labels and headers made together have the same text size (P6-T5).** Each label and each quick figure header used to get the default size, made smaller only when its own text did not fit, so a short name was larger than a long one beside it.
+  - The headers of one quick figure share one size: the size the longest header fits (also when the row is cropped and laid out again).
+  - The channel labels added in one click share one size, the largest that fits all of them; the condition label has its own size, found the same way, so a long condition no longer makes the channel labels smaller.
+  - Labels added later, on other panels, keep their own size. **Match size** in the Text panel gives the selected text boxes and labels the smallest of their sizes, in one undo step (a label's band follows its new size); typing a **Size** still works.
+  - Projects saved before keep their sizes: the new rule applies to labels and headers made from now on. No change to the project format.
+- Development: `headerFontSize(headers, w)` in `js/image/montage.js`, used by `layoutRow`; `addSideLabels` sizes the channel labels and the condition label separately (each band from its own size); `matchTextSize()`, `matchSizeTarget()` and `installMatchSize()` in `js/tools/text.js` for the `#text-match-size` button (the `MFC` API is unchanged); new compat fixture `v0.1.86-label-sizes` (headers of 24, 19 and 10 px and labels of 9 px saved by 0.1.86); new browser suite `label-size-regression`.
+
 ## v0.1.86 (2026-12-08)
 
 - **The Channel legend tool is now the Panel label tool (P6-T4).** Its key is still L. The word "legend" is gone from the interface: the tool, its panel, the command palette and the manual speak of **channel labels** (each panel's channels in their colours) and **condition labels** (one name for a group of panels).

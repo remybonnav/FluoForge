@@ -98,6 +98,8 @@
     { "name": "v0.1.83", "kind": "release", "what": "reference figure saved by FluoForge 0.1.83 (schema 13)" },
     { "name": "v0.1.84", "kind": "release", "what": "reference figure saved by FluoForge 0.1.84 (schema 13)" },
     { "name": "v0.1.85", "kind": "release", "what": "reference figure saved by FluoForge 0.1.85 (schema 13)" },
-    { "name": "v0.1.86", "kind": "release", "what": "reference figure saved by FluoForge 0.1.86 (schema 13)" }
+    { "name": "v0.1.86", "kind": "release", "what": "reference figure saved by FluoForge 0.1.86 (schema 13)" },
+    { "name": "v0.1.86-label-sizes", "kind": "feature", "what": "a quick figure of a 2-channel image whose headers DAPI, Phalloidin and DAPI + Phalloidin each have their own size (24, 19 and 10 px) and two panels with channel labels and a condition label sharing one size (9 px), the sizes of the rule before P6-T5, which must be kept when opened, saved by FluoForge 0.1.86 (schema 13)" },
+    { "name": "v0.1.87", "kind": "release", "what": "reference figure saved by FluoForge 0.1.87 (schema 13)" }
   ]
 }
