@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="assets/FluoForge-app-icons/apple-touch-icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#07090C">
-<link rel="stylesheet" href="style.css?v=0.1.89">
+<link rel="stylesheet" href="style.css?v=0.1.90">
 </head>
 <body>
 
@@ -517,12 +517,13 @@
           <label title="Y of the crosshair, in pixels from the top (0 to the height − 1): XZ shows this row">Y px<input type="number" class="rv-input" id="ch-ortho-y" min="0" step="1"></label>
           <label title="The slice XY shows (1 to the number of slices), marked on XZ and YZ">Z slice<input type="number" class="rv-input" id="ch-ortho-z" min="1" step="1"></label>
           <label title="How many planes the side views show: 1 is one plane; more is the maximum intensity over that many rows (XZ) and columns (YZ), centred on Y and X">Thickness<input type="number" class="rv-input" id="ch-ortho-thickness" min="1" max="999" step="1"></label>
-          <label title="The black gap between the views, in pixels of the stack (0 to 500)">Gap px<input type="number" class="rv-input" id="ch-ortho-gap" min="0" max="500" step="1"></label>
+          <label title="The gap between the views, in pixels of the stack (0 to 500), in the gap and corner colour">Gap px<input type="number" class="rv-input" id="ch-ortho-gap" min="0" max="500" step="1"></label>
           <label title="Zoom, in percent: 100 % shows the whole stack; more magnifies the three views together, each source pixel then covering several pixels (never interpolated)">Zoom %<input type="number" class="rv-input" id="ch-ortho-zoom" min="100" max="3200" step="any"></label>
           <label title="Show the crosshair: lines at X and Y, and Z marked on the side views (vector lines in SVG and PDF, never in the pixels)"><input type="checkbox" id="ch-ortho-show"> Crosshair</label>
           <label title="Width of the crosshair's lines on the page, in points, whatever the panel's size">Width pt<input type="number" class="rv-input" id="ch-ortho-width" min="0.05" max="20" step="0.05"></label>
         </div>
         <label title="Colour of the crosshair">Crosshair colour <input type="color" id="ch-ortho-color" value="#ffff00"></label>
+        <label title="Colour of the gap between the views and of the empty corner (black by default): drawn over the panel, not in its pixels, and written as vector shapes in SVG and PDF">Gap and corner colour <input type="color" id="ch-ortho-gap-color" value="#000000"></label>
         <div class="view3d-buttons" role="group" aria-label="Zoom">
           <button type="button" id="ch-ortho-fit" title="Zoom out to the whole stack (100 %)">Fit</button>
         </div>
@@ -1115,14 +1116,14 @@
 <script src="assets/vendor/jszip.min.js"></script>
 
 <!-- ======================= APP ======================= -->
-<script src="js/debug.js?v=0.1.89"></script>
-<script src="js/errors.js?v=0.1.89"></script>
-<script src="js/tiff.js?v=0.1.89"></script>
-<script type="module" src="js/app.js?v=0.1.89"></script>
+<script src="js/debug.js?v=0.1.90"></script>
+<script src="js/errors.js?v=0.1.90"></script>
+<script src="js/tiff.js?v=0.1.90"></script>
+<script type="module" src="js/app.js?v=0.1.90"></script>
 <script defer src="assets/vendor/svg2pdf.umd.min.js"></script>
-<script defer src="js/project.js?v=0.1.89"></script>
-<script defer src="js/autosave.js?v=0.1.89"></script>
-<script defer src="js/export.js?v=0.1.89"></script>
-<script defer src="js/main.js?v=0.1.89"></script>
+<script defer src="js/project.js?v=0.1.90"></script>
+<script defer src="js/autosave.js?v=0.1.90"></script>
+<script defer src="js/export.js?v=0.1.90"></script>
+<script defer src="js/main.js?v=0.1.90"></script>
 </body>
 </html>

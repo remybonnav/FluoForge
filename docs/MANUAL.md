@@ -348,7 +348,7 @@ Select a Z stack and click **Add orthogonal views** (Channels panel, under the Z
 - **XZ** (below it): row Y of every slice, the depth going down;
 - **YZ** (on its right): column X of every slice, the depth going right.
 
-The depth is to scale: each slice is *Z step ÷ pixel size* pixels deep (for a stack of 0.3 µm slices at 0.295 µm/px, about 1 px), so a cell looks as round from the side as from above. The views are separated by a black gap (10 px of the stack by default), and the corner bottom right is black. Every pixel is one voxel of the raw stack, never interpolated. Like a 3D view, the panel is a view of the same file and is linked to the stack panel, so their ranges, LUTs and gamma stay the same. It starts at the middle of the stack (or at the slice the stack panel shows), and adding it is one undo step.
+The depth is to scale: each slice is *Z step ÷ pixel size* pixels deep (for a stack of 0.3 µm slices at 0.295 µm/px, about 1 px), so a cell looks as round from the side as from above. The views are separated by a gap (10 px of the stack by default), and the corner bottom right is empty; both are black unless you choose another **Gap and corner colour**. Every pixel is one voxel of the raw stack, never interpolated. Like a 3D view, the panel is a view of the same file and is linked to the stack panel, so their ranges, LUTs and gamma stay the same. It starts at the middle of the stack (or at the slice the stack panel shows), and adding it is one undo step.
 
 A **crosshair** shows where the views cut the stack: a vertical line at X through XY and XZ, a horizontal line at Y through XY and YZ, and the slice Z marked across XZ and YZ. It is drawn as lines over the pixels, never in them: SVG and PDF exports have it as vector lines, its width in points on the page whatever the panel's size.
 
@@ -376,6 +376,7 @@ When the panel is selected, the **Orthogonal views** section of the Channels pan
 - **Gap px** between the views (0 to 500);
 - **Zoom %** (100 is the whole stack) and **Fit**;
 - **Crosshair** on or off, its **Width pt** and its colour;
+- **Gap and corner colour**: one colour for the gap between the views and the empty corner (black by default; white suits a white page). Like the crosshair it is drawn over the panel, not in its pixels, so the views stay exact; SVG and PDF exports have the gap and corner as vector shapes in that colour, and TIFF and PNG show it. Projects saved before version 0.1.90 open with black;
 - the **time frame**, for a time series.
 
 Each change is one undo step. Outside exploring, the panel is an ordinary panel: move it, resize it, crop it, add scale bars, letters and panel labels. Its views are cut again from the raw planes for every preview and export, at full resolution. The figure report and **Image info** list X, Y and Z (in pixels and µm), the side views' thickness, the zoom and whether the depth is to scale. A series montage, **Replace image…**, an inset and orthogonal views of the panel are made from the stack panel instead.

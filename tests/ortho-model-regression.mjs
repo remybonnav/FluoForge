@@ -120,6 +120,24 @@ export async function runOrthoModelRegressions() {
     cropped.segments.every(s => s.x1 >= -W / 2 && s.x2 <= W / 2 && s.y1 >= -H / 2 && s.y2 <= H / 2), JSON.stringify(cropped.segments));
   assert('…as SVG lines', /^<line x1="[-\d.]+" y1="[-\d.]+" x2="[-\d.]+" y2="[-\d.]+" stroke="#ffff00" stroke-width="0\.5"/.test(M.crosshairSVG(lines)) && M.crosshairSVG(lines).split('<line').length === 7);
 
+  // ---- the gap and corner colour (P6-T7) ----
+  assert('Gap and corner colour: black by default; a colour is kept (lower case), anything else is black, and it is saved',
+    d.gapColor === '#000000' && M.normalizeOrtho({ gapColor: '#FF00FF' }, dims).gapColor === '#ff00ff' && ['red', 12, null, '#12345'].every(c => M.normalizeOrtho({ gapColor: c }, dims).gapColor === '#000000') &&
+    M.orthoToJSON(M.normalizeOrtho({ gapColor: '#ff00ff' }, dims)).gapColor === '#ff00ff' && wild.gapColor === '#000000');
+  const gaps = M.gapRects(L), key = r => [r.x, r.y, r.width, r.height].join();
+  assert('Gap rectangles: between XY and YZ, between XY and XZ, and the corner with the gap where they cross: all of the panel but its views, nothing over a view',
+    gaps.map(key).join(' | ') === [[W, 0, L.gap, H], [0, H, W, L.gap], [W, H, L.gap + L.D, L.gap + L.D]].map(r => r.join()).join(' | ') &&
+    gaps.reduce((a, r) => a + r.width * r.height, 0) === L.width * L.height - (W * H + W * L.D + L.D * H) &&
+    gaps.every(r => [[r.x, r.y], [r.x + r.width - 1, r.y + r.height - 1]].every(([x, y]) => M.viewAt(L, x + 0.5, y + 0.5) === null)), gaps.map(key).join(' | '));
+  const L0 = M.orthoLayout({ width: W, height: H, sizeZ: Z, spacing: 2.5 }, 0);
+  assert('…with no gap, the corner only', M.gapRects(L0).map(key).join(' | ') === [W, H, L0.D, L0.D].join());
+  const fill = M.panelGapFill({ layout: L, settings: M.normalizeOrtho({ gapColor: '#ff00ff' }, dims) }, 0.5, [0, 0, L.width * 0.5, L.height * 0.5]);
+  assert('In the panel: at its preview scale, from its centre, in its colour', fill.color === '#ff00ff' && fill.rects.length === 3 && fill.rects[0].x === W * 0.5 - L.width * 0.25 && fill.rects[0].y === -L.height * 0.25 &&
+    fill.rects[2].width === (L.gap + L.D) * 0.5, JSON.stringify(fill));
+  assert('…cut to the crop: none when the panel shows XY alone', M.panelGapFill({ layout: L, settings: o1 }, 1, [0, 0, W, H]) === null &&
+    M.panelGapFill({ layout: L, settings: o1 }, 1, [W - 2, H - 2, 6, 6]).rects.every(r => r.x >= -3 && r.y >= -3 && r.x + r.width <= 3 && r.y + r.height <= 3));
+  assert('…as SVG rectangles marked data-ortho-gap, filled, no stroke', M.gapSVG(fill).split('<rect').length === 4 && /^<rect data-ortho-gap="1" x="[-\d.]+" y="[-\d.]+" width="[\d.]+" height="[\d.]+" fill="#ff00ff" stroke="none" \/>/.test(M.gapSVG(fill)) && M.gapSVG(null) === '');
+
   // ---- the voxel under the pointer ----
   assert('Pointer in XY sets X and Y', JSON.stringify(M.voxelAt(L, o1, 'xy', 17.2, 4.9)) === JSON.stringify({ x: 17, y: 4, z: null }) && M.viewAt(L, 17, 4) === 'xy');
   assert('…in XZ, X and Z', JSON.stringify(M.voxelAt(L, o1, 'xz', 3, L.xz.y + 26)) === JSON.stringify({ x: 3, y: null, z: 10 }) && M.viewAt(L, 3, L.xz.y + 26) === 'xz');

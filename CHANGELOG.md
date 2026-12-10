@@ -4,6 +4,14 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.90 (2026-12-10)
+
+- **The gap between orthogonal views and their empty corner can have any colour (P6-T7).** Before, they were always black.
+  - **Gap and corner colour** in the Orthogonal views section of the Channels panel: one colour for both, black by default, with the same palette as the other colour fields. It shows while you pick it; choosing it is one undo step.
+  - Like the crosshair, it is drawn over the panel, not in its pixels: the views stay exactly the stack's voxels. SVG and PDF exports have the gap and corner as vector shapes in that colour, under the crosshair; TIFF and PNG show it.
+  - Projects saved before open with black.
+- Development: schema 14: `display.ortho.gapColor` (`#rrggbb`), migration `js/migrations/schema-13-to-14.js` (black for every orthogonal views panel of an older state, also in groups); `gapRects`, `panelGapFill` and `gapSVG` in `js/image/ortho-model.js`; `gapFillOf` in `js/image/ortho.js` (the panel fills them before its crosshair); `#ch-ortho-gap-color` gets the colour palette (`js/main.js`); `js/export.js` writes them before the crosshair lines, as `<rect data-ortho-gap>`; `compareSVG` (`tests/reference-check.js`) leaves out those rectangles when the stored export has none (exports written before 0.1.90); format lock recorded for schema 14; new browser suite `ortho-gap-regression`; `ortho-model-regression` and `migrations-regression` extended; `mm-unit-regression` accepts schema 13 or later.
+
 ## v0.1.89 (2026-12-10)
 
 - **Channel labels and condition labels are no longer linked, and their bands can be resized (P6-T6a).**

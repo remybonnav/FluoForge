@@ -6,7 +6,7 @@
    The file format is described in docs/PROJECT-FORMAT.md. */
 const MFC_PROJECT = (() => {
   const FORMAT = 3;   // manifest.version
-  const SCHEMA = 13;   // state.schema written by captureState; equals CURRENT_SCHEMA in js/migrations/index.js
+  const SCHEMA = 14;   // state.schema written by captureState; equals CURRENT_SCHEMA in js/migrations/index.js
   // Migrations are ES modules (pure functions on JSON), loaded the first time a project is opened.
   const MIGRATIONS_URL = new URL('migrations/index.js', document.currentScript?.src || new URL('js/', document.baseURI)).href;
   let migrations = null;
@@ -96,7 +96,7 @@ const MFC_PROJECT = (() => {
       if (raw.stack && raw.ortho) {
         const o = raw.ortho, c = o.crosshair;
         json.display.ortho = { x: o.x, y: o.y, z: o.z, tIndex: o.tIndex, thickness: o.thickness, crosshair: { show: !!c.show, color: c.color, width: c.width },
-          gap: o.gap, zoom: o.zoom, center: o.center.slice() };
+          gap: o.gap, gapColor: o.gapColor || '#000000', zoom: o.zoom, center: o.center.slice() }; // gapColor: schema 14
       }
     }
     if (obj.clipPath) json.clipPath = serializeObject(obj.clipPath);
