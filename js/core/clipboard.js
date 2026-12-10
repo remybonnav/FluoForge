@@ -23,7 +23,7 @@ export function copySelection() {
  */
 export async function pasteSelection({ at = null } = {}) {
   if (!clipboardObj) return;
-  const items = JSON.parse(JSON.stringify(clipboardObj)), idMap = new Map();
+  const items = JSON.parse(JSON.stringify(clipboardObj)), idMap = new Map(), labelSets = new Map();
   const visit = (o, fn) => { fn(o); (o.objects || []).forEach(child => visit(child, fn)); if (o.clipPath) visit(o.clipPath, fn); };
   items.forEach(item => visit(item, o => {
     if (o.mfcId) { const id = (o.mfcType || 'obj') + takeId(); idMap.set(o.mfcId, id); o.mfcId = id; }
@@ -38,6 +38,11 @@ export async function pasteSelection({ at = null } = {}) {
     if (o.mfcSideLabel && typeof o.mfcSideLabel === 'object') {
       const ids = (Array.isArray(o.mfcSideLabel.for) ? o.mfcSideLabel.for : [o.mfcSideLabel.for]).filter(id => idMap.has(id)).map(id => idMap.get(id));
       if (!ids.length) delete o.mfcSideLabel; else o.mfcSideLabel.for = Array.isArray(o.mfcSideLabel.for) ? ids : ids[0];
+      // Pasted labels made together stay together, apart from the ones they were copied from (P6-T6a).
+      if (o.mfcSideLabel && typeof o.mfcSideLabel.set === 'string') {
+        if (!labelSets.has(o.mfcSideLabel.set)) labelSets.set(o.mfcSideLabel.set, 'lbl' + takeId());
+        o.mfcSideLabel.set = labelSets.get(o.mfcSideLabel.set);
+      }
     }
     // A mark pasted without its image is a free mark.
     if (o.mfcAnnotationFor && ![...idMap.values()].includes(o.mfcAnnotationFor)) { delete o.mfcAnnotationFor; delete o.mfcAnnotationAnchor; }

@@ -164,7 +164,8 @@ async function runSideLabelsRegressions() {
     cond && cond.mfcSideLabel.for.length === 4 && cond.mfcSideLabel.side === 'left' && cond.angle === -90 && !misplaced(cond) && near(labelBox(cond).height, union(A).height) &&
     near(union(A).left - (labelBox(cond).left + labelBox(cond).width), mm), misplaced(cond));
   assert('…a white box with a black border and black text, "Condition"', cond.text === 'Condition' && cond.backgroundColor === '#ffffff' && cond.mfcBorderWidth > 0 && cond.mfcBorderColor === '#000000' && cond.fill === '#000000');
-  assert('They are ordinary text boxes (Text panel), selected after adding', names.concat(cond).every(t => t.type === 'textbox' && t.mfcType === 'text') && canvas.getActiveObjects().length === 5);
+  assert('They are ordinary text boxes (Text panel); after adding, the panels stay selected, not the labels (P6-T6a)', names.concat(cond).every(t => t.type === 'textbox' && t.mfcType === 'text') &&
+    canvas.getActiveObjects().length === A.length && A.every(p => canvas.getActiveObjects().includes(p)), canvas.getActiveObjects().length);
 
   // ---- Layout 2: row, names below on the page, label on the right ----
   pickLayout('row-bottom-right');

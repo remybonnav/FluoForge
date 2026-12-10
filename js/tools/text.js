@@ -363,7 +363,7 @@ export function matchTextSize() {
   canvas.discardActiveObject(); // page coordinates, so side labels can be placed against their panels again
   for (const box of boxes) {
     applyTextStyleToBox(box, 'fontSize', size, false);
-    if (box.mfcSideLabel && box.mfcSideLabel.size) box.mfcSideLabel = { ...box.mfcSideLabel, size: thicknessFor(size) };
+    if (box.mfcSideLabel && box.mfcSideLabel.size) { box.mfcSideLabel = { ...box.mfcSideLabel, size: thicknessFor(size) }; box.set('mfcBoxHeight', thicknessFor(size)); } // the box too, or it would count as resized (P6-T6a)
   }
   pushHistory(); // places the side labels again
   canvas.setActiveObject(new fabric.ActiveSelection(boxes, { canvas }));
