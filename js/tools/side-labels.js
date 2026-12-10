@@ -20,7 +20,10 @@
    filled again before every History step (renamed channels, new colours) until their text is edited.
    A deleted panel takes its name with it; a condition label keeps its other panels, or goes with the
    last one. Adding labels again to the same panels replaces theirs. In the saved file a channel label is
-   still kind "name" and a condition label kind "condition" (no format change in P6-T4). */
+   still kind "name" and a condition label kind "condition" (no format change in P6-T4).
+   P6-T6: "One per row" makes one condition label for each row of the selected panels (each column when the
+   label is on top or below), found from their places, each with its own text typed in the panel: an
+   ordinary condition label whose panels are its row's. No format change. */
 
 import { onBeforeHistoryStep, pushHistory } from '../core/history.js';
 import { getPreference } from '../core/preferences.js';
@@ -183,21 +186,27 @@ export function addSideLabels(panels = selectedObjects(isPanel), options = sideL
       names.push({ box, panel, text: content.text });
     }
   }
-  let condition = null;
+  const conditions = []; // { box, panels }: one for all the panels, or one per row (column) with "One per row" (P6-T6)
   if (o.labelSide !== 'none') {
-    const text = o.labelText.trim() ? o.labelText : 'Condition';
-    condition = makeBox(text, { fill: textColourOn(o.labelFill), backgroundColor: S.FILLS[o.labelFill] });
-    conditionSize = S.fitFontSize(base, textWidth(text, condition, base), S.lengthAlong(S.unionBox(panels.map(boxOf)), o.labelSide));
+    const lines = o.labelPer === 'line' ? S.conditionLines(panels.map(boxOf), o.labelSide).map(line => line.map(i => panels[i])) : [];
+    const groups = lines.length > 1 ? lines.map((group, i) => ({ group, text: S.lineText(o.labelTexts, i) }))
+      : [{ group: panels, text: o.labelText.trim() ? o.labelText : 'Condition' }];
+    for (const { group, text } of groups) {
+      const box = makeBox(text, { fill: textColourOn(o.labelFill), backgroundColor: S.FILLS[o.labelFill] });
+      // The condition labels made together share one size, the largest that fits each along its panels (P6-T5).
+      conditionSize = Math.min(conditionSize, S.fitFontSize(base, textWidth(text, box, base), S.lengthAlong(S.unionBox(group.map(boxOf)), o.labelSide)));
+      conditions.push({ box, panels: group });
+    }
   }
   for (const { box, panel, text } of names) {
     box.set({ fontSize: nameSize });
     box.mfcSideLabel = { kind: 'name', for: panel.mfcId, side: o.nameSide, turn: o.nameTurn, gap, size: S.thicknessFor(nameSize), band: o.nameBand, text, shortNames: true };
     canvas.add(box); placeSideLabel(box); made.push(box);
   }
-  if (condition) {
+  for (const { box: condition, panels: group } of conditions) {
     condition.set({ fontSize: conditionSize });
     if (o.labelBorder) Object.assign(condition, { mfcBorderWidth: Math.max(1, Math.round(conditionSize / 12)), mfcBorderColor: o.labelBorderColor });
-    condition.mfcSideLabel = { kind: 'condition', for: panels.map(p => p.mfcId), side: o.labelSide, turn: o.labelTurn, gap, size: S.thicknessFor(conditionSize) };
+    condition.mfcSideLabel = { kind: 'condition', for: group.map(p => p.mfcId), side: o.labelSide, turn: o.labelTurn, gap, size: S.thicknessFor(conditionSize) };
     canvas.add(condition); placeSideLabel(condition); made.push(condition);
   }
   if (!made.length) { MFC_UI.toast('None of the selected panels shows a channel to name.'); canvas.requestRenderAll(); return made; }
@@ -218,6 +227,13 @@ export function setSideLabelOption(key, value) {
   if (key === 'layout') { if (S.PRESETS[value]) Object.assign(sideLabelOptions, S.PRESETS[value]); }
   else if (key in sideLabelOptions) Object.assign(sideLabelOptions, S.normalizeOptions({ ...sideLabelOptions, [key]: value }));
   refreshSideLabelControls();
+}
+/** Sets the text of the condition label of row (or column) `i`, from the top (the left), for "One per row" (P6-T6). */
+export function setLineText(i, text) {
+  const texts = sideLabelOptions.labelTexts.slice();
+  while (texts.length <= i) texts.push('');
+  texts[i] = String(text);
+  setSideLabelOption('labelTexts', texts);
 }
 
 const CONTROLS = { nameOn: 'label-channel', labelOn: 'label-condition', nameSide: 'side-name-side', nameBand: 'side-name-band', nameTurn: 'side-name-turn', labelSide: 'side-label-side', labelText: 'side-label-text',
@@ -298,6 +314,7 @@ export function refreshSideLabelControls() {
   document.getElementById('side-label-turn').disabled = !o.labelOn || !S.isTurned(o.labelSide);
   document.querySelectorAll('#panel-legend .label-part').forEach(part => part.classList.toggle('off', !o[part.dataset.part]));
   const panels = canvas ? selectedObjects(isPanel) : [];
+  refreshLineTexts(panels);
   const ticked = o.nameOn || o.labelOn;
   document.getElementById('labels-add').disabled = !panels.length || !ticked;
   let status = 'Select the panels to label (a row, a column, or several rows).';
@@ -307,6 +324,44 @@ export function refreshSideLabelControls() {
     if (!ticked) status = 'Tick Channel label, Condition label or both.';
   }
   document.getElementById('labels-status').textContent = status;
+}
+
+/** P6-T6: the choice of one condition label for all or one per row (column), and a text field per row of
+    the selected panels, top to bottom (left to right), in place of the Text field. */
+function refreshLineTexts(panels) {
+  const o = sideLabelOptions, words = S.perWords(o.labelSide);
+  const lines = panels.length ? S.conditionLines(panels.map(boxOf), o.labelSide).length : 0;
+  document.getElementById('side-label-per-title').textContent = words.title;
+  document.getElementById('side-label-per-line-text').textContent = words.per;
+  const all = document.getElementById('side-label-per-all'), per = document.getElementById('side-label-per-line');
+  all.checked = o.labelPer === 'all'; per.checked = o.labelPer === 'line';
+  // Greyed out when the condition label is not ticked, or the selected panels make one row.
+  all.disabled = per.disabled = !o.labelOn || (panels.length > 0 && lines < 2);
+  const fields = o.labelPer === 'line' && lines > 1, box = document.getElementById('side-label-texts');
+  document.getElementById('side-label-text').closest('label').hidden = fields;
+  box.hidden = !fields && o.labelPer !== 'line';
+  const key = `${words.line}:${fields ? lines : 0}`;
+  if (box.dataset.lines !== key) {
+    const made = [];
+    for (let i = 0; fields && i < lines; i++) {
+      const label = document.createElement('label'), input = document.createElement('input');
+      label.title = `The text of the condition label of ${words.line} ${i + 1} of the selected panels, counted from the ${words.line === 'row' ? 'top' : 'left'}`;
+      Object.assign(input, { type: 'text', id: `side-label-text-${i + 1}`, className: 'side-line-text', maxLength: 200 });
+      input.dataset.line = String(i);
+      input.addEventListener('input', e => setLineText(i, e.target.value));
+      label.append(document.createTextNode(words.field(i) + ' '), input);
+      made.push(label);
+    }
+    box.querySelectorAll('label').forEach(l => l.remove());
+    box.prepend(...made);
+    box.dataset.lines = key;
+  }
+  for (const input of box.querySelectorAll('input.side-line-text')) {
+    if (document.activeElement !== input) input.value = S.lineText(o.labelTexts, Number(input.dataset.line));
+    input.disabled = !o.labelOn;
+  }
+  document.getElementById('side-label-texts-hint').textContent = fields ? `One field per ${words.line} of the selected panels, from ${words.line === 'row' ? 'top to bottom' : 'left to right'}.`
+    : `Select panels in two ${words.line}s or more: each ${words.line} then gets its own text field here.`;
 }
 
 /** Connects the Panel label controls and the history hook (once, when the editor loads). */
@@ -327,6 +382,7 @@ export function installSideLabels() {
     else on(id, 'change', e => setSideLabelOption(key, e.target.type === 'checkbox' ? e.target.checked : e.target.value));
   }
   for (const id of ['side-name-scope-every', 'side-name-scope-outer']) on(id, 'change', e => { if (e.target.checked) setSideLabelOption('nameScope', e.target.value); });
+  for (const id of ['side-label-per-all', 'side-label-per-line']) on(id, 'change', e => { if (e.target.checked) setSideLabelOption('labelPer', e.target.value); });
   on('labels-add', 'click', () => addSideLabels());
   onBeforeHistoryStep(refreshSideLabels);
 }

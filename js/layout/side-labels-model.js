@@ -15,12 +15,15 @@ export const TURNS = ['up', 'down'];
 export const BANDS = { black: '#000000', white: '#ffffff', none: '' };
 export const FILLS = BANDS;
 
-/** The four layouts of the example (temp/Exemples legend.png in the task). */
+/** The layouts: the four of the example (temp/Exemples legend.png in PI-T11), one condition label for all
+    the selected panels; and, first, P6-T6's rows: channel labels above the top row only and a condition
+    label on the left of each row, each with its own text. */
 export const PRESETS = {
-  'row-top-left': { nameSide: 'top', nameBand: 'black', nameTurn: 'up', labelSide: 'left', labelFill: 'white', labelBorder: true, labelTurn: 'up' },
-  'row-bottom-right': { nameSide: 'bottom', nameBand: 'none', nameTurn: 'up', labelSide: 'right', labelFill: 'white', labelBorder: true, labelTurn: 'down' },
-  'column-left-top': { nameSide: 'left', nameBand: 'black', nameTurn: 'up', labelSide: 'top', labelFill: 'white', labelBorder: true, labelTurn: 'up' },
-  'column-right-bottom': { nameSide: 'right', nameBand: 'black', nameTurn: 'down', labelSide: 'bottom', labelFill: 'white', labelBorder: true, labelTurn: 'down' },
+  'rows-top-left': { nameSide: 'top', nameBand: 'black', nameTurn: 'up', nameScope: 'outer', labelSide: 'left', labelFill: 'white', labelBorder: true, labelTurn: 'up', labelPer: 'line' },
+  'row-top-left': { nameSide: 'top', nameBand: 'black', nameTurn: 'up', labelSide: 'left', labelFill: 'white', labelBorder: true, labelTurn: 'up', labelPer: 'all' },
+  'row-bottom-right': { nameSide: 'bottom', nameBand: 'none', nameTurn: 'up', labelSide: 'right', labelFill: 'white', labelBorder: true, labelTurn: 'down', labelPer: 'all' },
+  'column-left-top': { nameSide: 'left', nameBand: 'black', nameTurn: 'up', labelSide: 'top', labelFill: 'white', labelBorder: true, labelTurn: 'up', labelPer: 'all' },
+  'column-right-bottom': { nameSide: 'right', nameBand: 'black', nameTurn: 'down', labelSide: 'bottom', labelFill: 'white', labelBorder: true, labelTurn: 'down', labelPer: 'all' },
 };
 /** The preset these options are, or "custom". */
 export function presetOf(options) {
@@ -94,6 +97,18 @@ export function outerLine(boxes, side) {
   if (!lines.length) return [];
   return side === 'bottom' || side === 'right' ? lines[lines.length - 1] : lines[0];
 }
+/** The rows (condition label on the left or right) or columns (on top or below) that get one condition
+    label each with "One per row" (P6-T6): lists of indices into `boxes`, top to bottom or left to right. */
+export const conditionLines = (boxes, labelSide) => linesOf(boxes, isTurned(labelSide) ? 'top' : 'left');
+/** The words for the condition labels' choice on a side (P6-T6): rows on the left or right, columns on top or below. */
+export function perWords(labelSide) {
+  const line = isTurned(labelSide) ? 'row' : 'column', Line = line[0].toUpperCase() + line.slice(1);
+  return { line, title: `How many, when several ${line}s are selected`, all: 'One for all the selected panels', per: `One per ${line}: each ${line} its own text`,
+    field: i => `${Line} ${i + 1}${i ? '' : (line === 'row' ? ' (top)' : ' (left)')}` };
+}
+/** The text of the condition label of row (or column) `i` with "One per row": the one typed, else "Condition 1", "Condition 2"… */
+export const lineText = (texts, i) => (typeof texts[i] === 'string' && texts[i].trim() ? texts[i] : `Condition ${i + 1}`);
+
 /** The words for the channel labels' choice of panels on a side: "Only the top row", "Every row"… (P6-T4). */
 export function scopeWords(side) {
   const line = isTurned(side) ? 'column' : 'row';
@@ -116,6 +131,9 @@ export function normalizeOptions(o = {}) {
     // P6-T4: which labels Add labels adds (the panel's two tick boxes), and which panels get channel labels.
     nameOn: typeof o.nameOn === 'boolean' ? o.nameOn : true, labelOn: typeof o.labelOn === 'boolean' ? o.labelOn : true,
     nameScope: o.nameScope === 'outer' ? 'outer' : 'every',
+    // P6-T6: one condition label for all the selected panels, or one per row (column), each with its own text.
+    labelPer: o.labelPer === 'line' ? 'line' : 'all',
+    labelTexts: Array.isArray(o.labelTexts) ? o.labelTexts.slice(0, 100).map(t => (typeof t === 'string' ? t.slice(0, 200) : '')) : [],
   };
 }
 
@@ -141,9 +159,10 @@ const READ_WORDS = { up: 'turned to read from bottom to top', down: 'turned to r
 export function describeLayout(name) {
   const p = PRESETS[name];
   if (!p) return '';
-  const across = !isTurned(p.nameSide);
-  const names = `channel labels ${NAME_WORDS[p.nameSide]} each panel, ${p.nameBand === 'none' ? 'on the page (no band)' : `on ${p.nameBand} bands`}${isTurned(p.nameSide) ? `, ${READ_WORDS[p.nameTurn]}` : ''}`;
-  const condition = `condition labels ${SIDE_WORDS[p.labelSide]}, in ${p.labelFill === 'none' ? 'no box' : `${p.labelFill} boxes${p.labelBorder ? ' with a border' : ''}`}${isTurned(p.labelSide) ? `, ${READ_WORDS[p.labelTurn]}` : ''}`;
+  const across = !isTurned(p.nameSide), perLine = p.labelPer === 'line', line = isTurned(p.labelSide) ? 'row' : 'column';
+  const outer = { top: 'the top row', bottom: 'the bottom row', left: 'the first column', right: 'the last column' }[p.nameSide];
+  const names = `channel labels ${p.nameScope === 'outer' ? `${NAME_WORDS[p.nameSide]} ${outer} only` : `${NAME_WORDS[p.nameSide]} each panel`}, ${p.nameBand === 'none' ? 'on the page (no band)' : `on ${p.nameBand} bands`}${isTurned(p.nameSide) ? `, ${READ_WORDS[p.nameTurn]}` : ''}`;
+  const condition = `condition labels ${SIDE_WORDS[p.labelSide]}${perLine ? ` of each ${line}, each with its own text` : ''}, in ${p.labelFill === 'none' ? 'no box' : `${p.labelFill} boxes${p.labelBorder ? ' with a border' : ''}`}${isTurned(p.labelSide) ? `, ${READ_WORDS[p.labelTurn]}` : ''}`;
   return `Example with 3 channels and 2 conditions, each condition a ${across ? 'row' : 'column'} of panels: ${names}; ${condition}.`;
 }
 
@@ -167,8 +186,9 @@ export function layoutPreview(name) {
     const panels = PREVIEW_CHANNELS.map((_, i) => (column ? { left: k * (W + between), top: i * (H + gap), width: W, height: H }
       : { left: i * (W + gap), top: k * (H + between), width: W, height: H }));
     panels.forEach(b => items.push({ kind: 'panel', ...b }));
-    panels.forEach((b, i) => label('name', bandBox(b, p.nameSide, g, t), p.nameSide, p.nameTurn, PREVIEW_CHANNELS[i][0], BANDS[p.nameBand], false, PREVIEW_CHANNELS[i][1]));
-    const offset = conditionOffset(g, p.labelSide === p.nameSide ? [{ gap: g, size: t }] : []);
+    const named = p.nameScope !== 'outer' || k === (p.nameSide === 'bottom' || p.nameSide === 'right' ? PREVIEW_CONDITIONS.length - 1 : 0);
+    if (named) panels.forEach((b, i) => label('name', bandBox(b, p.nameSide, g, t), p.nameSide, p.nameTurn, PREVIEW_CHANNELS[i][0], BANDS[p.nameBand], false, PREVIEW_CHANNELS[i][1]));
+    const offset = conditionOffset(g, p.labelSide === p.nameSide && named ? [{ gap: g, size: t }] : []);
     label('condition', bandBox(unionBox(panels), p.labelSide, offset, t + 2), p.labelSide, p.labelTurn, condition, FILLS[p.labelFill], !!p.labelBorder, p.labelFill === 'black' ? '#ffffff' : '#000000');
   });
   // Moved to start at a small margin.
