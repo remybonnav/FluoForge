@@ -150,7 +150,7 @@ async function runPerRowLabelsRegressions() {
   select([...C(), ...K()]); MFC.setTool('legend'); await frame();
   type(lineFields()[0], 'WT'); $('labels-add').click(); await frame();
   assert('Adding again replaces them: still 3 channel labels and 2 condition labels, "WT" and "KO"', names().length === 3 && conditions().map(c => c.text).sort().join() === 'KO,WT' && !allPlaced().length, report());
-  assert('After Add labels the new labels are selected (as before): the row fields wait for panels again', lineFields().length === 0 && !$('side-label-texts').hidden);
+  assert('After Add labels the panels stay selected (P6-T6a): the row fields stay, with the texts typed', lineFields().length === 2 && lineFields()[0].value === 'WT' && canvas.getActiveObjects().length === 6);
   select([...C(), ...K()]); MFC.setTool('legend'); await frame();
   type(lineFields()[0], 'Control'); $('labels-add').click(); await frame();
 

@@ -23,7 +23,14 @@
    still kind "name" and a condition label kind "condition" (no format change in P6-T4).
    P6-T6: "One per row" makes one condition label for each row of the selected panels (each column when the
    label is on top or below), found from their places, each with its own text typed in the panel: an
-   ordinary condition label whose panels are its row's. No format change. */
+   ordinary condition label whose panels are its row's. No format change.
+   P6-T6a: after Add labels the panels stay selected (not the labels), so a label clicked next is selected
+   on its own and its text size is its own. A band's thickness (a label's height on top or below, its width
+   on the left or right) can be changed with the handles across it or the H field of the selection bar;
+   the labels of the same kind made by the same Add labels (`set`, an optional id) take the same thickness:
+   the other rows' or columns' condition labels, or the other channel labels. Handles that cannot work on
+   a label (its length follows the panels, its angle its side) are hidden. Labels saved before have no
+   `set` and are resized one by one. */
 
 import { onBeforeHistoryStep, pushHistory } from '../core/history.js';
 import { getPreference } from '../core/preferences.js';
@@ -88,6 +95,15 @@ function nameContent(panel, band, full = false) {
 const textColourOn = fill => (fill === 'black' ? '#ffffff' : '#000000');
 const textWidth = (text, box, size) => new fabric.Text(text || ' ', { fontFamily: box.fontFamily, fontSize: size, fontWeight: box.fontWeight, fontStyle: box.fontStyle }).width;
 
+// P6-T6a: a side label shows only the handles across its band (its own height, also when turned).
+const HIDDEN_CONTROLS = new Set(['ml', 'mr', 'tl', 'tr', 'bl', 'br', 'mtr']);
+// Fabric asks each control whether it shows, both to draw it and to grab it.
+const baseControlVisibility = fabric.Control.prototype.getVisibility;
+fabric.Control.prototype.getVisibility = function (object, key) {
+  if (HIDDEN_CONTROLS.has(key) && object && object.type === 'textbox' && object.mfcSideLabel && S.readLink(object.mfcSideLabel)) return false;
+  return baseControlVisibility.call(this, object, key);
+};
+
 /** Puts a label against its panels: its band's place, length and thickness, its angle. */
 export function placeSideLabel(label) {
   const link = S.readLink(label.mfcSideLabel);
@@ -134,8 +150,28 @@ export function refreshSideLabels() {
       label.mfcSideLabel = { ...label.mfcSideLabel, text: content.text };
     }
   }
+  adoptThickness();
   sideLabels().filter(l => l.mfcSideLabel.kind === 'name').forEach(placeSideLabel);
   sideLabels().filter(l => l.mfcSideLabel.kind !== 'name').forEach(placeSideLabel);
+}
+
+/** P6-T6a: a band made thicker or thinner since it was placed (its box height, mfcBoxHeight, is no longer
+    its thickness) keeps its new thickness, never less than its text; the labels made together with it
+    (same `set`) take it too. */
+function adoptThickness() {
+  const sets = new Map();
+  for (const label of sideLabels()) {
+    const link = S.readLink(label.mfcSideLabel);
+    if (!link || label.group || label.isEditing || !(label.mfcBoxHeight > 0) || Math.abs(label.mfcBoxHeight - link.size) <= 0.5) continue;
+    const size = Math.max(1, Math.round(Math.max(label.mfcBoxHeight, label._mfcTextHeight || 0)));
+    label.mfcSideLabel = { ...label.mfcSideLabel, size };
+    if (typeof link.set === 'string' && link.set && !sets.has(link.set)) sets.set(link.set, size);
+  }
+  if (!sets.size) return;
+  for (const label of sideLabels()) {
+    const set = label.mfcSideLabel.set;
+    if (typeof set === 'string' && sets.has(set)) label.mfcSideLabel = { ...label.mfcSideLabel, size: sets.get(set) };
+  }
 }
 
 function makeBox(text, extra) {
@@ -158,6 +194,7 @@ export function addSideLabels(panels = selectedObjects(isPanel), options = sideL
   if (o.nameSide === 'none' && o.labelSide === 'none') { MFC_UI.toast('Tick Channel label, Condition label or both to add labels.'); return []; }
   canvas.discardActiveObject(); // page coordinates for every panel
   const ids = new Set(panels.map(p => p.mfcId)), gap = mmToPx(o.gapMm), made = [];
+  const nameSet = 'lbl' + takeId(), conditionSet = 'lbl' + takeId(); // the labels of each kind made together (P6-T6a)
   // Replaced: these panels' names, and condition labels over any of them.
   const old = sideLabels().filter(l => { const link = S.readLink(l.mfcSideLabel); if (!link) return false;
     return link.kind === 'name' ? o.nameSide !== 'none' && ids.has(link.ids[0]) : o.labelSide !== 'none' && link.ids.some(id => ids.has(id)); });
@@ -200,17 +237,18 @@ export function addSideLabels(panels = selectedObjects(isPanel), options = sideL
   }
   for (const { box, panel, text } of names) {
     box.set({ fontSize: nameSize });
-    box.mfcSideLabel = { kind: 'name', for: panel.mfcId, side: o.nameSide, turn: o.nameTurn, gap, size: S.thicknessFor(nameSize), band: o.nameBand, text, shortNames: true };
+    box.mfcSideLabel = { kind: 'name', for: panel.mfcId, side: o.nameSide, turn: o.nameTurn, gap, size: S.thicknessFor(nameSize), band: o.nameBand, text, shortNames: true, set: nameSet };
     canvas.add(box); placeSideLabel(box); made.push(box);
   }
   for (const { box: condition, panels: group } of conditions) {
     condition.set({ fontSize: conditionSize });
     if (o.labelBorder) Object.assign(condition, { mfcBorderWidth: Math.max(1, Math.round(conditionSize / 12)), mfcBorderColor: o.labelBorderColor });
-    condition.mfcSideLabel = { kind: 'condition', for: group.map(p => p.mfcId), side: o.labelSide, turn: o.labelTurn, gap, size: S.thicknessFor(conditionSize) };
+    condition.mfcSideLabel = { kind: 'condition', for: group.map(p => p.mfcId), side: o.labelSide, turn: o.labelTurn, gap, size: S.thicknessFor(conditionSize), set: conditionSet };
     canvas.add(condition); placeSideLabel(condition); made.push(condition);
   }
   if (!made.length) { MFC_UI.toast('None of the selected panels shows a channel to name.'); canvas.requestRenderAll(); return made; }
-  canvas.setActiveObject(made.length > 1 ? new fabric.ActiveSelection(made, { canvas }) : made[0]);
+  // The panels stay selected (P6-T6a): a label clicked next is selected on its own.
+  canvas.setActiveObject(panels.length > 1 ? new fabric.ActiveSelection(panels, { canvas }) : panels[0]);
   canvas.requestRenderAll();
   pushHistory();
   refreshLayersPanel();

@@ -140,6 +140,7 @@ async function runPanelLabelRegressions() {
     assert('…a warning says the labels name the top row\'s channels and that 1 panel in the other rows shows other channels', toast().kind === 'warning' && toast().shown &&
       /added to the top row only: they name the channels of its images\. 1 panel in the other rows shows other channels\./.test(toast().text), JSON.stringify(toast()));
     const pos = n => names().find(l => l.mfcSideLabel.for === ids(n));
+    canvas.discardActiveObject(); // the panels stay selected after Add labels (P6-T6a): page coordinates
     assert('…each above its own panel', [a, b].every(p => pos(p) && pos(p).getBoundingRect(true, true).top + pos(p).getBoundingRect(true, true).height <= p.getBoundingRect(true, true).top + 1));
     reg[d.mfcId].rawImage.channels[1].name = 'GFP'; reg[d.mfcId].rawImage.channels[1].color = 'green';
     select([a, b, c, d]); closeMessages();
