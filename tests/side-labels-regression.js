@@ -132,9 +132,9 @@ async function runSideLabelsRegressions() {
   const pickLayout = name => layoutButtons.find(b => b.dataset.sideLayout === name).click();
   const labelText = id => $(id).closest('label').textContent.trim();
   MFC.setTool('select'); canvas.discardActiveObject(); MFC.setTool('legend');
-  assert('The Panel label panel: Add labels at the top, four layout buttons with their full names, then the Channel label and Condition label parts',
-    !panel.classList.contains('hidden') && panel.querySelector('h3').textContent === 'Panel label' && layoutButtons.map(b => b.dataset.sideLayout).join() === 'row-top-left,row-bottom-right,column-left-top,column-right-bottom' &&
-    layoutButtons.map(b => b.textContent).join('|') === 'Row: channel labels above, condition label on the left|Row: channel labels below, condition label on the right|Column: channel labels on the left, condition label on top|Column: channel labels on the right, condition label below' &&
+  assert('The Panel label panel: Add labels at the top, five layout buttons with their full names (P6-T6\'s Rows first), then the Channel label and Condition label parts',
+    !panel.classList.contains('hidden') && panel.querySelector('h3').textContent === 'Panel label' && layoutButtons.map(b => b.dataset.sideLayout).join() === 'rows-top-left,row-top-left,row-bottom-right,column-left-top,column-right-bottom' &&
+    layoutButtons.map(b => b.textContent).join('|') === 'Rows: channel labels above the top row, a condition label on the left of each row|Row: channel labels above, condition label on the left|Row: channel labels below, condition label on the right|Column: channel labels on the left, condition label on top|Column: channel labels on the right, condition label below' &&
     add.textContent === 'Add labels' && !!(add.compareDocumentPosition(layoutButtons[0]) & Node.DOCUMENT_POSITION_FOLLOWING) &&
     [...panel.querySelectorAll('.label-part-head')].map(l => l.textContent.trim()).join('|') === 'Channel label|Condition label', layoutButtons.map(b => b.textContent).join('|'));
   assert('The two kinds of labels are called channel label and condition label; each part\'s settings are under its heading',
@@ -382,7 +382,7 @@ async function runSideLabelsRegressions() {
     const nameAngle = p.nameSide === 'left' || p.nameSide === 'right' ? (p.nameTurn === 'down' ? 90 : -90) : 0, condAngle = p.labelSide === 'left' || p.labelSide === 'right' ? (p.labelTurn === 'down' ? 90 : -90) : 0;
     const bands = names.map(g => g.querySelector('rect')?.getAttribute('fill') || 'none');
     examples.push({ name, ok: !preview.hidden && preview.dataset.layout === name && svg && preview.querySelectorAll('rect[data-kind="panel"]').length === 6 &&
-      names.map(g => g.textContent).join() === 'Ch 1,Ch 2,Ch 3,Ch 1,Ch 2,Ch 3' && conds.map(g => g.textContent).join() === 'Control,Treated' &&
+      names.map(g => g.textContent).join() === (p.nameScope === 'outer' ? 'Ch 1,Ch 2,Ch 3' : 'Ch 1,Ch 2,Ch 3,Ch 1,Ch 2,Ch 3') && conds.map(g => g.textContent).join() === 'Control,Treated' &&
       names.every(g => rotation(g) === nameAngle) && conds.every(g => rotation(g) === condAngle) &&
       bands.every(f => f === (p.nameBand === 'black' ? '#000000' : 'none')) && conds.every(g => g.querySelector('rect').getAttribute('fill') === '#ffffff' && g.querySelector('rect').getAttribute('stroke') === '#000000') &&
       names.slice(0, 3).map(g => g.querySelector('text').getAttribute('fill')).join() === '#ffff00,#00ffff,#ff00ff' &&
@@ -395,11 +395,12 @@ async function runSideLabelsRegressions() {
   assert('Pointing at a layout button shows its example next to it, on screen: 6 placeholder panels, Ch 1 to Ch 3 and Control and Treated, bands, boxes and turns as the layout; it goes when the pointer leaves',
     examples.every(e => e.ok), examples.filter(e => !e.ok).map(e => e.name + ': ' + e.detail).join(' | '));
   assert('The examples are drawn with text only: the panels are empty placeholders, no image', !preview.querySelector('image') && layoutButtons.every(b => { b.dispatchEvent(new MouseEvent('mouseenter')); const none = !preview.querySelector('image, foreignObject'); b.dispatchEvent(new MouseEvent('mouseleave')); return none; }));
-  layoutButtons[2].focus(); await frame();
+  const columnButton = layoutButtons.find(b => b.dataset.sideLayout === 'column-left-top');
+  columnButton.focus(); await frame();
   const byKeyboard = !preview.hidden && preview.dataset.layout === 'column-left-top';
-  layoutButtons[2].dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  columnButton.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   const escaped = preview.hidden;
-  layoutButtons[2].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); layoutButtons[2].click(); layoutButtons[2].blur();
+  columnButton.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); columnButton.click(); columnButton.blur();
   assert('From the keyboard: Tab to a layout button shows its example, Esc hides it, Enter chooses the layout', byKeyboard && escaped && preview.hidden && layout.value === 'column-left-top', `${byKeyboard} ${escaped} ${layout.value}`);
   assert('Each layout button says what its layout does in its title', layoutButtons.every(b => /channel labels .*; condition labels /.test(b.title)), layoutButtons[0].title);
 

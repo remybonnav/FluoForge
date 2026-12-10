@@ -19,7 +19,7 @@ export async function runSideLabelsModelRegressions() {
 
   // ---- the four layouts ----
   const P = S.PRESETS;
-  assert('Four layouts', same(Object.keys(P), ['row-top-left', 'row-bottom-right', 'column-left-top', 'column-right-bottom']));
+  assert('Five layouts: P6-T6\'s rows first, then the four of the example', same(Object.keys(P), ['rows-top-left', 'row-top-left', 'row-bottom-right', 'column-left-top', 'column-right-bottom']));
   assert('Row 1: names above on a black band, a white bordered label on the left, turned to read bottom to top',
     P['row-top-left'].nameSide === 'top' && P['row-top-left'].nameBand === 'black' && P['row-top-left'].labelSide === 'left' && P['row-top-left'].labelFill === 'white' && P['row-top-left'].labelBorder && P['row-top-left'].labelTurn === 'up');
   assert('Row 2: names below with no band, the label on the right, turned to read top to bottom',
@@ -41,6 +41,24 @@ export async function runSideLabelsModelRegressions() {
     opts.nameOn === true && opts.labelOn === true && opts.nameScope === 'every' && S.normalizeOptions({ nameOn: false, labelOn: false, nameScope: 'outer' }).nameOn === false &&
     S.normalizeOptions({ nameOn: false, labelOn: false, nameScope: 'outer' }).labelOn === false && S.normalizeOptions({ nameScope: 'outer' }).nameScope === 'outer' &&
     S.normalizeOptions({ nameOn: 'no', nameScope: 'top' }).nameOn === true && S.normalizeOptions({ nameScope: 'top' }).nameScope === 'every' && S.presetOf({ ...opts, nameScope: 'outer', labelOn: false }) === 'row-top-left');
+
+  // ---- P6-T6: a condition label per row ----
+  assert('P6-T6: the Rows layout: names above the top row only on black, a white bordered label on the left of each row, reading bottom to top',
+    same(P['rows-top-left'], { nameSide: 'top', nameBand: 'black', nameTurn: 'up', nameScope: 'outer', labelSide: 'left', labelFill: 'white', labelBorder: true, labelTurn: 'up', labelPer: 'line' }));
+  assert('…the four other layouts make one condition label for all the panels', ['row-top-left', 'row-bottom-right', 'column-left-top', 'column-right-bottom'].every(k => P[k].labelPer === 'all'));
+  assert('One for all by default, no row texts; "line" and the texts are kept; anything else is the default',
+    opts.labelPer === 'all' && same(opts.labelTexts, []) && S.normalizeOptions({ labelPer: 'line' }).labelPer === 'line' && S.normalizeOptions({ labelPer: 'row' }).labelPer === 'all' &&
+    same(S.normalizeOptions({ labelTexts: ['Control', 3, 'KO'] }).labelTexts, ['Control', '', 'KO']) && same(S.normalizeOptions({ labelTexts: 'Control' }).labelTexts, []) &&
+    S.normalizeOptions({ labelTexts: ['x'.repeat(300)] }).labelTexts[0].length === 200 && S.normalizeOptions({ labelTexts: Array(500).fill('a') }).labelTexts.length === 100);
+  assert('The Rows layout is recognised; "Only the top row" with "One for all" is still the first row layout; "One per row" with every row is custom',
+    S.presetOf({ ...opts, ...P['rows-top-left'] }) === 'rows-top-left' && S.presetOf({ ...opts, nameScope: 'outer' }) === 'row-top-left' && S.presetOf({ ...opts, labelPer: 'line' }) === 'custom' &&
+    S.presetOf({ ...opts, ...P['rows-top-left'], labelSide: 'right' }) === 'custom');
+  assert('Each row\'s text: the one typed, else "Condition 1", "Condition 2"…', S.lineText(['Control', '  ', 'KO'], 0) === 'Control' && S.lineText(['Control', '  ', 'KO'], 1) === 'Condition 2' &&
+    S.lineText(['Control', '  ', 'KO'], 2) === 'KO' && S.lineText([], 3) === 'Condition 4');
+  assert('The words follow the condition label\'s side: rows on the left or right, columns on top or below',
+    S.perWords('left').title === 'How many, when several rows are selected' && S.perWords('right').per === 'One per row: each row its own text' && S.perWords('left').all === 'One for all the selected panels' &&
+    S.perWords('left').field(0) === 'Row 1 (top)' && S.perWords('left').field(1) === 'Row 2' && S.perWords('top').title === 'How many, when several columns are selected' &&
+    S.perWords('bottom').per === 'One per column: each column its own text' && S.perWords('top').field(0) === 'Column 1 (left)' && S.perWords('top').field(2) === 'Column 3');
 
   // ---- P6-T4: rows and columns from the panels' places, and the outer one on a side ----
   // Two rows of three placed by hand: not quite aligned, different sizes, given in no order.
@@ -92,14 +110,17 @@ export async function runSideLabelsModelRegressions() {
   // ---- links read from a file ----
   const name = { kind: 'name', for: 'img3', side: 'top', turn: 'up', gap: 12, size: 38, band: 'black', text: 'DAPI' };
   assert('A name link: one panel', same(S.readLink(name).ids, ['img3']));
+  assert('P6-T6: the condition labels\' rows: two rows for a label on the left or right, three columns for one on top or below',
+    same(S.conditionLines(hand, 'left'), [[0, 2, 3], [1, 4, 5]]) && same(S.conditionLines(hand, 'right'), S.linesOf(hand, 'top')) && same(S.conditionLines(hand, 'top'), [[1, 2], [3, 4], [0, 5]]) &&
+    same(S.conditionLines(hand, 'bottom'), S.linesOf(hand, 'left')) && same(S.conditionLines([], 'left'), []));
   assert('A condition link: its panels', same(S.readLink({ kind: 'condition', for: ['img3', 7, '', 'img4'], side: 'left', turn: 'down', gap: 0, size: 38 }).ids, ['img3', 'img4']));
   assert('Damaged links are not side labels', [null, 'x', { ...name, kind: 'other' }, { ...name, for: ['img3'] }, { ...name, side: 'middle' }, { ...name, turn: 'left' },
     { ...name, gap: -1 }, { ...name, size: 0 }, { ...name, gap: 'NaN' }, { kind: 'condition', for: [], side: 'top', turn: 'up', gap: 1, size: 2 }].every(l => S.readLink(l) === null));
 
   // ---- layout previews (PI-T11a) ----
   const layouts = Object.keys(P).map(k => [k, S.layoutPreview(k)]);
-  assert('Each layout has a preview of 3 channels × 2 conditions: 6 empty panels, 6 channel names, 2 condition names',
-    layouts.every(([, v]) => v.items.filter(i => i.kind === 'panel').length === 6 && v.items.filter(i => i.kind === 'name').map(i => i.text).join() === 'Ch 1,Ch 2,Ch 3,Ch 1,Ch 2,Ch 3' &&
+  assert('Each layout has a preview of 3 channels × 2 conditions: 6 empty panels, 6 channel names (3 for the Rows layout: the top row only), 2 condition names',
+    layouts.every(([k, v]) => v.items.filter(i => i.kind === 'panel').length === 6 && v.items.filter(i => i.kind === 'name').map(i => i.text).join() === (k === 'rows-top-left' ? 'Ch 1,Ch 2,Ch 3' : 'Ch 1,Ch 2,Ch 3,Ch 1,Ch 2,Ch 3') &&
       v.items.filter(i => i.kind === 'condition').map(i => i.text).join() === 'Control,Treated') && S.layoutPreview('nothing') === null);
   const inside = v => v.items.every(i => i.left >= 0 && i.top >= 0 && i.left + i.width <= v.width + 1e-9 && i.top + i.height <= v.height + 1e-9);
   assert('Everything in a preview is inside it', layouts.every(([, v]) => inside(v)));
@@ -113,6 +134,11 @@ export async function runSideLabelsModelRegressions() {
   const nr = colPrev.items.find(i => i.kind === 'name'), pr = panelsOf(colPrev)[0], cr = colPrev.items.find(i => i.kind === 'condition');
   assert('Column, names on the right: turned +90°, as tall as the panel; the condition below, horizontal',
     nr.left > pr.left + pr.width && nr.height === pr.height && nr.angle === 90 && cr.top > Math.max(...panelsOf(colPrev).slice(0, 3).map(p => p.top + p.height)) && cr.angle === 0);
+  const rows = S.layoutPreview('rows-top-left'), rowsPanels = panelsOf(rows), rowsNames = rows.items.filter(i => i.kind === 'name'), rowsConds = rows.items.filter(i => i.kind === 'condition');
+  assert('P6-T6, Rows: the names are above the first row only; each condition label is beside its own row, as tall as it',
+    rowsNames.every(n => n.top + n.height < rowsPanels[0].top) && rowsConds.length === 2 && rowsConds.every((c, k) => c.height === rowsPanels[3 * k].height && c.top === rowsPanels[3 * k].top && c.angle === -90));
+  assert('…and is described in words', S.describeLayout('rows-top-left') === 'Example with 3 channels and 2 conditions, each condition a row of panels: channel labels above the top row only, on black bands; condition labels on the left of each row, each with its own text, in white boxes with a border, turned to read from bottom to top.',
+    S.describeLayout('rows-top-left'));
   assert('Row, names below: no band', S.layoutPreview('row-bottom-right').items.filter(i => i.kind === 'name').every(i => i.fill === ''));
   assert('Each layout is described in words', S.describeLayout('row-top-left') === 'Example with 3 channels and 2 conditions, each condition a row of panels: channel labels above each panel, on black bands; condition labels on the left, in white boxes with a border, turned to read from bottom to top.' &&
     /column of panels: channel labels on the right of each panel, on black bands, turned to read from top to bottom; condition labels below/.test(S.describeLayout('column-right-bottom')) && S.describeLayout('x') === '');

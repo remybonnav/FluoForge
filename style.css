@@ -390,7 +390,9 @@ body:not(.document-open) .panel,body:not(.document-open) .inspector-tabs,body:no
 #panel-legend .label-part{border-top:1px solid var(--border);margin-top:10px;padding-top:8px;}
 #panel-legend .label-part-head{justify-content:flex-start;gap:8px;font-size:13px;font-weight:650;color:var(--text);}
 #panel-legend .label-part-head input{margin:0;width:15px;height:15px;accent-color:var(--accent);}
-#panel-legend .label-part.off > label:not(.label-part-head),#panel-legend .label-part.off .label-scope,#panel-legend .label-part.off .label-border-row{opacity:.5;}
+#panel-legend .label-part.off > label:not(.label-part-head),#panel-legend .label-part.off .label-scope,#panel-legend .label-part.off .label-border-row,#panel-legend .label-part.off .label-lines{opacity:.5;}
+#panel-legend .label-lines{margin:0 0 8px;}
+#panel-legend .label-lines .hint{margin:0;}
 #panel-legend .label-scope{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;font-size:12.5px;color:var(--text-dim);}
 #panel-legend .label-scope label{justify-content:flex-start;gap:6px;margin:0;color:var(--text);}
 #panel-legend .label-scope input{margin:0;accent-color:var(--accent);}

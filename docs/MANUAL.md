@@ -629,16 +629,17 @@ Choose **Text** (`T`) and click where the label should go, including on top of a
 Choose **Panel label** (`L`) to open the **Panel label** panel. It adds two kinds of labels to the panels you select:
 
 - a **channel label** against one side of each panel, as long as that side: the channels the panel shows, each in its colour (for example **Ch2-FLAG** in green and **Ch3-WGA** in red);
-- a **condition label**: one name for all the selected panels (a treatment or genotype, for example), as long as all of them together.
+- a **condition label**: one name for all the selected panels (a treatment or genotype, for example), as long as all of them together; or one for each row, each with its own name (see [One per row](#panel-labels)).
 
 Select the panels (a [quick figure](#quick-figure-split-channel-montage) row, a column of a [layout grid](#6-laying-out-panels-with-the-grid-tool), several rows, or any panels you placed), tick **Channel label**, **Condition label** or both, and click **Add labels** at the top of the panel. Everything is added in one step, which **Undo** takes back. The button is greyed out until panels are selected and at least one label is ticked, and the line under it says how many panels (and rows) the labels go against. Choosing the tool adds nothing by itself.
 
 **Names in labels.** In a channel label and the Annotate tool's channel label, each channel is written "Ch", its number, "-" and its name: **Ch2-DAPI**. Each name has at most 10 characters, "Ch2-" included; a longer one is cut and ends with ".": a channel 1 named *Membrane* is written **Ch1-Membr.**. A channel without a name, or named only "Ch 1", is written **Ch1**. The number is the channel's place in the file. The whole name stays in the Channels panel, Image info and the figure report, and you can always edit a label's text. Labels made before version 0.1.73 keep the whole names they had. Quick figure headers follow their own rule (see [Headers](#quick-figure-split-channel-montage)). The colour is the channel's colour table at its maximum, so a green channel is written in pure green and a viridis channel in yellow. Hidden channels are left out.
 
-**Layout.** Pointing at a layout button (or moving to it with Tab) shows a small example: 3 channels and 2 conditions, with empty placeholder panels, the channel labels Ch 1, Ch 2 and Ch 3, and the condition labels Control and Treated. The four layouts:
+**Layout.** Pointing at a layout button (or moving to it with Tab) shows a small example: 3 channels and 2 conditions, with empty placeholder panels, the channel labels Ch 1, Ch 2 and Ch 3, and the condition labels Control and Treated. The five layouts:
 
 | Layout | Channel labels | Condition label |
 |---|---|---|
+| **Rows: channel labels above the top row, a condition label on the left of each row** | above the top row's panels only, on black bands | on the left of each row, each with its own text (**One per row**), white boxes with a black border, reading from bottom to top |
 | **Row: channel labels above, condition label on the left** | above each panel, in its channel colour on a black band as wide as the panel | on the left, a white box with a black border, turned to read from bottom to top, as tall as the panels |
 | **Row: channel labels below, condition label on the right** | below each panel, in colour on the page (no band) | on the right, turned to read from top to bottom |
 | **Column: channel labels on the left, condition label on top** | on the left of each panel, on a black band as tall as the panel, reading from bottom to top | above the column, as wide as the panels |
@@ -647,14 +648,23 @@ Select the panels (a [quick figure](#quick-figure-split-channel-montage) row, a 
 Change any option below the layout buttons and no button stays chosen; a line says the options are **Custom**. **Gap (mm)** is the space between the panels and their labels (1 mm by default). Then come the two parts, each under a line with its tick box; the settings of a part that is not ticked are greyed out:
 
 - **Channel label**: **Which panels**, **Side** (top, bottom, left or right), **Band** (black, white, or none: on the page) and **Reads** (bottom to top or top to bottom, for labels on the left or right).
-- **Condition label**: **Text** ("Condition" by default), **Side**, **Fill** (white, black or none), **Border** and **Border color**, and **Reads**.
+- **Condition label**: **How many** (one for all the selected panels, or one per row), **Text** ("Condition" by default) or a text field per row, **Side**, **Fill** (white, black or none), **Border** and **Border color**, and **Reads**.
 
 **Which panels get channel labels.** With several rows of panels selected (or several columns, for labels on the left or right), choose:
 
 - **Every row**: each row gets its own channel labels;
 - **Only the top row** (the words follow the side: **Only the bottom row**, **Only the first column**, **Only the last column**): only the row or column on the labels' side gets them. They name the channels of that row's images: a note says so, and a warning tells you if a panel in another row shows other channels.
 
-Rows and columns are found from where the panels are on the page, so this works for panels placed by hand. *Example:* two rows placed by hand, control above and KO below: select both rows, tick **Channel label** only, choose **Only the top row** and click **Add labels**; then select each row in turn, tick **Condition label** only, type "Control" or "KO" and click **Add labels**.
+Rows and columns are found from where the panels are on the page, so this works for panels placed by hand.
+
+**One condition label per row.** With several rows selected, the Condition label part asks **How many, when several rows are selected**:
+
+- **One for all the selected panels**: one condition label along all of them, with the **Text** field's text;
+- **One per row: each row its own text**: the **Text** field gives way to one field per row of the selected panels, from top to bottom (**Row 1 (top)**, **Row 2**…; "Condition 1", "Condition 2"… until you type). **Add labels** puts a condition label on the left (or right) of each row, as long as that row, with its own text. The condition labels made together share one text size.
+
+With the condition label on top or below, it is the same per column: **One per column**, fields **Column 1 (left)**, **Column 2**…. With one row selected the choice is greyed out and one condition label is made, with the **Text** field's text. After **Add labels** the new labels are selected; select the panels again to see the fields (they keep what you typed).
+
+*Example:* two rows placed by hand, control above and KO below. Click the layout **Rows: channel labels above the top row, a condition label on the left of each row** (it chooses **Only the top row** and **One per row**), select both rows, type "Control" in **Row 1 (top)** and "KO" in **Row 2**, and click **Add labels**: the channel labels go above the control row only, and "Control" and "KO" each on the left of its row, in one step. Each condition label then follows its own row. This works the same for a [quick figure](#quick-figure-split-channel-montage) of several images (one row each) and for a [layout grid](#6-laying-out-panels-with-the-grid-tool) of several rows.
 
 A channel label lists the channels its panel shows, each in its colour (a merge panel lists all of them). On a black band a colour that would not show is written in white. On a white band or on the page only white is written in black: yellow and cyan keep their colour. When the condition label is on the same side as the channel labels, it goes outside them.
 
