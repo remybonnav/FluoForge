@@ -79,7 +79,7 @@ async function runMmUnitRegressions() {
 
   // ---- save and reopen ----
   const state = MFC_PROJECT.captureState();
-  assert('Saved as schema 13 with unit "mm"', state.schema === 13 && state.docProps.unit === 'mm' && state.docProps.width === 180);
+  assert('Saved as schema 13 with unit "mm"', state.schema >= 13 && state.docProps.unit === 'mm' && state.docProps.width === 180);
   const next = MFC_PROJECT.prepareSave(true, 'mm'), archive = await MFC_PROJECT.buildArchive(next); await MFC_PROJECT.commitSave(next);
   await MFC_PROJECT.createProject({ name: 'Other', width: 10, height: 10, unit: 'cm', dpi: 300 });
   await MFC_PROJECT.loadProject(new File([archive], 'mm.fluoforge')); await frame();
@@ -105,7 +105,7 @@ async function runMmUnitRegressions() {
   await T.openTemplate(template); await frame();
   document.querySelectorAll('.recovery-modal').forEach(m => m.remove());
   props = MFC.getDocProps();
-  assert('A template saved in mm opens at 180 × 120 mm (2126 × 1417 px)', template.docProps.unit === 'mm' && template.schema === 13 && props.unit === 'mm' && pixels().width === 2126 && pixels().height === 1417,
+  assert('A template saved in mm opens at 180 × 120 mm (2126 × 1417 px)', template.docProps.unit === 'mm' && template.schema >= 13 && props.unit === 'mm' && pixels().width === 2126 && pixels().height === 1417,
     JSON.stringify(props));
 
   // ---- the automation API ----

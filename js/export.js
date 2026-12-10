@@ -185,10 +185,11 @@ const MFC_EXPORT = (() => {
           previewWidth: previewW, width: outW, height: outH, region });
         // Bake only the image's crop into its own raster. Keep the Fabric geometry and
         // SVG wrapper intact, including nested transforms, object clip paths and opacity.
-        // Orthogonal views (P5-T11) add their crosshair as vector lines over it, never in the pixels.
+        // Orthogonal views (P5-T11) add their crosshair as vector lines over it, never in the pixels; under it, the
+        // gap and corner in their colour as vector rectangles (P6-T7).
         const ortho = raw.ortho && raw.orthoInfo ? await MFC_TIFF.loadOrtho() : null;
-        const lines = ortho ? ortho.crosshairSVG(ortho.panelCrosshair(raw.orthoInfo, [previewW / raw.width, previewH / raw.height],
-          [image.cropX || 0, image.cropY || 0, image.width, image.height], [Math.hypot(matrix[0], matrix[1]), Math.hypot(matrix[2], matrix[3])], state.docProps.dpi)) : '';
+        const lines = !ortho ? '' : ortho.gapSVG(ortho.panelGapFill(raw.orthoInfo, [previewW / raw.width, previewH / raw.height], [image.cropX || 0, image.cropY || 0, image.width, image.height])) + ortho.crosshairSVG(ortho.panelCrosshair(raw.orthoInfo, [previewW / raw.width, previewH / raw.height],
+          [image.cropX || 0, image.cropY || 0, image.width, image.height], [Math.hypot(matrix[0], matrix[1]), Math.hypot(matrix[2], matrix[3])], state.docProps.dpi));
         if (lines) image._toSVG = function () { return ['<g ', 'COMMON_PARTS', '>\n<image x="', -this.width/2,
           '" y="', -this.height/2, '" width="', this.width, '" height="', this.height,
           '" preserveAspectRatio="none" xlink:href="', href, '" />\n', lines, '</g>\n']; };
