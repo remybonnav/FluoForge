@@ -200,6 +200,7 @@ Not an object of their own: a side label is a text box with `mfcSideLabel`, made
 | `gap`, `size` | The space from the panels and the band's thickness, in document px. A condition label on the names' side also leaves room for their band and gap. |
 | `band`, `text`, `custom` | Names only: `"black"`, `"white"` or `"none"`; the text last filled in from the channels; `true` once the user has edited the text, which is then kept. |
 | `shortNames` | Names only, since 0.1.73: `true` when the label writes legend names ("Ch1-DAPI", 10 characters at most). Absent (labels made before 0.1.73): whole channel names, as they were. |
+| `set` | Optional, since 0.1.89: an id shared by the labels of one kind made by the same Add labels. When one of them is made thicker or thinner, the others of its set take the same `size`. Pasted labels get a new id (shared with the labels pasted with them). Absent (labels made before 0.1.89): the label is resized on its own. |
 
 While editing, a label is placed again from its panels whenever they change, and a name is filled again from its panel's channels until `custom`. A label whose panels are all gone is removed; a damaged `mfcSideLabel` is ignored and the text box stays as it is.
 
@@ -285,6 +286,7 @@ A project whose `manifest.version` or `schema` is higher than this version knows
 |---|---|---|
 | before 2026-11-17 | v0.18, v0.19 | Manifest version 2: JSON, gzip or zip with `images/` (section 7). Exact dates are in the history of the earlier repository, which is not part of this one. |
 | before 2026-11-17 | by v0.22 | Manifest version 3 with `versions/`, `sources/` and states of schema 1. |
+| 2026-12-10 | 0.1.89 | No schema change: a side label (`mfcSideLabel`) may carry `set`, an id shared by the labels of one kind made together, which share their band thickness when one is resized. Labels without it are resized on their own, so older projects open unchanged. Older versions ignore the field. |
 | 2026-12-04 | 0.1.73 | No schema change: a side label of channel names (`mfcSideLabel`) and a channel auto-label (`mfcAutoLabel`, Annotate tool) may carry `shortNames: true`: they write legend names ("Ch1-DAPI", 10 characters at most) when filled again. Labels without it, made before 0.1.73, keep writing whole names, so older projects open unchanged. Older versions ignore the field and fill such a label with whole names. |
 | 2026-12-07 | 0.1.82 | Schema 13: `docProps.unit` may be `"mm"` (`schema-12-to-13.js`). 0.1.5 to 0.1.81 open such a project with "some content may not display" and read its size as pixels (a page of 180 × 60 mm becomes 180 × 60 px): open it in 0.1.82 or later. |
 | 2026-12-06 | 0.1.80 | Schema 12: an image of a Z stack may carry `display.ortho`, orthogonal views of its stack (`schema-11-to-12.js`). 0.1.5 to 0.1.79 open such a project with "some content may not display" and show the stack's maximum projection in the panel's place, without the crosshair. |

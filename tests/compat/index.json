@@ -102,6 +102,8 @@
     { "name": "v0.1.86-label-sizes", "kind": "feature", "what": "a quick figure of a 2-channel image whose headers DAPI, Phalloidin and DAPI + Phalloidin each have their own size (24, 19 and 10 px) and two panels with channel labels and a condition label sharing one size (9 px), the sizes of the rule before P6-T5, which must be kept when opened, saved by FluoForge 0.1.86 (schema 13)" },
     { "name": "v0.1.87", "kind": "release", "what": "reference figure saved by FluoForge 0.1.87 (schema 13)" },
     { "name": "v0.1.88", "kind": "release", "what": "reference figure saved by FluoForge 0.1.88 (schema 13)" },
-    { "name": "v0.1.88-per-row-labels", "kind": "feature", "what": "two rows of three 2-channel panels placed by hand with the layout Rows (P6-T6): channel labels on black bands above the top row only and a condition label on the left of each row, \"Control\" for row 1 and \"KO\" for row 2 (each an ordinary condition label of its row's panels, one size), saved by FluoForge 0.1.88 (schema 13)" }
+    { "name": "v0.1.88-per-row-labels", "kind": "feature", "what": "two rows of three 2-channel panels placed by hand with the layout Rows (P6-T6): channel labels on black bands above the top row only and a condition label on the left of each row, \"Control\" for row 1 and \"KO\" for row 2 (each an ordinary condition label of its row's panels, one size), saved by FluoForge 0.1.88 (schema 13)" },
+    { "name": "v0.1.89", "kind": "release", "what": "reference figure saved by FluoForge 0.1.89 (schema 13)" },
+    { "name": "v0.1.89-label-sets", "kind": "feature", "what": "the P6-T6 example (channel labels above the top row, \"Control\" and \"KO\" on the left of each row) saved by FluoForge 0.1.89 (schema 13) after the KO label's band was widened to 120 px (P6-T6a): both condition labels 120 px wide, each label with its optional `set` (one for the channel labels, one for the condition labels)" }
   ]
 }

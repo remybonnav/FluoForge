@@ -4,6 +4,16 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.89 (2026-12-10)
+
+- **Channel labels and condition labels are no longer linked, and their bands can be resized (P6-T6a).**
+  - After **Add labels** the panels stay selected, not the new labels. Before, clicking one of the labels kept them all selected, so a text size typed for a condition label also changed the channel labels. Now a label clicked is selected on its own and its text size is its own. The per-row text fields also stay.
+  - A label's band can be made thicker or thinner: its height on top or below, its width on the left or right. Drag the handle across the band or type **H** in the selection bar; it never gets thinner than its text. Before, any resize was undone at once.
+  - The labels of the same kind made by the same Add labels take the same thickness: the other rows' (or columns') condition labels, or the other channel labels. Channel and condition labels never change each other's. One undo step.
+  - A label shows only the handles across its band; **W** is greyed out for a label (its length follows its panels).
+  - Labels saved before keep their sizes and are resized one by one. Older versions open new projects as before (the new `set` of each label is ignored).
+- Development: `mfcSideLabel.set` (optional): one id per kind per Add labels, new ids for pasted labels (`js/core/clipboard.js`); `adoptThickness()` in `refreshSideLabels` (before every History step) takes a label's changed box height as its band's thickness and gives it to its set; `fabric.Control.prototype.getVisibility` hides (drawn and grabbed) the length, corner and rotation handles of side labels; `matchTextSize` sets the box height with the thickness; `addSideLabels` selects the panels; W disabled for side labels in `js/ui/selection-bar.js`; release fixture `v0.1.89` and feature fixture `v0.1.89-label-sets` (both condition labels widened to 120 px, with their sets); new browser suite `label-resize-regression`; `side-labels-regression`, `per-row-labels-regression` and `panel-label-regression` expect the panels selected after Add labels.
+
 ## v0.1.88 (2026-12-10)
 
 - **A condition label for each row (P6-T6).** To compare conditions (control and KO), each row of panels can now have its own condition label, while the channel labels appear only once, above the top row.

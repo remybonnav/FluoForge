@@ -109,7 +109,8 @@ export function refreshSelectionBar() {
   const box = active.getBoundingRect(true, true), size = multi ? box : objectSize(active);
   setFieldValue('obj-x', Math.round(box.left), locked);
   setFieldValue('obj-y', Math.round(box.top), locked);
-  setFieldValue('obj-width', Math.round(size.width), locked || multi);
+  // A side label's length follows its panels: only its thickness, H, can be typed (P6-T6a).
+  setFieldValue('obj-width', Math.round(size.width), locked || multi || !!(active.type === 'textbox' && active.mfcSideLabel && typeof active.mfcSideLabel === 'object'));
   setFieldValue('obj-height', Math.round(size.height), locked || multi);
   setFieldValue('obj-angle', multi ? '' : Math.round(active.angle || 0), locked || multi);
   document.getElementById('obj-lock-aspect').disabled = locked || multi || active.type === 'textbox';
