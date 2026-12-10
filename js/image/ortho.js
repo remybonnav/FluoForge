@@ -13,7 +13,9 @@
    Its crosshair badge (or "Explore" in the Channels panel's "Orthogonal views" section) enters the panel
    (js/image/ortho-explore.js); the section sets X, Y, Z, the side views' thickness, the crosshair, the gap, the zoom
    and the time point by numbers. Its settings are `rawImage.ortho`, saved as `display.ortho` (schema 12); each
-   change is one undo step. */
+   change is one undo step.
+   P6-T7: the gap and the empty corner show one colour (Gap and corner colour, black by default), drawn over the
+   panel under the crosshair and written as vector rectangles by the exports; the pixels there stay 0. */
 
 import { pushHistory } from '../core/history.js';
 import { canvas, getDocProps, registry, takeId } from '../core/state.js';
@@ -24,7 +26,7 @@ import { refreshChannelPanel, selectedImages } from './channels.js';
 import { calibrationChanged } from './view3d.js';
 import { positive } from './calibration-model.js';
 import { updateScaleBarsForImage } from '../tools/scalebar.js';
-import { ORTHO_ZOOM_MAX, ORTHO_ZOOM_MIN, GAP_MAX, THICKNESS_MAX, WIDTH_PT_MAX, normalizeOrtho, panelCrosshair } from './ortho-model.js';
+import { ORTHO_ZOOM_MAX, ORTHO_ZOOM_MIN, GAP_MAX, THICKNESS_MAX, WIDTH_PT_MAX, normalizeOrtho, panelCrosshair, panelGapFill } from './ortho-model.js';
 import { exploringSettings, finishExploring, isExploring, setExploreHooks, startExploring, syncExploring } from './ortho-explore.js';
 import { icon } from '../ui/icons.js';
 
@@ -110,7 +112,7 @@ export async function addOrtho(img = selectedImages()[0], settings = {}) {
 }
 
 /**
- * Changes the settings of the selected ortho panels: any of x, y, z, tIndex, thickness, gap, zoom, center,
+ * Changes the settings of the selected ortho panels: any of x, y, z, tIndex, thickness, gap, gapColor, zoom, center,
  * crosshair (any of show, color, width: the others stay), `fit` (zoom 1). With `record`, one History step once
  * their new planes are on the page; without (a slider being dragged), only the panel updates.
  */
@@ -160,8 +162,20 @@ export function crosshairOf(img, entry = registry[img.mfcId], dpi = getDocProps(
   const m = img.calcTransformMatrix(), sx = Math.round(raw.width * entry.workingScale) / raw.width, sy = Math.round(raw.height * entry.workingScale) / raw.height;
   return panelCrosshair({ layout: info.layout, settings }, [sx, sy], [img.cropX || 0, img.cropY || 0, img.width, img.height], [Math.hypot(m[0], m[1]), Math.hypot(m[2], m[3])], dpi);
 }
+/** The panel's gap and corner in its own coordinates (from its centre), or null: what it fills and what the exports write (P6-T7). */
+export function gapFillOf(img, entry = registry[img.mfcId]) {
+  const raw = entry && entry.rawImage, info = raw && raw.ortho && raw.stack ? raw.orthoInfo : null;
+  if (!info) return null;
+  // While exploring, a colour picked shows at once.
+  const live = isExploring(img) ? exploringSettings() : null;
+  const settings = live ? { ...info.settings, gapColor: live.gapColor } : info.settings;
+  const sx = Math.round(raw.width * entry.workingScale) / raw.width, sy = Math.round(raw.height * entry.workingScale) / raw.height;
+  return panelGapFill({ layout: info.layout, settings }, [sx, sy], [img.cropX || 0, img.cropY || 0, img.width, img.height]);
+}
 function drawCrosshair(img, ctx) {
   if (img.mfcType !== 'mfcImage' || !img.mfcId) return;
+  const fill = gapFillOf(img);
+  if (fill) { ctx.save(); ctx.fillStyle = fill.color; for (const r of fill.rects) ctx.fillRect(r.x, r.y, r.width, r.height); ctx.restore(); }
   const drawn = crosshairOf(img);
   if (!drawn) return;
   ctx.save();
@@ -170,7 +184,7 @@ function drawCrosshair(img, ctx) {
   ctx.restore();
 }
 let patched = false;
-/** Every image draws its crosshair after its pixels when it is an ortho panel (once). */
+/** Every image draws its gap and corner, then its crosshair, after its pixels when it is an ortho panel (once). */
 function patchImageRender() {
   if (patched) return;
   patched = true;
@@ -185,6 +199,7 @@ function showSettings(o) {
   for (const [key, id] of Object.entries(FIELDS)) if (document.activeElement !== $(id)) $(id).value = String(values[key]);
   $('ch-ortho-show').checked = o.crosshair.show;
   if (document.activeElement !== $('ch-ortho-color')) $('ch-ortho-color').value = o.crosshair.color;
+  if (document.activeElement !== $('ch-ortho-gap-color')) $('ch-ortho-gap-color').value = o.gapColor;
 }
 
 /** The "Orthogonal views" section of the Channels panel, and the "Add orthogonal views" button of its Z section. */
@@ -255,6 +270,9 @@ export function installOrtho() {
   $('ch-ortho-show').addEventListener('change', e => run({ crosshair: { show: e.target.checked } }, true));
   $('ch-ortho-color').addEventListener('input', e => run({ crosshair: { color: e.target.value } }, false));
   $('ch-ortho-color').addEventListener('change', e => run({ crosshair: { color: e.target.value } }, true));
+  // P6-T7: the gap and corner colour shows while it is picked; one undo step when it is chosen.
+  $('ch-ortho-gap-color').addEventListener('input', e => run({ gapColor: e.target.value }, false));
+  $('ch-ortho-gap-color').addEventListener('change', e => run({ gapColor: e.target.value }, true));
   $('ch-ortho-fit').addEventListener('click', () => run({ fit: true }, true));
   const pair = (slider, field, key, toValue) => {
     $(slider).addEventListener('input', e => { $(field).value = e.target.value; run({ [key]: toValue(e.target.value) }, false); });

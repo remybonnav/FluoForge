@@ -244,6 +244,21 @@ export async function runMigrationRegressions() {
   assert('12→13: …and so does any other unit the app did not know; px, cm and in are kept', ['pt', 'furlong', undefined].every(unit => m1213({ schema: 12, docProps: { width: 5, height: 5, unit } }).docProps.unit === 'px') &&
     ['px', 'cm', 'in'].every(unit => m1213({ schema: 12, docProps: { width: 5, height: 5, unit } }).docProps.unit === unit));
 
+  // --- schema-13-to-14.js alone (P6-T7) -------------------------------------------------------
+  const { migrate: m1314 } = await import(pathToFileURL(join(ROOT, 'js/migrations/schema-13-to-14.js')).href);
+  const ortho = { x: 12, y: 9, z: 3, tIndex: 0, thickness: 1, crosshair: { show: true, color: '#ffff00', width: 0.5 }, gap: 10, zoom: 1, center: [20, 15, 4] };
+  const v13state = deepFrozen({ schema: 13, docProps: { name: 'Figure', width: 18, height: 12, unit: 'mm', dpi: 300, pages: 1 }, nextId: 9, objects: [
+    { type: 'image', mfcType: 'mfcImage', mfcId: 'a', display: { channels: [], zMode: 'slice', zIndex: 4, tIndex: 0 } },
+    { type: 'image', mfcType: 'mfcImage', mfcId: 'b', display: { channels: [], ortho } },
+    { type: 'group', objects: [{ type: 'image', mfcType: 'mfcImage', mfcId: 'c', display: { channels: [], ortho } }, { type: 'rect', mfcId: 'r' }] }] });
+  const v14 = m1314(v13state);
+  assert('13→14: every orthogonal views panel, also inside a group, gets gapColor "#000000" (black, as before); nothing else changes and the input is untouched',
+    v14.schema === 14 && v13state.schema === 13 && v14.objects[1].display.ortho.gapColor === '#000000' && v14.objects[2].objects[0].display.ortho.gapColor === '#000000' &&
+    !('ortho' in v14.objects[0].display) && !('gapColor' in v13state.objects[1].display.ortho) &&
+    JSON.stringify({ ...v14, schema: 13, objects: v14.objects.map(o => JSON.parse(JSON.stringify(o).replace(/,"gapColor":"#000000"/g, ''))) }) === JSON.stringify(v13state));
+  const v80 = migrateState(deepFrozen({ schema: 12, docProps: { width: 5, height: 5, unit: 'px' }, objects: [{ type: 'image', display: { ortho } }] })).state;
+  assert('13→14: a schema-12 project with orthogonal views (0.1.80) opens with a black gap and corner', v80.schema === CURRENT_SCHEMA && v80.objects[0].display.ortho.gapColor === '#000000');
+
   assert('Migrations use no browser objects', !/\b(window|document|fabric|MFC\w*)\b/.test(files.map(f => readFileSync(join(ROOT, 'js/migrations', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n')));
 
   // --- The fixture library ------------------------------------------------------------------

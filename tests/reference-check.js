@@ -62,6 +62,9 @@ async function compareSVG(actualText, expectedText) {
     return { root: doc.documentElement, ids };
   };
   const A = parse(actualText), E = parse(expectedText);
+  // The gap and corner of orthogonal views are vector rectangles since 0.1.90 (P6-T7), black for a project saved
+  // before; exports written before have none. Everything else is still compared.
+  if (!E.root.querySelector('[data-ortho-gap]')) A.root.querySelectorAll('[data-ortho-gap]').forEach(node => node.remove());
   const NUMBER = /-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi;
   const normalise = (value, ids) => value.replace(/#([\w.:-]+)/g, (m, id) => ids.has(id) ? '#' + ids.get(id) : m);
   const sameValue = (a, e) => {
