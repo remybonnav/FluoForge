@@ -4,6 +4,15 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.88 (2026-12-10)
+
+- **A condition label for each row (P6-T6).** To compare conditions (control and KO), each row of panels can now have its own condition label, while the channel labels appear only once, above the top row.
+  - A new layout, first in the Panel label panel: **Rows: channel labels above the top row, a condition label on the left of each row**. It chooses **Only the top row** for the channel labels and **One per row** for the condition labels.
+  - The Condition label part asks **How many, when several rows are selected**: **One for all the selected panels** (as before) or **One per row: each row its own text**. With one per row, the **Text** field gives way to one field per row of the selected panels, from top to bottom (**Row 1 (top)**, **Row 2**…). With the condition label on top or below, it is per column (**Column 1 (left)**…). With one row selected the choice is greyed out.
+  - One **Add labels** makes it all in one undo step; the condition labels made together share one text size. Rows are found from where the panels are, so rows placed by hand work, and so do quick figures of several images and grids.
+  - Each per-row label is an ordinary condition label of its row's panels: it follows them, saves and reopens, and exports as text in SVG and PDF and in TIFF. No change to the project format.
+- Development: `labelPer` ('all' or 'line') and `labelTexts` in the side label options, the `rows-top-left` preset (the other presets set `labelPer: 'all'`), `conditionLines`, `perWords` and `lineText` in `js/layout/side-labels-model.js`; `addSideLabels` makes one condition label per row (column) with one size; `setLineText` and the row fields in `js/tools/side-labels.js`; new browser suite `per-row-labels-regression`; `side-labels-regression` and `side-labels-model-regression` know the fifth layout.
+
 ## v0.1.87 (2026-12-09)
 
 - **Labels and headers made together have the same text size (P6-T5).** Each label and each quick figure header used to get the default size, made smaller only when its own text did not fit, so a short name was larger than a long one beside it.

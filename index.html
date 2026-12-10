@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="assets/FluoForge-app-icons/apple-touch-icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#07090C">
-<link rel="stylesheet" href="style.css?v=0.1.87">
+<link rel="stylesheet" href="style.css?v=0.1.88">
 </head>
 <body>
 
@@ -727,8 +727,9 @@
       <p class="hint">Select panels, tick the labels you want and click <strong>Add labels</strong>. A <strong>channel label</strong> names a panel's channels in their colours; a <strong>condition label</strong> names a group of panels (a treatment, a genotype). Labels follow their panels when they are moved, resized or laid out again.</p>
       <button type="button" id="labels-add" class="primary-button labels-add" title="Add the ticked labels to the selected panels, in one undo step (labels of the same kind they already have are replaced)">Add labels</button>
       <p id="labels-status" class="hint" role="status"></p>
-      <div class="side-layouts" role="group" aria-labelledby="side-layouts-title" title="One of the four usual layouts; point at one to see an example">
+      <div class="side-layouts" role="group" aria-labelledby="side-layouts-title" title="One of the usual layouts; point at one to see an example">
         <span id="side-layouts-title" class="side-layouts-title">Layout</span>
+        <button type="button" class="side-layout-btn" data-side-layout="rows-top-left" aria-pressed="false">Rows: channel labels above the top row, a condition label on the left of each row</button>
         <button type="button" class="side-layout-btn" data-side-layout="row-top-left" aria-pressed="true">Row: channel labels above, condition label on the left</button>
         <button type="button" class="side-layout-btn" data-side-layout="row-bottom-right" aria-pressed="false">Row: channel labels below, condition label on the right</button>
         <button type="button" class="side-layout-btn" data-side-layout="column-left-top" aria-pressed="false">Column: channel labels on the left, condition label on top</button>
@@ -769,7 +770,15 @@
       </div>
       <div class="label-part" data-part="labelOn" role="group" aria-labelledby="label-condition-title">
         <label class="label-part-head" id="label-condition-title" title="Add a condition label: one name for all the selected panels (for example the treatment or genotype)"><input type="checkbox" id="label-condition" checked> Condition label</label>
+        <div class="label-scope" role="radiogroup" aria-labelledby="side-label-per-title">
+          <span id="side-label-per-title">How many, when several rows are selected</span>
+          <label title="One condition label along all the selected panels, with the Text below"><input type="radio" name="side-label-per" id="side-label-per-all" value="all" checked> <span>One for all the selected panels</span></label>
+          <label title="One condition label for each row of the selected panels (each column when the label is on top or below), each with its own text"><input type="radio" name="side-label-per" id="side-label-per-line" value="line"> <span id="side-label-per-line-text">One per row: each row its own text</span></label>
+        </div>
         <label title="The condition label's text (for example the treatment or genotype)">Text <input type="text" id="side-label-text" value="Condition" maxlength="200"></label>
+        <div id="side-label-texts" class="label-lines" role="group" aria-label="The text of each row's condition label" hidden>
+          <p id="side-label-texts-hint" class="hint"></p>
+        </div>
         <label title="The side of the panels where the condition label goes">Side
           <select id="side-label-side">
             <option value="left">Left</option>
@@ -1106,14 +1115,14 @@
 <script src="assets/vendor/jszip.min.js"></script>
 
 <!-- ======================= APP ======================= -->
-<script src="js/debug.js?v=0.1.87"></script>
-<script src="js/errors.js?v=0.1.87"></script>
-<script src="js/tiff.js?v=0.1.87"></script>
-<script type="module" src="js/app.js?v=0.1.87"></script>
+<script src="js/debug.js?v=0.1.88"></script>
+<script src="js/errors.js?v=0.1.88"></script>
+<script src="js/tiff.js?v=0.1.88"></script>
+<script type="module" src="js/app.js?v=0.1.88"></script>
 <script defer src="assets/vendor/svg2pdf.umd.min.js"></script>
-<script defer src="js/project.js?v=0.1.87"></script>
-<script defer src="js/autosave.js?v=0.1.87"></script>
-<script defer src="js/export.js?v=0.1.87"></script>
-<script defer src="js/main.js?v=0.1.87"></script>
+<script defer src="js/project.js?v=0.1.88"></script>
+<script defer src="js/autosave.js?v=0.1.88"></script>
+<script defer src="js/export.js?v=0.1.88"></script>
+<script defer src="js/main.js?v=0.1.88"></script>
 </body>
 </html>
