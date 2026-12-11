@@ -4,6 +4,14 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.93 (2026-12-11)
+
+- **Scale bars can no longer be resized by hand (P5-T9a).** Before, dragging a selected bar's handles (or typing W or H) stretched the bar, its thickness and its label, so a bar not attached to an image no longer measured what its label said.
+  - A selected scale bar shows only its rotation handle, and **W**, **H** and the aspect lock in the options bar are greyed out. Change its length, thickness and label in the Scale bar panel's **Selected scale bar** section.
+  - It still moves and rotates. So does a selection or a group that holds a bar, which is likewise never resized by hand. Resizing the image alone still updates its bar.
+  - Bars stretched by hand in older projects open as they were saved; a change in the panel redraws them at their true size.
+- Development: `holdsScaleBar` in `js/ui/locks.js` (a bar, or a group or selection holding one); `fabric.Control.prototype.getVisibility` hides its corner and side handles (drawn and grabbed); `applyLockState` and `applySelectionLock` lock its scaling; `groupSelection` applies the lock state to the new group; W, H and the aspect lock disabled and `applyObjectSizeFromFields` refuses it (`js/ui/selection-bar.js`); no change to the saved format; new browser suite `scalebar-lock-regression`.
+
 ## v0.1.92 (2026-12-11)
 
 - **The gap between orthogonal views and their empty corner can be transparent (P6-T7b).** Before, they were always filled with a colour.
