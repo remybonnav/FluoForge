@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="assets/FluoForge-app-icons/apple-touch-icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#07090C">
-<link rel="stylesheet" href="style.css?v=0.1.91">
+<link rel="stylesheet" href="style.css?v=0.1.92">
 </head>
 <body>
 
@@ -524,6 +524,7 @@
         </div>
         <label title="Colour of the crosshair">Crosshair colour <input type="color" id="ch-ortho-color" value="#ffff00"></label>
         <label title="Colour of the gap between the views and of the empty corner (black by default): drawn over the panel, not in its pixels, and written as vector shapes in SVG and PDF">Gap and corner colour <input type="color" id="ch-ortho-gap-color" value="#000000"></label>
+        <label class="ortho-check" title="Leave the gap between the views and the empty corner transparent: nothing is drawn there, so the page or what is behind the panel shows (in SVG and PDF too; TIFF and PNG show the page, or keep it transparent with a transparent background). The colour is kept for when it is turned off."><input type="checkbox" id="ch-ortho-gap-transparent"> Transparent gap and corner</label>
         <div class="view3d-buttons" role="group" aria-label="Zoom">
           <button type="button" id="ch-ortho-fit" title="Zoom out to the whole stack (100 %)">Fit</button>
         </div>
@@ -1116,14 +1117,14 @@
 <script src="assets/vendor/jszip.min.js"></script>
 
 <!-- ======================= APP ======================= -->
-<script src="js/debug.js?v=0.1.91"></script>
-<script src="js/errors.js?v=0.1.91"></script>
-<script src="js/tiff.js?v=0.1.91"></script>
-<script type="module" src="js/app.js?v=0.1.91"></script>
+<script src="js/debug.js?v=0.1.92"></script>
+<script src="js/errors.js?v=0.1.92"></script>
+<script src="js/tiff.js?v=0.1.92"></script>
+<script type="module" src="js/app.js?v=0.1.92"></script>
 <script defer src="assets/vendor/svg2pdf.umd.min.js"></script>
-<script defer src="js/project.js?v=0.1.91"></script>
-<script defer src="js/autosave.js?v=0.1.91"></script>
-<script defer src="js/export.js?v=0.1.91"></script>
-<script defer src="js/main.js?v=0.1.91"></script>
+<script defer src="js/project.js?v=0.1.92"></script>
+<script defer src="js/autosave.js?v=0.1.92"></script>
+<script defer src="js/export.js?v=0.1.92"></script>
+<script defer src="js/main.js?v=0.1.92"></script>
 </body>
 </html>

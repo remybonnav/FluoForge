@@ -183,7 +183,7 @@ async function runOrthoGapRegressions() {
 
     // ---- save and reopen ----
     const state = MFC_PROJECT.captureState(), saved = state.objects.find(o => o.mfcId === ortho().mfcId).display.ortho;
-    assert('Saved as schema 14 with display.ortho.gapColor', state.schema === 14 && saved.gapColor === '#ff00ff', JSON.stringify(saved));
+    assert('Saved as schema 14 or later with display.ortho.gapColor', state.schema >= 14 && saved.gapColor === '#ff00ff', JSON.stringify(saved));
     const keep = planes();
     const next = MFC_PROJECT.prepareSave(true, 'ortho-gap'), archive = await MFC_PROJECT.buildArchive(next); await MFC_PROJECT.commitSave(next);
     await MFC_PROJECT.loadProject(new File([archive], 'ortho-gap.fluoforge')); await idle();

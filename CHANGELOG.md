@@ -4,6 +4,15 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.92 (2026-12-11)
+
+- **The gap between orthogonal views and their empty corner can be transparent (P6-T7b).** Before, they were always filled with a colour.
+  - **Transparent gap and corner** in the Orthogonal views section of the Channels panel, after **Gap and corner colour**. Ticked, nothing is drawn there and the panel is see-through, so the page or what is behind the panel shows. One undo step.
+  - The colour field and its palette are greyed out while it is ticked; the colour is kept for when you untick it.
+  - SVG and PDF exports embed the views as a picture that is transparent there; TIFF and PNG show the page there, or keep it transparent with a transparent background. The views' pixels are unchanged.
+  - Projects saved before open filled, as they were. Versions 0.1.90 and 0.1.91 open a project with a transparent gap filled with its colour.
+- Development: schema 15: `display.ortho.gapTransparent`, migration `js/migrations/schema-14-to-15.js` (false for every orthogonal views panel of an older state, also in groups); `gapMask` in `js/image/ortho-model.js` (0 over `gapRects`, 255 over the views); `panelGapFill` returns nothing when transparent; `ensureOrtho` (`js/tiff.js`) keeps the mask in `orthoInfo.mask` (the same array while the layout stays) and `composite()` passes it as the alpha plane (not shown as the Alpha control of images with transparency); `#ch-ortho-gap-transparent` (`index.html`, `js/image/ortho.js`); format lock recorded for schema 15; new browser suite `ortho-transparent-regression`; `ortho-model-regression` and `migrations-regression` extended; `ortho-gap-regression` accepts schema 14 or later.
+
 ## v0.1.91 (2026-12-11)
 
 - **Orthogonal views and 3D views take their new size after Undo, Redo, reopening or a paste (P6-T7a).** Before, a panel brought back by Undo, Redo, reopening the project or a paste kept its old size on the page the first time its views changed size: a new gap, a new depth from the Z step, or a 3D view's new Width or Height. Its frame then no longer matched its views. Now it grows or shrinks as on a panel just added: orthogonal views keep their top-left corner, a 3D view its centre. Projects open as before.
