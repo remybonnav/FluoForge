@@ -109,6 +109,7 @@
     { "name": "v0.1.90-ortho-gap", "kind": "feature", "what": "a 2-channel, 8-slice 16-bit Z stack (0.5 µm/px, Z step 1 µm) and its orthogonal views (P6-T7) with a magenta gap and corner (display.ortho.gapColor \"#ff00ff\", gap 10 px), saved by FluoForge 0.1.90 (schema 14): the export has the gaps and the corner as three magenta vector rectangles" },
     { "name": "v0.1.91", "kind": "release", "what": "reference figure saved by FluoForge 0.1.91 (schema 14)" },
     { "name": "v0.1.92", "kind": "release", "what": "reference figure saved by FluoForge 0.1.92 (schema 15)" },
-    { "name": "v0.1.92-ortho-transparent", "kind": "feature", "what": "the v0.1.90-ortho-gap orthogonal views (2-channel, 8-slice 16-bit Z stack, gap 10 px, gap colour magenta) with a transparent gap and corner (display.ortho.gapTransparent true, P6-T7b), saved by FluoForge 0.1.92 (schema 15): the export has no gap rectangles and its picture is transparent there" }
+    { "name": "v0.1.92-ortho-transparent", "kind": "feature", "what": "the v0.1.90-ortho-gap orthogonal views (2-channel, 8-slice 16-bit Z stack, gap 10 px, gap colour magenta) with a transparent gap and corner (display.ortho.gapTransparent true, P6-T7b), saved by FluoForge 0.1.92 (schema 15): the export has no gap rectangles and its picture is transparent there" },
+    { "name": "v0.1.93", "kind": "release", "what": "reference figure saved by FluoForge 0.1.93 (schema 15)" }
   ]
 }

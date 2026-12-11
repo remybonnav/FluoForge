@@ -18,7 +18,7 @@ import { refreshLettersPanel } from '../layout/letters-panel.js';
 import { refreshPanel as refreshLegendPanel } from '../tools/legend.js';
 import { applyTextBoxSize, refreshTextPanel } from '../tools/text.js';
 import { LAYER_ICONS, layerLabel, refreshLayersPanel } from './layers.js';
-import { applySelectionLock, isTransformLocked, refuseLocked } from './locks.js';
+import { applySelectionLock, holdsScaleBar, isTransformLocked, refuseLocked } from './locks.js';
 import { refreshDisplayButtons } from '../image/display-settings.js';
 import { refreshReplaceButton } from '../image/replace.js';
 import { refreshPlotPanel } from './image-info.js';
@@ -110,10 +110,12 @@ export function refreshSelectionBar() {
   setFieldValue('obj-x', Math.round(box.left), locked);
   setFieldValue('obj-y', Math.round(box.top), locked);
   // A side label's length follows its panels: only its thickness, H, can be typed (P6-T6a).
-  setFieldValue('obj-width', Math.round(size.width), locked || multi || !!(active.type === 'textbox' && active.mfcSideLabel && typeof active.mfcSideLabel === 'object'));
-  setFieldValue('obj-height', Math.round(size.height), locked || multi);
+  // A scale bar (or a group holding one) is resized only from the Scale bar panel (P5-T9a).
+  const bar = holdsScaleBar(active);
+  setFieldValue('obj-width', Math.round(size.width), locked || multi || bar || !!(active.type === 'textbox' && active.mfcSideLabel && typeof active.mfcSideLabel === 'object'));
+  setFieldValue('obj-height', Math.round(size.height), locked || multi || bar);
   setFieldValue('obj-angle', multi ? '' : Math.round(active.angle || 0), locked || multi);
-  document.getElementById('obj-lock-aspect').disabled = locked || multi || active.type === 'textbox';
+  document.getElementById('obj-lock-aspect').disabled = locked || multi || bar || active.type === 'textbox';
   document.getElementById('obj-rotate-ccw').disabled = locked || multi;
   document.getElementById('obj-rotate-cw').disabled = locked || multi;
   const allPositionLocked = objs.length > 0 && objs.every(o => o.mfcPositionLocked);
@@ -214,6 +216,7 @@ export function applyObjectSizeFromFields(changed = 'width') {
   const active = canvas.getActiveObject();
   if (!active || active.type === 'activeSelection') return;
   if (refuseLocked(active, 'resized')) { refreshSelectionBar(); return; }
+  if (holdsScaleBar(active)) { refreshSelectionBar(); return; } // resized only from the Scale bar panel (P5-T9a)
   const w = parseFloat(document.getElementById('obj-width').value);
   const h = parseFloat(document.getElementById('obj-height').value);
   if (!(w > 0) || !(h > 0)) { refreshSelectionBar(); return; }
