@@ -262,6 +262,7 @@ export function groupSelection() {
   group.mfcId = 'grp' + takeId();
   group.mfcType = 'group';
   group.set({ cornerStyle: 'circle', transparentCorners: false, cornerColor: '#5b8cff', borderColor: '#5b8cff' });
+  applyLockState(group); // a group holding a scale bar is not resized by hand (P5-T9a)
   canvas.requestRenderAll();
   pushHistory();
   refreshLayersPanel();

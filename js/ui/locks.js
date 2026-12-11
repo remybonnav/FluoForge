@@ -22,12 +22,30 @@ export function isTransformLocked(o) {
   if (o.type === 'activeSelection') return o.getObjects().some(isTransformLocked);
   return !!(o.mfcLocked || o.mfcPositionLocked);
 }
+/**
+ * A scale bar, or a group or multi-selection holding one (P5-T9a): it is never resized by hand, only from the Scale
+ * bar panel (its length, thickness and label), so its length always says what it measures. It can still be moved and
+ * rotated.
+ */
+export function holdsScaleBar(o) {
+  if (!o) return false;
+  if (o.mfcType === 'scalebar') return true;
+  return (o.type === 'group' || o.type === 'activeSelection') && !!o._objects && o._objects.some(holdsScaleBar);
+}
+// Its resize handles (the corners and the sides) are neither drawn nor grabbed; the rotation handle stays.
+const RESIZE_CONTROLS = new Set(['ml', 'mr', 'mt', 'mb', 'tl', 'tr', 'bl', 'br']);
+const baseControlVisibility = fabric.Control.prototype.getVisibility;
+fabric.Control.prototype.getVisibility = function (object, key) {
+  if (RESIZE_CONTROLS.has(key) && holdsScaleBar(object)) return false;
+  return baseControlVisibility.call(this, object, key);
+};
 export function selectionToolActive() { return currentTool === 'select' || currentTool === 'scalebar' || currentTool === 'legend'; }
 export function applyLockState(o) {
   if (!o || isHelper(o)) return;
   const full = !!o.mfcLocked, fixed = full || !!o.mfcPositionLocked;
   const move = fixed || !!o.__mfcNodeEdit;
-  o.set({ lockMovementX: move, lockMovementY: move, lockScalingX: fixed, lockScalingY: fixed,
+  const scale = fixed || holdsScaleBar(o);
+  o.set({ lockMovementX: move, lockMovementY: move, lockScalingX: scale, lockScalingY: scale,
     lockRotation: fixed, lockSkewingX: fixed, lockSkewingY: fixed, hasControls: !fixed || !!o.__mfcNodeEdit });
   o.selectable = !full && selectionToolActive();
   o.evented = !full;
@@ -38,8 +56,8 @@ export function applyLockState(o) {
 export function applySelectionLock() {
   const active = canvas.getActiveObject();
   if (!active || active.type !== 'activeSelection') return;
-  const fixed = isTransformLocked(active);
-  active.set({ lockMovementX: fixed, lockMovementY: fixed, lockScalingX: fixed, lockScalingY: fixed,
+  const fixed = isTransformLocked(active), scale = fixed || holdsScaleBar(active);
+  active.set({ lockMovementX: fixed, lockMovementY: fixed, lockScalingX: scale, lockScalingY: scale,
     lockRotation: fixed, lockSkewingX: fixed, lockSkewingY: fixed, hasControls: !fixed });
 }
 export function refuseLocked(o, what = 'moved, resized or rotated') {
