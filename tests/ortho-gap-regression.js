@@ -109,7 +109,7 @@ async function runOrthoGapRegressions() {
     assert('…the views themselves are unchanged on the page', equal(onPage(s0.xy), xyBefore), `${onPage(s0.xy)} vs ${xyBefore}`);
     assert('…and every pixel of both channels is unchanged (the gap and corner stay 0 in the planes)', samePlanes(before) &&
       raw().channels.every(ch => ch.data[(raw().orthoInfo.layout.H + raw().orthoInfo.layout.gap + 1) * raw().width + raw().width - 1] === 0));
-    // ---- no gap (on a panel never undone: a panel undone or reopened keeps its old size when its gap changes, P5-T11) ----
+    // ---- no gap ----
     select(ortho()); await typed('ch-ortho-gap', 0);
     for (let i = 0; i < 50 && ortho().width !== raw().width; i++) await idle();
     const L0 = raw().orthoInfo.layout, fill0 = O.gapFillOf(ortho()), widths = [ortho().width, raw().width];

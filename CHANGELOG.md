@@ -4,6 +4,11 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.91 (2026-12-11)
+
+- **Orthogonal views and 3D views take their new size after Undo, Redo, reopening or a paste (P6-T7a).** Before, a panel brought back by Undo, Redo, reopening the project or a paste kept its old size on the page the first time its views changed size: a new gap, a new depth from the Z step, or a 3D view's new Width or Height. Its frame then no longer matched its views. Now it grows or shrinks as on a panel just added: orthogonal views keep their top-left corner, a 3D view its centre. Projects open as before.
+- Development: `restoreObject` (`js/project.js`) gives a restored 3D view or orthogonal views panel the size of its picture (`__view3dGeometry`), which `applyComposite` (`js/image/import.js`) compares with the next one; new browser suite `ortho-restore-regression`; `ortho-gap-regression` no longer avoids changing the gap of a panel brought back by Undo.
+
 ## v0.1.90 (2026-12-10)
 
 - **The gap between orthogonal views and their empty corner can have any colour (P6-T7).** Before, they were always black.

@@ -373,7 +373,7 @@ When the panel is selected, the **Orthogonal views** section of the Channels pan
 
 - **X px**, **Y px** (from 0, from the left and the top) and **Z slice** (from 1), by number;
 - **Thickness**: 1 shows one plane; more shows, in XZ and YZ, the maximum intensity over that many rows or columns centred on Y and X (XY stays the one slice);
-- **Gap px** between the views (0 to 500);
+- **Gap px** between the views (0 to 500). The panel grows or shrinks with the views (as when a new Z step changes their depth), its top-left corner staying in place, also after Undo, Redo, reopening or a paste;
 - **Zoom %** (100 is the whole stack) and **Fit**;
 - **Crosshair** on or off, its **Width pt** and its colour;
 - **Gap and corner colour**: one colour for the gap between the views and the empty corner (black by default; white suits a white page). Like the crosshair it is drawn over the panel, not in its pixels, so the views stay exact; SVG and PDF exports have the gap and corner as vector shapes in that colour, and TIFF and PNG show it. Projects saved before version 0.1.90 open with black;
