@@ -492,6 +492,10 @@ body:not(.document-open) .panel,body:not(.document-open) .inspector-tabs,body:no
 .ortho-explore.ortho-explore-pan{cursor:grab;}
 #ch-ortho-explore{width:100%;margin:6px 0 2px;}
 #channel-ortho .view3d-fields label input[type=checkbox]{margin:0 4px 0 0;}
+/* P6-T7b: "Transparent gap and corner" right after its box; the gap and corner colour greyed out while it is ticked. */
+#channel-ortho label.ortho-check{justify-content:flex-start;}
+#channel-ortho label.ortho-check input{margin:0;}
+.panel input[type=color]:disabled{opacity:.4;cursor:not-allowed;}
 .layer-row .layer-diverged{color:var(--danger);font-weight:700;padding:0 3px;}
 .layer-row .layer-diverged:hover{color:var(--danger);background:var(--accent-dim);border-radius:4px;}
 .channel-compare{margin-bottom:8px;}

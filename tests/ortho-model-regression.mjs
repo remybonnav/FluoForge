@@ -138,6 +138,24 @@ export async function runOrthoModelRegressions() {
     M.panelGapFill({ layout: L, settings: o1 }, 1, [W - 2, H - 2, 6, 6]).rects.every(r => r.x >= -3 && r.y >= -3 && r.x + r.width <= 3 && r.y + r.height <= 3));
   assert('…as SVG rectangles marked data-ortho-gap, filled, no stroke', M.gapSVG(fill).split('<rect').length === 4 && /^<rect data-ortho-gap="1" x="[-\d.]+" y="[-\d.]+" width="[\d.]+" height="[\d.]+" fill="#ff00ff" stroke="none" \/>/.test(M.gapSVG(fill)) && M.gapSVG(null) === '');
 
+  // ---- a transparent gap and corner (P6-T7b) ----
+  assert('Transparent gap and corner: off by default; only true turns it on; saved, and the colour is kept with it',
+    d.gapTransparent === false && wild.gapTransparent === false && M.normalizeOrtho({ gapTransparent: true }, dims).gapTransparent === true &&
+    ['true', 1, 'yes', null].every(v => M.normalizeOrtho({ gapTransparent: v }, dims).gapTransparent === false) &&
+    JSON.stringify(M.orthoToJSON(M.normalizeOrtho({ gapTransparent: true, gapColor: '#ff00ff' }, dims))).includes('"gapColor":"#ff00ff","gapTransparent":true'));
+  assert('…nothing is drawn over them (no rectangles, no SVG)', M.panelGapFill({ layout: L, settings: M.normalizeOrtho({ gapTransparent: true, gapColor: '#ff00ff' }, dims) }, 0.5, [0, 0, L.width * 0.5, L.height * 0.5]) === null);
+  const maskOk = layout => {
+    const mask = M.gapMask(layout), inGap = (x, y) => M.gapRects(layout).some(r => x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height);
+    if (mask.length !== layout.width * layout.height) return 'size ' + mask.length;
+    for (let y = 0; y < layout.height; y++) for (let x = 0; x < layout.width; x++) {
+      const want = inGap(x, y) ? 0 : 255;
+      if (mask[y * layout.width + x] !== want || (want === 255) !== (M.viewAt(layout, x + 0.5, y + 0.5) !== null)) return `(${x}, ${y}) ${mask[y * layout.width + x]}`;
+    }
+    return '';
+  };
+  assert('The panel\'s alpha plane: 0 exactly over the gaps and the corner, 255 exactly over the three views', maskOk(L) === '', maskOk(L));
+  assert('…with no gap, 0 over the corner only', maskOk(L0) === '' && M.gapMask(L0).filter(v => v === 0).length === L0.D * L0.D, maskOk(L0));
+
   // ---- the voxel under the pointer ----
   assert('Pointer in XY sets X and Y', JSON.stringify(M.voxelAt(L, o1, 'xy', 17.2, 4.9)) === JSON.stringify({ x: 17, y: 4, z: null }) && M.viewAt(L, 17, 4) === 'xy');
   assert('…in XZ, X and Z', JSON.stringify(M.voxelAt(L, o1, 'xz', 3, L.xz.y + 26)) === JSON.stringify({ x: 3, y: null, z: 10 }) && M.viewAt(L, 3, L.xz.y + 26) === 'xz');

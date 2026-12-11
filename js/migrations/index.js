@@ -21,8 +21,9 @@ import { migrate as schema10to11 } from './schema-10-to-11.js';
 import { migrate as schema11to12 } from './schema-11-to-12.js';
 import { migrate as schema12to13 } from './schema-12-to-13.js';
 import { migrate as schema13to14 } from './schema-13-to-14.js';
+import { migrate as schema14to15 } from './schema-14-to-15.js';
 
-export const CURRENT_SCHEMA = 14;
+export const CURRENT_SCHEMA = 15;
 
 export const MIGRATIONS = [
   { from: 0, to: 1, file: 'schema-0-to-1.js', migrate: schema0to1 },
@@ -38,7 +39,8 @@ export const MIGRATIONS = [
   { from: 10, to: 11, file: 'schema-10-to-11.js', migrate: schema10to11 },
   { from: 11, to: 12, file: 'schema-11-to-12.js', migrate: schema11to12 },
   { from: 12, to: 13, file: 'schema-12-to-13.js', migrate: schema12to13 },
-  { from: 13, to: 14, file: 'schema-13-to-14.js', migrate: schema13to14 }
+  { from: 13, to: 14, file: 'schema-13-to-14.js', migrate: schema13to14 },
+  { from: 14, to: 15, file: 'schema-14-to-15.js', migrate: schema14to15 }
 ];
 
 /** States written before the schema field was checked always said 1; a missing schema means 1. */

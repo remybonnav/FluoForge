@@ -259,6 +259,22 @@ export async function runMigrationRegressions() {
   const v80 = migrateState(deepFrozen({ schema: 12, docProps: { width: 5, height: 5, unit: 'px' }, objects: [{ type: 'image', display: { ortho } }] })).state;
   assert('13→14: a schema-12 project with orthogonal views (0.1.80) opens with a black gap and corner', v80.schema === CURRENT_SCHEMA && v80.objects[0].display.ortho.gapColor === '#000000');
 
+  // --- schema-14-to-15.js alone (P6-T7b) ------------------------------------------------------
+  const { migrate: m1415 } = await import(pathToFileURL(join(ROOT, 'js/migrations/schema-14-to-15.js')).href);
+  const ortho14 = { ...ortho, gapColor: '#ff00ff' };
+  const v14state = deepFrozen({ schema: 14, docProps: { name: 'Figure', width: 18, height: 12, unit: 'mm', dpi: 300, pages: 1 }, nextId: 9, objects: [
+    { type: 'image', mfcType: 'mfcImage', mfcId: 'a', display: { channels: [], zMode: 'slice', zIndex: 4, tIndex: 0 } },
+    { type: 'image', mfcType: 'mfcImage', mfcId: 'b', display: { channels: [], ortho: ortho14 } },
+    { type: 'group', objects: [{ type: 'image', mfcType: 'mfcImage', mfcId: 'c', display: { channels: [], ortho: ortho14 } }, { type: 'rect', mfcId: 'r' }] }] });
+  const v15 = m1415(v14state);
+  assert('14→15: every orthogonal views panel, also inside a group, gets gapTransparent false (filled, as before) and keeps its colour; nothing else changes and the input is untouched',
+    v15.schema === 15 && v14state.schema === 14 && v15.objects[1].display.ortho.gapTransparent === false && v15.objects[2].objects[0].display.ortho.gapTransparent === false &&
+    v15.objects[1].display.ortho.gapColor === '#ff00ff' && !('ortho' in v15.objects[0].display) && !('gapTransparent' in v14state.objects[1].display.ortho) &&
+    JSON.stringify({ ...v15, schema: 14, objects: v15.objects.map(o => JSON.parse(JSON.stringify(o).replace(/,"gapTransparent":false/g, ''))) }) === JSON.stringify(v14state));
+  assert('14→15: a value already there is kept', m1415({ schema: 14, objects: [{ display: { ortho: { ...ortho14, gapTransparent: true } } }] }).objects[0].display.ortho.gapTransparent === true);
+  const v90 = migrateState(deepFrozen({ schema: 12, docProps: { width: 5, height: 5, unit: 'px' }, objects: [{ type: 'image', display: { ortho } }] })).state;
+  assert('14→15: a schema-12 project with orthogonal views (0.1.80) opens black and not transparent', v90.schema === CURRENT_SCHEMA && v90.objects[0].display.ortho.gapColor === '#000000' && v90.objects[0].display.ortho.gapTransparent === false);
+
   assert('Migrations use no browser objects', !/\b(window|document|fabric|MFC\w*)\b/.test(files.map(f => readFileSync(join(ROOT, 'js/migrations', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n')));
 
   // --- The fixture library ------------------------------------------------------------------
