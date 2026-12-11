@@ -112,7 +112,7 @@ export async function addOrtho(img = selectedImages()[0], settings = {}) {
 }
 
 /**
- * Changes the settings of the selected ortho panels: any of x, y, z, tIndex, thickness, gap, gapColor, zoom, center,
+ * Changes the settings of the selected ortho panels: any of x, y, z, tIndex, thickness, gap, gapColor, gapTransparent, zoom, center,
  * crosshair (any of show, color, width: the others stay), `fit` (zoom 1). With `record`, one History step once
  * their new planes are on the page; without (a slider being dragged), only the panel updates.
  */
@@ -168,7 +168,7 @@ export function gapFillOf(img, entry = registry[img.mfcId]) {
   if (!info) return null;
   // While exploring, a colour picked shows at once.
   const live = isExploring(img) ? exploringSettings() : null;
-  const settings = live ? { ...info.settings, gapColor: live.gapColor } : info.settings;
+  const settings = live ? { ...info.settings, gapColor: live.gapColor, gapTransparent: live.gapTransparent } : info.settings;
   const sx = Math.round(raw.width * entry.workingScale) / raw.width, sy = Math.round(raw.height * entry.workingScale) / raw.height;
   return panelGapFill({ layout: info.layout, settings }, [sx, sy], [img.cropX || 0, img.cropY || 0, img.width, img.height]);
 }
@@ -200,6 +200,11 @@ function showSettings(o) {
   $('ch-ortho-show').checked = o.crosshair.show;
   if (document.activeElement !== $('ch-ortho-color')) $('ch-ortho-color').value = o.crosshair.color;
   if (document.activeElement !== $('ch-ortho-gap-color')) $('ch-ortho-gap-color').value = o.gapColor;
+  // Transparent (P6-T7b): the colour field and its palette are greyed out, the colour kept for when it is turned off.
+  $('ch-ortho-gap-transparent').checked = !!o.gapTransparent;
+  const colour = $('ch-ortho-gap-color'), palette = colour.closest('label').nextElementSibling;
+  colour.disabled = !!o.gapTransparent;
+  if (palette && palette.classList.contains('color-palette')) palette.querySelectorAll('button').forEach(b => { b.disabled = !!o.gapTransparent; });
 }
 
 /** The "Orthogonal views" section of the Channels panel, and the "Add orthogonal views" button of its Z section. */
@@ -273,6 +278,8 @@ export function installOrtho() {
   // P6-T7: the gap and corner colour shows while it is picked; one undo step when it is chosen.
   $('ch-ortho-gap-color').addEventListener('input', e => run({ gapColor: e.target.value }, false));
   $('ch-ortho-gap-color').addEventListener('change', e => run({ gapColor: e.target.value }, true));
+  // P6-T7b: a transparent gap and corner, one undo step.
+  $('ch-ortho-gap-transparent').addEventListener('change', e => run({ gapTransparent: e.target.checked }, true));
   $('ch-ortho-fit').addEventListener('click', () => run({ fit: true }, true));
   const pair = (slider, field, key, toValue) => {
     $(slider).addEventListener('input', e => { $(field).value = e.target.value; run({ [key]: toValue(e.target.value) }, false); });

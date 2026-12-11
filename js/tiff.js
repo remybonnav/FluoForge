@@ -1255,7 +1255,7 @@ const MFC_TIFF = (function () {
   const ORTHO_URL = new URL('image/ortho-model.js', SCRIPT_URL).href;
   let orthoPromise = null;
   const loadOrtho = () => (orthoPromise ||= import(ORTHO_URL));
-  const orthoTickets = new WeakMap(), orthoCuts = new WeakMap();
+  const orthoTickets = new WeakMap(), orthoCuts = new WeakMap(), orthoMasks = new WeakMap();
   /** Lets the page handle its events and draw, then goes on (a message, not a timer, so it is never clamped). */
   const yieldToPage = () => new Promise(resolve => { const channel = new MessageChannel(); channel.port1.onmessage = () => { channel.port1.close(); resolve(); }; channel.port2.postMessage(0); });
 
@@ -1293,7 +1293,15 @@ const MFC_TIFF = (function () {
     }
     raw.channels.forEach((ch, c) => { if (outs[c]) ch.data = outs[c]; });
     raw.width = layout.width; raw.height = layout.height;
-    raw.orthoInfo = { layout, settings: o, spacing: layout.spacing, toScale: layout.toScale, capped: layout.capped, tIndex: o.tIndex,
+    // A transparent gap and corner (P6-T7b): the panel's alpha plane, kept while the layout stays (so the composite
+    // worker keeps it cached); the pixels there stay 0.
+    let mask = null;
+    if (o.gapTransparent) {
+      const last = orthoMasks.get(raw), maskKey = `${layout.width}x${layout.height}|${layout.W},${layout.H},${layout.D},${layout.gap}`;
+      mask = last && last.key === maskKey ? last.mask : M.gapMask(layout);
+      orthoMasks.set(raw, { key: maskKey, mask });
+    } else orthoMasks.delete(raw);
+    raw.orthoInfo = { layout, settings: o, mask, spacing: layout.spacing, toScale: layout.toScale, capped: layout.capped, tIndex: o.tIndex,
       zStepUm: zStepUm ?? stack.zStepUm ?? null, pixelSizeUm: raw.voxelSizeUm ?? null, stackWidth: source.width, stackHeight: source.height, sizeZ: stack.sizeZ };
     memoryChanged();
     return raw.orthoInfo;
@@ -1357,7 +1365,8 @@ const MFC_TIFF = (function () {
       channels: imgData.channels.map((ch, i) => ({ ...planeOf(shown[i]), enabled: !!ch.enabled, color: ch.color, lut: ch.color === 'file' ? ch.lut || null : null, min: ch.min, max: ch.max,
         gamma: Number.isFinite(ch.gamma) && ch.gamma > 0 ? ch.gamma : 1, invert: !!ch.invert,
         bitDepth: ch.bitDepth || (ch.data && ch.data.BYTES_PER_ELEMENT > 1 ? 16 : 8) })),
-      alpha: imgData.hasAlpha && imgData.alphaEnabled !== false && imgData.alphaData ? planeOf(imgData.alphaData) : null };
+      alpha: imgData.hasAlpha && imgData.alphaEnabled !== false && imgData.alphaData ? planeOf(imgData.alphaData)
+        : imgData.ortho && imgData.stack && imgData.orthoInfo && imgData.orthoInfo.mask ? planeOf(imgData.orthoInfo.mask) : null }; // P6-T7b
     const bands = await track(runComposite(job, geometry));
     const canvas = document.createElement('canvas');
     canvas.width = width; canvas.height = height;

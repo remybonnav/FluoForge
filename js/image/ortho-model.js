@@ -17,10 +17,13 @@
    exports): X through XY and XZ, Y through XY and YZ, Z across XZ and YZ, through the middle of their voxels.
    P6-T7: the gap and the empty corner have one colour, `gapColor` (black by default). The pixels there stay 0: the
    colour is drawn over them like the crosshair (gapRects, panelGapFill), and written as vector rectangles in SVG
-   and PDF (gapSVG), so the views stay exact. */
+   and PDF (gapSVG), so the views stay exact.
+   P6-T7b: or the gap and corner are transparent (`gapTransparent`, off by default; the colour is kept for when it is
+   turned off): nothing is drawn over them and the panel's picture is transparent there (gapMask, the composite's
+   alpha), so what is behind the panel shows; the pixels stay 0. */
 
 export const ORTHO_ZOOM_MIN = 1, ORTHO_ZOOM_MAX = 32, GAP_MAX = 500, THICKNESS_MAX = 999, DEPTH_MAX = 8192, WIDTH_PT_MAX = 20;
-export const ORTHO_DEFAULTS = Object.freeze({ gap: 10, thickness: 1, zoom: 1, crosshair: Object.freeze({ show: true, color: '#ffff00', width: 0.5 }), gapColor: '#000000' });
+export const ORTHO_DEFAULTS = Object.freeze({ gap: 10, thickness: 1, zoom: 1, crosshair: Object.freeze({ show: true, color: '#ffff00', width: 0.5 }), gapColor: '#000000', gapTransparent: false });
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const num = (v, fallback) => (Number.isFinite(Number(v)) && v !== null && v !== '' ? Number(v) : fallback);
@@ -30,7 +33,7 @@ const HEX = /^#[0-9a-f]{6}$/i;
 /**
  * Complete, checked settings. `dims` ({ width, height, sizeZ, sizeT }), when given, keeps X, Y, Z, the time point
  * and the centre inside the stack (X, Y and Z default to its middle).
- * @returns {{x:number,y:number,z:number,tIndex:number,thickness:number,crosshair:{show:boolean,color:string,width:number},gap:number,gapColor:string,zoom:number,center:number[]}}
+ * @returns {{x:number,y:number,z:number,tIndex:number,thickness:number,crosshair:{show:boolean,color:string,width:number},gap:number,gapColor:string,gapTransparent:boolean,zoom:number,center:number[]}}
  */
 export function normalizeOrtho(o = {}, dims = null) {
   const W = dims ? Math.max(1, dims.width | 0) : Infinity, H = dims ? Math.max(1, dims.height | 0) : Infinity;
@@ -43,7 +46,8 @@ export function normalizeOrtho(o = {}, dims = null) {
     tIndex: int(o.tIndex, 0, 0, T - 1), thickness: int(o.thickness, ORTHO_DEFAULTS.thickness, 1, THICKNESS_MAX),
     crosshair: { show: c.show !== false, color: HEX.test(c.color || '') ? c.color.toLowerCase() : ORTHO_DEFAULTS.crosshair.color,
       width: clamp(num(c.width, ORTHO_DEFAULTS.crosshair.width), 0.05, WIDTH_PT_MAX) },
-    gap: int(o.gap, ORTHO_DEFAULTS.gap, 0, GAP_MAX), gapColor: HEX.test(o.gapColor || '') ? o.gapColor.toLowerCase() : ORTHO_DEFAULTS.gapColor, zoom, center: null
+    gap: int(o.gap, ORTHO_DEFAULTS.gap, 0, GAP_MAX), gapColor: HEX.test(o.gapColor || '') ? o.gapColor.toLowerCase() : ORTHO_DEFAULTS.gapColor,
+    gapTransparent: o.gapTransparent === true, zoom, center: null
   };
   const centre = Array.isArray(o.center) ? o.center : [];
   // The window (the stack ÷ zoom) stays inside the stack: at zoom 1 the centre is the stack's middle.
@@ -179,10 +183,10 @@ export function zoomAbout(layout, o, zoom, px = null, py = null) {
   return { zoom: z1, center: [cx, cy, cz] };
 }
 
-/** The settings as saved (display.ortho, schema 12; gapColor since schema 14). */
+/** The settings as saved (display.ortho, schema 12; gapColor since schema 14, gapTransparent since schema 15). */
 export function orthoToJSON(o) {
   return { x: o.x, y: o.y, z: o.z, tIndex: o.tIndex, thickness: o.thickness,
-    crosshair: { show: !!o.crosshair.show, color: o.crosshair.color, width: o.crosshair.width }, gap: o.gap, gapColor: o.gapColor, zoom: o.zoom, center: o.center.slice() };
+    crosshair: { show: !!o.crosshair.show, color: o.crosshair.color, width: o.crosshair.width }, gap: o.gap, gapColor: o.gapColor, gapTransparent: !!o.gapTransparent, zoom: o.zoom, center: o.center.slice() };
 }
 
 /**
@@ -197,12 +201,22 @@ export function gapRects(layout) {
 }
 
 /**
+ * The panel's alpha plane when its gap and corner are transparent (P6-T7b): `layout.width` × `layout.height` bytes,
+ * 0 over every gap rectangle and the corner (gapRects), 255 over the three views.
+ */
+export function gapMask(layout) {
+  const mask = new Uint8Array(layout.width * layout.height).fill(255);
+  for (const r of gapRects(layout)) for (let y = r.y; y < r.y + r.height; y++) mask.fill(0, y * layout.width + r.x, y * layout.width + r.x + r.width);
+  return mask;
+}
+
+/**
  * The gap and corner in a panel's own coordinates, for drawing them (on the page and in exports), with the same
  * arguments as panelCrosshair (`docScale` and `dpi` are not needed: a rectangle has no line width). Returns
- * { color, rects: [{ x, y, width, height }] } from the panel's centre, cut to the crop; null when nothing shows.
+ * { color, rects: [{ x, y, width, height }] } from the panel's centre, cut to the crop; null when nothing shows (also when they are transparent).
  */
 export function panelGapFill(info, scale, crop) {
-  if (!info || !info.settings || !info.layout) return null;
+  if (!info || !info.settings || !info.layout || info.settings.gapTransparent) return null;
   const [cx0, cy0, cw, ch] = crop, [kx, ky] = Array.isArray(scale) ? scale : [scale, scale], out = [];
   for (const r of gapRects(info.layout)) {
     const x1 = clamp(r.x * kx - cx0, 0, cw), y1 = clamp(r.y * ky - cy0, 0, ch);
