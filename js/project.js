@@ -194,6 +194,9 @@ const MFC_PROJECT = (() => {
       await MFC_TIFF.selectPlane(raw); // Z slice / projection and time frame saved with the object
       const workingScale = json.workingScale || MFC_TIFF.workingScale(raw.width, raw.height);
       obj = new fabric.Image(forExport ? document.createElement('canvas') : await MFC_TIFF.composite(raw, workingScale, null, null, null, { cache: true }), options);
+      // A 3D view or orthogonal views remember the size of their picture, so a later change of size (a frame, a gap,
+      // a depth) is taken as one after Undo, Redo, reopening or a paste too (P6-T7a).
+      if (raw.stack && (raw.view3d || raw.ortho)) obj.__view3dGeometry = `${raw.width}x${raw.height}`;
       registry[json.mfcId] = { rawImage: raw, workingScale, sourceId: json.sourceId, sourceBlob: sources.get(json.sourceId).blob };
     } else if (json.mfcType === 'mfcVector') {
       delete options.type;
