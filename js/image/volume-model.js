@@ -91,10 +91,35 @@ export function eulerOf(q) {
 }
 
 // ---- settings ----
+/* The spatial helpers drawn over a view (P6-T8; js/image/view3d-helpers-model.js draws them): a wireframe box around
+   the stack, an X/Y/Z axes symbol in the bottom-left corner and a grid on the stack's floor (its bottom face, X by Z).
+   Widths are in points on the page; the grid's spacing is in µm (null: automatic). A view saved before P6-T8 has
+   none of them; a new view shows the box and the axes. */
+export const HELPER_WIDTH_MIN = 0.05, HELPER_WIDTH_MAX = 20, GRID_SPACING_MAX = 1e6;
+export const VIEW3D_HELPERS_NEW = Object.freeze({
+  box: Object.freeze({ show: true, color: '#ffffff', width: 0.5 }),
+  axes: Object.freeze({ show: true, width: 1 }),
+  grid: Object.freeze({ show: false, color: '#808080', width: 0.25, spacing: null })
+});
+const HEX = /^#[0-9a-f]{6}$/i;
+/** The helpers' settings, complete and in range: { box: { show, color, width }, axes: { show, width }, grid: { show, color, width, spacing } }. What is missing is off. */
+export function normalizeHelpers(h = {}) {
+  const part = key => (h && typeof h[key] === 'object' && h[key]) || {}, d = VIEW3D_HELPERS_NEW;
+  const width = (v, fallback) => { const n = Number(v); return Number.isFinite(n) && v !== null && v !== '' ? Math.min(HELPER_WIDTH_MAX, Math.max(HELPER_WIDTH_MIN, n)) : fallback; };
+  const color = (v, fallback) => (typeof v === 'string' && HEX.test(v) ? v.toLowerCase() : fallback);
+  const box = part('box'), axes = part('axes'), grid = part('grid'), spacing = Number(grid.spacing);
+  return {
+    box: { show: box.show === true, color: color(box.color, d.box.color), width: width(box.width, d.box.width) },
+    axes: { show: axes.show === true, width: width(axes.width, d.axes.width) },
+    grid: { show: grid.show === true, color: color(grid.color, d.grid.color), width: width(grid.width, d.grid.width),
+      spacing: grid.spacing !== null && grid.spacing !== undefined && grid.spacing !== '' && spacing > 0 && Number.isFinite(spacing) ? Math.min(GRID_SPACING_MAX, spacing) : null }
+  };
+}
+
 /**
  * A view's settings, complete and in range: { mode, rotation, zoom (null: fit the frame), pan, frame (null: the
- * stack's plane size), opacity (0.01 to 1), tIndex }. Settings saved by the first PI-T15 build ({ axis, angle })
- * become the same rotation.
+ * stack's plane size), opacity (0.01 to 1), tIndex, helpers (normalizeHelpers) }. Settings saved by the first
+ * PI-T15 build ({ axis, angle }) become the same rotation.
  */
 export function normalizeView3D(v = {}) {
   let rotation = normalizeQuat(v.rotation);
@@ -111,7 +136,8 @@ export function normalizeView3D(v = {}) {
     zoom: v.zoom !== null && v.zoom !== undefined && zoom > 0 ? clamp(zoom, ZOOM_MIN, ZOOM_MAX) : null,
     pan, frame,
     opacity: Number.isFinite(opacity) && v.opacity !== null ? Math.min(1, Math.max(0.01, Math.round(opacity * 100) / 100)) : 0.5,
-    tIndex: Number.isInteger(v.tIndex) && v.tIndex >= 0 ? v.tIndex : 0
+    tIndex: Number.isInteger(v.tIndex) && v.tIndex >= 0 ? v.tIndex : 0,
+    helpers: normalizeHelpers(v.helpers)
   };
 }
 

@@ -19,7 +19,10 @@
    Finishing keeps the new view as one History step. The panel shows the viewer's last picture at once, then the
    exact render (from the raw planes on the CPU, as every export) when it is ready. Without WebGL2 (no graphics
    card) the viewer is drawn by the processor instead (js/image/volume-cpu.js): from a smaller copy of the stack,
-   coarse while the view moves (its size follows how long a picture takes), sharp when it stops. */
+   coarse while the view moves (its size follows how long a picture takes), sharp when it stops.
+   The view's spatial helpers (P6-T8: box, axes, floor grid) are drawn over the viewer as SVG lines from the live
+   camera at every picture, as the panel draws them over its own render (hidden with the viewer while it is at rest,
+   when the panel's own lines show). */
 
 import { canvas, registry } from '../core/state.js';
 import { pushHistory } from '../core/history.js';
@@ -34,9 +37,9 @@ const CUBE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 20 7.
 const listeners = new Set();
 let session = null, layer = null, cached = null, releaseTimer = 0, toldCpu = false;
 const CPU_FRAME_MS = 70; // the processor's picture while the view moves: about 14 a second
-let hooks = { applied: null, showPicture: null, recomposite: null, refresh: null };
+let hooks = { applied: null, showPicture: null, recomposite: null, refresh: null, helpers: null };
 
-/** Connects what navigation calls back (js/image/view3d.js): a view got a new camera, show a picture on a panel, render it exactly, refresh the controls. */
+/** Connects what navigation calls back (js/image/view3d.js): a view got a new camera, show a picture on a panel, render it exactly, refresh the controls, its helpers for a camera. */
 export function setNavigationHooks(h) { hooks = { ...hooks, ...h }; }
 /** Whether `img` (or any view, without it) is being navigated. */
 export const isNavigating = img => !!session && (!img || session.img === img);
@@ -202,6 +205,7 @@ function draw(time) {
   if (s.last && s.moving) { const dt = time - s.last; s.quality = dt > 45 ? Math.max(0.25, s.quality * 0.8) : dt < 22 ? Math.min(1, s.quality * 1.15) : s.quality; }
   s.last = time;
   showAtRest(s);
+  drawHelpers(s);
   if (s.viewer.cpu) { drawOnCpu(s); return; }
   const q = s.moving ? s.quality : 1, dpr = window.devicePixelRatio || 1;
   const w = Math.max(1, Math.min(2048, Math.round(s.img.width * s.scale * dpr * q))), h = Math.max(1, Math.min(2048, Math.round(s.img.height * s.scale * dpr * q)));
@@ -220,7 +224,23 @@ function atRest(s) {
 function showAtRest(s) {
   const rest = atRest(s);
   s.el.style.opacity = rest ? '0' : ''; // not hidden: it keeps the keyboard focus and the pointer
+  s.overlay.style.visibility = rest ? 'hidden' : ''; // the panel draws its own helpers then
   s.box.classList.toggle('view3d-nav-rest', rest);
+}
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+/** The view's helpers over the viewer (P6-T8), from the live camera, in the panel's own pixels (the box's). */
+function drawHelpers(s) {
+  const drawn = hooks.helpers ? hooks.helpers(s.img, s.camera) : null, w = s.img.width, h = s.img.height;
+  s.overlay.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  const g = document.createElementNS(SVG_NS, 'g');
+  g.setAttribute('transform', `translate(${w / 2} ${h / 2})`);
+  for (const group of drawn ? drawn.groups : []) for (const seg of group.segments) {
+    const line = document.createElementNS(SVG_NS, 'line');
+    for (const [k, v] of [['x1', seg.x1], ['y1', seg.y1], ['x2', seg.x2], ['y2', seg.y2], ['stroke', group.color], ['stroke-width', group.width], ['stroke-linecap', 'round'], ['data-view3d-helper', group.kind]]) line.setAttribute(k, String(v));
+    g.append(line);
+  }
+  s.overlay.replaceChildren(g);
 }
 
 /**
@@ -380,7 +400,9 @@ export async function startNavigation(img) {
     (viewer.cpu ? ' (drawn by the processor: no WebGL2 in this browser)' : '');
   el.setAttribute('role', 'application');
   el.setAttribute('aria-label', '3D view being turned. ' + el.title);
-  box.append(el);
+  const overlay = document.createElementNS(SVG_NS, 'svg');
+  overlay.setAttribute('class', 'view3d-nav-helpers'); overlay.setAttribute('aria-hidden', 'true');
+  box.append(el, overlay);
   const bar = document.createElement('div');
   bar.className = 'view3d-nav-bar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', '3D view');
   const button = (label, title, act) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.title = title; b.addEventListener('click', act); bar.append(b); return b; };
@@ -391,7 +413,7 @@ export async function startNavigation(img) {
   button('Done', 'Keep this view (Esc or Enter, or a click outside the panel)', () => finishNavigation()).classList.add('primary');
   root.append(box, bar);
   canvas.wrapperEl.append(root);
-  session = { img, raw, info, view, startView: view, pool: poolFor(view.mode), el, viewer, root, box, bar, start: { rotation: info.rotation, zoom: info.zoom, pan: info.pan.slice(), frame: info.frame.slice() },
+  session = { img, raw, info, view, startView: view, pool: poolFor(view.mode), el, viewer, root, box, bar, overlay, start: { rotation: info.rotation, zoom: info.zoom, pan: info.pan.slice(), frame: info.frame.slice() },
     camera: { rotation: info.rotation, zoom: info.zoom, pan: info.pan.slice(), frame: info.frame.slice() }, changed: false, quality: 1, cpuQuality: 0.4, busy: false, again: false,
     moving: false, matrix: [1, 0, 0, 1, 0, 0], scale: 1, region: regionOf(img, raw) };
   showAtRest(session); // hidden until the view moves: no black frame before its first picture

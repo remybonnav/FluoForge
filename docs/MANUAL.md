@@ -325,6 +325,12 @@ When a 3D view is selected, the **3D view** section of the Channels panel sets:
 - **Reset**, **Front**, **Top** and **Side**: the toolbar's views. **Fit** zooms so that the whole stack fits, centred, keeping the angles. A fitted view stays fitted when its Z step or pixel size changes.
 - **Width** and **Height** (px): the frame's size, by default the stack's plane size. This is the view's size at full resolution in exports; the panel on the page grows or shrinks with it, around its centre.
 - **opacity** for blending, and **time frame** for time series.
+- **Helpers**, to make a still view easier to read. Each one is on or off on its own:
+  - **Box**: a wireframe box around the stack, its 12 edges. White and 0.5 pt by default.
+  - **Axes**: an X/Y/Z symbol in the bottom-left corner of the panel, showing where the stack's X (red), Y (green) and Z (blue, toward the last slice) point. Its size follows the panel, not the zoom. 1 pt by default.
+  - **Floor grid**: a grid on the floor of the stack, its bottom face (X by Z), the face you look down on in the **Top** view. Grey and 0.25 pt by default. **Every µm** sets the spacing; left empty it is automatic: 1, 2 or 5 × 10ⁿ µm, at most 10 squares along the longer side. The line under it says the spacing in use. Without a pixel size and Z step the grid is automatic, in pixels. A spacing that would draw more than 200 squares is replaced by the automatic one, and the line says so.
+
+  A new 3D view shows the box and the axes; 3D views made before version 0.1.94 open without helpers. Widths are in points on the page, whatever the panel's size; a helper turned off greys out its own fields. The helpers follow every turn, zoom and pan exactly, also while you turn the view. They are drawn over the view, never in its pixels, and exported as vector lines in SVG and PDF (TIFF and PNG show them too). Changing them is one undo step and does not draw the view again.
 
 **Depth to scale.** The slices are drawn *Z step ÷ pixel size* pixels apart, from the Z step and pixel size the panel uses (from the file, or typed in the Channels panel), so depth, width and height are on the same scale; the section says how many pixels per slice. If either value is missing, the slices are drawn 1 px apart, the section says the depth is not to scale, and the figure check warns. Each panel keeps its own Z step, so type it on the 3D view itself.
 

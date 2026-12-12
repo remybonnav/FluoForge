@@ -6,7 +6,7 @@
    The file format is described in docs/PROJECT-FORMAT.md. */
 const MFC_PROJECT = (() => {
   const FORMAT = 3;   // manifest.version
-  const SCHEMA = 15;   // state.schema written by captureState; equals CURRENT_SCHEMA in js/migrations/index.js
+  const SCHEMA = 16;   // state.schema written by captureState; equals CURRENT_SCHEMA in js/migrations/index.js
   // Migrations are ES modules (pure functions on JSON), loaded the first time a project is opened.
   const MIGRATIONS_URL = new URL('migrations/index.js', document.currentScript?.src || new URL('js/', document.baseURI)).href;
   let migrations = null;
@@ -87,9 +87,11 @@ const MFC_PROJECT = (() => {
       if (raw.stack) Object.assign(json.display, { zMode: raw.zMode, zIndex: raw.zIndex, tIndex: raw.tIndex });
       // A 3D view of the stack (schema 11): its settings; its planes are rendered again from the raw planes.
       // rotation: a unit quaternion [x, y, z, w]; zoom: null when fitted to the frame; frame: null for the plane's size.
+      // helpers (schema 16): the box, axes and floor grid drawn over it, widths in pt, the grid's spacing in µm (null: automatic).
       if (raw.stack && raw.view3d) {
-        const v = raw.view3d;
-        json.display.view3d = { mode: v.mode, rotation: v.rotation.slice(), zoom: v.zoom ?? null, pan: v.pan.slice(), frame: v.frame ? v.frame.slice() : null, opacity: v.opacity, tIndex: v.tIndex };
+        const v = raw.view3d, h = v.helpers; // always complete (normalizeView3D)
+        json.display.view3d = { mode: v.mode, rotation: v.rotation.slice(), zoom: v.zoom ?? null, pan: v.pan.slice(), frame: v.frame ? v.frame.slice() : null, opacity: v.opacity, tIndex: v.tIndex,
+          helpers: h ? { box: { ...h.box }, axes: { ...h.axes }, grid: { ...h.grid } } : { box: { show: false }, axes: { show: false }, grid: { show: false } } };
       }
       // Orthogonal views of the stack (schema 12): where they cut it and how they look; their planes are cut again
       // from the raw planes. x, y, center in source px; z, tIndex 0-based; thickness in planes; crosshair width in pt.

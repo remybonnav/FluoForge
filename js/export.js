@@ -19,6 +19,7 @@ const MFC_EXPORT = (() => {
   let pathTools = null;
   // Vector panels (P3-T10): the plot's own SVG elements, written into the export.
   const VECTOR_URL = new URL('image/vector.js', document.currentScript?.src || new URL('js/', document.baseURI)).href;
+  const VIEW3D_URL = new URL('image/view3d.js', document.currentScript?.src || new URL('js/', document.baseURI)).href;
   function download(blob, filename) {
     const url = URL.createObjectURL(blob), a = document.createElement('a');
     a.href = url; a.download = filename; document.body.append(a); a.click(); a.remove();
@@ -188,8 +189,13 @@ const MFC_EXPORT = (() => {
         // Orthogonal views (P5-T11) add their crosshair as vector lines over it, never in the pixels; under it, the
         // gap and corner in their colour as vector rectangles (P6-T7).
         const ortho = raw.ortho && raw.orthoInfo ? await MFC_TIFF.loadOrtho() : null;
-        const lines = !ortho ? '' : ortho.gapSVG(ortho.panelGapFill(raw.orthoInfo, [previewW / raw.width, previewH / raw.height], [image.cropX || 0, image.cropY || 0, image.width, image.height])) + ortho.crosshairSVG(ortho.panelCrosshair(raw.orthoInfo, [previewW / raw.width, previewH / raw.height],
+        let lines = !ortho ? '' : ortho.gapSVG(ortho.panelGapFill(raw.orthoInfo, [previewW / raw.width, previewH / raw.height], [image.cropX || 0, image.cropY || 0, image.width, image.height])) + ortho.crosshairSVG(ortho.panelCrosshair(raw.orthoInfo, [previewW / raw.width, previewH / raw.height],
           [image.cropX || 0, image.cropY || 0, image.width, image.height], [Math.hypot(matrix[0], matrix[1]), Math.hypot(matrix[2], matrix[3])], state.docProps.dpi));
+        // 3D views (P6-T8) add their spatial helpers (box, axes, floor grid) as vector lines over it, the same way.
+        if (raw.view3d && raw.view3dInfo) {
+          const view3d = await import(VIEW3D_URL), helpers = await import(new URL('view3d-helpers-model.js', VIEW3D_URL).href);
+          lines += helpers.helpersSVG(view3d.helpersOf(image, entry, state.docProps.dpi));
+        }
         if (lines) image._toSVG = function () { return ['<g ', 'COMMON_PARTS', '>\n<image x="', -this.width/2,
           '" y="', -this.height/2, '" width="', this.width, '" height="', this.height,
           '" preserveAspectRatio="none" xlink:href="', href, '" />\n', lines, '</g>\n']; };

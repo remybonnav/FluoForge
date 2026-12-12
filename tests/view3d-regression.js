@@ -218,6 +218,8 @@ async function runView3DRegressions() {
       equal(pixelsOf(await MFC_TIFF.composite(raw(), 1)), expected) && m.some(x => equal(x.data, expected)));
     const page = async () => { const out = await MFC_EXPORT.buildTIFF({ page: 0 }), buf = await out.blob.arrayBuffer(), ifds = UTIF.decode(buf); UTIF.decodeImage(buf, ifds[0]); return { rgba: UTIF.toRGBA8(ifds[0]), width: ifds[0].width, bytes: new Uint8Array(buf) }; };
     const region = (p, left, top, w, h) => { const out = new Uint8Array(w * h * 4); for (let y = 0; y < h; y++) out.set(p.rgba.subarray(((top + y) * p.width + left) * 4, ((top + y) * p.width + left + w) * 4), y * w * 4); return out; };
+    // The page export of the view's pixels alone: its spatial helpers (P6-T8, on for a new view) are lines drawn over them, checked in view3d-helpers-regression.
+    V3.setView3DHelpers({ box: { show: false }, axes: { show: false }, grid: { show: false } }, [view3d()]); await idle();
     view3d().set({ left: Math.round(view3d().left), top: Math.round(view3d().top), scaleX: raw().width / view3d().width, scaleY: raw().height / view3d().height }); view3d().setCoords(); MFC.pushHistory();
     const tiffA = await page();
     assert('…and so is the TIFF page export, pixel for pixel where the panel is', equal(region(tiffA, view3d().left, view3d().top, W, H), Uint8Array.from(expected)));
