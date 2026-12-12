@@ -57,6 +57,7 @@ import { runMetafileRegressions } from './metafile-regression.mjs';
 import { runPostscriptRegressions } from './postscript-regression.mjs';
 import { runSmoothPathModelRegressions } from './smooth-path-model-regression.mjs';
 import { runOrthoModelRegressions } from './ortho-model-regression.mjs';
+import { runView3DHelpersModelRegressions } from './view3d-helpers-model-regression.mjs';
 import { runUnitsMmModelRegressions } from './units-mm-model-regression.mjs';
 import { runOfflineInstall } from './offline-install.mjs';
 import { runSystemPreferences } from './system-preferences.mjs';
@@ -209,6 +210,7 @@ async function nodeStep(results) {
     'postscript-regression': runPostscriptRegressions,
     'smooth-path-model-regression': runSmoothPathModelRegressions,
     'ortho-model-regression': runOrthoModelRegressions,
+    'view3d-helpers-model-regression': runView3DHelpersModelRegressions,
     'units-mm-model-regression': runUnitsMmModelRegressions
   };
   for (const [suite, run] of Object.entries(suites)) {

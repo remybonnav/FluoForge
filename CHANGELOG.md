@@ -4,6 +4,15 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.94 (2026-12-12)
+
+- **Spatial helpers for the 3D view (P6-T8).** A still 3D view was hard to read: its orientation and depth were not obvious.
+  - In the 3D view section of the Channels panel, under **Helpers**, each one on or off on its own: **Box** (a wireframe box around the stack), **Axes** (an X/Y/Z symbol in the bottom-left corner, X red, Y green, Z blue) and **Floor grid** (a grid on the stack's bottom face, every 1, 2 or 5 × 10ⁿ µm automatically, or the spacing you type).
+  - Each has its width in points; the box and the grid have a colour. A new 3D view shows the box and the axes. Each change is one undo step and does not draw the view again.
+  - They follow every turn, zoom and pan exactly, also while you turn the view. They are drawn over the view, never in its pixels, and exported as vector lines in SVG and PDF (TIFF and PNG show them too).
+  - Projects saved before open with their 3D views as they were, without helpers.
+- Development: new `js/image/view3d-helpers-model.js` (no DOM): `projector` (the renderer's camera, inverted), `boxEdges`, `gridSpacing` and `niceStep`, `gridEdges`, `clipSegment`, `helperDrawing` (lines in the panel's coordinates, widths in pt) and `helpersSVG` (`<line data-view3d-helper>`). `js/image/volume-model.js`: `normalizeHelpers`, `VIEW3D_HELPERS_NEW`, and `normalizeView3D` returns `helpers`. `js/image/view3d.js`: `helperViewOf`, `helpersOf`, `strokeHelpers` (the panel draws them after its pixels), `setView3DHelpers` and the section's controls. `js/image/view3d-navigate.js` draws them over the viewer from the live camera (an SVG layer, hidden at rest). `js/export.js` writes them next to the image, as for the orthogonal views' crosshair. **Schema 16**: `display.view3d.helpers`, migration `schema-15-to-16.js` (all off for older 3D views), the format lock recorded again. New suites `view3d-helpers-model-regression` (Node: the box against the renderer's own pixels for five cameras, a bright voxel where its centre projects, axes, grid, crop, widths, settings) and `view3d-helpers-regression` (browser); `migrations-regression` covers 15→16; fixtures `v0.1.94` and `v0.1.94-view3d-helpers`. `view3d-regression` turns the new default helpers off before comparing the page's TIFF pixels with an independent render; `ortho-transparent-regression` accepts schema 15 or later; `compat-regression` finds a migrated fixture's original version by the id that was opened (not the file's first version).
+
 ## v0.1.93 (2026-12-11)
 
 - **Scale bars can no longer be resized by hand (P5-T9a).** Before, dragging a selected bar's handles (or typing W or H) stretched the bar, its thickness and its label, so a bar not attached to an image no longer measured what its label said.

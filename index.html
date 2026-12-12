@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="assets/FluoForge-app-icons/apple-touch-icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#07090C">
-<link rel="stylesheet" href="style.css?v=0.1.93">
+<link rel="stylesheet" href="style.css?v=0.1.94">
 </head>
 <body>
 
@@ -505,6 +505,25 @@
           <label class="hint" for="ch-view3d-time-val">time frame</label>
           <input type="range" id="ch-view3d-time" min="1" max="1" step="1" value="1" aria-label="Time frame of the 3D view" title="The time frame shown in 3D">
           <input type="number" class="rv-input" id="ch-view3d-time-val" min="1" max="1" step="1" value="1" title="The time frame shown in 3D">
+        </div>
+        <div class="view3d-helpers" role="group" aria-labelledby="ch-view3d-helpers-title">
+          <p class="hint" id="ch-view3d-helpers-title">Helpers, drawn over the view (vector lines in SVG and PDF, never in the pixels)</p>
+          <div class="view3d-helper">
+            <label class="view3d-check" title="Show a wireframe box around the stack: its 12 edges, following every turn, zoom and pan"><input type="checkbox" id="ch-view3d-box"> Box</label>
+            <input type="color" id="ch-view3d-box-color" value="#ffffff" title="Colour of the box" aria-label="Colour of the box">
+            <label title="Width of the box's lines on the page, in points, whatever the panel's size">Width pt<input type="number" class="rv-input" id="ch-view3d-box-width" min="0.05" max="20" step="0.05"></label>
+          </div>
+          <div class="view3d-helper">
+            <label class="view3d-check" title="Show an X/Y/Z axes symbol in the bottom-left corner: where the stack's X (red), Y (green) and Z (blue, toward the last slice) point in this view"><input type="checkbox" id="ch-view3d-axes"> Axes</label>
+            <label title="Width of the axes' lines on the page, in points, whatever the panel's size">Width pt<input type="number" class="rv-input" id="ch-view3d-axes-width" min="0.05" max="20" step="0.05"></label>
+          </div>
+          <div class="view3d-helper">
+            <label class="view3d-check" title="Show a grid on the floor of the stack (its bottom face, X by Z), following every turn, zoom and pan"><input type="checkbox" id="ch-view3d-grid"> Floor grid</label>
+            <input type="color" id="ch-view3d-grid-color" value="#808080" title="Colour of the floor grid" aria-label="Colour of the floor grid">
+            <label title="Width of the floor grid's lines on the page, in points, whatever the panel's size">Width pt<input type="number" class="rv-input" id="ch-view3d-grid-width" min="0.05" max="20" step="0.05"></label>
+            <label title="Distance between the floor grid's lines, in µm; empty: automatic (1, 2 or 5 × 10ⁿ µm, at most 10 squares along the longer side). Needs the pixel size and Z step; without them the grid is automatic, in pixels.">Every µm<input type="number" class="rv-input" id="ch-view3d-grid-spacing" min="0" step="any" placeholder="auto"></label>
+          </div>
+          <p class="hint" id="ch-view3d-grid-info" role="status"></p>
         </div>
         <hr class="panel-rule">
       </div>
@@ -1117,14 +1136,14 @@
 <script src="assets/vendor/jszip.min.js"></script>
 
 <!-- ======================= APP ======================= -->
-<script src="js/debug.js?v=0.1.93"></script>
-<script src="js/errors.js?v=0.1.93"></script>
-<script src="js/tiff.js?v=0.1.93"></script>
-<script type="module" src="js/app.js?v=0.1.93"></script>
+<script src="js/debug.js?v=0.1.94"></script>
+<script src="js/errors.js?v=0.1.94"></script>
+<script src="js/tiff.js?v=0.1.94"></script>
+<script type="module" src="js/app.js?v=0.1.94"></script>
 <script defer src="assets/vendor/svg2pdf.umd.min.js"></script>
-<script defer src="js/project.js?v=0.1.93"></script>
-<script defer src="js/autosave.js?v=0.1.93"></script>
-<script defer src="js/export.js?v=0.1.93"></script>
-<script defer src="js/main.js?v=0.1.93"></script>
+<script defer src="js/project.js?v=0.1.94"></script>
+<script defer src="js/autosave.js?v=0.1.94"></script>
+<script defer src="js/export.js?v=0.1.94"></script>
+<script defer src="js/main.js?v=0.1.94"></script>
 </body>
 </html>
