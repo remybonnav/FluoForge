@@ -59,6 +59,7 @@ import { runSmoothPathModelRegressions } from './smooth-path-model-regression.mj
 import { runOrthoModelRegressions } from './ortho-model-regression.mjs';
 import { runView3DHelpersModelRegressions } from './view3d-helpers-model-regression.mjs';
 import { runUnitsMmModelRegressions } from './units-mm-model-regression.mjs';
+import { runDocMediaRegressions } from './doc-media-regression.mjs';
 import { runOfflineInstall } from './offline-install.mjs';
 import { runSystemPreferences } from './system-preferences.mjs';
 import { runTablet } from './tablet.mjs';
@@ -211,7 +212,8 @@ async function nodeStep(results) {
     'smooth-path-model-regression': runSmoothPathModelRegressions,
     'ortho-model-regression': runOrthoModelRegressions,
     'view3d-helpers-model-regression': runView3DHelpersModelRegressions,
-    'units-mm-model-regression': runUnitsMmModelRegressions
+    'units-mm-model-regression': runUnitsMmModelRegressions,
+    'doc-media-regression': runDocMediaRegressions
   };
   for (const [suite, run] of Object.entries(suites)) {
     const started = Date.now();

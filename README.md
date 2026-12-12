@@ -10,7 +10,7 @@ Import TIFF stacks straight from ImageJ/Fiji, choose which channels to show and 
 
 **[Open FluoForge](https://remybonnav.github.io/FluoForge/)**: nothing to install, nothing uploaded. Your images never leave your browser.
 
-![A figure made in FluoForge: single channels and merges for two cohorts, magnified insets with an arrow, scale bars and labels](docs/images/19-final-figure.jpg)
+![A figure made in FluoForge: single channels and merges of two four-channel Z stacks, a magnified inset, a 3D view and orthogonal views, with scale bars and panel letters](docs/images/example-figure.jpg)
 
 ## Quick start
 

@@ -4,6 +4,13 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+- **A new user manual.** `docs/MANUAL.md` is rewritten for the current interface:
+  - **Structure:** six parts, with a ten-minute walk-through for a first figure.
+  - **Steps:** numbered steps for each task.
+  - **Pictures:** every picture is new. Screenshots mark what the text explains with red frames and numbered markers, and about twenty short recordings (GIF) show actions from start to finish (importing, channels, Z stacks, the 3D and orthogonal views, quick figure, grid, aligning, guides, cropping, scale bars, insets, drawing, annotations, text, panel labels, panels kept open and the command palette).
+  - **The README's figure** is the manual's new example figure.
+- Development: `npm run doc-media` (`scripts/doc-media/`) makes the manual's pictures from the real app in a headless Chromium. One scene per part of the manual; a drawn pointer, click rings and captions; a small GIF encoder with one palette per recording and only the changed rectangle per frame. The example images stay outside the repository and are opened as cleaned copies, with neutral channel names and no acquisition metadata. See CONTRIBUTING.
+
 ## v0.1.94 (2026-12-12)
 
 - **Spatial helpers for the 3D view (P6-T8).** A still 3D view was hard to read: its orientation and depth were not obvious.
