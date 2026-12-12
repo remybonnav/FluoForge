@@ -69,7 +69,7 @@ async function runCompatRegressions() {
     // 3. Saving copies every source image byte for byte, under the SHA-256 that names it.
     const migrated=!!MFC_PROJECT.context.originalVersionId;
     const originalState=migrated?JSON.parse(JSON.stringify(MFC_PROJECT.context.states[MFC_PROJECT.context.originalVersionId])):null;
-    const versionsBefore=MFC_PROJECT.context.versions.length;
+    const versionsBefore=MFC_PROJECT.context.versions.length,originalId=MFC_PROJECT.context.originalVersionId;
     const saved=await saveToBlob();
     const {zip,manifest,states}=await readZip(saved);
     const embedded=await legacyImages(file);
@@ -82,7 +82,8 @@ async function runCompatRegressions() {
 
     // 4. A migrated project keeps its untouched original as a version; a current one is saved in place.
     if(migrated){
-      const original=manifest.versions.find(v=>v.id===manifest.versions[0].id);
+      // The version that was opened (the file's current one, not always its first: a fixture may hold several).
+      const original=manifest.versions.find(v=>v.id===originalId);
       assert(`${fixture.name}: the first save keeps the original state untouched as a version, and adds the migrated figure`,
         manifest.versions.length===versionsBefore+1&&JSON.stringify(states[original.id])===JSON.stringify(originalState)&&
         states[manifest.currentVersionId].schema===MFC_PROJECT.SCHEMA&&manifest.versions.at(-1).parentVersionId===original.id);

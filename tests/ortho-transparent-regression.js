@@ -203,7 +203,7 @@ async function runOrthoTransparentRegressions() {
 
     // ---- save and reopen ----
     const state = MFC_PROJECT.captureState(), saved = state.objects.find(o => o.mfcId === ortho().mfcId).display.ortho;
-    assert('Saved as schema 15 with display.ortho.gapTransparent, the colour kept', state.schema === 15 && saved.gapTransparent === true && saved.gapColor === '#ff00ff', JSON.stringify(saved));
+    assert('Saved as schema 15 or later with display.ortho.gapTransparent, the colour kept', state.schema >= 15 && saved.gapTransparent === true && saved.gapColor === '#ff00ff', JSON.stringify(saved));
     const keep = planes();
     const next = MFC_PROJECT.prepareSave(true, 'ortho-transparent'), archive = await MFC_PROJECT.buildArchive(next); await MFC_PROJECT.commitSave(next);
     await MFC_PROJECT.loadProject(new File([archive], 'ortho-transparent.fluoforge')); await idle();

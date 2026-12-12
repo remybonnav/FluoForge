@@ -10,18 +10,22 @@
    The panel's channels show planes rendered from the stack's raw planes at full resolution (MFC_TIFF.ensureView3D,
    js/image/volume-model.js); every preview and export composites those, so exports come from the source data.
    The panel joins a comparison group with its stack panel, so their range, LUT and gamma stay the same.
-   Its settings are `rawImage.view3d` ({ mode, rotation, zoom, pan, frame, opacity, tIndex }), saved as
-   `display.view3d` (schema 11); each change is one undo step. */
+   Its settings are `rawImage.view3d` ({ mode, rotation, zoom, pan, frame, opacity, tIndex, helpers }), saved as
+   `display.view3d` (schema 11; helpers schema 16); each change is one undo step.
+   Spatial helpers (P6-T8): a wireframe box, an X/Y/Z axes symbol and a floor grid, each on or off in the section,
+   drawn by the panel over its pixels (js/image/view3d-helpers-model.js) and, while it is turned, over the live
+   viewer; the exports write them as vector lines. Changing them never renders the view again. */
 
 import { pushHistory } from '../core/history.js';
-import { canvas, registry, takeId } from '../core/state.js';
+import { canvas, getDocProps, registry, takeId } from '../core/state.js';
 import { refreshLayersPanel } from '../ui/layers.js';
 import { recomposite, showPicture } from './import.js';
 import { groupOf, nextGroupId, refreshComparisonViews } from './comparison.js';
 import { refreshChannelPanel, selectedImages } from './channels.js';
 import { positive } from './calibration-model.js';
 import { updateScaleBarsForImage } from '../tools/scalebar.js';
-import { FRAME_MAX, FRAME_MIN, VIEW3D_MODES, VIEW3D_PRESETS, ZOOM_MAX, ZOOM_MIN, eulerOf, normalizeView3D, quatFromEuler, resolveCamera } from './volume-model.js';
+import { FRAME_MAX, FRAME_MIN, GRID_SPACING_MAX, HELPER_WIDTH_MAX, HELPER_WIDTH_MIN, VIEW3D_HELPERS_NEW, VIEW3D_MODES, VIEW3D_PRESETS, ZOOM_MAX, ZOOM_MIN, eulerOf, normalizeHelpers, normalizeView3D, quatFromEuler, resolveCamera } from './volume-model.js';
+import { gridSpacing, helperDrawing } from './view3d-helpers-model.js';
 import { finishNavigation, isNavigating, navigationCamera, onNavigationChange, refreshNavigationDisplay, setNavigationHooks, startNavigation, syncNavigation } from './view3d-navigate.js';
 import { icon } from '../ui/icons.js';
 
@@ -73,7 +77,7 @@ export async function addView3D(img = selectedImages()[0], settings = {}) {
   if (refusal) { MFC_UI.toast(refusal); return null; }
   const entry = registry[img.mfcId], raw = entry.rawImage;
   const view = { ...raw, channels: raw.channels.map(c => ({ ...c })), stackSize: { width: raw.width, height: raw.height },
-    view3d: { ...normalizeView3D({ tIndex: raw.tIndex || 0, ...settings }), zStepUm: positive(img.mfcZStepUm) } };
+    view3d: { ...normalizeView3D({ tIndex: raw.tIndex || 0, helpers: VIEW3D_HELPERS_NEW, ...settings }), zStepUm: positive(img.mfcZStepUm) } }; // a new view shows the box and the axes (P6-T8)
   delete view.view3dInfo;
   const workingScale = MFC_TIFF.workingScale(raw.width, raw.height); // the stack's: a view's preview stays about the stack's size
   // A large stack takes a while to render: after half a second, a "please wait" message until it is done (P6-T2).
@@ -150,6 +154,88 @@ export function calibrationChanged(images) {
   return MFC_TIFF.whenIdle().then(() => { views.forEach(img => updateScaleBarsForImage(img)); canvas.requestRenderAll(); });
 }
 
+// ---- spatial helpers (P6-T8) ----
+/** What helperDrawing needs for a view: its camera (`camera` while it is turned, else the one its pixels show), its volume, its helpers; or null. */
+export function helperViewOf(img, camera = null) {
+  const raw = rawOf(img), info = raw && raw.stack && raw.view3d ? raw.view3dInfo : null;
+  if (!info || !raw.stackSize) return null;
+  const c = camera || info;
+  return { camera: { rotation: c.rotation, zoom: c.zoom, pan: c.pan, frame: c.frame },
+    volume: { width: raw.stackSize.width, height: raw.stackSize.height, sizeZ: raw.stack.sizeZ, spacing: info.spacing },
+    pixelSizeUm: info.toScale ? info.pixelSizeUm : null, helpers: normalizeHelpers(raw.view3d.helpers) };
+}
+/** The panel's helpers in its own coordinates (from its centre), or null: what it draws and what the exports write. */
+export function helpersOf(img, entry = registry[img.mfcId], dpi = getDocProps().dpi, camera = null) {
+  const view = helperViewOf(img, camera);
+  if (!view || !entry) return null;
+  const raw = entry.rawImage, m = img.calcTransformMatrix();
+  // Preview px per frame px, as js/export.js measures them.
+  const sx = Math.round(raw.width * entry.workingScale) / raw.width, sy = Math.round(raw.height * entry.workingScale) / raw.height;
+  return helperDrawing(view, [sx, sy], [img.cropX || 0, img.cropY || 0, img.width, img.height], [Math.hypot(m[0], m[1]), Math.hypot(m[2], m[3])], dpi);
+}
+/** Strokes helperDrawing's lines on a 2D context whose origin is the panel's centre. */
+export function strokeHelpers(ctx, drawn) {
+  if (!drawn) return;
+  ctx.save();
+  ctx.lineCap = 'round';
+  for (const g of drawn.groups) {
+    ctx.strokeStyle = g.color; ctx.lineWidth = g.width;
+    ctx.beginPath();
+    for (const s of g.segments) { ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+let patched = false;
+/** Every image draws its helpers after its pixels when it is a 3D view (once). */
+function patchImageRender() {
+  if (patched) return;
+  patched = true;
+  const base = fabric.Image.prototype._render;
+  fabric.Image.prototype._render = function (ctx) { base.call(this, ctx); if (this.mfcType === 'mfcImage' && this.mfcId && isView3D(this)) strokeHelpers(ctx, helpersOf(this)); };
+}
+
+/**
+ * Changes the helpers of the selected 3D views: `change` { box, axes, grid }, each any of its settings (the others
+ * stay). One History step; the view is not rendered again (the helpers are drawn over it).
+ */
+export function setView3DHelpers(change, images = selectedImages().filter(isView3D)) {
+  if (!images.length) return;
+  for (const img of images) {
+    const raw = rawOf(img), now = normalizeHelpers(raw.view3d.helpers);
+    const next = Object.fromEntries(Object.keys(now).map(key => [key, { ...now[key], ...(change[key] || {}) }]));
+    raw.view3d = { ...raw.view3d, helpers: normalizeHelpers(next) };
+  }
+  canvas.requestRenderAll();
+  pushHistory();
+  refreshNavigationDisplay(); // the helpers over the viewer being turned
+  refreshChannelPanel();
+}
+
+/** The helpers' controls of the section, from the first view. */
+function showHelpers(img) {
+  const raw = rawOf(img), h = normalizeHelpers(raw.view3d.helpers), view = helperViewOf(img);
+  const set = (id, value) => { if (document.activeElement !== $(id)) $(id).value = value; };
+  for (const key of ['box', 'axes', 'grid']) $('ch-view3d-' + key).checked = h[key].show;
+  set('ch-view3d-box-color', h.box.color); set('ch-view3d-box-width', String(h.box.width));
+  set('ch-view3d-axes-width', String(h.axes.width));
+  set('ch-view3d-grid-color', h.grid.color); set('ch-view3d-grid-width', String(h.grid.width));
+  set('ch-view3d-grid-spacing', h.grid.spacing === null ? '' : String(h.grid.spacing));
+  // A helper turned off greys out its own fields; the grid's spacing is in µm only when the depth is to scale.
+  const inMicrons = !!(view && view.pixelSizeUm);
+  for (const id of ['ch-view3d-box-color', 'ch-view3d-box-width']) $(id).disabled = !h.box.show;
+  $('ch-view3d-axes-width').disabled = !h.axes.show;
+  for (const id of ['ch-view3d-grid-color', 'ch-view3d-grid-width']) $(id).disabled = !h.grid.show;
+  $('ch-view3d-grid-spacing').disabled = !h.grid.show || !inMicrons;
+  const info = $('ch-view3d-grid-info');
+  info.classList.toggle('hidden', !h.grid.show || !view);
+  if (!h.grid.show || !view) { info.textContent = ''; return; }
+  const g = gridSpacing(view.volume, view.pixelSizeUm, h.grid.spacing);
+  info.textContent = g.um === null ? `Floor grid every ${fmt(g.px)} px (automatic: set the pixel size and Z step for a grid in µm).`
+    : g.limited ? `${fmt(h.grid.spacing)} µm would draw more than 200 squares: the floor grid is every ${fmt(g.um)} µm (automatic).`
+    : `Floor grid every ${fmt(g.um)} µm${g.auto ? ' (automatic)' : ''}.`;
+}
+
 /** Turn, tilt, roll and zoom in the section (not the field being typed in). */
 function showCamera(camera) {
   const angles = eulerOf(camera.rotation);
@@ -189,6 +275,7 @@ export function refreshView3DControls(images) {
     `${plural(raw.stack.sizeZ, 'Z slice')}${frames > 1 ? `, time frame ${Math.min(v.tIndex, frames - 1) + 1} of ${frames}` : ''}${info && info.fitted ? ', zoomed to fit' : ''}. ${depth}`;
   $('ch-view3d-info').classList.toggle('calib-warning', !!info && !info.toScale);
   if (info && !info.toScale) $('ch-view3d-info').prepend(icon('i-warning', 'icon icon-small')); // the sprite's warning sign (P4-T1)
+  showHelpers(views[0]);
   refreshNavigationDisplay();
 }
 
@@ -197,7 +284,10 @@ export function installView3D() {
   const add = $('ch-add-view3d');
   if (!add || add.__ff) return;
   add.__ff = true;
+  patchImageRender();
   setNavigationHooks({
+    // The helpers over the viewer while it is turned, in the panel's coordinates, from the live camera.
+    helpers: (img, camera) => helpersOf(img, undefined, undefined, camera),
     showPicture,
     // A view navigated to a new camera: its scale bars follow now (the History step is recorded next); then its exact render.
     applied: img => updateScaleBarsForImage(img),
@@ -234,4 +324,20 @@ export function installView3D() {
   };
   pair('ch-view3d-opacity', 'ch-view3d-opacity-val', 'opacity', v => Number(v) / 100);
   pair('ch-view3d-time', 'ch-view3d-time-val', 'tIndex', v => Math.max(0, Math.round(Number(v)) - 1));
+  // The helpers (P6-T8): each one on or off on its own, its colour and width; the grid's spacing (empty: automatic).
+  const helper = change => { try { setView3DHelpers(change); } catch (error) { MFC_ERRORS.report(error, { title: 'Could not change the 3D view\'s helpers' }); } };
+  for (const key of ['box', 'axes', 'grid']) $('ch-view3d-' + key).addEventListener('change', e => helper({ [key]: { show: e.target.checked } }));
+  for (const key of ['box', 'grid']) $(`ch-view3d-${key}-color`).addEventListener('change', e => helper({ [key]: { color: e.target.value } }));
+  for (const key of ['box', 'axes', 'grid']) {
+    $(`ch-view3d-${key}-width`).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+    $(`ch-view3d-${key}-width`).addEventListener('change', e => { const v = parseFloat(e.target.value); if (Number.isFinite(v)) helper({ [key]: { width: Math.max(HELPER_WIDTH_MIN, Math.min(HELPER_WIDTH_MAX, v)) } }); else refreshChannelPanel(); });
+  }
+  const spacing = $('ch-view3d-grid-spacing');
+  spacing.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+  spacing.addEventListener('change', e => {
+    const text = e.target.value.trim(), v = parseFloat(text);
+    if (text === '') helper({ grid: { spacing: null } }); // automatic
+    else if (v > 0 && Number.isFinite(v)) helper({ grid: { spacing: Math.min(GRID_SPACING_MAX, v) } });
+    else refreshChannelPanel();
+  });
 }

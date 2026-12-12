@@ -110,6 +110,8 @@
     { "name": "v0.1.91", "kind": "release", "what": "reference figure saved by FluoForge 0.1.91 (schema 14)" },
     { "name": "v0.1.92", "kind": "release", "what": "reference figure saved by FluoForge 0.1.92 (schema 15)" },
     { "name": "v0.1.92-ortho-transparent", "kind": "feature", "what": "the v0.1.90-ortho-gap orthogonal views (2-channel, 8-slice 16-bit Z stack, gap 10 px, gap colour magenta) with a transparent gap and corner (display.ortho.gapTransparent true, P6-T7b), saved by FluoForge 0.1.92 (schema 15): the export has no gap rectangles and its picture is transparent there" },
-    { "name": "v0.1.93", "kind": "release", "what": "reference figure saved by FluoForge 0.1.93 (schema 15)" }
+    { "name": "v0.1.93", "kind": "release", "what": "reference figure saved by FluoForge 0.1.93 (schema 15)" },
+    { "name": "v0.1.94", "kind": "release", "what": "reference figure saved by FluoForge 0.1.94 (schema 16)" },
+    { "name": "v0.1.94-view3d-helpers", "kind": "feature", "what": "the v0.1.62-view3d 3D view (2-channel, 8-slice 16-bit Z stack, 0.5 µm/px, Z step 2 µm, turned 35°, tilted 15°, zoom 120 %) with its spatial helpers (P6-T8: display.view3d.helpers): an orange box 1 pt, the axes 1.5 pt and a cornflower floor grid every 1 µm, 0.5 pt, saved by FluoForge 0.1.94 (schema 16): the export has them as vector lines marked data-view3d-helper" }
   ]
 }

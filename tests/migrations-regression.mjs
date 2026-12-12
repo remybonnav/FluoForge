@@ -275,6 +275,22 @@ export async function runMigrationRegressions() {
   const v90 = migrateState(deepFrozen({ schema: 12, docProps: { width: 5, height: 5, unit: 'px' }, objects: [{ type: 'image', display: { ortho } }] })).state;
   assert('14→15: a schema-12 project with orthogonal views (0.1.80) opens black and not transparent', v90.schema === CURRENT_SCHEMA && v90.objects[0].display.ortho.gapColor === '#000000' && v90.objects[0].display.ortho.gapTransparent === false);
 
+  // --- schema-15-to-16.js alone (P6-T8) -------------------------------------------------------
+  const { migrate: m1516 } = await import(pathToFileURL(join(ROOT, 'js/migrations/schema-15-to-16.js')).href);
+  const view3d = { mode: 'max', rotation: [0, 0, 0, 1], zoom: null, pan: [0, 0], frame: null, opacity: 0.5, tIndex: 0 };
+  const v15state = deepFrozen({ schema: 15, docProps: { name: 'Figure', width: 18, height: 12, unit: 'mm', dpi: 300, pages: 1 }, nextId: 9, objects: [
+    { type: 'image', mfcType: 'mfcImage', mfcId: 'a', display: { channels: [] } },
+    { type: 'image', mfcType: 'mfcImage', mfcId: 'b', display: { channels: [], view3d } },
+    { type: 'group', objects: [{ type: 'image', mfcType: 'mfcImage', mfcId: 'c', display: { channels: [], view3d } }, { type: 'rect', mfcId: 'r' }] }] });
+  const v16 = m1516(v15state), helpersOff = JSON.stringify({ box: { show: false, color: '#ffffff', width: 0.5 }, axes: { show: false, width: 1 }, grid: { show: false, color: '#808080', width: 0.25, spacing: null } });
+  assert('15→16: every 3D view, also inside a group, gets its helpers all off (as before); nothing else changes and the input is untouched',
+    v16.schema === 16 && v15state.schema === 15 && JSON.stringify(v16.objects[1].display.view3d.helpers) === helpersOff && JSON.stringify(v16.objects[2].objects[0].display.view3d.helpers) === helpersOff &&
+    !('view3d' in v16.objects[0].display) && !('helpers' in v15state.objects[1].display.view3d) &&
+    JSON.stringify({ ...v16, schema: 15, objects: v16.objects.map(o => JSON.parse(JSON.stringify(o).split(',"helpers":' + helpersOff).join(''))) }) === JSON.stringify(v15state));
+  assert('15→16: helpers already there are kept', m1516({ schema: 15, objects: [{ display: { view3d: { ...view3d, helpers: { box: { show: true } } } } }] }).objects[0].display.view3d.helpers.box.show === true);
+  const v62 = migrateState(deepFrozen({ schema: 11, docProps: { width: 5, height: 5, unit: 'px' }, objects: [{ type: 'image', display: { view3d } }] })).state;
+  assert('15→16: a schema-11 project with a 3D view (0.1.62) opens without helpers', v62.schema === CURRENT_SCHEMA && JSON.stringify(v62.objects[0].display.view3d.helpers) === helpersOff);
+
   assert('Migrations use no browser objects', !/\b(window|document|fabric|MFC\w*)\b/.test(files.map(f => readFileSync(join(ROOT, 'js/migrations', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n')));
 
   // --- The fixture library ------------------------------------------------------------------
