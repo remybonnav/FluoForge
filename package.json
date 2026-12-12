@@ -14,7 +14,8 @@
     "install-browsers": "playwright install chromium firefox",
     "release": "node scripts/release.mjs",
     "compat-fixture": "node tests/make-compat-fixture.mjs",
-    "make-sample": "node scripts/make-sample.mjs"
+    "make-sample": "node scripts/make-sample.mjs",
+    "doc-media": "node scripts/doc-media/run.mjs"
   },
   "devDependencies": {
     "pdfjs-dist": "3.11.174",
