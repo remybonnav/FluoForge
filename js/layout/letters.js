@@ -51,10 +51,15 @@ function styleLetter(letter, text, style) {
   letter.set({ fontSize, fontWeight, fill: style.color, width: Math.ceil(measure.width) + 2, scaleX: 1, scaleY: 1, angle: 0 });
   letter.initDimensions();
 }
+// B-T5: a project keeps numbers to 8 decimals (NUM_FRACTION_DIGITS), so a reopened panel can be 5e-9 px from
+// where it was, and its letter's place, computed again, can round to another 8th decimal. A letter already on
+// its place to within this (far below anything visible) stays as it is, so a reopened figure is the saved one.
+const SAME_PLACE_PX = 1e-6;
 function placeOn(letter, panel, style = letterStyle()) {
   if (letter.group || letter.isEditing) return;
   const p = L.placeLetter(boxOf(panel), { width: letter.width, height: letter.height }, style, mmToPx(style.offsetMm));
-  letter.setPositionByOrigin(new fabric.Point(p.left, p.top), 'left', 'top');
+  const now = letter.getPointByOrigin('left', 'top');
+  if (Math.abs(now.x - p.left) > SAME_PLACE_PX || Math.abs(now.y - p.top) > SAME_PLACE_PX) letter.setPositionByOrigin(new fabric.Point(p.left, p.top), 'left', 'top');
   letter.setCoords();
 }
 /** Keeps a panel's letter on its corner (called with the panel's other attachments). */

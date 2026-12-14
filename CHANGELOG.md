@@ -4,6 +4,11 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.99 (2026-12-14)
+
+- **A lettered figure reopens exactly as it was saved (B-T5).** A project keeps its numbers to 8 decimals, so a reopened panel can sit a few billionths of a pixel from where it was. Its panel letter was placed again from there and could move by 1e-8 px, so the reopened figure was not, to the last digit, the saved one (invisible, but a check of "reopens identically" failed). A letter already on its place to within a millionth of a pixel now stays where it is. Letters still follow their panels as before.
+- Development: `letters-regression` saves and reopens a lettered grid and quick figure and compares their fingerprints with no tolerance.
+
 ## v0.1.98 (2026-12-14)
 
 - **Pixel size and Z step shown rounded (B-T4).** The Channels panel's stack line read "4 channels × 38 Z slices (Z step 0.49845486486486495 µm)", and Image info read "Pixel size 0.12036779583695942 µm/px". Both now show 6 significant digits (0.498455 µm, 0.120368 µm/px), as Image info already did for the Z step. The same goes for Image info's other rows that print these values (the file's value when a typed pixel size differs, and the 3D and orthogonal views' depth). The fields, the saved project and the figure report keep the values as before.
