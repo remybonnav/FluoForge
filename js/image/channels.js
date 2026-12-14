@@ -12,6 +12,7 @@ import { refreshLayersPanel } from '../ui/layers.js';
 import { LUT_GROUPS, LUT_LABELS, FILE_LUT, channelLUT, lutGradient } from './luts.js';
 import { addCalibrationBar } from '../tools/calibration-bar.js';
 import { fileCalibration, zStepOf } from './calibration.js';
+import { showNumber } from './calibration-model.js';
 import { refreshCalibration } from '../ui/calibration-panel.js';
 import { autoRange, logBins, sliderLimits } from './composite-core.js';
 import { divergedChannels, groupLabel, groupMembers, groupOf, matchGroup, onComparisonChange, propagate, withGroupMembers, withMontageMembers } from './comparison.js';
@@ -326,7 +327,7 @@ export function refreshStackControls(images) {
   document.getElementById('ch-stack-info').textContent = stacked.length > 1
     ? stacked.length + ' selected images are Z stacks or time series; changes apply to all of them.'
     : plural(st.sizeC, 'channel') + ' × ' + plural(st.sizeZ, 'Z slice') + (st.sizeT > 1 ? ' × ' + plural(st.sizeT, 'time frame') : '') +
-      (st.sizeZ > 1 && zStep ? ' (Z step ' + zStep + ' µm)' : '') + '.';
+      (st.sizeZ > 1 && zStep ? ' (Z step ' + showNumber(zStep) + ' µm)' : '') + '.';
   const zModeRow = document.getElementById('ch-zmode-row');
   zModeRow.classList.toggle('hidden', maxZ < 2);
   const zMode = document.getElementById('ch-zmode');
