@@ -172,7 +172,7 @@ export function runReleaseRegressions() {
 
   const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
   const sections = readme.split('\n').filter(l => /^##+ /.test(l)).map(l => l.replace(/^#+ /, ''));
-  assert('The README keeps only the quick start, contributing and licence sections', sections.join('|') === 'Quick start|Run it locally|Contributing|Licence', sections.join(', '));
+  assert('The README keeps only the pitch, the recordings, the quick start, contributing and licence sections', sections.join('|') === 'Why FluoForge|See it in action|Quick start|Run it locally|Contributing|Licence', sections.join(', '));
   assert('The README has the live link, a screenshot and the manual link',
     readme.includes('https://remybonnav.github.io/FluoForge/') && /!\[[^\]]+\]\(docs\/images\/[^)]+\)/.test(readme) && readme.includes('(docs/MANUAL.md)'));
   assert('The README is short', readme.split('\n').length <= 60, readme.split('\n').length + ' lines');

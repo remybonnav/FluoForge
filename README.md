@@ -2,47 +2,57 @@
   <img src="assets/FluoForge-logo-Github-viridis.svg" alt="FluoForge logo" width="420">
 </p>
 
-# FluoForge
+<h3 align="center">Publication figures from your microscopy images, in the browser.</h3>
 
-A browser-based figure editor for multichannel microscopy images.
+<p align="center">
+  <a href="https://remybonnav.github.io/FluoForge/"><b>▶ Open FluoForge</b></a> ·
+  <a href="docs/MANUAL.md">User manual</a> ·
+  <a href="CHANGELOG.md">What's new</a> ·
+  <a href="LICENSE">AGPL-3.0</a>
+</p>
 
-Import TIFF stacks straight from ImageJ/Fiji, choose which channels to show and how bright they are, lay the panels out on a page, add scale bars, insets, arrows, shapes and labels, and export a publication figure as TIFF, SVG or PDF. The original image data stays inside the project, so every display setting remains editable, and exports are recomposited from it at full resolution.
-
-**[Open FluoForge](https://remybonnav.github.io/FluoForge/)**: nothing to install, nothing uploaded. Your images never leave your browser.
+<p align="center">Nothing to install. Nothing uploaded. Works offline.</p>
 
 ![A figure made in FluoForge: single channels and merges of two four-channel Z stacks, a magnified inset, a 3D view and orthogonal views, with scale bars and panel letters](docs/images/example-figure.jpg)
 
+## Why FluoForge
+
+- **Made for microscopy.** Opens ImageJ/Fiji and OME-TIFF files (8 to 32-bit, Z stacks, time series) with their channels and calibration. Each Z stack can also be shown as a 3D view or as orthogonal views.
+- **Your raw data stays editable.** Change a channel, its colour or its contrast at any time. Exports are rebuilt from the original pixels at full resolution, never from the screen.
+- **Ready for journals.** Choose a journal's figure width and export TIFF, PNG, or vector SVG and PDF. **Check figure** flags missing scale bars, red-green merges and text that is too small. A preview shows the figure as colour-blind readers see it.
+- **Reproducible.** The figure report lists each panel's source file (with its SHA-256) and its display settings, and gives a Methods paragraph ready to paste.
+- **Private.** Everything runs in your browser and your images never leave your computer. It also works offline, and Chrome and Edge can install it as an app.
+- **Scriptable.** Coding agents can build and export a figure from a short JSON script: see [docs/AGENTS.md](docs/AGENTS.md).
+
+## See it in action
+
+| One click: every channel and the merges | Colours and contrast, live |
+|:---:|:---:|
+| ![Quick figure: a four-channel image becomes a row of labelled panels](docs/images/quick-figure.gif) | ![Changing a channel's colour and display range](docs/images/channels-adjust.gif) |
+| **A 3D view you can turn, exported from the raw planes** | **Channel and condition labels in one step** |
+| ![Turning and zooming the 3D view of a Z stack](docs/images/view3d.gif) | ![Adding channel and condition labels to a grid of panels](docs/images/panel-labels.gif) |
+
 ## Quick start
 
-1. Open the [live app](https://remybonnav.github.io/FluoForge/) in Chrome, Edge or Firefox, or run it locally (below).
-2. Drop image files on the empty workspace to start a figure whose page fits them, click **Open sample figure** to try a ready-made one, or take the five-step tour. In Chrome and Edge the empty screen also lists your recent projects. Or click **Create figure** and choose the page size and DPI (changing the unit converts the size, e.g. 21 × 29.7 cm to 8.27 × 11.69 in), or a journal's figure width (Nature, Science, Cell Press journals, PNAS, JCI, PLOS ONE, JCB, or generic 85, 114 and 174 mm), whose text limits the figure check then uses. Sizes are typed in mm and pt (px if you prefer). **File ▸ New from template…** starts from a built-in layout (image with inset, split channels, 2 × 3 comparison, time or Z series strip) or your own: drop a file on each empty frame.
-3. **File ▸ Import images and plots…** (or paste a screenshot, a picture or an SVG plot copied in another application with Ctrl+V): multichannel TIFFs (8, 12, 16 or 32-bit float, RGB), ImageJ hyperstacks and OME-TIFFs (Z, time), or JPEG, PNG and BMP. For CZI, LIF and ND2, the Fiji macro `tools/Export_for_FluoForge.ijm` converts a folder to OME-TIFF. Plots from R, Python or Prism come in as SVG, PDF, EPS, EMF or WMF and stay vector in SVG and PDF export; a PDF page can also be imported as a clearly labelled raster image. The Channels panel shows the pixel size, Z step and frame interval read from the file; you can change them, and a warning says when they differ from the file. A Z stack can also get a **3D view**: the whole stack in a black frame that you turn, zoom and pan freely with the mouse, as in a 3D program (click its cube badge), by maximum intensity or blending, its depth to scale, and exported from the raw planes; while you turn it, the Channels panel's ranges, colours and channels shown change it at once. A wireframe box, an X/Y/Z axes symbol and a floor grid, each one on or off, show its orientation and depth, also in exports, as vector lines. **Orthogonal views** show it as in Fiji: XY at a slice, XZ below and YZ on the right, the depth to scale, with a crosshair (vector lines in SVG and PDF) that you drag to move through the stack; the gap between the views and the empty corner take one colour you choose (black by default), drawn over the panel like the crosshair, or are left transparent so the page or what is behind the panel shows. Large stacks decode only the planes shown (plus a small cache), and the menu bar shows the memory the images use (Image info: each image's).
-4. **Rulers** (in the document unit) and **guides** dragged from them, margin and journal column guides, and smart snapping to edges, guides and equal spacing (**View ▸ Snapping** turns it off) help line panels up. Set each image's channels, colours and display range in the **Channels** panel (with a histogram, ImageJ-style **Auto** contrast and ImageJ's **Despeckle**, which can be turned off at any time and is listed in the figure report), then arrange the panels with **Arrange ▸ Grid…**: it stays on the page (its **Grid** tab selects and moves it), so panels can be swapped by dragging, rows and columns added, row labels turned 90°, and the figure resized to a journal column width in mm with the gutters kept.
-5. **Replace image…** (or dropping a file on a panel, which asks first: replace it or add the file as a new image) swaps a panel's image and keeps its frame, letter, labels, grid cell, scale bar and insets; **File ▸ Save as template…** keeps a figure's layout, styles and labels without its images, and **New from template…** shows a preview of each template and the three steps to make and reuse your own. **Annotate** places, on the selected image and linked to it (they move with it), filled and open arrows, arrowheads, asterisks and markers with a click, dashed ROIs with numbered labels, and labels linked to an image that update with it: channel names in their colours, Z position in µm, time stamp and an inset's magnification. The Text panel has superscript and subscript and a palette of µ, °, ±, Greek letters and arrows. **Arrange ▸ Panel letters…** labels the selected panels A, B, C in reading order, in one style for the whole figure; they renumber themselves when panels move. **Image ▸ Quick figure…** turns a multichannel image into a row of linked panels (each channel and one or more merges of the channels you choose, such as C1 + C2 and C1 + C3 + C4, with column headers named and coloured by channel, a yellow channel in yellow) in one click. Selecting a linked panel outlines the other images of its group (comparison group, quick figure, series montage or insets) on screen; when several groups are shown, each has its own colour and number. **Image ▸ Series montage…** turns a Z stack or time series into a strip or grid of linked panels, one per slice or frame (a range and step, or the ones you type, such as 1, 2, 5, 10), each labelled with its Z position or time. Draw lines and outlines by hand with the **Freehand** tool (B): smoothed into a few curves when released (Smoothing in screen pixels, 0 keeps every point), they are ordinary paths with arrowheads and editable points. Add scale bars (a bar already placed can be edited: its length, recalibrated to its image, its thickness, colour and label, the label's size and gap; it is resized only there, never by dragging, so its length always matches its label), insets, text, shapes and arrows, and panel labels with the **Panel label** tool (L): tick **Channel label**, **Condition label** or both and click **Add labels**. A channel label names a panel's channels in their colours (written short: "Ch2-DAPI", 10 characters at most) on a band as long as the panel; a condition label names all the selected panels, turned 90° on the left or right; five ready layouts (pointing at one shows a small example). With several rows selected, **One per row** puts a condition label beside each row, each with its own text typed in a field per row (Control, KO): the layout **Rows** makes channel labels above the top row only and a condition label on the left of each row in one click. With several rows selected, every row gets channel labels, or only the top row (or the bottom row, the first or the last column), with a warning when the other rows show other channels. Labels follow their panels when they are moved, resized or laid out again. The channel labels added together share one text size, the largest that fits all of them (the condition label has its own), and so do the headers of a quick figure; **Match size** in the Text panel gives other selected labels one size. After Add labels the panels stay selected, so a label clicked next has its own size; a label's band can be made thicker or thinner with its handle or the H field, and the labels of the same kind made with it (the other rows' condition labels, the other channel labels) follow.
-6. **File ▸ Save project** (a `.fluoforge` file you can reopen and edit), then **Export** as TIFF, PNG, SVG (at the page's real size, for Inkscape and Illustrator) or PDF (the **Export…** dialog sets pages, resolution in dpi, ppi, dpc or ppc, transparency, TIFF compression and the figure report). **Export panels (zip)** gives each panel at source resolution and each channel in grey, as journals ask. **Copy out** (menu bar, right-click menu or Ctrl+Shift+C) puts the page or the selection on the clipboard as an SVG picture, a PNG or SVG code, to paste into PowerPoint, Word, Inkscape, Illustrator or Figma. **Export ▸ Figure report…** lists each panel's source file (with its SHA-256), crop, projection and channel display settings as Markdown, CSV or JSON, with a ready-to-paste Methods paragraph; SVG and PDF exports embed it. The **Check figure** panel flags missing scale bars and labels, red-green merges, clipped channels, low resolution, text outside 5–8 pt (or the journal's limits) and more before you export. The **eye button** in the menu bar (or Shift+V) previews the canvas with deuteranopia, protanopia, tritanopia or in grey-scale, without changing the figure. **Preferences** (Ctrl+,) sets snapping (which edges, distance, guides) and default text, globally or for one project only, and the items of the right-click menu (image info, crop, display settings, replace, lock, order, group, crop to shape, copy and paste and more; also opened with the Menu key or Shift+F10). The right-click menu's **Copy** and **Paste** do what Ctrl+C and Ctrl+V do; Paste centres the copy where you right-clicked.
+1. **[Open FluoForge](https://remybonnav.github.io/FluoForge/)** in Chrome, Edge or Firefox.
+2. **Drop your TIFF files** on the empty workspace, or click **Open sample figure** to try one.
+3. **Lay out the panels** with **Image ▸ Quick figure…** or **Arrange ▸ Grid…**, then add scale bars, insets, arrows and panel letters.
+4. **Export** a TIFF, PNG, SVG or PDF, and save the project to edit it later.
 
-The interface has a menu bar (File, Edit, View, Arrange, Image, Export), a tool rail on the left (each tool with its key, and the Grid, Quick figure and Series montage commands), an options bar for the selection or the tool, and an Inspector with Properties, Layers and History tabs (up to 200 undo steps; undo and redo stay instant on figures of 60 panels and more, because only what changed is redrawn). Any panel can be kept open on the left of the canvas, which widens to fit it, or at the top of Properties: drag its title bar (or a tool from the rail) there, or press Alt+← or Alt+→ on its title. **Ctrl+K** opens a command palette that finds any command by name, **?** lists every keyboard shortcut, and Space-drag or the middle button scrolls the page with any tool.
-
-The **[user manual](docs/MANUAL.md)** explains every tool step by step, with screenshots. Coding agents (Claude Code, Codex, Antigravity…) can build and export a figure from a short JSON script with one command, or through `window.FluoForge` in the page: see **[docs/AGENTS.md](docs/AGENTS.md)**.
+The [user manual](docs/MANUAL.md) walks through [your first figure in ten minutes](docs/MANUAL.md#2-your-first-figure-in-ten-minutes), then every tool step by step.
 
 ### Run it locally
 
-FluoForge is a static page with no build step. From the project folder:
+FluoForge is a static page with no build step. From the project folder, run `python3 -m http.server 8765 --bind 127.0.0.1` and open `http://127.0.0.1:8765/`. Any static host also works (GitHub Pages, an intranet folder), but opening `index.html` straight from disk does not.
 
-```bash
-python3 -m http.server 8765 --bind 127.0.0.1
-```
-
-Then open `http://127.0.0.1:8765/`. It works offline: every library and font is bundled in `assets/vendor/`, and a strict Content-Security-Policy stops the page from loading anything from another site. It can be used with the keyboard and a screen reader, and follows the computer's light or dark and reduced-motion settings. On a tablet, two fingers pinch to zoom and scroll, a pen or one finger works as the mouse, and below 1100 px wide the Inspector slides in from the right ([manual](docs/MANUAL.md#on-a-tablet)); phones are not supported. After one visit it also starts with the network off, and Chrome and Edge can install it as an app that opens `.fluoforge` files from the file manager ([manual](docs/MANUAL.md#installing-and-working-offline)). Any static host works (GitHub Pages, an intranet folder). Opening `index.html` directly from disk does not, because browsers do not load modules from `file://`.
+Every library and font is bundled, so it [works offline](docs/MANUAL.md#installing-and-working-offline) and loads nothing from another site. It also [works on a tablet](docs/MANUAL.md#on-a-tablet).
 
 ## Contributing
 
-Tests, the release script and the project layout are described in [CONTRIBUTING.md](CONTRIBUTING.md). What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
+Tests, the release script and the project layout are described in [CONTRIBUTING.md](CONTRIBUTING.md). Contributions need a signed Contributor License Agreement ([CLA.md](CLA.md)).
 
 ## Licence
 
-From v0.1.0, FluoForge is licensed under the [GNU Affero General Public License v3.0 only](LICENSE) (AGPL-3.0-only). Copyright (C) 2026 Remy Bonnavion.
+[GNU Affero General Public License v3.0 only](LICENSE) (AGPL-3.0-only). Copyright (C) 2026 Remy Bonnavion. Third-party libraries and fonts keep their own licences ([THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)).
 
-A commercial licence is available for organisations that want to use, modify, embed or host FluoForge without the AGPL obligations, or that need an invoice, support or deployment help. See [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
-
-Third-party libraries and fonts keep their own licences; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Contributions need a signed Contributor License Agreement; see [CONTRIBUTING.md](CONTRIBUTING.md). Click the FluoForge name in the app's top bar to see the version, licence and a link to its source code.
+A [commercial licence](COMMERCIAL-LICENSE.md) is available for organisations that want to use, embed or host FluoForge without the AGPL obligations, or that need an invoice, support or deployment help.
