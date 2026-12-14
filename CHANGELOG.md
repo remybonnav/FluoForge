@@ -4,6 +4,14 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.100 (2026-12-14)
+
+- **Objects off the page stay in view.** The pasteboard around the pages used to be a fixed 260 px wide, so an image moved farther from the page was cut off at its edge and could not be clicked. It now grows to show every object whole, with the same margin around it, and shrinks back when they come back onto the page or are deleted.
+  - It grows when an object is dropped, not during the drag, and the view does not jump when it grows on the left or the top.
+  - The canvas stays drawable by the browser: beyond 16000 screen pixels per side, the part farthest from the page is cut, as before; zooming out shows it.
+  - Exports, print, the figure report and the saved project are unchanged: objects off the page are still left out.
+- Development: `js/core/zoom.js` keeps the pasteboard's box (`boardFor`, `boardBounds`, `boardOrigin`) and fits it after each change that is drawn (`fitBoard`, on the canvas's `after:render`). `PAGE_PAD` is now the margin, not where the page starts: code that turns screen points into document points uses `boardOrigin()` or the canvas's viewport. New suite `pasteboard-regression`.
+
 ## v0.1.99 (2026-12-14)
 
 - **A lettered figure reopens exactly as it was saved (B-T5).** A project keeps its numbers to 8 decimals, so a reopened panel can sit a few billionths of a pixel from where it was. Its panel letter was placed again from there and could move by 1e-8 px, so the reopened figure was not, to the last digit, the saved one (invisible, but a check of "reopens identically" failed). A letter already on its place to within a millionth of a pixel now stays where it is. Letters still follow their panels as before.

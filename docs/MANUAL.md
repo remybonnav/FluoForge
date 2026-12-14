@@ -224,6 +224,7 @@ This walk-through makes a two-condition figure from two Z stacks, as in the exam
    - **Icons:** they say what each tool makes. The Scale bar icon shows "10 µm" above its bar, Shape a rectangle and a circle, Annotate an arrow, an arrowhead and its labels.
    - **Figure commands:** below the tools, after a line: **Grid** (rows and columns of panels, with labels), **Quick figure** (a row of single-channel panels and their merge) and **Series montage** (a strip of slices or time points from one stack). Each does exactly what its menu item does. They are not tools, so the tool in use stays.
 5. **Canvas.** The white page(s) on a checkered pasteboard, with rulers along the top and left. Objects left on the pasteboard are kept in the project but are not exported.
+   - **Objects off the page stay in view.** The pasteboard grows to show every object whole, however far from the page, so you can park images there while you build the figure and drag them in later. It grows when you drop the object (not while you drag it) and shrinks back when nothing lies out there any more. Very far out at a high zoom, the part farthest from the page can be cut; zoom out to see it.
 6. **Inspector.** It has three tabs:
    - **Properties:** the panel of the active tool or of the selection (Channels for an image, Text for a text box, and so on) and **Check figure**.
    - **Layers** and **History**: a tab each. ← and → move between the tabs.
@@ -1466,7 +1467,7 @@ Its top shows the [figure check](#checking-the-figure-before-export) summary, wi
 - **Panel sizes:** a panel printed smaller than its source is averaged down from the source pixels; a panel printed larger keeps its source resolution and is never enlarged.
 - **Dashed outlines** keep their dash lengths in Inkscape and when resized.
 - **File names:** exports are named after the project, and characters that are not allowed in file names are replaced. Multi-page SVG, TIFF and PNG exports add `_page-1`, `_page-2`, …
-- **The pasteboard:** objects outside a page are not exported.
+- **The pasteboard:** objects outside a page are not exported, however far from the page they are shown.
 
 ### The Export dialog
 
