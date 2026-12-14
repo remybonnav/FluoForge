@@ -144,7 +144,7 @@ async function runAutomationApiRegressions() {
     assert('save() gives the project file', project.name === 'API figure.fluoforge' && project.size > 1000);
     await MFC_PROJECT.loadProject(new File([project.bytes], project.name)); await F.waitIdle();
     document.querySelectorAll('.recovery-modal').forEach(m => m.remove());
-    // Compared by summary() (boxes to a thousandth of a pixel): reopening places the letters again, within 1e-8 px.
+    // Compared by summary() (boxes to a thousandth of a pixel). Since B-T5 the letters reopen exactly too (letters-regression).
     const reopened = JSON.stringify(F.summary().objects), at = [...reopened].findIndex((c, i) => c !== saved[i]);
     assert('…which opens again as it was (every object, its box, channels and letter)', reopened === saved && F.summary().objects.filter(o => o.kind === 'letter').length === 4, `${saved.slice(Math.max(0, at - 150), at + 100)} ≠ ${reopened.slice(Math.max(0, at - 150), at + 100)}`);
 

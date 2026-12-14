@@ -9,7 +9,8 @@
    - letters are linked to their panel: they follow it (moves, grid layout), renumber when panels are
      reordered (a drag, a grid swap), added or deleted; a panel can be skipped or given its own letter
      (in the panel or by editing the letter); deleting a letter unletters its panel;
-   - undo, save and reopen, SVG export, copy and paste; the panel's titles, keyboard and themes. */
+   - undo, save and reopen, SVG export, copy and paste; the panel's titles, keyboard and themes;
+   - B-T5: a lettered grid and quick figure reopen with the same fingerprint, with no tolerance. */
 async function runLettersRegressions() {
   const checks = [];
   const assert = (name, ok, detail) => { if (!ok) throw new Error(name + (detail != null ? ': ' + detail : '')); checks.push(name); };
@@ -153,5 +154,34 @@ async function runLettersRegressions() {
   }
   if (savedTheme) document.documentElement.dataset.theme = savedTheme; else delete document.documentElement.dataset.theme;
   assert('The Panel letters panel and button are readable in all four themes (contrast ≥ 4.5)', ratios.every(r => r >= 4.5), ratios.map(r => r.toFixed(1)).join());
+
+  // ---- B-T5: a lettered figure reopens exactly as saved (fingerprint, no tolerance) ----
+  // A project keeps numbers to 8 decimals, so a reopened panel can be 5e-9 px from where it was; its letter,
+  // placed again, used to round to another 8th decimal (a 2 × 2 grid 100 mm wide: letters B, C and D moved).
+  const L = await import(new URL('js/layout/letters.js', document.baseURI).href);
+  const M = await import(new URL('js/image/montage.js', document.baseURI).href);
+  const reference = await (await fetch('tests/fixtures/reference.mfcproj.zip', { cache: 'no-store' })).arrayBuffer();
+  const fingerprint = () => MFC_PROJECT.fingerprint(MFC_PROJECT.captureState());
+  const placesOf = () => letters().map(l => `${l.text} ${l.left} ${l.top}`).join(' | ');
+  const reopened = async name => {
+    const saved = MFC_PROJECT.prepareSave(true, name), bytes = await MFC_PROJECT.buildArchive(saved); await MFC_PROJECT.commitSave(saved);
+    await MFC.closeDocument(); await load(bytes, name + '.fluoforge');
+  };
+  for (const [kind, make] of [['A lettered 2 × 2 grid', () => G.createGrid(images(), { rows: 2, cols: 2, width: 100 })],
+    ['A lettered quick figure', async () => { canvas.setActiveObject(images()[0]); await M.quickFigure([images()[0]]); }]]) {
+    await load(reference, 'reference.mfcproj.zip');
+    await make(); await MFC_TIFF.whenIdle();
+    L.addLetters(images()); await MFC_TIFF.whenIdle();
+    const fpBefore = fingerprint(), placesBefore = placesOf(), count = letters().length;
+    await reopened('letters-exact');
+    assert(`${kind}, saved and reopened, has the same fingerprint (no tolerance)`, count >= 4 && fingerprint() === fpBefore && letters().length === count, `${placesOf()} WAS ${placesBefore}`);
+  }
+  // The letters still follow their panel: only a place within 1e-6 px of the letter's is taken as unchanged.
+  const panel0 = images().find(p => p.mfcLetter && letterOf(p)), letter0 = letterOf(panel0), at0 = { left: letter0.left, top: letter0.top };
+  panel0.set({ left: panel0.left + 5e-9 }); panel0.setCoords(); L.renumberLetters();
+  const stayed = letter0.left === at0.left && letter0.top === at0.top;
+  panel0.set({ left: panel0.left + 0.5 }); panel0.setCoords(); L.renumberLetters();
+  assert('A panel moved by 5e-9 px leaves its letter where it is; moved by 0.5 px, the letter follows', stayed && Math.abs(letter0.left - at0.left - 0.5) < 1e-6 && Math.abs(letter0.top - at0.top) < 1e-6,
+    `${stayed} ${letter0.left - at0.left} ${letter0.top - at0.top}`);
   return checks;
 }
