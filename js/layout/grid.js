@@ -237,7 +237,7 @@ export function createGrid(images, options = {}) {
   list = list.filter(o => !skipped.includes(o));
   if (skipped.length) MFC_UI.toast(skipped.length + ' locked, grouped or already gridded image(s) were left in place.');
   if (!list.length) { MFC_UI.toast('No unlocked images to arrange: import, select or unlock some first.'); return null; }
-  const shape = G.autoShape(list.length), rows = options.rows || shape.rows, cols = options.cols || shape.cols;
+  const { rows, cols } = G.gridShape(list.length, options.rows, options.cols);
   const first = list[0], ratio = first.getScaledHeight() / first.getScaledWidth();
   const cellW = options.cellW || mm(first.getScaledWidth());
   let g = G.makeGrid({ rows, cols, cellW, cellH: options.cellH || cellW * ratio, gutter: options.gutter ?? G.DEFAULTS.gutter,
