@@ -308,5 +308,26 @@ async function runGridRegressions() {
   }
   if (savedTheme) document.documentElement.dataset.theme = savedTheme; else delete document.documentElement.dataset.theme;
   assert('The Grid panel is readable in all four themes (contrast ≥ 4.5)', ratios.every(r => r >= 4.5), ratios.map(r => r.toFixed(1)).join());
+
+  // ---- B-T3: only Columns (or only Rows) typed: as many rows (columns) as the images need ----
+  const makeWith = async (rows, cols) => {
+    await load(reference, 'reference.mfcproj.zip');
+    canvas.discardActiveObject();
+    document.getElementById('btn-grid').click();
+    field('grid-rows', rows); field('grid-cols', cols); field('grid-width', ''); field('grid-header-row', false); field('grid-header-col', false);
+    document.getElementById('toast').textContent = '';
+    document.getElementById('grid-arrange').click();
+    const made = grids()[0], placed = canvas.getObjects().filter(o => o.mfcType === 'mfcImage' && o.mfcGridId === made.mfcId).length;
+    return { shape: made.mfcGrid.rows + ' × ' + made.mfcGrid.cols, placed, message: document.getElementById('toast').textContent };
+  };
+  const cases = [['', 2, '2 × 2', 4], [2, '', '2 × 2', 4], ['', 3, '2 × 3', 4], ['', '', '1 × 4', 4]];
+  const results = [];
+  for (const [rows, cols] of cases) results.push(await makeWith(rows, cols));
+  const said = r => r.shape + ', ' + r.placed + ' placed, "' + r.message + '"';
+  assert('4 images: Columns 2 → 2 × 2, Rows 2 → 2 × 2, Columns 3 → 2 × 3, nothing typed → 1 × 4, all placed, no message',
+    results.every((r, i) => r.shape === cases[i][2] && r.placed === cases[i][3] && !/did not fit/.test(r.message)), results.map(said).join(' | '));
+  const both = await makeWith(1, 2);
+  assert('Rows 1 and Columns 2 both typed: 1 × 2, two images left in place with the message, as before',
+    both.shape === '1 × 2' && both.placed === 2 && /2 image\(s\) did not fit in 1 × 2 cells/.test(both.message), said(both));
   return checks;
 }

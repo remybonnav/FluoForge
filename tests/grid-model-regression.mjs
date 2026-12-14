@@ -104,6 +104,13 @@ export async function runGridModelRegressions() {
   assert('Spacing: gutter and band set, negative values become 0', respaced.gutter === 3 && respaced.rowBand === 0 && respaced.margin === 0 && respaced.colBand === 5);
   assert('Fit or fill per area', G.areaOf(G.setMode(g, 0, 1, 'fill'), 'b').mode === 'fill' && G.areaOf(G.setMode(g, 0, 1, 'x'), 'b').mode === 'fit');
   assert('autoShape: up to 4 columns', JSON.stringify(G.autoShape(5)) === '{"rows":2,"cols":4}' && JSON.stringify(G.autoShape(2)) === '{"rows":1,"cols":2}');
+  // B-T3: only Columns (or only Rows) typed: the other is what the panels need.
+  const shape = (n, r, c) => { const s = G.gridShape(n, r, c); return s.rows + 'x' + s.cols; };
+  assert('gridShape: 4 panels, Columns 2 → 2 × 2; Rows 2 → 2 × 2; Columns 3 → 2 × 3; nothing → 1 × 4',
+    shape(4, null, 2) === '2x2' && shape(4, 2, null) === '2x2' && shape(4, null, 3) === '2x3' && shape(4, null, null) === '1x4' && shape(4, 0, 0) === '1x4',
+    [shape(4, null, 2), shape(4, 2, null), shape(4, null, 3), shape(4, null, null)].join());
+  assert('gridShape: both typed are kept, even when panels do not fit (Rows 1, Columns 2 → 1 × 2)', shape(4, 1, 2) === '1x2' && shape(9, 2, 5) === '2x5');
+  assert('gridShape: Rows 3 for 7 panels → 3 × 3; Columns 1 for 3 → 3 × 1; a single panel → 1 × 1', shape(7, 3, null) === '3x3' && shape(3, null, 1) === '3x1' && shape(1, null, 4) === '1x4' && shape(1, null, null) === '1x1');
   assert('No function changed its (frozen) input', g.areas.length === 4 && g.rows === 2);
   return checks;
 }

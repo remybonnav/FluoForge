@@ -4,6 +4,12 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.97 (2026-12-14)
+
+- **Grid with only Columns or only Rows typed places every image (B-T3).**
+  - **Before:** in **Arrange ▸ Grid…**, with only **Columns** typed, the rows stayed as the automatic layout made them. With 4 images and Columns 2, the grid was 1 × 2 and two images were left in place. With only **Rows** 2 typed, the grid was 2 × 4, with an empty row.
+  - **Now:** a typed number of columns gives as many rows as the images need (4 images, Columns 2: 2 × 2; Columns 3: 2 × 3 with one empty cell). A typed number of rows does the same for the columns. With both typed, the grid is that size and images that do not fit are left in place with a message, as before. With neither, up to 4 columns, as before.
+
 ## v0.1.96 (2026-12-14)
 
 - **Text styles go where you expect (B-T2).**

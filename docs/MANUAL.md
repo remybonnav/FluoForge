@@ -863,7 +863,7 @@ A **grid** holds a layout together: it stays on the page, so panels can be swapp
 1. Import each image once per panel you want (or use **Duplicate**, Ctrl+D, or a [quick figure](#7-quick-figure-split-channel-montage)), and set each copy's channels in the Channels panel.
 2. Select the images in reading order (or select none to use every image), then choose **Arrange ▸ Grid…** (or the first figure command on the tool rail).
 3. In the **Grid** panel, set the grid and click **Make grid**:
-   - **Rows** and **Columns**. Left empty: up to 4 columns, and as many rows as the images need. Typed: type both. With only **Columns** typed, the rows stay as the automatic layout makes them (one row for four images), and the images that do not fit are left in place (a message says how many).
+   - **Rows** and **Columns**. Left empty: up to 4 columns, and as many rows as the images need. Type only **Columns** to get as many rows as the images need (four images, 2 columns: 2 × 2), or only **Rows** for the columns. With both typed, the grid is that size, and the images that do not fit are left in place (a message says how many).
    - the **Width** of the whole grid in mm (empty: the size of the first image);
    - the **Gutter** between cells and the **Margin** around them, in mm;
    - whether to add **Column labels** above and **Row labels** on the left;
