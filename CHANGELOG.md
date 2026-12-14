@@ -4,6 +4,9 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.95 (2026-12-14)
+
+- **Typing in a new text box replaces the word "Text" (B-T1).** A new text box starts with its placeholder selected, so typing "Control" gives "Control", not "ControlText"; there is no need to select the word first. This holds for a box made by a click and one drawn to size. Leaving the box without typing keeps "Text", and undo is as before. A Size, Bold or colour set in the Text panel after typing still applies to the whole box.
 - **A new user manual.** `docs/MANUAL.md` is rewritten for the current interface:
   - **Structure:** six parts, with a ten-minute walk-through for a first figure.
   - **Steps:** numbered steps for each task.

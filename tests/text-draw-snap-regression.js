@@ -5,6 +5,8 @@
 /* PI-T6: text boxes drawn to size, and text that snaps when resized. With mouse events on the canvas:
    - the Text tool: a drag draws a text box of the dragged width and height (its box height), which
      keeps that size when typed into; a click still inserts a 200 px wide box; each is one History step;
+   - B-T1: a new box starts with its placeholder "Text" selected, so typing replaces it; Esc right away keeps
+     "Text", undo is as before, and a Size set after typing reaches the whole box;
    - resizing a text box by its side handle snaps its edge to a guide (the width changes), by its bottom
      handle snaps its box height, by a corner snaps and scales the text, the opposite corner staying put;
    - not with the Text panel's "Snap when resizing" off (a preference), nor with Alt held. */
@@ -61,6 +63,59 @@ async function runTextDrawSnapRegressions() {
     assert('A click still inserts a text box as before: 200 px wide, at the point, no box height of its own', clicked !== box && clicked.type === 'textbox' && near(clicked.left, 700) && near(clicked.top, 500) && clicked.width === 200 && !clicked.mfcBoxHeight &&
       MFC.getHistory().labels.length === steps + 1, JSON.stringify({ left: clicked.left, width: clicked.width, h: clicked.mfcBoxHeight }));
     clicked.exitEditing(); canvas.remove(clicked);
+
+    // ---- B-T1: a new box starts with its placeholder selected, so typing replaces it ----
+    // Types as a browser does into Fabric's hidden textarea: each character replaces the textarea's selection.
+    const type = (t, s) => {
+      const ta = t.hiddenTextarea;
+      for (const ch of s) {
+        const a = ta.selectionStart, b = ta.selectionEnd;
+        ta.value = ta.value.slice(0, a) + ch + ta.value.slice(b);
+        ta.selectionStart = ta.selectionEnd = a + ch.length;
+        ta.dispatchEvent(new InputEvent('input', { bubbles: true, data: ch, inputType: 'insertText' }));
+      }
+    };
+    const pressEsc = t => { const e = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }); Object.defineProperty(e, 'keyCode', { get: () => 27 }); t.hiddenTextarea.dispatchEvent(e); };
+    const boxId = box.mfcId, byId = id => canvas.getObjects().find(o => o.mfcId === id);
+    steps = MFC.getHistory().labels.length;
+    MFC.setTool('text');
+    await dragPage(100, 450, 400, 600);
+    const dragged = canvas.getActiveObject();
+    assert('B-T1: a drawn text box starts editing with its placeholder "Text" selected', dragged && dragged.type === 'textbox' && dragged !== box && dragged.isEditing && dragged.text === 'Text' &&
+      dragged.selectionStart === 0 && dragged.selectionEnd === 4 && dragged.hiddenTextarea.selectionStart === 0 && dragged.hiddenTextarea.selectionEnd === 4,
+      dragged && JSON.stringify({ text: dragged.text, start: dragged.selectionStart, end: dragged.selectionEnd }));
+    type(dragged, 'Control'); pressEsc(dragged); await frame();
+    assert('…so typing "Control" then Esc gives exactly "Control" (not "ControlText")', dragged.text === 'Control' && !dragged.isEditing, JSON.stringify(dragged.text));
+    const draggedId = dragged.mfcId;
+    assert('…in two History steps, as before: the box added, then its text edited', MFC.getHistory().labels.length === steps + 2, MFC.getHistory().labels.slice(steps).join(' | '));
+    await MFC.undo(); await frame();
+    assert('One undo brings back the placeholder, as before', byId(draggedId) && byId(draggedId).text === 'Text', byId(draggedId) && byId(draggedId).text);
+    await MFC.undo(); await frame();
+    assert('…and a second takes the box away', !byId(draggedId) && byId(boxId), canvas.getObjects().filter(o => o.type === 'textbox').map(o => o.text).join(' | '));
+    box = byId(boxId);
+
+    MFC.setTool('text');
+    mouse('mousedown', client(700, 600)); mouse('mouseup', client(700, 600), {}, document); await frame();
+    const typed = canvas.getActiveObject();
+    assert('A clicked text box also starts with "Text" selected', typed && typed.type === 'textbox' && typed.isEditing && typed.selectionStart === 0 && typed.selectionEnd === 4,
+      typed && JSON.stringify({ text: typed.text, start: typed.selectionStart, end: typed.selectionEnd }));
+    type(typed, 'Control'); pressEsc(typed); await frame();
+    assert('…and typing "Control" then Esc gives exactly "Control"', typed.text === 'Control' && !typed.isEditing, JSON.stringify(typed.text));
+    canvas.setActiveObject(typed); await frame();
+    const size0 = typed.fontSize;
+    $('text-size').value = '10'; $('text-size').dispatchEvent(new Event('change', { bubbles: true })); await frame();
+    const ownSizes = Object.values(typed.styles || {}).flatMap(line => Object.values(line)).filter(s => s.fontSize != null);
+    assert('…then a new Size in the Text panel applies to the whole box: no character keeps a size of its own (the placeholder\'s selection is not kept as a range)',
+      typed.fontSize !== size0 && ownSizes.length === 0, JSON.stringify({ size0, size: typed.fontSize, styles: typed.styles }));
+    canvas.remove(typed);
+
+    MFC.setTool('text');
+    mouse('mousedown', client(900, 100)); mouse('mouseup', client(900, 100), {}, document); await frame();
+    const untouched = canvas.getActiveObject();
+    pressEsc(untouched); await frame();
+    assert('Esc right after the click leaves the word "Text", as before', untouched.text === 'Text' && !untouched.isEditing, JSON.stringify(untouched.text));
+    canvas.remove(untouched);
+    canvas.setActiveObject(box); await frame();
 
     // ---- resizing snaps ----
     G.setGuides([{ axis: 'v', pos: 520 }, { axis: 'h', pos: 330 }]);
