@@ -9,6 +9,7 @@ Each release lists what changed for users first, then development changes. New n
   - **Steps:** numbered steps for each task.
   - **Pictures:** every picture is new. Screenshots mark what the text explains with red frames and numbered markers, and about twenty short recordings (GIF) show actions from start to finish (importing, channels, Z stacks, the 3D and orthogonal views, quick figure, grid, aligning, guides, cropping, scale bars, insets, drawing, annotations, text, panel labels, panels kept open and the command palette).
   - **The README's figure** is the manual's new example figure.
+- **A shorter README.** The README now shows what FluoForge is for at a glance: one line on what it does, the example figure, six reasons to use it, four short recordings (quick figure, channels, the 3D view, panel labels) and a four-step quick start that links to the manual's ten-minute walk-through. The detailed feature lists it had are in the manual.
 - Development: `npm run doc-media` (`scripts/doc-media/`) makes the manual's pictures from the real app in a headless Chromium. One scene per part of the manual; a drawn pointer, click rings and captions; a small GIF encoder with one palette per recording and only the changed rectangle per frame. The example images stay outside the repository and are opened as cleaned copies, with neutral channel names and no acquisition metadata. See CONTRIBUTING.
 
 ## v0.1.94 (2026-12-12)
