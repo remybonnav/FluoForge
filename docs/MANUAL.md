@@ -517,7 +517,7 @@ Below the channels:
 - **Image info**: opens a dialog with what FluoForge found in the selected image's file. Right-click an image (an inset or a quick-figure panel too) ▸ **Image info…** opens it as well. Press Escape or **Close** to close it. It lists:
   - the format, dimensions, bit depth, Z slices and time frames;
   - the channels: colour, display range and where that range came from;
-  - the Z step, frame interval and pixel size, and where each came from (the file or typed by hand);
+  - the Z step, frame interval and pixel size, and where each came from (the file or typed by hand). They are shown to 6 significant digits (0.120368 µm/px); the fields, the saved project and the figure report keep the value as read or typed.
   - whether despeckle is on, and for which channels;
   - the memory the image uses now;
   - the raw ImageJ header;

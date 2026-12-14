@@ -4,6 +4,10 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.98 (2026-12-14)
+
+- **Pixel size and Z step shown rounded (B-T4).** The Channels panel's stack line read "4 channels × 38 Z slices (Z step 0.49845486486486495 µm)", and Image info read "Pixel size 0.12036779583695942 µm/px". Both now show 6 significant digits (0.498455 µm, 0.120368 µm/px), as Image info already did for the Z step. The same goes for Image info's other rows that print these values (the file's value when a typed pixel size differs, and the 3D and orthogonal views' depth). The fields, the saved project and the figure report keep the values as before.
+
 ## v0.1.97 (2026-12-14)
 
 - **Grid with only Columns or only Rows typed places every image (B-T3).**

@@ -8,7 +8,9 @@
    - the Z and time labels follow a typed value; the file's own value or an empty field goes back to
      the file; one History step; the panels of a series montage share a typed value;
    - several selected images, a file without a value, Image info, save and reopen;
-   - the Annotate panel has no interval field any more. */
+   - the Annotate panel has no interval field any more;
+   - B-T4: the stack line and Image info show a long pixel size and Z step to 6 significant digits; the
+     values themselves, the Pixel size field, the report and a reopened project stay exact. */
 async function runCalibrationRegressions() {
   const checks = [];
   const assert = (name, ok, detail) => { if (!ok) throw new Error(name + (detail != null ? ': ' + detail : '')); checks.push(name); };
@@ -164,6 +166,28 @@ async function runCalibrationRegressions() {
     panels.every(p => p.mfcTimeIntervalS === 10) && panels.map(p => labelOf(p, 'time').text).join() === 't = 0 s,t = 20 s,t = 40 s', panels.map(p => labelOf(p, 'time').text).join());
   $('ch-finterval-reset').click(); await idle();
   assert('"Use file value" on one panel resets them all', panels.every(p => !('mfcTimeIntervalS' in p)) && labelOf(panels[2], 'time').text === 't = 2:00 min', labelOf(panels[2], 'time').text);
+  canvas.discardActiveObject();
+
+  // ================= B-T4: values with many decimals are shown rounded, and kept exact =================
+  const zLong = 0.49845486486486495, pxLong = 0.12036779583695942;
+  const long = await importOne(makeTiff('long.tif', { Z: 6, T: 1, spacing: zLong }), { left: 900, top: 60, scaleX: 8, scaleY: 8 });
+  await select(long);
+  await type('ch-pixelsize', String(pxLong));
+  const info = Object.fromEntries(INFO.imageInfoRows(rawOf(long), long));
+  assert('The Channels panel\'s stack line gives the Z step with 6 significant digits: 0.498455 µm',
+    $('ch-stack-info').textContent === '1 channel × 6 Z slices (Z step 0.498455 µm).', $('ch-stack-info').textContent);
+  assert('Image info gives the pixel size and the Z step with 6 significant digits: 0.120368 µm/px, 0.498455 µm',
+    info['Pixel size'] === '0.120368 µm/px' && info['Z step'] === '0.498455 µm', info['Pixel size'] + ' / ' + info['Z step']);
+  assert('…and says where a typed pixel size comes from, the file\'s value rounded the same way',
+    info['Pixel size source'] === 'Entered in the Channels panel (the file says 0.5 µm/px)', info['Pixel size source']);
+  assert('The values themselves stay exact: the image, its stack and the Pixel size field',
+    rawOf(long).voxelSizeUm === pxLong && rawOf(long).stack.zStepUm === zLong && $('ch-pixelsize').value === String(pxLong), $('ch-pixelsize').value);
+  const REPORT = await import(new URL('js/ui/figure-report.js', document.baseURI).href);
+  const entry = REPORT.buildReport().panels.find(p => p.source.fileName === 'long.tif');
+  assert('The figure report\'s JSON keeps its values (pixel size to 6 decimals, as before)', entry && entry.pixelSizeUm === Math.round(pxLong * 1e6) / 1e6, entry && entry.pixelSizeUm);
+  await reopen('calibration-long');
+  const back = canvas.getObjects().find(o => o.mfcType === 'mfcImage' && o.mfcFileName === 'long.tif');
+  assert('Save and reopen keep the exact pixel size and Z step', rawOf(back).voxelSizeUm === pxLong && rawOf(back).stack.zStepUm === zLong, rawOf(back).voxelSizeUm + ' / ' + rawOf(back).stack.zStepUm);
   canvas.discardActiveObject();
   return checks;
 }

@@ -29,7 +29,7 @@ function pixelSizeSource(raw, info) {
   const current = raw.voxelSizeUm, fromFile = info ? info.pixelSizeUm : null;
   if (current == null) return info ? info.pixelSizeSource : 'Unknown';
   if (fromFile != null && Math.abs(current - fromFile) <= 1e-9 * Math.max(1, Math.abs(fromFile))) return info.pixelSizeSource;
-  return 'Entered in the Channels panel' + (fromFile != null ? ` (the file says ${fromFile} µm/px)` : '');
+  return 'Entered in the Channels panel' + (fromFile != null ? ` (the file says ${showNumber(fromFile)} µm/px)` : '');
 }
 
 /** The rows of the dialog for one image, as [label, value] pairs. With the canvas image `img`, the Z
@@ -57,7 +57,7 @@ export function imageInfoRows(raw, img = null) {
   }
   if (info) rows.push(['Pages in the file', String(info.pages)]);
   if (info && raw.sourceFormat === 'tiff') rows.push(['Dimensions from', info.metadata || 'Page count (every page is a channel)']);
-  rows.push(['Pixel size', raw.voxelSizeUm != null ? raw.voxelSizeUm + ' µm/px' : 'Not set']);
+  rows.push(['Pixel size', raw.voxelSizeUm != null ? showNumber(raw.voxelSizeUm) + ' µm/px' : 'Not set']);
   rows.push(['Pixel size source', pixelSizeSource(raw, info)]);
   if (info && info.layoutNote) rows.push(['Note', info.layoutNote]);
   // PI-T15: a 3D view of the stack: how it is rendered, its size and its depth scale.
@@ -67,7 +67,7 @@ export function imageInfoRows(raw, img = null) {
       `${Math.abs(v.roll) >= 0.05 ? `, rolled ${Math.round(v.roll * 10) / 10}°` : ''}, zoom ${Math.round(v.zoom * 1000) / 10} %${v.fitted ? ' (fitted)' : ''}` +
       (raw.stack.sizeT > 1 ? `, time frame ${v.tIndex + 1} of ${raw.stack.sizeT}` : '');
     rows.push(['3D view', `${turn}; ${v.frame[0]} × ${v.frame[1]} px, black where no slice is seen`]);
-    rows.push(['3D depth', v.toScale ? `To scale: ${Math.round(v.spacing * 1000) / 1000} px per slice (Z step ${v.zStepUm} µm ÷ pixel size ${v.pixelSizeUm} µm/px)`
+    rows.push(['3D depth', v.toScale ? `To scale: ${Math.round(v.spacing * 1000) / 1000} px per slice (Z step ${showNumber(v.zStepUm)} µm ÷ pixel size ${showNumber(v.pixelSizeUm)} µm/px)`
       : 'Not to scale: the Z step or pixel size is not set, so slices are drawn 1 px apart']);
   }
   // P5-T11: orthogonal views of the stack: where they cut it, the side views' thickness and the depth scale.
@@ -76,7 +76,7 @@ export function imageInfoRows(raw, img = null) {
     const s = o.settings;
     rows.push(['Orthogonal views', `XY at slice ${s.z + 1} of ${raw.stack.sizeZ}, XZ at Y ${s.y} px, YZ at X ${s.x} px; side views ${s.thickness > 1 ? `the maximum over ${s.thickness} planes` : 'one plane thick'}` +
       `${s.zoom > 1 ? `, zoom ${Math.round(s.zoom * 1000) / 10} %` : ''}${raw.stack.sizeT > 1 ? `, time frame ${s.tIndex + 1} of ${raw.stack.sizeT}` : ''}; ${o.layout.width} × ${o.layout.height} px, gap ${s.gap} px`]);
-    rows.push(['Orthogonal depth', o.toScale ? `To scale: ${Math.round(o.spacing * 1000) / 1000} px per slice (Z step ${o.zStepUm} µm ÷ pixel size ${o.pixelSizeUm} µm/px)`
+    rows.push(['Orthogonal depth', o.toScale ? `To scale: ${Math.round(o.spacing * 1000) / 1000} px per slice (Z step ${showNumber(o.zStepUm)} µm ÷ pixel size ${showNumber(o.pixelSizeUm)} µm/px)`
       : o.capped ? 'Not to scale: limited to 8192 px' : 'Not to scale: the Z step or pixel size is not set, so each slice is 1 px deep']);
   }
   // PI-T14: despeckle changes the pixels shown and exported (not the raw data), so it is stated here.
