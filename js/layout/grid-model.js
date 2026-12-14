@@ -227,3 +227,13 @@ export function autoShape(n) {
   const cols = Math.max(1, Math.min(4, n));
   return { rows: Math.max(1, Math.ceil(n / cols)), cols };
 }
+
+/** Rows and columns for n panels with the rows and columns typed (empty or 0: not typed). Only one typed:
+    the other is what the panels need. Both typed: kept, even if some panels do not fit. None: autoShape. */
+export function gridShape(n, rows, cols) {
+  const count = Math.max(1, n);
+  if (rows > 0 && cols > 0) return { rows, cols };
+  if (cols > 0) return { rows: Math.ceil(count / cols), cols };
+  if (rows > 0) return { rows, cols: Math.ceil(count / rows) };
+  return autoShape(n);
+}
