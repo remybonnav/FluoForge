@@ -115,6 +115,7 @@
     { "name": "v0.1.94-view3d-helpers", "kind": "feature", "what": "the v0.1.62-view3d 3D view (2-channel, 8-slice 16-bit Z stack, 0.5 µm/px, Z step 2 µm, turned 35°, tilted 15°, zoom 120 %) with its spatial helpers (P6-T8: display.view3d.helpers): an orange box 1 pt, the axes 1.5 pt and a cornflower floor grid every 1 µm, 0.5 pt, saved by FluoForge 0.1.94 (schema 16): the export has them as vector lines marked data-view3d-helper" },
     { "name": "v0.1.95", "kind": "release", "what": "reference figure saved by FluoForge 0.1.95 (schema 16)" },
     { "name": "v0.1.96", "kind": "release", "what": "reference figure saved by FluoForge 0.1.96 (schema 16)" },
-    { "name": "v0.1.97", "kind": "release", "what": "reference figure saved by FluoForge 0.1.97 (schema 16)" }
+    { "name": "v0.1.97", "kind": "release", "what": "reference figure saved by FluoForge 0.1.97 (schema 16)" },
+    { "name": "v0.1.98", "kind": "release", "what": "reference figure saved by FluoForge 0.1.98 (schema 16)" }
   ]
 }
