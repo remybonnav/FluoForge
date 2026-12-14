@@ -700,16 +700,16 @@ window.addEventListener('DOMContentLoaded', async () => {
   });
   document.getElementById('text-border-color').addEventListener('input', (e) => MFC.applyTextBorder('mfcBorderColor', e.target.value));
   document.getElementById('text-bold').addEventListener('click', (e) => {
-    e.target.classList.toggle('active');
-    MFC.applyTextStyle('fontWeight', e.target.classList.contains('active') ? 'bold' : 'normal');
+    e.currentTarget.classList.toggle('active'); // the button, also when its letter is clicked (B-T2)
+    MFC.applyTextStyle('fontWeight', e.currentTarget.classList.contains('active') ? 'bold' : 'normal');
   });
   document.getElementById('text-italic').addEventListener('click', (e) => {
-    e.target.classList.toggle('active');
-    MFC.applyTextStyle('fontStyle', e.target.classList.contains('active') ? 'italic' : 'normal');
+    e.currentTarget.classList.toggle('active'); // the button, also when its letter is clicked (B-T2)
+    MFC.applyTextStyle('fontStyle', e.currentTarget.classList.contains('active') ? 'italic' : 'normal');
   });
   document.getElementById('text-underline').addEventListener('click', (e) => {
-    e.target.classList.toggle('active');
-    MFC.applyTextStyle('underline', e.target.classList.contains('active'));
+    e.currentTarget.classList.toggle('active');
+    MFC.applyTextStyle('underline', e.currentTarget.classList.contains('active'));
   });
   ['left', 'center', 'right'].forEach(a => {
     document.getElementById('text-align-' + a).addEventListener('click', () => MFC.applyTextAlign(a));

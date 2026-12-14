@@ -5,7 +5,7 @@
 /* Text tool: text boxes with a box size independent of the font size, borders, the Text panel and styling (also of a highlighted range). */
 
 import { canvas, currentTool, takeId } from '../core/state.js';
-import { pushHistory } from '../core/history.js';
+import { onBeforeHistoryJump, pushHistory } from '../core/history.js';
 import { getPreference, setGlobalPreference } from '../core/preferences.js';
 import { zoomLevel } from '../core/zoom.js';
 import { align } from '../layout/align.js';
@@ -39,9 +39,10 @@ export function refreshTextPanel() {
   document.getElementById('text-border-enabled').checked = !!(active.mfcBorderWidth > 0);
   document.getElementById('text-border-width').value = active.mfcBorderWidth || 2;
   document.getElementById('text-border-color').value = active.mfcBorderColor || '#000000';
-  document.getElementById('text-bold').classList.toggle('active', active.fontWeight === 'bold');
-  document.getElementById('text-italic').classList.toggle('active', active.fontStyle === 'italic');
-  document.getElementById('text-underline').classList.toggle('active', !!active.underline);
+  // Of the highlighted characters while there are some (B-T2), else of the box: what a click would change.
+  document.getElementById('text-bold').classList.toggle('active', styleHolds(active, 'fontWeight', v => v === 'bold'));
+  document.getElementById('text-italic').classList.toggle('active', styleHolds(active, 'fontStyle', v => v === 'italic'));
+  document.getElementById('text-underline').classList.toggle('active', styleHolds(active, 'underline', v => !!v));
   // Super- and subscript: of the character at the caret (or the first highlighted one) while editing, else the first.
   const at = active.isEditing ? active.selectionStart : (lastTextSelection && lastTextSelection.id === active.mfcId ? lastTextSelection.start : 0);
   const script = scriptAt(active, at);
@@ -109,7 +110,7 @@ export function applyTextVerticalAlign(align) {
 export function centerTextInBox() {
   const boxes = getSelectedTextboxes();
   if (!boxes.length) return;
-  boxes.forEach(box => { if (box.isEditing) box.exitEditing(); box.set('textAlign', 'center'); box.mfcVAlign = 'middle'; box.dirty = true; });
+  boxes.forEach(box => { endEditingForPanel(box); box.set('textAlign', 'center'); box.mfcVAlign = 'middle'; box.dirty = true; });
   canvas.requestRenderAll();
   canvas.fire('object:modified', { target: canvas.getActiveObject() });
   refreshTextPanel();
@@ -119,9 +120,47 @@ export function centerTextInBox() {
 export let lastTextSelection = null; // {id, start, end} — captured while editing so the side
                                // panel can still restyle a highlighted range after the
                                // panel control (e.g. color swatch) steals focus.
-export function forgetTextSelection() { lastTextSelection = null; }
+export function forgetTextSelection() { if (lastTextSelection) { lastTextSelection = null; if (canvas) canvas.requestRenderAll(); } }
 /** Remembers a caret or range of a text box for the panel (after a palette insert). */
 export function rememberTextSelection(sel) { lastTextSelection = sel; }
+// B-T2: the remembered range is only for a chain of Text panel edits (a Size changed with its arrows, then typed;
+// a colour dragged). The panel ends editing itself (endEditingForPanel) and keeps it; anything else forgets it:
+// editing ended another way (Esc, a click), typing, Esc, another selection (canvas-events.js), undo and redo.
+let panelEndsEditing = false;
+const forgetRangeOf = box => { if (lastTextSelection && lastTextSelection.id === box.mfcId) forgetTextSelection(); };
+/** Ends a box's editing for a Text panel edit, keeping the remembered range for the next panel edit. */
+export function endEditingForPanel(box) {
+  if (!box.isEditing) return;
+  panelEndsEditing = true;
+  try { box.exitEditing(); } finally { panelEndsEditing = false; }
+}
+/** The range the Text panel acts on in `box`: the highlight while editing, else the one kept by a chain of panel edits. */
+export function panelRange(box) {
+  if (box.isEditing && box.selectionStart !== box.selectionEnd) return { start: box.selectionStart, end: box.selectionEnd };
+  const saved = lastTextSelection;
+  return saved && saved.id === box.mfcId && saved.start !== saved.end ? saved : null;
+}
+/** Whether `test` holds for every character of the panel's range in `box`, or for the box itself when there is none. */
+function styleHolds(box, prop, test) {
+  const range = panelRange(box);
+  if (!range || !box.getSelectionStyles) return test(box[prop]);
+  return box.getSelectionStyles(range.start, range.end, true).every(style => test(style[prop] !== undefined ? style[prop] : box[prop]));
+}
+onBeforeHistoryJump(() => { forgetTextSelection(); });
+/** Draws the range kept for the next Text panel edit as Fabric draws a highlight, once its box is no longer being
+    edited (B-T2): what the panel will change stays on screen until Esc, a click or typing forgets it. Screen only. */
+export function drawKeptTextRange(ctx) {
+  const kept = lastTextSelection, box = canvas && canvas.getActiveObject();
+  if (!kept || kept.start === kept.end || !box || box.type !== 'textbox' || box.mfcId !== kept.id || box.isEditing) return;
+  if (ctx !== canvas.getContext()) return; // the canvas on screen only, never a copy drawn for a picture
+  const start = box.selectionStart, end = box.selectionEnd, r = canvas.getRetinaScaling();
+  box.selectionStart = Math.min(kept.start, box.text.length); box.selectionEnd = Math.min(kept.end, box.text.length);
+  ctx.save();
+  ctx.setTransform(r, 0, 0, r, 0, 0); // CSS px → canvas px, as the other overlays (PI-T10a)
+  ctx.transform(...canvas.viewportTransform);
+  box.transform(ctx);
+  try { box.renderSelection(box._getCursorBoundaries(), ctx); } finally { ctx.restore(); box.selectionStart = start; box.selectionEnd = end; }
+}
 /** 'superscript', 'subscript' or null: the script of the character at `index` (Fabric's deltaY style). */
 export function scriptAt(box, index) {
   if (!box || !box.text) return null;
@@ -135,9 +174,9 @@ export function attachTextListeners(t) {
     if (t.isEditing) lastTextSelection = { id: t.mfcId, start: t.selectionStart, end: t.selectionEnd };
     refreshTextPanel();
   });
-  t.on('changed', () => refreshSelectionBar());
+  t.on('changed', () => { forgetRangeOf(t); refreshSelectionBar(); }); // typed over: the old range is gone (B-T2)
   if (t.mfcBoxHeight) { t.initDimensions(); t.setCoords(); }
-  t.on('editing:exited', () => { refreshTextPanel(); });
+  t.on('editing:exited', () => { if (!panelEndsEditing) forgetRangeOf(t); refreshTextPanel(); });
   t.on('editing:entered', () => { refreshTextPanel(); });
   installTextBorderRenderer(t);
 }
@@ -266,7 +305,7 @@ export function applyTextBorder(prop, value) {
   const boxes = getSelectedTextboxes();
   if (!boxes.length) return;
   boxes.forEach(box => {
-    if (box.isEditing) box.exitEditing(); // avoid racing Fabric's async editing-exit
+    endEditingForPanel(box); // avoid racing Fabric's async editing-exit
     box.set(prop, value);
     box.dirty = true;
     box.setCoords();
@@ -292,22 +331,16 @@ export function applyTextStyleToBox(box, prop, value, allowRangeSelection) {
   // leftover highlighted range existed (e.g. right after coloring some words), which is
   // why the "Box background" toggle sometimes stopped updating. Always apply it whole-box.
   if (prop === 'backgroundColor') {
-    if (box.isEditing) box.exitEditing();
+    endEditingForPanel(box);
     box.set('backgroundColor', value);
     box.dirty = true;
     box.setCoords();
     return;
   }
 
-  let sel = null;
-  if (allowRangeSelection) {
-    const savedSel = (lastTextSelection && lastTextSelection.id === box.mfcId) ? lastTextSelection : null;
-    const liveSel = box.isEditing ? { start: box.selectionStart, end: box.selectionEnd } : null;
-    sel = (liveSel && liveSel.start !== liveSel.end) ? liveSel
-        : (savedSel && savedSel.start !== savedSel.end) ? savedSel
-        : null;
-  }
-  if (box.isEditing) box.exitEditing(); // avoid racing Fabric's async editing-exit (captured sel above first)
+  const sel = allowRangeSelection ? panelRange(box) : null;
+  endEditingForPanel(box); // avoid racing Fabric's async editing-exit (captured sel above first)
+  if (sel) rememberTextSelection({ id: box.mfcId, start: sel.start, end: sel.end }); // for the next panel edit
 
   if (prop === 'fontSize') normalizeTextScale(box);
   if (sel) {

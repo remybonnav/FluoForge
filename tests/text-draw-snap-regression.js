@@ -7,6 +7,9 @@
      keeps that size when typed into; a click still inserts a 200 px wide box; each is one History step;
    - B-T1: a new box starts with its placeholder "Text" selected, so typing replaces it; Esc right away keeps
      "Text", undo is as before, and a Size set after typing reaches the whole box;
+   - B-T2: a Text panel edit reaches a highlighted range while it is highlighted (also through a chain of panel
+     edits, the range drawn after editing ends), and the whole box after typing, Esc, another selection or undo;
+     Bold, Italic and Underline clicked on their letter follow the button's state, shown for the highlight;
    - resizing a text box by its side handle snaps its edge to a guide (the width changes), by its bottom
      handle snaps its box height, by a corner snaps and scales the text, the opposite corner staying put;
    - not with the Text panel's "Snap when resizing" off (a preference), nor with Alt held. */
@@ -115,6 +118,95 @@ async function runTextDrawSnapRegressions() {
     pressEsc(untouched); await frame();
     assert('Esc right after the click leaves the word "Text", as before', untouched.text === 'Text' && !untouched.isEditing, JSON.stringify(untouched.text));
     canvas.remove(untouched);
+
+    // ---- B-T2: a Text panel edit reaches a highlighted range only while it is still highlighted ----
+    const T = await import(new URL('js/tools/text.js', document.baseURI).href);
+    /** A text box made with the Text tool, `text` typed into it, then Esc (still selected). */
+    const typedBox = async text => {
+      MFC.setTool('text');
+      mouse('mousedown', client(600, 300)); mouse('mouseup', client(600, 300), {}, document); await frame();
+      const t = canvas.getActiveObject(); type(t, text); pressEsc(t); await frame();
+      return t;
+    };
+    /** Highlights characters a…b while editing, as Shift+arrows do (Fabric fires selection:changed). */
+    const highlight = (t, a, b) => { canvas.setActiveObject(t); if (!t.isEditing) t.enterEditing(); t.selectionStart = a; t.selectionEnd = b; t._updateTextarea(); t._fireSelectionChanged(); };
+    const own = (t, prop) => Object.values(t.styles || {}).flatMap(line => Object.entries(line).filter(([, s]) => s[prop] != null).map(([i]) => +i));
+    const setSize = async v => { $('text-size').value = String(v); $('text-size').dispatchEvent(new Event('change', { bubbles: true })); await frame(); };
+    const escape = async () => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); await frame(); };
+    const letter = id => $(id).firstElementChild; // the B, I or U inside the button: where a click usually lands
+
+    let t2 = await typedBox('Text');
+    t2.enterEditing(); t2.selectAll(); // Ctrl+A records the whole text as the range…
+    type(t2, 'Control'); pressEsc(t2); await frame(); // …which typing replaces
+    let sizeBefore = t2.fontSize; await setSize(10);
+    assert('B-T2: Ctrl+A, typing, Esc, then Size: the whole box takes it, no character keeps an old range\'s size', t2.text === 'Control' && t2.fontSize !== sizeBefore && own(t2, 'fontSize').length === 0, JSON.stringify(t2.styles));
+    canvas.remove(t2);
+
+    t2 = await typedBox('Wild type');
+    highlight(t2, 5, 9); type(t2, 'KO'); pressEsc(t2); await frame();
+    sizeBefore = t2.fontSize; await setSize(10);
+    assert('Typing over a highlighted word, Esc, then Size: the whole box', t2.text === 'Wild KO' && t2.fontSize !== sizeBefore && own(t2, 'fontSize').length === 0, JSON.stringify(t2.styles));
+    canvas.remove(t2);
+
+    t2 = await typedBox('Ca2+');
+    highlight(t2, 2, 4); $('text-superscript').click(); await frame();
+    const sup = () => t2.styles[0][2].fontSize / t2.fontSize, ratio0 = sup();
+    assert('Superscript on a highlighted "2+" ends editing and keeps the range for the next panel edit', !t2.isEditing && JSON.stringify(T.panelRange(t2)) === JSON.stringify({ id: t2.mfcId, start: 2, end: 4 }), JSON.stringify(T.panelRange(t2)));
+    await escape();
+    assert('Esc forgets it', T.panelRange(t2) === null);
+    sizeBefore = t2.fontSize; await setSize(40);
+    assert('…so a new Size is the box\'s: the superscript keeps its ratio to it, the other characters have no size of their own',
+      t2.fontSize !== sizeBefore && Math.abs(sup() - ratio0) < 1e-9 && JSON.stringify(own(t2, 'fontSize')) === '[2,3]' && t2.styles[0][2].deltaY < 0, JSON.stringify({ ratio0, ratio: sup(), styles: t2.styles }));
+    canvas.remove(t2);
+
+    t2 = await typedBox('Control cells');
+    highlight(t2, 8, 13); pressEsc(t2); await frame();
+    letter('text-bold').click(); await frame();
+    assert('Highlight a word, Esc, then Bold: the whole box is bold', t2.fontWeight === 'bold' && own(t2, 'fontWeight').length === 0, JSON.stringify({ weight: t2.fontWeight, styles: t2.styles }));
+    canvas.remove(t2);
+
+    t2 = await typedBox('Control cells');
+    highlight(t2, 8, 13); await frame();
+    assert('While a word is highlighted, Bold shows that word\'s weight (off)', !$('text-bold').classList.contains('active'));
+    letter('text-bold').click(); await frame();
+    assert('Bold while editing a highlighted word: only that word, as before', t2.fontWeight === 'normal' && JSON.stringify(own(t2, 'fontWeight')) === '[8,9,10,11,12]' && t2.styles[0][8].fontWeight === 'bold', JSON.stringify(t2.styles));
+    assert('…the word stays highlighted for the next panel edit, and the Bold button shows it bold', JSON.stringify(T.panelRange(t2)) === JSON.stringify({ id: t2.mfcId, start: 8, end: 13 }) && $('text-bold').classList.contains('active'));
+    const shot = () => { const c = canvas.toCanvasElement(1); return c.getContext('2d').getImageData(0, 0, c.width, c.height).data; };
+    const withRange = shot();
+    letter('text-bold').click(); await frame();
+    assert('…so Bold again makes the word normal again (its button showed it bold)', t2.styles[0][8].fontWeight === 'normal' && t2.fontWeight === 'normal', JSON.stringify(t2.styles));
+    letter('text-bold').click(); await frame();
+    T.forgetTextSelection(); await frame();
+    const without = shot();
+    assert('The kept highlight is drawn on screen only: a picture of the canvas is the same with and without it', withRange.length === without.length && withRange.every((v, i) => v === without[i]));
+    canvas.remove(t2);
+
+    t2 = await typedBox('Control cells');
+    const boxSize = t2.fontSize;
+    highlight(t2, 8, 13); await setSize(30);
+    const wordSize = t2.styles[0][8].fontSize;
+    assert('A chain of Size edits on a highlighted word: the first reaches the word and ends editing', !t2.isEditing && wordSize && JSON.stringify(own(t2, 'fontSize')) === '[8,9,10,11,12]', JSON.stringify(t2.styles));
+    await setSize(40);
+    assert('…and the next one too (the range kept between panel edits), the box keeping its size', t2.styles[0][8].fontSize !== wordSize && t2.styles[0][12].fontSize === t2.styles[0][8].fontSize && JSON.stringify(own(t2, 'fontSize')) === '[8,9,10,11,12]' && t2.fontSize === boxSize,
+      JSON.stringify({ size: t2.fontSize, styles: t2.styles }));
+    await MFC.undo(); await frame();
+    t2 = canvas.getObjects().find(o => o.mfcId === t2.mfcId);
+    assert('Undo forgets the kept range', T.panelRange(t2) === null);
+    canvas.remove(t2);
+
+    t2 = await typedBox('Treated');
+    highlight(t2, 4, 7); pressEsc(t2); await frame(); await escape();
+    canvas.discardActiveObject(); await frame(); canvas.setActiveObject(t2); await frame();
+    sizeBefore = t2.fontSize; await setSize(10);
+    assert('Highlight, Esc, deselect, select again, then Size: the whole box', t2.fontSize !== sizeBefore && own(t2, 'fontSize').length === 0, JSON.stringify(t2.styles));
+    canvas.remove(t2);
+
+    const pair = [await typedBox('One'), await typedBox('Two')];
+    for (const [id, prop, on] of [['text-bold', 'fontWeight', 'bold'], ['text-italic', 'fontStyle', 'italic'], ['text-underline', 'underline', true]]) {
+      for (const p of pair) { canvas.setActiveObject(p); await frame(); letter(id).click(); await frame(); }
+      assert(`${id.slice(5)[0].toUpperCase() + id.slice(6)} clicked on its letter, box after box: each box takes it (the button's state, not the letter's)`, pair.every(p => p[prop] === on), pair.map(p => p[prop]).join(', '));
+    }
+    pair.forEach(p => canvas.remove(p));
     canvas.setActiveObject(box); await frame();
 
     // ---- resizing snaps ----
