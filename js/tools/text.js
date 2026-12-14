@@ -450,6 +450,10 @@ export function addTextBox(point, box = null) {
   t.initDimensions(); t.setCoords();
   canvas.setActiveObject(t);
   t.enterEditing();
+  // B-T1: the placeholder starts selected, so the first key typed replaces it ("Control", not "ControlText").
+  // Selecting it records the range for the Text panel; forget it, so a whole-box style after typing stays whole-box.
+  t.selectAll();
+  forgetTextSelection();
   canvas.requestRenderAll();
   pushHistory();
   MFC.setTool('select');

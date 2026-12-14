@@ -1242,7 +1242,7 @@ The tool stays active for the next mark or ROI on the same image; press `V` (Sel
 ### Text
 
 1. Choose **Text** (`T`) and click where the label should go, including on top of an image.
-2. A box with the word **Text** appears, ready to edit. Select the word (Ctrl+A) and type over it.
+2. A box with the word **Text** appears, ready to edit, with the word selected: type, and your text replaces it. Press Esc (or click elsewhere) when you are done. If you leave without typing, the box keeps the word **Text**.
 
 To make a box of a given size, drag a rectangle instead: the text box fills it, and the text wraps inside it (the box keeps the size you drew, and grows only if the text needs more room). Click an existing text box to edit it.
 
@@ -1723,7 +1723,6 @@ Shortcuts do nothing while you type in a field (Ctrl+, aside), and a browser may
   - the TIFF reader then prints everything it decodes to the console. Importing is silent otherwise.
 - **No scale bar can be added.** The image has no pixel size. Type it in the Channels panel (**Pixel size (µm/px)**).
 - **Comparing conditions.** Link the panels as a [comparison group](#comparison-groups), or select all panels of one channel and set the same *min / max*: the multi-image edit copies only the value you change.
-- **The text I typed ends with "Text".** A new text box holds the word Text with the caret before it. Select it (Ctrl+A) before typing, or delete it afterwards.
 - **PDF text looks different.** Only the Liberation fonts are embedded in PDF; switch labels to Liberation Sans, Serif or Mono.
 - **Large images feel slow.** Both measures below are for the screen only: exports and **Copy out** draw everything from the full data.
   - The editor shows a reduced preview above 2048 px; exports still use the full resolution.
