@@ -1262,6 +1262,8 @@ To make a box of a given size, drag a rectangle instead: the text box fills it, 
 - **Alignment**: left / centre / right, and **Top / Middle / Bottom** inside the box. **Center both** centres it both ways.
 - **Box background** and **Box border** (with **Border width**) turn a text box into a caption or a label patch.
 - **Styling part of the text**: double-click into the text, highlight some words, and use the controls (colour, bold, italic…). Gene names in italics and coloured words are made this way.
+  - **What the controls change:** the highlighted words, while they are highlighted. After a first change they stay highlighted, so you can go on (a size changed with the arrows, then typed; a colour dragged). The Bold, Italic and Underline buttons show the style of the highlighted words.
+  - **The whole box again:** press Esc, click the canvas, type, or select something else. The highlight goes, and the controls change the whole box.
 - **Superscript and subscript** (x² and x₂): highlight the characters (Ca²⁺, CO₂) and click the button; click it again to take it off.
   - With nothing highlighted, it applies to the whole box.
   - A superscript or subscript keeps its size and shift relative to the text when you change the font size, and exports at the same place in SVG, PDF and TIFF.

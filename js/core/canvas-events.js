@@ -20,7 +20,7 @@ import { endInsetDrag, moveInsetDrag, placeFixedInsetContour, refreshInsetPanel,
 import { beginPathPointer, endPathPointer, enterPathEdit, finishPathDrawing, insertPathNode, movePathPointer, pathDraft, takePathFinishDoubleClick } from '../tools/path.js';
 import { refreshScaleBarPreview } from '../tools/scalebar.js';
 import { endShapeDrag, moveShapeDrag, startShapeDrag } from '../tools/shape.js';
-import { endTextDrag, forgetTextSelection, moveTextDrag, normalizeTextScale, refreshTextPanel, startTextDrag } from '../tools/text.js';
+import { drawKeptTextRange, endTextDrag, forgetTextSelection, moveTextDrag, normalizeTextScale, refreshTextPanel, startTextDrag } from '../tools/text.js';
 import { setTool } from '../tools/tool-switch.js';
 import { onMouseDown as annotateDown, onMouseMove as annotateMove, onMouseUp as annotateUp, onObjectModified as onAnnotationModified, onObjectMoving as onAnnotationMoving, onObjectRemoved as onAnnotationRemoved } from '../tools/annotate.js';
 import { refreshLayersPanel } from '../ui/layers.js';
@@ -114,6 +114,10 @@ export function init() {
   canvas.on('selection:created', onSelectionChanged);
   canvas.on('selection:updated', onSelectionChanged);
   canvas.on('selection:cleared', onSelectionChanged);
+  // A highlighted range belongs to the box it was made in, while it stays selected (B-T2).
+  ['selection:created', 'selection:updated', 'selection:cleared'].forEach(name => canvas.on(name, () => forgetTextSelection()));
+  // Esc (ending editing, or after a Text panel edit) leaves the highlight behind: later edits reach the whole box.
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') forgetTextSelection(); }, true);
   // Undo and redo refresh the Layers panel once, when the step is restored (P4-T4), not once per object.
   canvas.on('object:added', e => { installGridObject(e.target); installFrameObject(e.target); if (!isHelper(e.target) && !history.restoring) refreshLayersPanel(); });
   canvas.on('object:removed', e => { onGridRemoved(e.target); onLettersRemoved(e.target); onAnnotationRemoved(e.target); if (!isHelper(e.target) && !history.restoring) refreshLayersPanel(); });
@@ -130,6 +134,7 @@ export function init() {
   canvas.on('mouse:up', clearSnapGuides);
   canvas.on('after:render', opt => drawSnapGuides(opt && opt.ctx ? opt.ctx : canvas.getContext()));
   canvas.on('after:render', opt => drawLinkHighlight(opt && opt.ctx ? opt.ctx : canvas.getContext())); // linked panels (PI-T10)
+  canvas.on('after:render', opt => drawKeptTextRange(opt && opt.ctx ? opt.ctx : canvas.getContext())); // the range the Text panel edits (B-T2)
   canvas.on('after:render', placeView3DBadges); // the cube badges of 3D views, and the viewer over the one being turned (PI-T15)
   canvas.on('after:render', placeOrthoBadges); // the crosshair badges of ortho panels, and the outline of the one explored (P5-T11)
   canvas.on('mouse:dblclick', onCanvasDoubleClick);

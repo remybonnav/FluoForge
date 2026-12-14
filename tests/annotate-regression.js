@@ -304,8 +304,10 @@ async function runAnnotateRegressions() {
     canvas.setActiveObject(text); text.enterEditing(); text.selectionStart = 11; text.selectionEnd = 12;
     $('text-superscript').click(); await frame();
     assert('Superscript on a subscript switches it', st(11).deltaY < 0 && near(st(11).fontSize, 24));
+    // Esc ends the chain of Text panel edits on the highlighted "2" (B-T2): the next size is the whole box's.
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     canvas.setActiveObject(text); MFC.applyTextStyle('fontSize', 80);
-    assert('A new box font size keeps the script proportional (48 px, raised)', near(st(11).fontSize, 48) && st(11).deltaY < -20 && text.fontSize === 80);
+    assert('After Esc, a new box font size keeps the script proportional (48 px, raised)', near(st(11).fontSize, 48) && st(11).deltaY < -20 && text.fontSize === 80);
 
     const grid = $('text-special-grid'), buttons = [...grid.querySelectorAll('button')];
     const all = AM.SPECIAL_CHARACTERS.flatMap(([, list]) => list.map(([c]) => c));

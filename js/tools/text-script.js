@@ -9,16 +9,10 @@
 
 import { canvas } from '../core/state.js';
 import { SPECIAL_CHARACTERS } from './annotate-model.js';
-import { lastTextSelection, refreshTextPanel, rememberTextSelection, scriptAt } from './text.js';
+import { endEditingForPanel, lastTextSelection, panelRange, refreshTextPanel, rememberTextSelection, scriptAt } from './text.js';
 
 const SCRIPTS = { superscript: 'setSuperscript', subscript: 'setSubscript' };
 const activeTextbox = () => { const a = canvas && canvas.getActiveObject(); return a && a.type === 'textbox' && !a.mfcLocked ? a : null; };
-/** The range to change in a box: the highlighted one (live, or remembered after a panel click), else null. */
-function rangeOf(box) {
-  const live = box.isEditing && box.selectionStart !== box.selectionEnd ? { start: box.selectionStart, end: box.selectionEnd } : null;
-  const saved = lastTextSelection && lastTextSelection.id === box.mfcId && lastTextSelection.start !== lastTextSelection.end ? lastTextSelection : null;
-  return live || saved;
-}
 /** Takes super- and subscript off characters start…end (back to the size and baseline of the box). */
 function clearScript(box, start, end) {
   for (let i = start; i < end; i++) {
@@ -33,8 +27,9 @@ function clearScript(box, start, end) {
 export function applyScript(kind) {
   const box = activeTextbox();
   if (!box || !SCRIPTS[kind]) return false;
-  const sel = rangeOf(box) || { start: 0, end: box.text.length };
-  if (box.isEditing) box.exitEditing();
+  const range = panelRange(box), sel = range || { start: 0, end: box.text.length };
+  endEditingForPanel(box);
+  if (range) rememberTextSelection({ id: box.mfcId, start: range.start, end: range.end }); // for the next panel edit (B-T2)
   if (sel.end <= sel.start) return false;
   const current = scriptAt(box, sel.start);
   clearScript(box, sel.start, sel.end);

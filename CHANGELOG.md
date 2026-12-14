@@ -4,6 +4,14 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.96 (2026-12-14)
+
+- **Text styles go where you expect (B-T2).**
+  - **Before:** a change in the Text panel could reach an old highlighted range that was no longer shown. After highlighting a word and pressing Esc, or after typing over a highlight, a new Size or Bold changed only those characters instead of the whole box. After a superscript, a new Size changed only the superscript.
+  - **Now:** the panel changes the highlighted words while they are highlighted, also through several changes in a row (a size changed with the arrows, then typed). Esc, a click on the canvas, typing, selecting something else, undo or redo end it, and the next change is the whole box's (superscripts keep their ratio to it).
+  - **The highlight stays visible** between panel changes, so you see what the next change reaches. It is shown on screen only.
+  - **Bold, Italic and Underline** show the style of the highlighted words, so a bold word can be made normal again. Clicking the letter on the button (B, I, U) no longer loses track of the button's state: before, after one such click, the next box got the opposite of what the button showed.
+
 ## v0.1.95 (2026-12-14)
 
 - **Typing in a new text box replaces the word "Text" (B-T1).** A new text box starts with its placeholder selected, so typing "Control" gives "Control", not "ControlText"; there is no need to select the word first. This holds for a box made by a click and one drawn to size. Leaving the box without typing keeps "Text", and undo is as before. A Size, Bold or colour set in the Text panel after typing still applies to the whole box.
