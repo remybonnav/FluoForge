@@ -22,6 +22,7 @@ async function runLinkedPanelsRegressions() {
   const $ = id => document.getElementById(id);
   const LP = await import(new URL('js/ui/linked-panels.js', document.baseURI).href);
   const LY = await import(new URL('js/ui/layers.js', document.baseURI).href);
+  const Z = await import(new URL('js/core/zoom.js', document.baseURI).href);
   const byId = id => canvas().getObjects().find(o => o.mfcId === id);
   const images = () => canvas().getObjects().filter(o => o.mfcType === 'mfcImage');
   const select = async (...objs) => {
@@ -68,7 +69,8 @@ async function runLinkedPanelsRegressions() {
     const inside = (b, o) => { const r = b.getBoundingClientRect(), u = canvas().upperCanvasEl.getBoundingClientRect(), k = u.width / canvas().getWidth(), v = canvas().viewportTransform, x = o.getBoundingRect(true, true);
       const L = u.left + (x.left * v[0] + v[4]) * k, T = u.top + (x.top * v[3] + v[5]) * k, R = L + x.width * v[0] * k, B = T + x.height * v[3] * k; return r.left >= L - 1 && r.right <= R + 1 && r.top >= T - 1 && r.bottom <= B + 1; };
     assert('…placed in its top-right corner', badges().every(b => inside(b, byId(b.dataset.id))) && badges().every(b => { const o = byId(b.dataset.id), r = b.getBoundingClientRect(), u = canvas().upperCanvasEl.getBoundingClientRect(); return r.left > u.left + (o.getBoundingRect().left + o.getBoundingRect().width / 2); }));
-    // The outline: amber pixels just outside c2's top edge on the canvas (it is not selected).
+    // The outline: amber pixels just outside c2's top edge on the canvas (it is not selected), brought into view.
+    { const b = c2.getBoundingRect(true, true); Z.scrollToAnchor({ doc: { x: b.left + b.width / 2, y: b.top }, view: { x: canvas().getWidth() / 2, y: canvas().getHeight() / 2 } }); canvas().renderAll(); }
     const ctx = canvas().getContext(), v = canvas().viewportTransform, bb = c2.getBoundingRect(true, true), ratio = canvas().lowerCanvasEl.width / canvas().getWidth();
     // An amber hue (red high, blue well below it) on the line just above the edge; it is anti-aliased, so a few rows are read.
     const amber = [...Array(20).keys()].some(i => [-1, 0, 1].some(dy => { const x = (bb.left + bb.width * (i + 0.5) / 20) * v[0] + v[4], y = (bb.top - 3 / v[0]) * v[3] + v[5] + dy;

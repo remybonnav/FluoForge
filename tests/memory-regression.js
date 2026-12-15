@@ -160,15 +160,15 @@ async function runMemoryRegressions() {
       }
     }
     const wrap = document.getElementById('canvas-wrap');
-    Z.setZoom(1, { doc: { x: 0, y: 0 }, view: { x: 0, y: 0 } });
-    wrap.scrollTop = 0; wrap.scrollLeft = 0;
+    Z.setZoom(1, { doc: { x: 0, y: 0 }, view: { x: 0, y: 0 } }); // page 1's corner at the view's corner
     await frame();
     drawn.set(onOne, 0); drawn.set(onThree, 0);
     canvas.renderAll();
-    assert('At 100 %, an image on page 3, scrolled out of view, is not drawn; one on page 1 is',
-      drawn.get(onThree) === 0 && drawn.get(onOne) > 0 && canvas.lowerCanvasEl.height > wrap.clientHeight * 2, `${drawn.get(onOne)} / ${drawn.get(onThree)}`);
-    canvas.toCanvasElement(0.1);
-    assert('Copy out (toCanvasElement) still draws every page', drawn.get(onThree) > 0);
+    assert('At 100 %, an image on page 3, out of view, is not drawn; one on page 1 is (the canvas is the visible area)',
+      drawn.get(onThree) === 0 && drawn.get(onOne) > 0 && canvas.lowerCanvasEl.height <= Math.ceil(wrap.clientHeight * (fabric.devicePixelRatio || 1)), `${drawn.get(onOne)} / ${drawn.get(onThree)}`);
+    { const v = canvas.viewportTransform; // a copy of page 3's area, out of view: drawn whole, not culled to the view
+      canvas.toCanvasElement(0.1, { left: v[4], top: p3.top * v[3] + v[5], width: p3.width * v[0], height: p3.height * v[3] }); }
+    assert('Copy out (toCanvasElement) of a part out of view still draws it', drawn.get(onThree) > 0);
     drawn.set(onThree, 0);
     Z.scrollToAnchor({ doc: { x: 100, y: p3.top + 100 }, view: { x: 20, y: 20 } });
     await frame(); await frame();

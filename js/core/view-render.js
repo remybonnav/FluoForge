@@ -4,9 +4,9 @@
  */
 /* Drawing the editing canvas cheaply on large and multi-page figures (P4-T5). View only: exports, the project and
    Copy out draw from the full previews (or recomposite from the source data) as before.
-   - Only what is in the visible part of the scrolling area (plus half a screen around it) is drawn. The canvas
-     element is as large as every page at the zoom, so pages scrolled out of view were drawn on every change.
-     Scrolling past the part drawn draws again.
+   - Only what is in the visible part of the scrolling area is drawn. The canvas element was once as large as
+     every page at the zoom, so pages scrolled out of view were drawn on every change; it is now the visible area
+     itself (js/core/zoom.js), and this keeps the drawing to it.
    - An image shown at half its preview's resolution or less is drawn from a smaller copy of the preview
      (createImageBitmap, high-quality resizing), made once per size and kept with the preview: zoomed out, a
      2048 px preview is no longer scaled down to a few hundred pixels on every redraw, and it is not aliased. */

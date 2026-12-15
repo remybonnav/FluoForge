@@ -46,7 +46,7 @@ export function selectionArea() {
 export function visiblePage() {
   const wrap = document.getElementById('canvas-wrap');
   if (!wrap || !canvas) return 0;
-  const vpt = canvas.viewportTransform, mid = (wrap.scrollTop + wrap.clientHeight / 2 - 40 - vpt[5]) / vpt[3];
+  const vpt = canvas.viewportTransform, mid = (wrap.clientHeight / 2 - vpt[5]) / vpt[3]; // the canvas is the visible area (js/core/zoom.js)
   const i = pageIndexForBox({ left: 0, top: mid - 1, width: 10, height: 2 });
   return i >= 0 ? i : 0;
 }
