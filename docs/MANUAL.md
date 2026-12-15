@@ -224,7 +224,8 @@ This walk-through makes a two-condition figure from two Z stacks, as in the exam
    - **Icons:** they say what each tool makes. The Scale bar icon shows "10 µm" above its bar, Shape a rectangle and a circle, Annotate an arrow, an arrowhead and its labels.
    - **Figure commands:** below the tools, after a line: **Grid** (rows and columns of panels, with labels), **Quick figure** (a row of single-channel panels and their merge) and **Series montage** (a strip of slices or time points from one stack). Each does exactly what its menu item does. They are not tools, so the tool in use stays.
 5. **Canvas.** The white page(s) on a checkered pasteboard, with rulers along the top and left. Objects left on the pasteboard are kept in the project but are not exported.
-   - **Objects off the page stay in view.** The pasteboard grows to show every object whole, however far from the page, so you can park images there while you build the figure and drag them in later. It grows when you drop the object (not while you drag it) and shrinks back when nothing lies out there any more. Very far out at a high zoom, the part farthest from the page can be cut; zoom out to see it.
+   - **An infinite pasteboard.** The pasteboard has no edge: an object is drawn whole wherever it lies, also while you drag it, so you can park images next to the figure while you build it and drag them in later. Scroll (or use the Hand tool, `H`) to reach it; the scroll bars reach one screen beyond the page and the farthest object.
+   - **Every zoom works**, up to 2000 %: only the part in view is drawn.
 6. **Inspector.** It has three tabs:
    - **Properties:** the panel of the active tool or of the selection (Channels for an image, Text for a text box, and so on) and **Check figure**.
    - **Layers** and **History**: a tab each. ← and → move between the tabs.
@@ -287,7 +288,7 @@ A tool whose panel is kept open has a dot on its button, and the options bar say
 FluoForge works on a tablet with a pen, in the browser. The full layout needs a screen at least 1100 px wide (a large tablet in landscape); on a narrower screen the Inspector becomes a drawer.
 
 - **A pen** works as the mouse: touch an object to select it, drag to move it or to draw with the active tool.
-- **One finger** works as the mouse too, after a very short wait. Tap an object to select it, drag it to move it. On the grey pasteboard around the page, or with the **Hand** tool (H), one finger scrolls the view.
+- **One finger** works as the mouse too, after a very short wait. Tap an object to select it, drag it to move it. On an empty spot of the grey pasteboard around the page (with the Select tool), or with the **Hand** tool (H), one finger scrolls the view.
 - **Two fingers** zoom and scroll the view: pinch them apart or together to zoom around the point between them, and move them together to scroll. Two fingers never select, move or change anything, and nothing goes into the History.
 - **Below 1100 px wide** the Inspector does not take room from the canvas.
   - It slides in over the right of the canvas when you press the **Inspector** button at the right end of the top bar.

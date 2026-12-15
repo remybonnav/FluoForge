@@ -20,6 +20,7 @@ async function runArrowheadRegressions() {
   const checks = [];
   const assert = (name, ok, detail) => { if (!ok) throw new Error(name + (detail != null ? ': ' + detail : '')); checks.push(name); };
   const P = await import(new URL('js/tools/path.js', document.baseURI).href);
+  const Z = await import(new URL('js/core/zoom.js', document.baseURI).href);
   MFC.applyDocProps({ name: 'Arrowheads', width: 900, height: 600, unit: 'px', dpi: 300 });
   const canvas = MFC.getCanvas();
   canvas.getObjects().filter(o => o.mfcId).forEach(o => canvas.remove(o));
@@ -139,8 +140,10 @@ async function runArrowheadRegressions() {
   const ctx = canvas.getContext();
   const red = (x, y) => { const v = canvas.viewportTransform, d = ctx.getImageData(Math.round(x * v[0] + v[4]), Math.round(y * v[3] + v[5]), 1, 1).data; return d[0] > 150 && d[1] < 100 && d[2] < 100; };
   for (const [scale, cap] of [[0.4, 'butt'], [3, 'butt'], [1, 'round'], [0.4, 'square']]) {
-    clear(); path = make({ scaleX: scale, cap }); canvas.discardActiveObject(); canvas.renderAll();
+    clear(); path = make({ scaleX: scale, cap }); canvas.discardActiveObject();
     const tip = toPage(path, path.mfcPathNodes[1]);
+    // The canvas is the visible area (js/core/zoom.js): bring the tip into view before reading its pixels.
+    Z.scrollToAnchor({ doc: tip, view: { x: canvas.getWidth() / 2, y: canvas.getHeight() / 2 } }); canvas.renderAll();
     let beyond = false; for (let d = 1; d <= 8; d += 0.5) if (red(tip.x + d, tip.y)) beyond = true;
     const headAt12 = [...Array(21).keys()].map(k => k - 10).filter(w => red(tip.x - 12, tip.y + w)).length; // about 2 × 5.4 px of red 12 px behind the tip
     const midX = (tip.x + toPage(path, path.mfcPathNodes[0]).x) / 2;
@@ -152,8 +155,9 @@ async function runArrowheadRegressions() {
   // Also at width 10, and with a node right next to the tip (arrows drawn before v0.1.19 have one).
   const stubNodes = [{ x: 0, y: 0, type: 'corner' }, { x: 190, y: 0, type: 'corner' }, { x: 200, y: 0, type: 'corner' }];
   for (const cap of ['butt', 'round', 'square']) for (const [scale, width, nodes] of [[0.4, 6], [1, 6], [1, 10], [1, 10, stubNodes], [0.4, 10, stubNodes]]) {
-    clear(); path = make({ scaleX: scale, cap, width, nodes }); canvas.discardActiveObject(); canvas.renderAll();
+    clear(); path = make({ scaleX: scale, cap, width, nodes }); canvas.discardActiveObject();
     const tip = toPage(path, path.mfcPathNodes.at(-1)), size = Math.max(10, 4 * width);
+    Z.scrollToAnchor({ doc: tip, view: { x: canvas.getWidth() / 2, y: canvas.getHeight() / 2 } }); canvas.renderAll(); // the tip in view
     const outside = [];
     for (let d = 1; d <= 1.5 * width; d++) { const half = 0.45 * size * d / size; for (let w = Math.ceil(half + 1.5); w <= width; w++) for (const sgn of [1, -1]) if (red(tip.x - d, tip.y + sgn * w)) outside.push([d, sgn * w]); }
     assert(`Rendered at ${scale}× with ${cap} caps, width ${width}${nodes ? ', a node 10 px before the tip' : ''}: no red outside the arrowhead behind the tip`, !outside.length, JSON.stringify(outside));

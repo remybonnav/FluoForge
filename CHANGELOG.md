@@ -4,6 +4,15 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v0.1.101 (2026-12-15)
+
+- **An infinite canvas.** The canvas is now exactly the visible area, at every zoom, and scrolling moves the view over the document. This replaces the pasteboard that grew to the objects in v0.1.100.
+  - **Objects anywhere are drawn whole** as soon as they are in view: also while they are dragged (before, an object dragged past the pasteboard's edge was cut until it was dropped), and also when one off the page is selected together with others (before, the pasteboard shrank and cut it again).
+  - **Every zoom draws.** The canvas used to be the whole pasteboard at the zoom: 247 million pixels at 800 % for the reference figure, and at 2000 % more than browsers draw (Chromium showed nothing, Firefox stopped with an error). It now never has more pixels than the screen shows.
+  - **Scrolling** works as before (scroll bars, wheel, trackpad, the Hand tool, one finger on a tablet). The scroll bars reach one screen beyond the pages and the farthest object; they follow the objects without moving the view.
+  - Exports, print, the figure report and the saved project are unchanged: objects off the page are still left out.
+- Development: `js/core/zoom.js` sizes the canvas to `#canvas-wrap` and sets the viewport transform from the scroll position; `#canvas-scroll` is an empty block as large as the scroll range, in which the canvas sticks (`position: sticky`). `boardFor`, `fitBoard`, `boardBounds` and `boardOrigin` are gone; new `viewRect`, `viewOrigin`, `scrollRange`, `absoluteBox` (an object's box from its absolute transform, also inside a selection), `contentBounds`, `fitScrollRange` and `installView`. The canvas container clips what is placed over it (badges, the 3D and orthogonal viewers) to the view. On a tablet, one finger on an empty spot of the pasteboard (off the pages, on no object, with the Select tool) scrolls the view, since the canvas now covers it. `pasteboard-regression` is rewritten for the infinite canvas; tests that read the canvas's pixels bring the spot into view first.
+
 ## v0.1.100 (2026-12-14)
 
 - **Objects off the page stay in view.** The pasteboard around the pages used to be a fixed 260 px wide, so an image moved farther from the page was cut off at its edge and could not be clicked. It now grows to show every object whole, with the same margin around it, and shrinks back when they come back onto the page or are deleted.

@@ -73,7 +73,9 @@ async function runOrthoTransparentRegressions() {
     const at = (sx, sy) => fabric.util.transformPoint(new fabric.Point(sx / k - p.width / 2, sy / k - p.height / 2), m);
     return { right: at(L.W + L.gap / 2, L.H / 2), below: at(L.W / 2, L.H + L.gap / 2), corner: at(L.W + L.gap + L.D / 2, L.H + L.gap + L.D / 2), xy: at(5.5, 3.5) };
   };
-  const onPage = pt => { canvas.renderAll(); const v = canvas.viewportTransform, r = canvas.getRetinaScaling ? canvas.getRetinaScaling() : 1;
+  const ZM = await import(new URL('js/core/zoom.js', document.baseURI).href);
+  /** The colour on the canvas at a page point, brought into view first (the canvas is the visible area). */
+  const onPage = pt => { ZM.scrollToAnchor({ doc: pt, view: { x: canvas.getWidth() / 2, y: canvas.getHeight() / 2 } }); canvas.renderAll(); const v = canvas.viewportTransform, r = canvas.getRetinaScaling ? canvas.getRetinaScaling() : 1;
     return Array.from(canvas.getContext().getImageData(Math.round((pt.x * v[0] + v[4]) * r), Math.round((pt.y * v[3] + v[5]) * r), 1, 1).data); };
   /** The square shows in the corner, the white page in both gaps. */
   const seeThrough = (at, s = spots()) => near(at(s.corner), '#ff0000', 6) && near(at(s.right), '#ffffff', 6) && near(at(s.below), '#ffffff', 6);

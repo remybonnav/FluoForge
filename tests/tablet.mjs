@@ -42,15 +42,14 @@ export async function runTablet({ browserType, origin, log }) {
     const canvas = state.canvas;
     const rect = new fabric.Rect({ left: 200, top: 200, width: 300, height: 200, fill: '#3a7' });
     canvas.add(rect); canvas.discardActiveObject(); canvas.requestRenderAll();
-    zoom.setZoom(1);
+    zoom.setZoom(1, { doc: { x: 0, y: 0 }, view: { x: 0, y: 0 } }); // the page's corner at the view's
     const wrap = document.getElementById('canvas-wrap');
-    wrap.scrollLeft = 300; wrap.scrollTop = 300;
     const T = window.__tablet = { canvas, rect, zoom, hist, wrap, ids: 100 };
     /** The screen point of a document point. */
-    T.screen = (x, y) => { const r = canvas.lowerCanvasEl.getBoundingClientRect(), z = zoom.getZoomLevel(), o = zoom.boardOrigin();
+    T.screen = (x, y) => { const r = canvas.lowerCanvasEl.getBoundingClientRect(), z = zoom.getZoomLevel(), o = zoom.viewOrigin();
       return { x: r.left + (x + o.x) * z, y: r.top + (y + o.y) * z }; };
     /** The document point under a screen point. */
-    T.doc = (x, y) => { const r = canvas.lowerCanvasEl.getBoundingClientRect(), z = zoom.getZoomLevel(), o = zoom.boardOrigin();
+    T.doc = (x, y) => { const r = canvas.lowerCanvasEl.getBoundingClientRect(), z = zoom.getZoomLevel(), o = zoom.viewOrigin();
       return { x: (x - r.left) / z - o.x, y: (y - r.top) / z - o.y }; };
     // Fingers as a browser sends them: pointer events first, then touch events to the element each finger landed on.
     const down = new Map();
@@ -71,7 +70,7 @@ export async function runTablet({ browserType, origin, log }) {
     T.wait = ms => new Promise(r => setTimeout(r, ms));
     T.state = () => ({ zoom: zoom.getZoomLevel(), left: Math.round(rect.left), top: Math.round(rect.top), active: !!canvas.getActiveObject(),
       steps: hist.history.stack.length, scroll: [wrap.scrollLeft, wrap.scrollTop], selecting: !!canvas._groupSelector });
-    T.reset = () => { canvas.discardActiveObject(); rect.set({ left: 200, top: 200 }); rect.setCoords(); zoom.setZoom(1); wrap.scrollLeft = 300; wrap.scrollTop = 300; canvas.requestRenderAll(); };
+    T.reset = () => { canvas.discardActiveObject(); rect.set({ left: 200, top: 200 }); rect.setCoords(); zoom.setZoom(1, { doc: { x: 0, y: 0 }, view: { x: 0, y: 0 } }); canvas.requestRenderAll(); }; // the page's corner at the view's
     return true;
   });
 
@@ -141,12 +140,12 @@ export async function runTablet({ browserType, origin, log }) {
     assert('…then acts as the mouse: held still and lifted, it selects the object', r.held.active, JSON.stringify(r));
     assert('A quick tap selects the object', r.tapped.active, JSON.stringify(r));
 
-    // One finger on the pasteboard around the page's canvas scrolls; the Hand tool scrolls with one finger.
+    // One finger on an empty spot of the pasteboard scrolls; the Hand tool scrolls with one finger.
     r = await page.evaluate(async () => {
       const T = window.__tablet; T.reset(); T.zoom.setZoom(2); T.wrap.scrollLeft = 0; T.wrap.scrollTop = 0; await T.frame();
       const w = T.wrap.getBoundingClientRect(), before = T.state();
       const f = T.fingerDown(w.left + 20, w.top + 20);
-      const target = document.elementFromPoint(w.left + 20, w.top + 20).id;
+      const under = document.elementFromPoint(w.left + 20, w.top + 20), target = under === T.canvas.upperCanvasEl ? 'canvas' : under.id;
       for (let i = 1; i <= 5; i++) { T.fingerMove(f, w.left + 20 - 20 * i, w.top + 20 - 10 * i); await T.frame(); }
       T.fingerUp(f); await T.frame();
       const slid = T.state();
@@ -160,7 +159,7 @@ export async function runTablet({ browserType, origin, log }) {
       MFC.setTool('select');
       return { target, onPage, before, slid, during, panned };
     });
-    assert('One finger on the pasteboard around the page scrolls the view', r.target === 'canvas-scroll' &&
+    assert('One finger on an empty spot of the pasteboard (the canvas is the whole view) scrolls the view', r.target === 'canvas' &&
       r.slid.scroll[0] - r.before.scroll[0] === 100 && r.slid.scroll[1] - r.before.scroll[1] === 50 && !r.slid.active, JSON.stringify(r));
     assert('With the Hand tool, one finger on the page scrolls and selects nothing (no selection rectangle either)',
       r.onPage && r.panned.scroll[0] - r.slid.scroll[0] === 50 && r.panned.scroll[1] - r.slid.scroll[1] === 50 && !r.panned.active && !r.during.selecting && r.panned.left === 200, JSON.stringify(r));
