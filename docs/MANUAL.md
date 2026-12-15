@@ -871,7 +871,7 @@ A **grid** holds a layout together: it stays on the page, so panels can be swapp
    - whether to add **Column labels** above and **Row labels** on the left;
    - whether panels **Fit** their cell or **Fill** it.
 
-![Recording: four scattered images selected with Ctrl+A; Grid…; Rows 2, Columns 2 and Row labels; Make grid arranges them with column and row labels; a panel dragged onto another cell swaps the two](images/grid.gif)
+![Recording: four scattered images selected with Ctrl+A; Grid…; only Columns 2 typed (Rows left empty) and Row labels; Make grid arranges them in 2 rows of 2 with column and row labels; a panel dragged onto another cell swaps the two](images/grid.gif)
 
 The grid is drawn as dashed cells in the editor only; exports show its panels and labels, never the grid itself. Locked images, images in a group and images already in a grid stay where they are.
 
@@ -1248,7 +1248,7 @@ The tool stays active for the next mark or ROI on the same image; press `V` (Sel
 
 To make a box of a given size, drag a rectangle instead: the text box fills it, and the text wraps inside it (the box keeps the size you drew, and grows only if the text needs more room). Click an existing text box to edit it.
 
-![Recording: the Text tool; a click under an image makes a text box; Ctrl+A, then "Control, 37 °C" is typed; the Text panel holds its options](images/text.gif)
+![Recording: the Text tool; a box dragged beside an image; "Ca2+, 37 °C" is typed; "2+" is highlighted and made superscript; after Esc, Size 10 and Bold change the whole box and the superscript keeps its place; the Text panel holds its options](images/text.gif)
 
 ![The Text panel: font, size, Match size, text colour, box background and border, border width, Snap when resizing, bold, italic, underline, superscript and subscript, special characters, and the alignment buttons](images/text-panel.png)
 

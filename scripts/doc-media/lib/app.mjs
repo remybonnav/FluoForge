@@ -37,14 +37,23 @@ export async function fitPage(studio) {
   await studio.idle(250);
 }
 
-/** An object's box on screen ({ x, y, w, h }), by its summary id. */
+/** An object's box on screen ({ x, y, w, h }, in the page's CSS px). Runs in the page: `absoluteBox` is the app's own
+   measure (js/core/zoom.js), from the object's absolute transform (`calcTransformMatrix`, which includes an active
+   selection or group holding it), so the box is the same whether the object is selected alone or with others. The
+   viewport then takes it to the screen. Plain function, no imports: tests/doc-media-box-regression.js calls it in the app. */
+export function boxOnScreen(canvas, o, absoluteBox) {
+  const b = absoluteBox(o), v = canvas.viewportTransform, el = canvas.upperCanvasEl.getBoundingClientRect();
+  return { x: el.left + b.left * v[0] + v[4], y: el.top + b.top * v[3] + v[5], w: b.width * v[0], h: b.height * v[3] };
+}
+
+/** An object's box on screen ({ x, y, w, h }), by its summary id (see boxOnScreen). */
 export async function screenBox(page, id) {
-  return page.evaluate((id) => {
-    const c = MFC.getCanvas(), o = c.getObjects().find(x => x.mfcId === id || x.mfcKey === id || x.id === id);
+  return page.evaluate(`(async () => {
+    const { absoluteBox } = await import(new URL('js/core/zoom.js', document.baseURI).href);
+    const c = MFC.getCanvas(), id = ${JSON.stringify(id)}, o = c.getObjects().find(x => x.mfcId === id || x.mfcKey === id || x.id === id);
     if (!o) throw new Error('no object ' + id);
-    const el = c.upperCanvasEl.getBoundingClientRect(), b = o.getBoundingRect();
-    return { x: el.left + b.left, y: el.top + b.top, w: b.width, h: b.height };
-  }, id);
+    return (${boxOnScreen.toString()})(c, o, absoluteBox);
+  })()`);
 }
 
 /** The nth channel row (from 0) of the Channels panel. */

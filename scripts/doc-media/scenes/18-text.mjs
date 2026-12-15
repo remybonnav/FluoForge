@@ -1,4 +1,4 @@
-// Text: a caption with a superscript; panel labels.
+// Text: a caption with a superscript, then Size and Bold on the whole box; panel labels.
 import { select, fitPage, dismissMessages, screenBox, place, api, newFigure, importFiles } from '../lib/app.mjs';
 import { COLOURS } from '../lib/stack.mjs';
 import { threeImages } from '../lib/three.mjs';
@@ -18,15 +18,27 @@ export default async function (studio, files) {
   const rec = await studio.record('text.gif', clip);
   rec.captionAt = 'bottom-left';
   await rec.hold(300);
-  await rec.caption('Text (T): click, then type over "Text"');
+  await rec.caption('Text (T): drag a box (or click), then type');
   await rec.click('#tool-text', { after: 200 });
-  const at = [ob.x + ob.w + 30, ob.y + 20];
-  await rec.click(at, { after: 300 });
-  await rec.key('Control+a', { label: 'Ctrl+A', after: 200 });
-  await rec.type('Control, 37 °C', { per: 1, ms: 80 });
+  const at = [ob.x + ob.w + 30, ob.y + 10];
+  await rec.drag(at, [at[0] + 380, at[1] + 70], { steps: 14, after: 300 });
+  await rec.type('Ca2+, 37 °C', { per: 1, ms: 80 });
+  await rec.hold(400);
+  // highlight "2+" (characters 3 and 4) with the keyboard, then Superscript
+  await rec.caption('Highlight "2+", then Superscript');
+  await page.keyboard.press('Home');
+  for (let i = 0; i < 2; i++) await page.keyboard.press('ArrowRight');
+  await rec.key('Shift+ArrowRight', { label: 'Shift+→', after: 100 });
+  await rec.key('Shift+ArrowRight', { label: 'Shift+→', after: 300 });
+  await rec.click('#text-superscript', { after: 600 });
   await page.keyboard.press('Escape'); await rec.settle(300);
+  await rec.caption('Size and Bold change the whole box');
+  await rec.click('#text-size', { after: 100 });
+  await page.fill('#text-size', '10');
+  await page.keyboard.press('Enter'); await rec.settle(600);
+  await rec.click('#text-bold', { after: 600 });
   await rec.caption('Its options are in the Text panel');
-  await rec.move('#text-size', { steps: 14 });
+  await rec.move('#text-align-left', { steps: 14 });
   await rec.hold(1800);
   await rec.save();
   await studio.still('text-panel.png', { clip: '#panel-text', pad: 8 });

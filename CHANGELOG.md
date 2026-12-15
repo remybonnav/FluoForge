@@ -4,6 +4,9 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+- **Manual:** the Text and Grid recordings show the fixed behaviour (B-T1 to B-T3). The text recording no longer selects the word "Text" first: it types into a new box, makes "2+" superscript, then changes Size and Bold for the whole box. The grid recording types only Columns, and the rows follow.
+- Development: the manual's picture tool (`scripts/doc-media/lib/app.mjs`, `screenBox`) measures an object's box on screen with the app's `absoluteBox`, so the box is right also for an object inside a selection of several (before, it was relative to the selection, and a click aimed at it landed elsewhere). New suite `doc-media-box-regression`.
+
 ## v0.1.101 (2026-12-15)
 
 - **An infinite canvas.** The canvas is now exactly the visible area, at every zoom, and scrolling moves the view over the document. This replaces the pasteboard that grew to the objects in v0.1.100.
