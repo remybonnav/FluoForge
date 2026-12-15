@@ -13,7 +13,7 @@ import { installAccessibility } from '../ui/a11y.js';
 import { installTablet } from '../ui/tablet.js';
 import { installRailCommands } from '../ui/rail-commands.js';
 import { beginFreehand, endFreehand, installFreehand, moveFreehand } from '../tools/freehand.js';
-import { setZoom, zoomAnchor, zoomLevel } from './zoom.js';
+import { fitBoard, setZoom, zoomAnchor, zoomLevel } from './zoom.js';
 import { clearSnapGuides, drawSnapGuides, snapObjectPosition, snapTextResize } from '../layout/snap.js';
 import { cropAspectMode, cropRect, keepCropSquare, syncCropFieldsFromRect } from '../tools/crop.js';
 import { endInsetDrag, moveInsetDrag, placeFixedInsetContour, refreshInsetPanel, startInsetDrag, hasAttachments, syncAttachments, syncInsetFromContour, updateInsetReadout } from '../tools/inset.js';
@@ -137,6 +137,9 @@ export function init() {
   canvas.on('after:render', opt => drawKeptTextRange(opt && opt.ctx ? opt.ctx : canvas.getContext())); // the range the Text panel edits (B-T2)
   canvas.on('after:render', placeView3DBadges); // the cube badges of 3D views, and the viewer over the one being turned (PI-T15)
   canvas.on('after:render', placeOrthoBadges); // the crosshair badges of ortho panels, and the outline of the one explored (P5-T11)
+  // The pasteboard grows to take in objects off the page, and shrinks back, after any change that is drawn
+  // (once per frame at most; not during a drag, so the canvas does not move under the pointer).
+  canvas.on('after:render', fitBoard);
   canvas.on('mouse:dblclick', onCanvasDoubleClick);
 
   canvas.on('object:moving', (e) => {

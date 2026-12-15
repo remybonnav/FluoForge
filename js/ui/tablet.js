@@ -16,7 +16,7 @@
    touchstart is kept back here and handed to Fabric (its _onTouchStart) when the finger is a single one. */
 
 import { canvas, documentOpen } from '../core/state.js';
-import { PAGE_PAD, getZoomLevel, setZoom } from '../core/zoom.js';
+import { boardOrigin, getZoomLevel, setZoom } from '../core/zoom.js';
 import { isPanning, stopPan } from '../tools/hand.js';
 
 export const HOLD_MS = 120;  // how long a lone finger waits for a second one before it acts
@@ -44,8 +44,8 @@ function pair() {
 }
 /** The point of the document under a point of the screen, and where that point is in the scrolling frame. */
 function anchorAt(client) {
-  const w = wrap(), wr = w.getBoundingClientRect(), el = canvas.lowerCanvasEl.getBoundingClientRect(), z = getZoomLevel();
-  return { doc: { x: (client.x - el.left) / z - PAGE_PAD, y: (client.y - el.top) / z - PAGE_PAD },
+  const w = wrap(), wr = w.getBoundingClientRect(), el = canvas.lowerCanvasEl.getBoundingClientRect(), z = getZoomLevel(), o = boardOrigin();
+  return { doc: { x: (client.x - el.left) / z - o.x, y: (client.y - el.top) / z - o.y },
     view: { x: client.x - wr.left - w.clientLeft, y: client.y - wr.top - w.clientTop } };
 }
 function startPinch() {

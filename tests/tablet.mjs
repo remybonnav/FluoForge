@@ -47,11 +47,11 @@ export async function runTablet({ browserType, origin, log }) {
     wrap.scrollLeft = 300; wrap.scrollTop = 300;
     const T = window.__tablet = { canvas, rect, zoom, hist, wrap, ids: 100 };
     /** The screen point of a document point. */
-    T.screen = (x, y) => { const r = canvas.lowerCanvasEl.getBoundingClientRect(), z = zoom.getZoomLevel();
-      return { x: r.left + (x + zoom.PAGE_PAD) * z, y: r.top + (y + zoom.PAGE_PAD) * z }; };
+    T.screen = (x, y) => { const r = canvas.lowerCanvasEl.getBoundingClientRect(), z = zoom.getZoomLevel(), o = zoom.boardOrigin();
+      return { x: r.left + (x + o.x) * z, y: r.top + (y + o.y) * z }; };
     /** The document point under a screen point. */
-    T.doc = (x, y) => { const r = canvas.lowerCanvasEl.getBoundingClientRect(), z = zoom.getZoomLevel();
-      return { x: (x - r.left) / z - zoom.PAGE_PAD, y: (y - r.top) / z - zoom.PAGE_PAD }; };
+    T.doc = (x, y) => { const r = canvas.lowerCanvasEl.getBoundingClientRect(), z = zoom.getZoomLevel(), o = zoom.boardOrigin();
+      return { x: (x - r.left) / z - o.x, y: (y - r.top) / z - o.y }; };
     // Fingers as a browser sends them: pointer events first, then touch events to the element each finger landed on.
     const down = new Map();
     const touchList = () => [...down.values()].map(f => new Touch({ identifier: f.id, target: f.target, clientX: f.x, clientY: f.y }));
