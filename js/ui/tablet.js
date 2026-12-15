@@ -7,7 +7,8 @@
      page is selected, moved or drawn by them.
    - A finger that lands on the page waits a moment (HOLD_MS, or until it moves) before it acts as the mouse does, so
      that a second finger arriving makes the pair a pinch instead. A pen and a mouse act at once, as before.
-   - One finger on the pasteboard around the page (not on the page's canvas) scrolls the view.
+   - One finger on an empty spot of the pasteboard (off the pages, on no object, with the Select tool) scrolls the
+     view. The canvas is the whole visible area (js/core/zoom.js), so the spot is found on it.
    - Below 1100 px wide, the Inspector is a drawer over the right of the canvas, shown and hidden by the Inspector
      button of the top bar (style.css does the layout; this keeps the button and the focus right).
    - On a phone (a touch screen less than 600 px on its short side), a large bubble says FluoForge does not work
@@ -15,8 +16,9 @@
    The fingers are followed with pointer events. Fabric 5.1.0 takes touches as touch events: the first finger's
    touchstart is kept back here and handed to Fabric (its _onTouchStart) when the finger is a single one. */
 
-import { canvas, documentOpen } from '../core/state.js';
-import { boardOrigin, getZoomLevel, setZoom } from '../core/zoom.js';
+import { canvas, currentTool, documentOpen } from '../core/state.js';
+import { pageIndexForBox } from '../core/pages.js';
+import { viewOrigin, getZoomLevel, setZoom } from '../core/zoom.js';
 import { isPanning, stopPan } from '../tools/hand.js';
 
 export const HOLD_MS = 120;  // how long a lone finger waits for a second one before it acts
@@ -27,6 +29,12 @@ const $ = id => document.getElementById(id);
 const wrap = () => $('canvas-wrap');
 const onCanvas = el => !!canvas && el === canvas.upperCanvasEl;
 const onBackground = el => el === wrap() || el === $('canvas-scroll');
+/** A finger on an empty spot of the pasteboard: off every page and on no object, with the Select tool. */
+function onEmptyPasteboard(event) {
+  if (currentTool !== 'select' || !onCanvas(event.target)) return false;
+  const p = canvas.getPointer(event);
+  return pageIndexForBox({ left: p.x, top: p.y, width: 1, height: 1 }) < 0 && !canvas.findTarget(event, false);
+}
 
 const touches = new Map(); // pointerId → { x, y, target } for the fingers down in the canvas area
 let pinch = null;          // { ids, dist, zoom, doc } while two fingers zoom and scroll
@@ -44,7 +52,7 @@ function pair() {
 }
 /** The point of the document under a point of the screen, and where that point is in the scrolling frame. */
 function anchorAt(client) {
-  const w = wrap(), wr = w.getBoundingClientRect(), el = canvas.lowerCanvasEl.getBoundingClientRect(), z = getZoomLevel(), o = boardOrigin();
+  const w = wrap(), wr = w.getBoundingClientRect(), el = canvas.lowerCanvasEl.getBoundingClientRect(), z = getZoomLevel(), o = viewOrigin();
   return { doc: { x: (client.x - el.left) / z - o.x, y: (client.y - el.top) / z - o.y },
     view: { x: client.x - wr.left - w.clientLeft, y: client.y - wr.top - w.clientTop } };
 }
@@ -81,7 +89,7 @@ function pointerDown(event) {
   if (!onCanvas(target) && !onBackground(target)) return; // a badge, a button, the 3D viewer: their own
   touches.set(event.pointerId, { x: event.clientX, y: event.clientY, target });
   if (touches.size === 2 && !pinch && !fabricTouch) { startPinch(); event.preventDefault(); return; }
-  if (touches.size === 1 && onBackground(target)) {
+  if (touches.size === 1 && (onBackground(target) || onEmptyPasteboard(event))) {
     const w = wrap();
     slide = { id: event.pointerId, x: event.clientX, y: event.clientY, left: w.scrollLeft, top: w.scrollTop };
   }
@@ -112,6 +120,7 @@ function touchStart(event) {
   if ((touch && touch.touchType === 'stylus') || lastPointerType === 'pen') return; // a pen acts at once
   const keep = () => { event.stopImmediatePropagation(); event.preventDefault(); };
   if (isPanning() || pinch || spent) { keep(); return; }   // the Hand, or a pinch, has these fingers
+  if (slide) { keep(); return; }                           // one finger scrolling from the empty pasteboard
   if (fabricTouch) { keep(); return; }                     // a second finger while the first one acts: ignored
   if (event.touches.length !== 1 || held) { keep(); return; }
   held = { event, id: [...touches.keys()].pop(), x: touch.clientX, y: touch.clientY, timer: setTimeout(release, HOLD_MS) };

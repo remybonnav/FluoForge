@@ -2,33 +2,42 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  * Copyright (C) 2026 Remy Bonnavion
  */
-/* The pasteboard grows to the objects (js/core/zoom.js, boardFor and fitBoard):
-   - a figure on its page keeps the canvas it had (the pages plus 260 px on each side);
-   - an object moved far off the page (left, above, right, below) is drawn whole and can be clicked, at
-     50 %, 100 % and 200 %; the canvas shrinks back when it is deleted or comes back;
-   - the view does not jump when the board grows on the left or the top;
-   - the board waits for the end of a drag; it stays drawable (under 16000 device px per side);
-   - exports and the saved project are the same: objects off the page are still left out. */
+/* The infinite canvas (js/core/zoom.js): the canvas element is the visible area at every zoom, and the view moves
+   over the document.
+   - The canvas is the size of the visible area at 50, 100, 200 and 2000 %, and draws at 2000 % (before, its
+     element was the whole pasteboard at the zoom: 34400 × 44800 px at 2000 %, which browsers do not draw).
+   - An object far off the page (left, above, right, below) is drawn and can be clicked at 50, 100, 200 and
+     2000 % (whole, when it fits in the view); also inside a selection of several objects, and while it is dragged.
+   - Scrolling moves the view; the scroll range follows the objects without moving the view.
+   - Exports and the saved project are the same: objects off the page are still left out. */
 async function runPasteboardRegressions() {
   const checks = [];
   const assert = (name, ok, detail) => { if (!ok) throw new Error(name + (detail != null ? ': ' + detail : '')); checks.push(name); };
   const canvas = MFC.getCanvas();
   const frame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
   const settle = async () => { canvas.requestRenderAll(); for (let i = 0; i < 4; i++) await frame(); };
+  const quiet = async () => { await settle(); await new Promise(r => setTimeout(r, 320)); await settle(); }; // the scroll range waits 250 ms after a scroll
   const Z = await import(new URL('js/core/zoom.js', document.baseURI).href);
   const reference = await (await fetch('tests/fixtures/reference.mfcproj.zip', { cache: 'no-store' })).arrayBuffer();
   await MFC_PROJECT.loadProject(new File([reference], 'reference.mfcproj.zip'));
   document.querySelectorAll('.recovery-modal').forEach(m => m.remove());
   await MFC_TIFF.whenIdle(); await settle();
+  const wrap = document.getElementById('canvas-wrap');
   const images = () => canvas.getObjects().filter(o => o.mfcType === 'mfcImage');
   const extent = () => { const d = MFC.getDocProps(); const last = MFC.pageBounds(Math.max(0, (d.pages || 1) - 1)); return { width: last.width, height: last.top + last.height }; };
-  const zoom = () => Z.getZoomLevel();
   const near = (a, b, tol = 0.5) => Math.abs(a - b) <= tol;
-  /** An object's box in the canvas element's pixels. */
-  const onCanvas = o => { const b = o.getBoundingRect(true, true), v = canvas.viewportTransform;
+  const dpr = () => fabric.devicePixelRatio || 1;
+  /** An object's box in the canvas element's pixels (from its absolute transform: also inside a selection). */
+  const onCanvas = o => { const b = Z.absoluteBox(o), v = canvas.viewportTransform;
     return { left: b.left * v[0] + v[4], top: b.top * v[3] + v[5], right: (b.left + b.width) * v[0] + v[4], bottom: (b.top + b.height) * v[3] + v[5] }; };
   const inside = o => { const s = onCanvas(o); return s.left >= 0 && s.top >= 0 && s.right <= canvas.getWidth() + 0.5 && s.bottom <= canvas.getHeight() + 0.5; };
+  /** Whether something is drawn at a point of the canvas element (the pasteboard around the pages is transparent). */
+  const drawnAt = (x, y) => canvas.lowerCanvasEl.getContext('2d').getImageData(Math.round(x * dpr()), Math.round(y * dpr()), 1, 1).data[3] > 0;
+  const isView = () => canvas.getWidth() === wrap.clientWidth && canvas.getHeight() === wrap.clientHeight &&
+    canvas.lowerCanvasEl.width <= Math.ceil(wrap.clientWidth * dpr()) && canvas.lowerCanvasEl.height <= Math.ceil(wrap.clientHeight * dpr());
+  const lookAt = async (x, y) => { Z.scrollToAnchor({ doc: { x, y }, view: { x: wrap.clientWidth / 2, y: wrap.clientHeight / 2 } }); await settle(); };
   const moveTo = async (o, left, top) => { o.set({ left, top }); o.setCoords(); await settle(); };
+  const centreOf = o => { const s = onCanvas(o); return [(s.left + s.right) / 2, (s.top + s.bottom) / 2]; };
   /** A click (mouse down and up) at a point of the canvas element, as the editor receives one. */
   const clickAt = async (x, y) => {
     canvas.calcOffset();
@@ -37,79 +46,85 @@ async function runPasteboardRegressions() {
     document.dispatchEvent(new MouseEvent('mouseup', p));
     await settle();
   };
-  const clickSelects = async o => { canvas.discardActiveObject(); const s = onCanvas(o); await clickAt((s.left + s.right) / 2, (s.top + s.bottom) / 2); return canvas.getActiveObject() === o; };
+  const clickSelects = async o => { canvas.discardActiveObject(); const [x, y] = centreOf(o); await clickAt(x, y); return canvas.getActiveObject() === o; };
   const svgOf = async () => (await MFC_EXPORT.buildSVG()).svg.replace(/(clipPath|CLIPPATH_)\d+/g, '$1');
 
-  // ---- A figure on its page keeps its canvas ----
-  Z.setZoom(1); await settle();
-  const doc = extent(), start = Z.boardBounds();
-  assert('A figure on its page: the canvas is the pages plus 260 px on each side, as before', start.left === -260 && start.top === -260 &&
-    canvas.getWidth() === doc.width + 520 && canvas.getHeight() === doc.height + 520, JSON.stringify({ start, w: canvas.getWidth(), h: canvas.getHeight() }));
+  // ---- The canvas is the visible area, at every zoom ----
+  const doc = extent();
+  for (const z of [0.5, 1, 2, 20]) {
+    Z.setZoom(z); await settle();
+    assert(`At ${z * 100} %, the canvas is the visible area (${wrap.clientWidth} × ${wrap.clientHeight} px), not the pasteboard at the zoom`, isView(),
+      JSON.stringify({ canvas: [canvas.getWidth(), canvas.getHeight()], element: [canvas.lowerCanvasEl.width, canvas.lowerCanvasEl.height], view: [wrap.clientWidth, wrap.clientHeight] }));
+  }
+  Z.setZoom(20); await lookAt(doc.width / 2, 40); canvas.renderAll();
+  assert('At 2000 %, the page is drawn (before, the canvas was too large for the browser and stayed blank)', drawnAt(canvas.getWidth() / 2, canvas.getHeight() / 2));
 
-  // ---- Far off the page: drawn whole and clickable, at 50, 100 and 200 % ----
-  const [a, b] = images(), aw = a.getScaledWidth(), bh = b.getScaledHeight();
-  const places = { left: [-1500 - aw, 100], above: [200, -1200 - bh], right: [doc.width + 1300, 300], below: [300, doc.height + 1400] };
+  // ---- Far off the page: drawn whole and clickable, at 50, 100 and 200 %; drawn and clickable at 2000 % ----
+  const [a, b] = images(), aw = a.getScaledWidth(), ah = a.getScaledHeight();
+  const places = { left: [-3000 - aw, 100], above: [200, -2600 - ah], right: [doc.width + 2800, 300], below: [300, doc.height + 2900] };
   for (const [where, [x, y]] of Object.entries(places)) {
-    for (const z of [0.5, 1, 2]) {
-      Z.setZoom(z); await settle();
-      await moveTo(a, x, y);
-      const ok = inside(a), clicked = await clickSelects(a);
-      assert(`An image 1200 px or more ${where === 'left' || where === 'right' ? 'to the ' + where + ' of' : where} the page is drawn whole and selected by a click, at ${z * 100} %`,
-        ok && clicked, JSON.stringify({ box: onCanvas(a), canvas: [canvas.getWidth(), canvas.getHeight()], clicked, board: Z.boardBounds() }));
+    await moveTo(a, x, y);
+    for (const z of [0.5, 1, 2, 20]) {
+      Z.setZoom(z); await lookAt(x + aw / 2, y + ah / 2);
+      const fits = aw * z <= canvas.getWidth() && ah * z <= canvas.getHeight(), whole = fits ? inside(a) : true;
+      const [cx, cy] = centreOf(a);
+      canvas.renderAll();
+      const drawn = drawnAt(cx, cy), clicked = await clickSelects(a);
+      assert(`An image 2500 px or more ${where === 'left' || where === 'right' ? 'to the ' + where + ' of' : where} the page is drawn${fits ? ' whole' : ' (larger than the view)'} and selected by a click, at ${z * 100} %`,
+        whole && drawn && clicked && isView(), JSON.stringify({ box: onCanvas(a), canvas: [canvas.getWidth(), canvas.getHeight()], whole, drawn, clicked }));
     }
   }
-  Z.setZoom(1); await settle();
-  await moveTo(a, places.left[0], places.left[1]); await moveTo(b, places.below[0], places.below[1]);
-  assert('Two images off the page, left and below: both drawn whole', inside(a) && inside(b), JSON.stringify([onCanvas(a), onCanvas(b)]));
 
-  // ---- Exports leave them out, as before ----
+  // ---- In a selection of several objects, it stays drawn whole where it was ----
+  Z.setZoom(0.25); await moveTo(a, -2200, 100); await moveTo(b, 200, 200); await lookAt(-800, 500); await quiet();
+  const alone = onCanvas(a), view0 = Z.viewRect();
+  canvas.setActiveObject(new fabric.ActiveSelection([a, b], { canvas })); await quiet();
+  const inSel = onCanvas(a), view1 = Z.viewRect();
+  assert('An image off the page selected with another one stays drawn whole, at the same place in the view', inside(a) &&
+    ['left', 'top', 'right', 'bottom'].every(k => near(alone[k], inSel[k])) && near(view0.left, view1.left) && near(view0.top, view1.top),
+    JSON.stringify({ alone, inSel, view0, view1 }));
+  canvas.discardActiveObject(); await settle();
+
+  // ---- While it is dragged, it is drawn whole ----
+  await moveTo(a, -700, 100); await lookAt(-800, 500); await quiet();
+  const [fx, fy] = centreOf(a), r = () => canvas.upperCanvasEl.getBoundingClientRect();
+  const at = (x, y) => ({ clientX: r().left + x, clientY: r().top + y, bubbles: true });
+  canvas.discardActiveObject(); await settle(); canvas.calcOffset();
+  canvas.upperCanvasEl.dispatchEvent(new MouseEvent('mousedown', { ...at(fx, fy), buttons: 1 }));
+  for (const k of [0.25, 0.5, 1]) document.dispatchEvent(new MouseEvent('mousemove', { ...at(fx - 450 * k, fy), buttons: 1 }));
+  await settle(); canvas.renderAll();
+  const during = onCanvas(a), duringDrawn = drawnAt((during.left + during.right) / 2, (during.top + during.bottom) / 2), movedTo = a.left;
+  document.dispatchEvent(new MouseEvent('mouseup', at(fx - 450, fy)));
+  await settle();
+  assert('While an image is dragged from 700 to 2500 px off the page, it is drawn whole (before, it was cut at the edge of the pasteboard until the drop)',
+    movedTo < -2300 && inside(a) && duringDrawn, JSON.stringify({ during, movedTo, duringDrawn }));
+
+  // ---- Scrolling moves the view; the scroll range follows the objects without moving it ----
+  Z.setZoom(1); await moveTo(a, 0, 0); await lookAt(doc.width / 2, doc.height / 2); await quiet();
+  const start = Z.scrollRange(), before = Z.viewRect(), size = [canvas.getWidth(), canvas.getHeight()];
+  wrap.scrollLeft += 120; wrap.scrollTop += 80; await settle();
+  const after = Z.viewRect();
+  assert('Scrolling moves the view by as much, and the canvas keeps its size', near(after.left - before.left, 120, 1) && near(after.top - before.top, 80, 1) &&
+    canvas.getWidth() === size[0] && canvas.getHeight() === size[1], JSON.stringify({ before, after }));
+  assert('…and a click still reaches what is under it', await clickSelects(b));
+  wrap.scrollLeft -= 120; wrap.scrollTop -= 80; await quiet();
+  const seen = Z.viewRect();
+  await moveTo(a, -6000, -5000); await quiet();
+  const grown = Z.scrollRange(), seenAfter = Z.viewRect();
+  assert('An image moved 6000 px off the page: the scroll range takes it in (one view around it), and the view does not move',
+    grown.x0 <= -6000 - wrap.clientWidth && grown.y0 <= -5000 - wrap.clientHeight && near(seen.left, seenAfter.left) && near(seen.top, seenAfter.top),
+    JSON.stringify({ start, grown, seen, seenAfter }));
+  await moveTo(a, 0, 0); await quiet();
+  const back = Z.scrollRange(), seenBack = Z.viewRect();
+  assert('…and when it comes back, the range shrinks back to what it was, still without moving the view',
+    JSON.stringify(back) === JSON.stringify(start) && near(seen.left, seenBack.left) && near(seen.top, seenBack.top), JSON.stringify({ start, back, seen, seenBack }));
+
+  // ---- Exports leave objects off the page out, as before ----
+  await moveTo(a, places.left[0], places.left[1]); await moveTo(b, places.below[0], places.below[1]);
   const twoOff = await svgOf();
   canvas.remove(a); canvas.remove(b); await settle();
-  assert('…the SVG export is the same as with both images deleted: objects off the page are not exported', twoOff === await svgOf());
-  assert('The canvas shrinks back to the pages plus 260 px once they are gone', JSON.stringify(Z.boardBounds()) === JSON.stringify(start) && canvas.getWidth() === doc.width + 520, JSON.stringify(Z.boardBounds()));
+  assert('With two images off the page, the SVG export is the same as with both deleted: objects off the page are not exported', twoOff === await svgOf());
   canvas.add(a); canvas.add(b); await moveTo(a, 0, 0); await moveTo(b, 300, 300);
-  assert('…and when they come back onto the page', JSON.stringify(Z.boardBounds()) === JSON.stringify(start));
-
-  // ---- The view does not jump ----
-  Z.setZoom(1); await settle();
-  const wrap = document.getElementById('canvas-wrap');
-  wrap.scrollLeft = 200; wrap.scrollTop = 150; await settle();
-  const seen = Z.viewCenterAnchor().doc, scroll0 = wrap.scrollLeft;
-  await moveTo(a, -2000, -1600);
-  const seenAfter = Z.viewCenterAnchor().doc;
-  assert('The board grows on the left and the top without moving the view: the same point stays in the middle', Z.boardBounds().left < -2000 && Z.boardBounds().top < -1600 &&
-    near(seen.x, seenAfter.x, 1) && near(seen.y, seenAfter.y, 1) && wrap.scrollLeft > scroll0, JSON.stringify({ seen, seenAfter, scroll: [scroll0, wrap.scrollLeft] }));
-  await moveTo(a, 0, 0);
-  const seenBack = Z.viewCenterAnchor().doc;
-  assert('…and shrinks back without moving it either', near(seen.x, seenBack.x, 1) && near(seen.y, seenBack.y, 1), JSON.stringify({ seen, seenBack }));
-
-  // ---- During a drag, the board waits for the drop ----
-  canvas.discardActiveObject(); await settle();
-  const from = onCanvas(a), r = () => canvas.upperCanvasEl.getBoundingClientRect();
-  const at = (x, y) => ({ clientX: r().left + x, clientY: r().top + y, bubbles: true });
-  const fromX = (from.left + from.right) / 2, fromY = (from.top + from.bottom) / 2, sizeBefore = [canvas.getWidth(), canvas.getHeight()];
-  canvas.calcOffset();
-  canvas.upperCanvasEl.dispatchEvent(new MouseEvent('mousedown', { ...at(fromX, fromY), buttons: 1 }));
-  for (const k of [0.25, 0.5, 1]) document.dispatchEvent(new MouseEvent('mousemove', { ...at(fromX - 1500 * k, fromY), buttons: 1 }));
-  await settle();
-  const during = [canvas.getWidth(), canvas.getHeight()], movedTo = a.left;
-  document.dispatchEvent(new MouseEvent('mouseup', at(fromX - 1500, fromY)));
-  await settle();
-  assert('While an image is dragged past the edge, the canvas keeps its size; on the drop it grows and holds the image',
-    during.join() === sizeBefore.join() && movedTo < -1000 && canvas.getWidth() > sizeBefore[0] && inside(a), JSON.stringify({ sizeBefore, during, after: [canvas.getWidth(), canvas.getHeight()], movedTo }));
-
-  // ---- It stays drawable ----
-  Z.setZoom(8); await settle();
-  await moveTo(a, -20000, 0);
-  const dpr = fabric.devicePixelRatio || 1, sides = [canvas.getWidth() * dpr, canvas.getHeight() * dpr];
-  const pagesSides = [(doc.width + 520) * 8 * dpr, (doc.height + 520) * 8 * dpr];
-  assert('At 800 % with an image 20000 px off the page, the canvas grows no further than 16000 device px per side (the pages\' own box is never cut)',
-    sides.every((s, i) => s <= Math.max(16000, pagesSides[i]) + 1) && sides[0] > pagesSides[0] && Z.boardBounds().left > -20000 && Z.boardBounds().left < -260,
-    JSON.stringify({ sides, pagesSides, board: Z.boardBounds() }));
-  Z.setZoom(0.5); await settle();
-  assert('…and zoomed out to 50 %, the same image is drawn whole', inside(a), JSON.stringify({ box: onCanvas(a), board: Z.boardBounds() }));
-  Z.setZoom(1); await settle();
-  await moveTo(a, 0, 0);
 
   // ---- Saved and reopened: the same ----
   await moveTo(b, -1800, 200);
@@ -119,9 +134,10 @@ async function runPasteboardRegressions() {
   await MFC_PROJECT.loadProject(new File([archive], 'board.fluoforge'));
   document.querySelectorAll('.recovery-modal').forEach(m => m.remove());
   await MFC_TIFF.whenIdle(); await settle();
-  const back = images().find(o => o.mfcId === b.mfcId);
-  assert('A project with an image off the page reopens with it drawn whole, and the same state', back && inside(back) && MFC_PROJECT.fingerprint(MFC_PROJECT.captureState()) === state,
-    JSON.stringify({ box: back && onCanvas(back), board: Z.boardBounds() }));
-  canvas.remove(back); await settle();
+  const reopened = images().find(o => o.mfcId === b.mfcId);
+  Z.setZoom(1); await lookAt(-1800 + reopened.getScaledWidth() / 2, 200 + reopened.getScaledHeight() / 2);
+  assert('A project with an image off the page reopens with it drawn whole, and the same state', reopened && inside(reopened) && isView() &&
+    MFC_PROJECT.fingerprint(MFC_PROJECT.captureState()) === state, JSON.stringify({ box: reopened && onCanvas(reopened) }));
+  canvas.remove(reopened); await settle();
   return checks;
 }

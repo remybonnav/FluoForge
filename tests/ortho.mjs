@@ -40,7 +40,7 @@ export async function runOrtho({ browserType, origin, log, openPage }) {
       await MFC_TIFF.whenIdle();
       const c = MFC.getCanvas(), stack = c.getObjects().find(o => o.mfcType === 'mfcImage');
       stack.set({ originX: 'left', originY: 'top', left: 30, top: 30, scaleX: 6, scaleY: 6 }); stack.setCoords();
-      MFC.setZoom(1); MFC.scrollToPage(0);
+      MFC.setZoom(1, { doc: { x: 0, y: 0 }, view: { x: 20, y: 20 } }); // the page's corner in view (the canvas is the visible area)
       c.discardActiveObject(); c.setActiveObject(stack); MFC.refreshChannelPanel(); MFC.pushHistory();
     });
     await idle();

@@ -173,9 +173,9 @@ async function runV024Regressions() {
 
   // ---- Pages ----
   {
-    const heightBefore=canvas.getHeight();
+    const scroller=document.getElementById('canvas-scroll'),heightBefore=scroller.offsetHeight; // the scroll range (the canvas is the visible area)
     MFC.addPage();
-    assert('Add page creates a second page below the first',MFC.pageCount()===2&&canvas.getHeight()>heightBefore&&MFC.pageBounds(1).top===900+120);
+    assert('Add page creates a second page below the first',MFC.pageCount()===2&&scroller.offsetHeight>heightBefore&&MFC.pageBounds(1).top===900+120);
     assert('The page navigator appears for several pages',!document.getElementById('page-nav').hidden&&document.getElementById('page-nav').options.length===2);
     const t=new fabric.Textbox('On page 2',{left:100,top:MFC.pageBounds(1).top+100,width:200,fontSize:30,fontFamily:'Liberation Sans'});
     t.mfcId='txt990';t.mfcType='text';MFC.attachTextListeners(t);canvas.add(t);MFC.pushHistory();

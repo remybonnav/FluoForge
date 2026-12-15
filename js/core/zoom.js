@@ -2,63 +2,91 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  * Copyright (C) 2026 Remy Bonnavion
  */
-/* Zoom: canvas size and viewport for a zoom level, zoom anchors (selection, cursor or view centre) and scrolling. */
+/* Zoom and the view: an infinite canvas. The canvas element is the size of the visible area (#canvas-wrap) at
+   every zoom, and the view moves over the document: the viewport transform says which part is shown. So an object
+   anywhere is drawn whole as soon as it is in view (also while it is dragged), and the canvas never has more pixels
+   than the screen shows, at any zoom.
+   The scroll bars stay: #canvas-scroll is an empty block as large as the scroll range (the pages and every object,
+   one view around them, and the view itself), and the canvas sticks to the visible area inside it (CSS sticky).
+   A scroll sets the viewport transform from the scroll position. Only the pages are exported. */
 
 import { docExtent, pageBounds, pageCount, pageIndexForBox } from './pages.js';
 import { canvas, documentOpen } from './state.js';
 
-// ---- zoom (resizes the actual canvas element too, so the document boundary
-// visibly scales with it — not just the objects inside a fixed-size canvas) ----
-//
-// PAGE_PAD adds a pasteboard margin (in doc-space px, so it scales with zoom like
-// everything else) around the document on all sides. Object coordinates stay
-// doc-relative (0,0 = top-left of the page) exactly as before — we only shift the
-// canvas *viewport* by PAGE_PAD so the page renders inset from the canvas edge.
-// Before this, the fabric canvas element was sized to EXACTLY the document, so
-// anything positioned outside [0,docW]x[0,docH] fell outside the canvas's own pixel
-// bounds — it couldn't be drawn or receive mouse events, which is why dragging an
-// object past the document edge made it vanish and become permanently unselectable.
+// The least margin around the pages and objects in the scroll range (doc px), whatever the size of the view.
 export const PAGE_PAD = 260;
 export let zoomLevel = 1;
 
-// ---- the pasteboard (P-board): every object stays in view, also off the page ----
-// The canvas covers the pages plus PAGE_PAD on each side, grown to take in every object (plus PAGE_PAD
-// around it), so an object left off the page is drawn whole and can be clicked. Only the pages are exported.
-// `board` is that box in document px; doc (0,0) is drawn -board.left, -board.top in from the canvas edge.
-// The canvas element must stay drawable: its growth beyond the pages stops at MAX_SIDE device px per side.
-const BOARD_STEP = 100;   // the board grows and shrinks in steps of this (doc px), so small moves change nothing
-const MAX_SIDE = 16000;   // device px: under the largest canvas browsers draw (16384 in Chromium)
-let board = null;
+// The scroll range, in screen px at the current zoom: the document point (x, y) is at (x * zoom - range.x0,
+// y * zoom - range.y0) inside #canvas-scroll, whose size is range.w × range.h.
+let range = null;
+let lastScroll = 0; // when the view was last scrolled (ms): the range is not changed under a scroll in progress
+
+const wrapEl = () => document.getElementById('canvas-wrap');
+const spacerEl = () => document.getElementById('canvas-scroll');
+/** The visible area's size (CSS px), without the scroll bars. */
+function viewSize() { const w = wrapEl(); return { w: Math.max(1, w.clientWidth), h: Math.max(1, w.clientHeight) }; }
+
 /** Where document (0, 0) is, in document px from the canvas's top-left corner. */
-export function boardOrigin() { return board ? { x: -board.left, y: -board.top } : { x: PAGE_PAD, y: PAGE_PAD }; }
-/** The document box the canvas covers now ({ left, top, width, height }, document px). */
-export function boardBounds() { return board ? { ...board } : null; }
+export function viewOrigin() { const v = canvas.viewportTransform; return { x: v[4] / v[0], y: v[5] / v[3] }; }
+/** The document box in view now ({ left, top, width, height }, document px). */
+export function viewRect() {
+  const v = canvas.viewportTransform, s = viewSize();
+  return { left: -v[4] / v[0], top: -v[5] / v[3], width: s.w / v[0], height: s.h / v[3] };
+}
+/** The scroll range now ({ x0, y0, w, h }, screen px at the zoom), or null with no figure open. */
+export function scrollRange() { return range ? { ...range } : null; }
+
 const shown = o => !o.mfcIsPageBounds && o.visible !== false;
-/** The box the canvas should cover at zoom `z`: the pages, every object, PAGE_PAD around them, within MAX_SIDE. */
-export function boardFor(z = zoomLevel) {
-  const docPx = docExtent();
-  const pages = { left: -PAGE_PAD, top: -PAGE_PAD, right: docPx.width + PAGE_PAD, bottom: docPx.height + PAGE_PAD };
-  const want = { ...pages };
+/** An object's box in document px, from its own absolute transform (also inside a selection or a group). */
+export function absoluteBox(o) {
+  const m = o.calcTransformMatrix(), d = o._getNonTransformedDimensions();
+  let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+  for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+    const p = fabric.util.transformPoint(new fabric.Point(sx * d.x / 2, sy * d.y / 2), m);
+    left = Math.min(left, p.x); right = Math.max(right, p.x); top = Math.min(top, p.y); bottom = Math.max(bottom, p.y);
+  }
+  return { left, top, width: right - left, height: bottom - top };
+}
+/** The pages and every object shown ({ left, top, right, bottom }, document px). */
+export function contentBounds() {
+  const d = docExtent(), c = { left: 0, top: 0, right: d.width, bottom: d.height };
   for (const o of canvas.getObjects()) {
     if (!shown(o)) continue;
-    const b = o.getBoundingRect(true, true);
+    const b = absoluteBox(o);
     if (![b.left, b.top, b.width, b.height].every(Number.isFinite)) continue;
-    // Only an object reaching past the pages' margin grows the board (so a figure on its page keeps it as it was).
-    if (b.left < pages.left) want.left = Math.min(want.left, Math.floor((b.left - PAGE_PAD) / BOARD_STEP) * BOARD_STEP);
-    if (b.top < pages.top) want.top = Math.min(want.top, Math.floor((b.top - PAGE_PAD) / BOARD_STEP) * BOARD_STEP);
-    if (b.left + b.width > pages.right) want.right = Math.max(want.right, Math.ceil((b.left + b.width + PAGE_PAD) / BOARD_STEP) * BOARD_STEP);
-    if (b.top + b.height > pages.bottom) want.bottom = Math.max(want.bottom, Math.ceil((b.top + b.height + PAGE_PAD) / BOARD_STEP) * BOARD_STEP);
+    c.left = Math.min(c.left, b.left); c.top = Math.min(c.top, b.top);
+    c.right = Math.max(c.right, b.left + b.width); c.bottom = Math.max(c.bottom, b.top + b.height);
   }
-  // Growth past the pages' own box shares what is left under MAX_SIDE; the pages' box itself is never cut.
-  const limit = MAX_SIDE / (z * (fabric.devicePixelRatio || 1));
-  for (const [lo, hi] of [['left', 'right'], ['top', 'bottom']]) {
-    const before = pages[lo] - want[lo], after = want[hi] - pages[hi], room = Math.max(0, limit - (pages[hi] - pages[lo]));
-    if (before + after > room) {
-      const k = room / (before + after);
-      want[lo] = pages[lo] - Math.floor(before * k); want[hi] = pages[hi] + Math.floor(after * k);
-    }
-  }
-  return { left: want.left, top: want.top, width: want.right - want.left, height: want.bottom - want.top };
+  return c;
+}
+/** The scroll range for a view whose top-left corner is at (x, y) screen px at zoom z: the content, one view
+    (and at least PAGE_PAD) around it, and the view itself, so setting it never moves what is in view. */
+function rangeFor(z, x, y) {
+  const c = contentBounds(), s = viewSize(), mx = Math.max(s.w, PAGE_PAD * z), my = Math.max(s.h, PAGE_PAD * z);
+  const x0 = Math.floor(Math.min(c.left * z - mx, x)), y0 = Math.floor(Math.min(c.top * z - my, y));
+  const x1 = Math.ceil(Math.max(c.right * z + mx, x + s.w)), y1 = Math.ceil(Math.max(c.bottom * z + my, y + s.h));
+  return { x0, y0, w: x1 - x0, h: y1 - y0 };
+}
+/** Shows the view whose top-left corner is at (x, y) screen px at the current zoom: the scroll range, the scroll
+    position and the viewport transform. */
+function showView(x, y) {
+  const wrap = wrapEl(), spacer = spacerEl(), z = zoomLevel;
+  const s = viewSize();
+  if (canvas.getWidth() !== s.w || canvas.getHeight() !== s.h) canvas.setDimensions({ width: s.w, height: s.h });
+  range = rangeFor(z, x, y);
+  spacer.style.width = range.w + 'px';
+  spacer.style.height = range.h + 'px';
+  wrap.scrollLeft = x - range.x0;
+  wrap.scrollTop = y - range.y0;
+  followScroll();
+}
+/** The viewport transform from the scroll position (a scroll moves the view). */
+function followScroll() {
+  if (!range) return;
+  const wrap = wrapEl(), z = zoomLevel;
+  canvas.setViewportTransform([z, 0, 0, z, -(range.x0 + wrap.scrollLeft), -(range.y0 + wrap.scrollTop)]);
+  canvas.calcOffset(); // the canvas stays in place while the frame scrolls: Fabric's pointer offset changes
 }
 
 export function updateZoomDisplay() {
@@ -69,22 +97,17 @@ export function zoomIn() { setZoom(zoomLevel * 1.2, zoomAnchor()); }
 export function zoomOut() { setZoom(zoomLevel / 1.2, zoomAnchor()); }
 export function zoomReset() { setZoom(1, zoomAnchor()); }
 
-// The canvas element grows/shrinks with zoom inside the scrolling #canvas-wrap, so a
-// zoom anchor is a document point plus where it should appear in the visible area;
-// after resizing, the wrap is scrolled to put that point back there.
+// A zoom anchor is a document point plus where it should appear in the visible area.
 export function canvasViewMetrics() {
-  const wrap = document.getElementById('canvas-wrap');
+  const wrap = wrapEl();
   const wrapRect = wrap.getBoundingClientRect(), elRect = canvas.lowerCanvasEl.getBoundingClientRect();
   return { wrap, rect: wrapRect,
     offsetX: elRect.left - wrapRect.left - wrap.clientLeft + wrap.scrollLeft,
     offsetY: elRect.top - wrapRect.top - wrap.clientTop + wrap.scrollTop };
 }
 export function viewCenterAnchor() {
-  const m = canvasViewMetrics();
-  const view = { x: m.wrap.clientWidth / 2, y: m.wrap.clientHeight / 2 };
-  const o = boardOrigin();
-  return { view, doc: { x: (m.wrap.scrollLeft + view.x - m.offsetX) / zoomLevel - o.x,
-    y: (m.wrap.scrollTop + view.y - m.offsetY) / zoomLevel - o.y } };
+  const s = viewSize(), v = canvas.viewportTransform, view = { x: s.w / 2, y: s.h / 2 };
+  return { view, doc: { x: (view.x - v[4]) / v[0], y: (view.y - v[5]) / v[3] } };
 }
 /** Selection center (brought to the middle of the view) if something is selected, otherwise the cursor (wheel) or the view center (buttons/shortcuts). */
 export function zoomAnchor(pointerEvent) {
@@ -98,21 +121,21 @@ export function zoomAnchor(pointerEvent) {
   }
   if (pointerEvent) {
     const p = canvas.getPointer(pointerEvent);
-    return { doc: { x: p.x, y: p.y }, view: { x: pointerEvent.clientX - m.rect.left, y: pointerEvent.clientY - m.rect.top } };
+    return { doc: { x: p.x, y: p.y }, view: { x: pointerEvent.clientX - m.rect.left - m.wrap.clientLeft, y: pointerEvent.clientY - m.rect.top - m.wrap.clientTop } };
   }
   return viewCenterAnchor();
 }
+/** Moves the view so the anchor's document point is at its place in the visible area. */
 export function scrollToAnchor(anchor) {
-  const m = canvasViewMetrics();
-  const o = boardOrigin();
-  m.wrap.scrollLeft = m.offsetX + (anchor.doc.x + o.x) * zoomLevel - anchor.view.x;
-  m.wrap.scrollTop = m.offsetY + (anchor.doc.y + o.y) * zoomLevel - anchor.view.y;
+  if (!documentOpen || !range) return;
+  showView(anchor.doc.x * zoomLevel - anchor.view.x, anchor.doc.y * zoomLevel - anchor.view.y);
+  canvas.requestRenderAll();
 }
 /** Fit the selection in the visible area, centered. */
 export function zoomToSelection() {
   const active = canvas.getActiveObject();
   if (!active) { MFC_UI.toast('Select an object to zoom to it.'); return; }
-  const b = active.getBoundingRect(true, true), wrap = document.getElementById('canvas-wrap');
+  const b = active.getBoundingRect(true, true), wrap = wrapEl();
   const z = 0.85 * Math.min(wrap.clientWidth / Math.max(1, b.width), wrap.clientHeight / Math.max(1, b.height));
   setZoom(z, { doc: { x: b.left + b.width / 2, y: b.top + b.height / 2 }, view: { x: wrap.clientWidth / 2, y: wrap.clientHeight / 2 } });
 }
@@ -129,55 +152,68 @@ export function currentPageIndex() {
 /** Fit page (Ctrl+0, P4-T2): the page in view, as large as fits, centred. */
 export function zoomToPage(index = currentPageIndex()) {
   if (!documentOpen) return;
-  const b = pageBounds(index), wrap = document.getElementById('canvas-wrap');
+  const b = pageBounds(index), wrap = wrapEl();
   const z = 0.92 * Math.min(wrap.clientWidth / Math.max(1, b.width), wrap.clientHeight / Math.max(1, b.height));
   setZoom(z, { doc: { x: b.left + b.width / 2, y: b.top + b.height / 2 }, view: { x: wrap.clientWidth / 2, y: wrap.clientHeight / 2 } });
 }
 
+/** Sets the zoom; `anchor` ({ doc, view }) is the document point kept at its place in the view (by default the
+    point in the middle of the view; for a figure just opened, the page's corner PAGE_PAD in from the view's). */
 export function setZoom(z, anchor = null) {
+  const before = range ? viewCenterAnchor() : null;
   zoomLevel = Math.min(20, Math.max(0.05, z));
   if (!documentOpen) {
-    board = null;
-    canvas.setDimensions({ width: Math.max(1, document.getElementById('canvas-wrap').clientWidth),
-      height: Math.max(1, document.getElementById('canvas-wrap').clientHeight) });
+    range = null;
+    const spacer = spacerEl();
+    if (spacer) { spacer.style.width = ''; spacer.style.height = ''; }
+    canvas.setDimensions({ width: Math.max(1, wrapEl().clientWidth), height: Math.max(1, wrapEl().clientHeight) });
     canvas.setViewportTransform([1, 0, 0, 1, 0, 0]);
     canvas.requestRenderAll();
     updateZoomDisplay();
     return;
   }
-  board = boardFor(zoomLevel);
-  canvas.setZoom(zoomLevel);
-  canvas.setWidth(board.width * zoomLevel);
-  canvas.setHeight(board.height * zoomLevel);
-  // Pan the viewport so doc-space (0,0) lands inside the pasteboard (PAGE_PAD in from the canvas edge, or
-  // more where objects lie off the page). The export compositor uses document coordinates directly and
-  // clips the generated SVG/PDF/TIFF to the page bounds.
-  const vpt = canvas.viewportTransform;
-  vpt[4] = -board.left * zoomLevel;
-  vpt[5] = -board.top * zoomLevel;
-  canvas.setViewportTransform(vpt);
-  if (anchor) scrollToAnchor(anchor);
-  canvas.calcOffset();
+  const a = anchor || before || { doc: { x: 0, y: 0 }, view: { x: PAGE_PAD * zoomLevel, y: PAGE_PAD * zoomLevel } };
+  showView(a.doc.x * zoomLevel - a.view.x, a.doc.y * zoomLevel - a.view.y);
   canvas.requestRenderAll();
   updateZoomDisplay();
 }
 export function getZoomLevel() { return zoomLevel; }
 
 /**
- * Grows or shrinks the pasteboard to the objects (after one is added, moved, resized or removed, an undo or
- * a project opened), keeping what is in view where it is. Waits for the end of a drag: the canvas does not
- * move under the pointer. Called often; it does nothing unless the board changes.
+ * Fits the scroll range to the pages and objects (after one is added, moved, resized or removed, an undo or a
+ * project opened). The view does not move: only the scroll bars change. Waits while the view is being scrolled,
+ * so the range never changes under a scroll bar being dragged. Called often; it does nothing unless the range changes.
  */
-let boardQueued = false;
-export function fitBoard() {
-  if (!documentOpen || !board || boardQueued) return;
-  boardQueued = true;
-  requestAnimationFrame(() => {
-    boardQueued = false;
-    if (!documentOpen || !board || canvas._currentTransform) return;
-    const next = boardFor(zoomLevel);
-    if (next.left === board.left && next.top === board.top && next.width === board.width && next.height === board.height) return;
-    setZoom(zoomLevel, viewCenterAnchor());
-    canvas.renderAll(); // now, so what is placed over the canvas (badges, outlines) follows in the same frame
+let rangeQueued = false;
+export function fitScrollRange() {
+  if (!documentOpen || !range || rangeQueued) return;
+  rangeQueued = true;
+  const run = () => {
+    if (!documentOpen || !range) { rangeQueued = false; return; }
+    const quiet = performance.now() - lastScroll;
+    if (quiet < 250) { setTimeout(run, 260 - quiet); return; }
+    rangeQueued = false;
+    const wrap = wrapEl(), x = range.x0 + wrap.scrollLeft, y = range.y0 + wrap.scrollTop;
+    const next = rangeFor(zoomLevel, x, y);
+    if (next.x0 === range.x0 && next.y0 === range.y0 && next.w === range.w && next.h === range.h) return;
+    showView(x, y);
+  };
+  requestAnimationFrame(run);
+}
+
+/** Wires the view to the frame: a scroll moves it, a new size of the visible area resizes the canvas. */
+export function installView() {
+  const wrap = wrapEl();
+  wrap.addEventListener('scroll', () => {
+    if (!range) return;
+    lastScroll = performance.now();
+    followScroll();
+  }, { passive: true });
+  window.addEventListener('resize', () => {
+    if (!documentOpen || !range) return;
+    const s = viewSize();
+    if (canvas.getWidth() === s.w && canvas.getHeight() === s.h) return;
+    showView(range.x0 + wrap.scrollLeft, range.y0 + wrap.scrollTop); // the view's top-left corner stays
+    canvas.requestRenderAll();
   });
 }
