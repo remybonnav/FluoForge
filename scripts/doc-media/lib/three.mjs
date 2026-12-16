@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* A figure with the three example images side by side, for the arranging scenes (scripts/doc-media). Development tool only. */
 import { newFigure, importFiles, api, place } from './app.mjs';

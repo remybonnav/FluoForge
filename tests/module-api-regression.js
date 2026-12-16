@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* ES modules (P1-T3): the editor is split into modules under js/, loaded from the single entry js/app.js.

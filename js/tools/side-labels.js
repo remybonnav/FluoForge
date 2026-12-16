@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* Panel labels (PI-T11; P6-T4), made from the Panel label panel: select panels, tick Channel label,

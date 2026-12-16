@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* P5-T11: orthogonal views explored with the browser's own mouse and keyboard. Headless step, in Chromium and Firefox:
    - "Add orthogonal views" clicked adds the panel; its crosshair badge clicked enters it;

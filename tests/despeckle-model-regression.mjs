@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* PI-T14: the despeckle filter (despeckle() in js/image/composite-core.js), in Node. It must be ImageJ's own
    Process ▸ Noise ▸ Despeckle (RankFilters' median of radius 1), not something like it:

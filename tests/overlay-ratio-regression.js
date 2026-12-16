@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* PI-T10a: what is drawn over the canvas lands on what it marks at every screen pixel ratio. Windows laptops

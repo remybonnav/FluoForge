@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 Remy Bonnavion
 // Quick figure: one image becomes a row of single channels and their merge.
 import { select, fitPage, dismissMessages } from '../lib/app.mjs';
 import { stackFigure } from '../lib/stack.mjs';

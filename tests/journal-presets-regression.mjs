@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* P3-T4: the journal presets file (presets/journals.json) and its pure module (js/core/journal-presets.js),
    and the print units (js/core/units.js), in Node: the file is valid, the generic presets are 85, 114 and

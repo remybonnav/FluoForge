@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 Remy Bonnavion
 // Starting FluoForge: the start screen, Create figure, templates, and importing the first images.
 import { dismissMessages, fitPage } from '../lib/app.mjs';
 

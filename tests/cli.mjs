@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* P5-T12: driving FluoForge from a coding agent, the command line (tools/fluoforge-cli.mjs). Headless step, in
    Chromium and Firefox:

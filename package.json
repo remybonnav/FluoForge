@@ -3,7 +3,7 @@
   "version": "0.1.101",
   "private": true,
   "description": "Browser-only figure editor for multichannel microscopy images. This file is for development only: it installs the headless test tools. The app itself needs no build and no Node.",
-  "license": "AGPL-3.0-only",
+  "license": "Apache-2.0",
   "author": "remybonnav <59178948+remybonnav@users.noreply.github.com>",
   "repository": { "type": "git", "url": "git+https://github.com/remybonnav/FluoForge.git" },
   "type": "module",

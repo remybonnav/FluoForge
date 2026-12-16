@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* PI-T15: a 3D view from a Z stack, turned, zoomed and panned freely. On a 2-channel, 6-slice 16-bit hyperstack

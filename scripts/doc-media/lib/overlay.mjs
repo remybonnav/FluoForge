@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* The annotation layer of the manual's pictures (scripts/doc-media), installed in the page with page.evaluate: numbered
    markers, highlight boxes, arrows with a note, a dimmed surround, a visible mouse pointer with click rings, and a key

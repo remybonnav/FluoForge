@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* The live 3D viewer of a 3D view (PI-T15): WebGL2, built into the browser, no library. It draws while you turn,

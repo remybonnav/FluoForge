@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* P3-T9: the pure part of series montages (js/image/series-model.js), in Node: the planes a range and
    step pick, the checks of a range, the strip or grid shape, the cell of each panel and the summary text.

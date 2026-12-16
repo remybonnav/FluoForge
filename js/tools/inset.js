@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* Inset tool: an outline drawn on an image becomes an enlarged inset kept in sync with it; also keeps attached outlines and scale bars on their image. */

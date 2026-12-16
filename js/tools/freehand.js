@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* Freehand tool (P5-T10): drag with the mouse, a pen or one finger to draw a line. When it is released, the drawn

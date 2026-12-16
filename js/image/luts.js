@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* The LUT library: every colour table a channel can use, as 256 x 3 Uint8Arrays (entry i is R, G, B

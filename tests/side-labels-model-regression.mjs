@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* PI-T11: the side labels' pure model (P6-T4: channel labels and condition labels, the tick boxes, rows and
    columns found from the panels' places and the outer one on a side) (js/layout/side-labels-model.js), in Node: the four layouts and

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 Remy Bonnavion
 // Annotate: arrowheads, markers, an ROI and labels linked to the image.
 import { select, fitPage, dismissMessages, screenBox } from '../lib/app.mjs';
 import { stackFigure } from '../lib/stack.mjs';

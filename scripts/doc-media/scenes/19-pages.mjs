@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 Remy Bonnavion
 // Pages and document settings, Layers and History, Image info.
 import { select, fitPage, dismissMessages, press, summary } from '../lib/app.mjs';
 import { heroFigure } from './01-hero.mjs';

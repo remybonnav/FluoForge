@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 Remy Bonnavion
 // Orthogonal views of a Z stack: adding them, exploring, the section.
 import { select, fitPage, dismissMessages, screenBox, place, press, added } from '../lib/app.mjs';
 import { stackFigure } from '../lib/stack.mjs';

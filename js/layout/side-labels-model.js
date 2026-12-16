@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* Side labels (PI-T11), the pure part: no Fabric, no page, so it runs in Node (tests/side-labels-model-

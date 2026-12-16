@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* P6-T8: spatial helpers for the 3D view. On a 2-channel, 6-slice 16-bit stack of zeros (0.5 µm/px, Z step 2 µm), so

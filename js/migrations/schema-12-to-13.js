@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* Schema 12 → 13 (FluoForge 0.1.82). Millimetres as a document unit (P5-T12a): `docProps.unit` may be "mm" besides

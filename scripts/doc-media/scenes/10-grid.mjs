@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 Remy Bonnavion
 // The layout grid: make it, then swap two panels.
 import { newFigure, importFiles, api, select, fitPage, dismissMessages, screenBox, place, summary } from '../lib/app.mjs';
 import { COLOURS } from '../lib/stack.mjs';

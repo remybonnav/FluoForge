@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* The manual's picture tools (scripts/doc-media), in Node:
    - the GIF encoder: read back by an independent decoder written here (GIF89a, LZW), every frame's pixels are the

@@ -8,7 +8,8 @@
   <a href="https://remybonnav.github.io/FluoForge/"><b>▶ Open FluoForge</b></a> ·
   <a href="docs/MANUAL.md">User manual</a> ·
   <a href="CHANGELOG.md">What's new</a> ·
-  <a href="LICENSE">AGPL-3.0</a>
+  <a href="#support-fluoforge">Support</a> ·
+  <a href="LICENSE">Apache-2.0</a>
 </p>
 
 <p align="center">Nothing to install. Nothing uploaded. Works offline.</p>
@@ -47,12 +48,18 @@ FluoForge is a static page with no build step. From the project folder, run `pyt
 
 Every library and font is bundled, so it [works offline](docs/MANUAL.md#installing-and-working-offline) and loads nothing from another site. It also [works on a tablet](docs/MANUAL.md#on-a-tablet).
 
+## Support FluoForge
+
+FluoForge is free for everyone, companies included, and made by one developer. If it saves your lab or team time:
+
+- **Support it** on [Ko-fi](https://ko-fi.com/F6J12CIYI5).
+- **Fund a feature or an integration** with your own pipeline, or **work with me** on image analysis and figures: write to remybonnavion42@gmail.com.
+- **Cite it** in your papers ("Cite this repository" on GitHub).
+
 ## Contributing
 
-Tests, the release script and the project layout are described in [CONTRIBUTING.md](CONTRIBUTING.md). Contributions need a signed Contributor License Agreement ([CLA.md](CLA.md)).
+Tests, the release script and the project layout are described in [CONTRIBUTING.md](CONTRIBUTING.md). Contributions are accepted under the Apache License 2.0.
 
 ## Licence
 
-[GNU Affero General Public License v3.0 only](LICENSE) (AGPL-3.0-only). Copyright (C) 2026 Remy Bonnavion. Third-party libraries and fonts keep their own licences ([THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)).
-
-A [commercial licence](COMMERCIAL-LICENSE.md) is available for organisations that want to use, embed or host FluoForge without the AGPL obligations, or that need an invoice, support or deployment help.
+[Apache License 2.0](LICENSE) (Apache-2.0). Copyright (C) 2026 Remy Bonnavion (see [NOTICE](NOTICE)). Versions up to v0.1.101 were released under AGPL-3.0-only. Third-party libraries and fonts keep their own licences ([THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)).

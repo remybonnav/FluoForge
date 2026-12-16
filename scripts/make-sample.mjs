@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* Makes the bundled sample image, assets/sample/fluoforge-sample-cells.tif (P4-T3: "Open sample figure").
    Every pixel is computed here from formulas and a fixed seed: no microscope image is used, so the file is

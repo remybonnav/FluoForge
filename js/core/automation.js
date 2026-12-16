@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* Driving FluoForge from a coding agent (P5-T12): the automation API, `window.FluoForge` (docs/AGENTS.md).

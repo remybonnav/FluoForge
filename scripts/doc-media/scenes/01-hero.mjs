@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 Remy Bonnavion
 // The finished example figure at the top of the manual (and of the README).
 import { exampleFigure, select, deselect, fitPage, dismissMessages, added, press, place, screenBox, api } from '../lib/app.mjs';
 

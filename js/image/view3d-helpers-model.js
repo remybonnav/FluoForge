@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* Spatial helpers of a 3D view (P6-T8), the pure part: where the wireframe box, the X/Y/Z axes symbol and the floor

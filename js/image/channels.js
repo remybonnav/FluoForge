@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* Channel panel: channel colours, display ranges and visibility, Z and time controls, pixel size, alpha and the tone curve (brightness and contrast). */

@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* The manual's picture tool measures an object's box on screen (scripts/doc-media/lib/app.mjs, boxOnScreen) with the

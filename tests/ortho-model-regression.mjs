@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* P5-T11: orthogonal views of a Z stack (js/image/ortho-model.js), in Node, on a synthetic stack whose voxel
    value encodes where it is: value = x + 32·y + 1024·z. Every pixel of the three views is checked exactly: the

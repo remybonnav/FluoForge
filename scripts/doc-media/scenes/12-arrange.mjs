@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 Remy Bonnavion
 // Selecting, aligning, the right-click menu, rulers and guides.
 import { fitPage, dismissMessages, screenBox, select } from '../lib/app.mjs';
 import { threeImages } from '../lib/three.mjs';

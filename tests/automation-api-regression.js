@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* P5-T12: the automation API, window.FluoForge (js/core/automation.js, docs/AGENTS.md). Each call against what the
