@@ -24,11 +24,8 @@ export default async function (studio, files) {
   await rec.caption('Select the panels (Ctrl+A)');
   await page.focus('#canvas-wrap');
   await rec.key('Control+a', { label: 'Ctrl+A', after: 400 });
-  await rec.caption('Arrange ▸ Grid…: rows, columns, labels');
+  await rec.caption('Arrange ▸ Grid…: columns (rows follow), labels');
   await rec.click('#rail-grid', { after: 500 });
-  await rec.click('#grid-rows', { after: 100 });
-  await page.fill('#grid-rows', '2');
-  await rec.hold(250);
   await rec.click('#grid-cols', { after: 100 });
   await page.fill('#grid-cols', '2');
   await rec.hold(300);
