@@ -4,6 +4,18 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v1.0.0 (2026-12-16)
+
+- **FluoForge 1.0.** The first stable release, after 102 versions (v0.1.0 to v0.1.101). Nothing in the app changes compared with v0.1.101; what 1.0 adds is the licence below and these promises:
+  - **Every project keeps opening.** A `.fluoforge` project saved by any version since v0.1.0, and the older `.mfcproj.zip`, `.mfcproj.json` and `.gz` formats, opens in every later version, looks the same and exports the same. Each release adds its own project to the compatibility tests (`tests/compat/`), and `npm test` fails if one of them no longer opens identically. A project from a newer version opens with what this version understands, and saving keeps the rest.
+  - **Exports stay faithful.** SVG, PDF and TIFF are made again from the source images at full resolution, never from the screen; an export that cannot be faithful fails with a message. The reference figure's exports are compared with stored copies at every test run.
+  - **Scripts keep working.** The figure script format (`"fluoforge": 1`) and the automation API (`window.FluoForge`, `apiVersion` 1) are stable: a call is only removed or changes meaning with a new format or API version; new calls do not change it (see [docs/AGENTS.md](docs/AGENTS.md)).
+  - **Private.** Everything runs in the browser, with no request to any other site, no account and no telemetry.
+- **Known limits:**
+  - **Browsers:** tested in Chrome (Chromium) and Firefox, which `npm test` runs. Edge uses the same engine as Chrome; Safari is not tested. Installing FluoForge as an app with `.fluoforge` file opening, saving back into the opened file and the Recent projects list need Chrome or Edge.
+  - **Files:** FluoForge reads TIFF (including ImageJ hyperstacks and OME-TIFF), PNG, JPEG and the formats listed in the manual. Microscope formats (CZI, LIF, ND2, ...), BigTIFF and 16-bit float images go through the Fiji conversion macro.
+  - **PDF fonts:** only the Liberation fonts are embedded in PDF exports.
+  - **Memory:** very large images and stacks are limited by what the browser can hold; FluoForge warns before opening one that may not fit.
 - **FluoForge is now licensed under the Apache License 2.0**, instead of AGPL-3.0-only with a separate commercial licence. Everyone, companies included, can use, modify and redistribute it freely, as long as the licence and the copyright notice (`NOTICE`) are kept. Versions up to v0.1.101 stay available under AGPL-3.0-only.
   - **No more commercial licence or Contributor License Agreement:** `COMMERCIAL-LICENSE.md` and `CLA.md` are removed. Contributions are accepted under Apache-2.0 (its section 5).
   - **Support FluoForge:** the README's new section and a link in the About dialog (in place of the commercial licence) say how to support it (Ko-fi), fund a feature or an integration, or work with its author. `.github/FUNDING.yml` shows the Ko-fi Sponsor button on GitHub.
