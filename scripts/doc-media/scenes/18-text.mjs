@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 Remy Bonnavion
 // Text: a caption with a superscript, then Size and Bold on the whole box; panel labels.
 import { select, fitPage, dismissMessages, screenBox, place, api, newFigure, importFiles } from '../lib/app.mjs';
 import { COLOURS } from '../lib/stack.mjs';

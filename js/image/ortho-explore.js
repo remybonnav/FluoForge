@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* Exploring an orthogonal views panel (P5-T11), as the 3D view is turned (js/image/view3d-navigate.js), without

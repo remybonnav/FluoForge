@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* Templates (P3-T6): "Save as template" writes the figure's layout, styles and labels to a

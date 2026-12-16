@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* P5-T3: a channel's legend name (js/tools/channel-name.js), in Node: "Ch" + its number + "-" + its name, at most
    10 characters in all ("Ch1-" included), a longer one cut so that its last character is "."; no name gives

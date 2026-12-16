@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* Icons from the sprite in index.html (#icon-sprite, P4-T1): <svg class="icon"><use href="#i-…"/></svg>.

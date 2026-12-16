@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* FluoForge from the command line (P5-T12), for coding agents and scripts on a development machine (docs/AGENTS.md).
 
@@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url';
 
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 /** What the app loads, the files its offline copy keeps (PRECACHE_FILES and PRECACHE_DIRS of scripts/release.mjs). */
-const PUBLISHED_FILES = ['index.html', 'style.css', 'manifest.webmanifest', 'LICENSE', 'COMMERCIAL-LICENSE.md', 'THIRD-PARTY-NOTICES.md'];
+const PUBLISHED_FILES = ['index.html', 'style.css', 'manifest.webmanifest', 'LICENSE', 'NOTICE', 'THIRD-PARTY-NOTICES.md'];
 const PUBLISHED_DIRS = ['js', 'assets', 'presets', 'tools'];
 const USAGE = `Usage:
   node tools/fluoforge-cli.mjs <figure.json> [--out <dir>] [--browser chromium|firefox] [--summary]

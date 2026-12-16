@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* P5-T9: editing scale bars already placed. The Scale bar panel has two sections: "Selected scale bar", with its own

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* Reads the PNG screenshots Playwright takes (8-bit RGB or RGBA, not interlaced) into RGBA pixels, for the GIF encoder.
    Development tool only (scripts/doc-media): not part of the app. */

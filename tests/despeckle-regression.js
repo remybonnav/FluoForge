@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* PI-T14: despeckle that can be undone at any time (ImageJ's Process ▸ Noise ▸ Despeckle, a display setting).

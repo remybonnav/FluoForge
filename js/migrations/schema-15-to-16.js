@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* Schema 15 → 16 (FluoForge 0.1.94). One addition: spatial helpers over 3D views (P6-T8). `display.view3d` may

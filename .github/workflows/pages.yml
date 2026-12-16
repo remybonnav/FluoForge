@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0
 # Copyright (C) 2026 Remy Bonnavion
 # Deploys the static app from main to GitHub Pages.
 # One-time setup: Settings > Pages > Build and deployment > Source: GitHub Actions.
@@ -31,7 +31,7 @@ jobs:
       # Every file listed in sw.js (the offline cache) must be published here; npm test checks it.
       - run: |
           mkdir -p _site
-          cp -r index.html style.css manifest.webmanifest sw.js js assets presets docs tools LICENSE COMMERCIAL-LICENSE.md THIRD-PARTY-NOTICES.md README.md _site/
+          cp -r index.html style.css manifest.webmanifest sw.js js assets presets docs tools LICENSE NOTICE THIRD-PARTY-NOTICES.md README.md _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

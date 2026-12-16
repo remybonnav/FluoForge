@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 :root{
@@ -652,7 +652,7 @@ body:not(.document-open) .panel,body:not(.document-open) .inspector-tabs,body:no
 .docprops-body .hint{margin:0 0 var(--space-2);}
 .modal button:focus-visible,.modal input:focus-visible,.modal select:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 .calib-warning .icon,.compare-warning .icon{display:inline-block;vertical-align:-3px;margin-right:var(--space-1);width:15px;height:15px;}
-/* About dialog (licence notices, AGPL section 13 source offer) */
+/* About dialog (licence notices, source link, support link) */
 .about-modal{width:380px;font-size:13px;line-height:1.5;color:var(--text);}
 .about-modal h2{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
 .about-modal h2 img{width:28px;height:28px;}

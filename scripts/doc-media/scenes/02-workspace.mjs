@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 Remy Bonnavion
 // The workspace overview (manual: The workspace).
 import { exampleFigure, select, fitPage, dismissMessages } from '../lib/app.mjs';
 

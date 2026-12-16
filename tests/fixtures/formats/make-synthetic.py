@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0
 # Copyright (C) 2026 Remy Bonnavion
 """Writes the synthetic TIFF fixtures that ImageJ cannot save (standard library only):
 signed16.tif (SampleFormat 2), packed12.tif (BitsPerSample 12, packed) and

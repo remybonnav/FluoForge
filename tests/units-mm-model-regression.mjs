@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* P5-T12a: millimetres as a document unit, the pure part, in Node: converting a page size between mm, cm, inches and
    pixels (js/ui/page-units.js convertLength, as the New figure dialog and Document settings do when the unit

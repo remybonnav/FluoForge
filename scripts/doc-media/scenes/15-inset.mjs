@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 Remy Bonnavion
 // Insets: draw an outline, create the inset, move the outline.
 import { select, fitPage, dismissMessages, screenBox, summary, added } from '../lib/app.mjs';
 import { stackFigure } from '../lib/stack.mjs';

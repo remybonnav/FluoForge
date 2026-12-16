@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 Remy Bonnavion
 // Scale bars: preview, attach, edit.
 import { select, fitPage, dismissMessages, summary } from '../lib/app.mjs';
 import { stackFigure } from '../lib/stack.mjs';

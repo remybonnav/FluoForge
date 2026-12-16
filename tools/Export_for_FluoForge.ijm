@@ -1,5 +1,5 @@
 // Export_for_FluoForge.ijm
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 //
 // Converts every microscope file in a folder (CZI, LIF, ND2, OIB, VSI, ... anything Bio-Formats

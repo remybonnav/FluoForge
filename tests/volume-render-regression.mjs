@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* PI-T15: the 3D view camera and CPU renderer (js/image/volume-model.js), in Node:
    - the front view (no rotation, fitted zoom 1, no pan) is the maximum intensity projection, value for value (8-bit,

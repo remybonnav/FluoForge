@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* A figure holding one stack of the examples, recoloured, for the Z stack scenes (scripts/doc-media). Development tool only. */
 import { newFigure, importFiles, api, place } from './app.mjs';

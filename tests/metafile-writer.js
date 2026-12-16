@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* Writes small EMF and WMF files for the tests (P3-T10b): tests/metafile-regression.mjs (Node) and
    tests/metafile-import-regression.js (browser) build the files they read with these.

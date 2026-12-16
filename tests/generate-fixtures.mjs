@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* Create the deterministic test images (pure Node, no Python):
    - tests/fixtures/large-multichannel.tif: 3 channels of 16-bit, 3072 x 1536, deflate, larger than the editor preview

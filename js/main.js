@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /*
@@ -351,7 +351,7 @@ function showDocPropsModal(onConfirm) {
   document.getElementById('m-name').focus();
 }
 
-/* About dialog: copyright, licence, and the AGPL section 13 offer of the running version's source. */
+/* About dialog: copyright, licence, the running version's source, and how to support FluoForge. */
 const FLUOFORGE_REPO = 'https://github.com/remybonnav/FluoForge';
 function showAboutDialog() {
   if (document.querySelector('.about-backdrop')) return;
@@ -365,11 +365,11 @@ function showAboutDialog() {
       <h2 id="about-title"><img src="assets/FluoForge-app-icons/fluoforge-icon-small.svg" alt="">FluoForge</h2>
       <p class="about-dim">Version <span id="about-version"></span></p>
       <p>Copyright (C) 2026 Remy Bonnavion</p>
-      <p id="about-licence">Licensed under the <a href="LICENSE" target="_blank" rel="noopener">GNU Affero General Public License v3.0 only</a>.</p>
-      <p class="about-dim">FluoForge comes with ABSOLUTELY NO WARRANTY. You may redistribute and modify it under the terms of that licence.</p>
+      <p id="about-licence">Licensed under the <a href="LICENSE" target="_blank" rel="noopener">Apache License 2.0</a>.</p>
+      <p class="about-dim">FluoForge is provided "as is", without warranties or conditions of any kind. You may use, modify and redistribute it under the terms of that licence.</p>
       <ul>
         <li><a id="about-source" target="_blank" rel="noopener">Source code</a></li>
-        <li><a href="COMMERCIAL-LICENSE.md" target="_blank" rel="noopener">Commercial licence</a></li>
+        <li><a id="about-support" href="https://github.com/remybonnav/FluoForge#support-fluoforge" target="_blank" rel="noopener" title="Support FluoForge on Ko-fi, fund a feature or an integration, or work with its author">Support FluoForge</a></li>
         <li><a href="THIRD-PARTY-NOTICES.md" target="_blank" rel="noopener">Third-party notices</a></li>
       </ul>
       <div class="btn-row"><button type="button" id="about-close">Close</button></div>

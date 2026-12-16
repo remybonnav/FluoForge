@@ -1,0 +1,8 @@
+FluoForge
+Copyright (C) 2026 Remy Bonnavion
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+Versions up to v0.1.101 were released under the GNU Affero General Public License v3.0 only.
+
+FluoForge bundles third-party libraries and fonts that keep their own licences;
+see THIRD-PARTY-NOTICES.md and the licence files in assets/vendor/ and assets/fonts/.

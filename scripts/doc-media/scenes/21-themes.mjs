@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 Remy Bonnavion
 // Themes, the colour-vision preview, Preferences, the command palette, panels kept open.
 import { select, fitPage, dismissMessages, press, exampleFigure, pageRect } from '../lib/app.mjs';
 

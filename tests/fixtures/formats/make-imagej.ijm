@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 // Writes rgb8.tif, gray16.tif, float32.tif and hyperstack.tif (ImageJ 1.54p).
 // Run: java -jar ij.jar -batch make-imagej.ijm <this folder>/

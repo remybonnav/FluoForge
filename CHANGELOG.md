@@ -4,6 +4,11 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+- **FluoForge is now licensed under the Apache License 2.0**, instead of AGPL-3.0-only with a separate commercial licence. Everyone, companies included, can use, modify and redistribute it freely, as long as the licence and the copyright notice (`NOTICE`) are kept. Versions up to v0.1.101 stay available under AGPL-3.0-only.
+  - **No more commercial licence or Contributor License Agreement:** `COMMERCIAL-LICENSE.md` and `CLA.md` are removed. Contributions are accepted under Apache-2.0 (its section 5).
+  - **Support FluoForge:** the README's new section and a link in the About dialog (in place of the commercial licence) say how to support it (Ko-fi), fund a feature or an integration, or work with its author. `.github/FUNDING.yml` shows the Ko-fi Sponsor button on GitHub.
+  - **Cite it:** `CITATION.cff` gives GitHub's "Cite this repository".
+- Development: every `SPDX-License-Identifier` header says `Apache-2.0` (the doc-media scenes now have one too); `package.json` says Apache-2.0; `NOTICE` replaces `COMMERCIAL-LICENSE.md` in the offline cache, the published files and the command-line tool's list. `release-regression` checks the licence files, every header and that nothing links to the removed files; `about-regression` checks the new licence line and the Support link.
 - **Manual:** the Text and Grid recordings show the fixed behaviour (B-T1 to B-T3). The text recording no longer selects the word "Text" first: it types into a new box, makes "2+" superscript, then changes Size and Bold for the whole box. The grid recording types only Columns, and the rows follow.
 - Development: the manual's picture tool (`scripts/doc-media/lib/app.mjs`, `screenBox`) measures an object's box on screen with the app's `absoluteBox`, so the box is right also for an object inside a selection of several (before, it was relative to the selection, and a click aimed at it landed elsewhere). New suite `doc-media-box-regression`.
 

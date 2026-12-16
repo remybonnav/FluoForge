@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* P3-T10b: EMF and WMF files played into SVG (js/image/metafile.js), in Node, from files written by
    tests/metafile-writer.js: sizes and mapping modes, world transforms, pens and brushes, shapes, arcs,

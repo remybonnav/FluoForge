@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* Windows metafiles as SVG (P3-T10b): EMF (Enhanced Metafile, Prism and Office on Windows) and WMF
