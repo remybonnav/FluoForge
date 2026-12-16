@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* P3-T8: the pure part of microscopy annotations (js/tools/annotate-model.js), in Node: Z, time and
    magnification label texts, channel label colours, label placement on an image corner, ROI numbering,

@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* PI-T10: seeing which images are linked. On the reference figure (a quick figure, and img1 with its

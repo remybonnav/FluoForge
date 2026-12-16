@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* P3-T3: the panel letters' pure model (js/layout/letters-model.js), in Node: the letter sequence (A…Z,
    AA…, lower case), the style's defaults and checks, the reading order (pages, rows of panels with the

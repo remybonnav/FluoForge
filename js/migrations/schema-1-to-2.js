@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* Schema 1 → 2 (FluoForge 0.1.6). Each image channel gains a display gamma and an invert flag

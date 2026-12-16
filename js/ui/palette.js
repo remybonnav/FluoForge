@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* The command palette (Ctrl+K) and the shortcut sheet (?), P4-T2. Both are built, each time they open, from the

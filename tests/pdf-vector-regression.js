@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* P3-T10a: a PDF page imported as a vector panel (the pure part: tests/pdf-vector-model-regression.mjs).

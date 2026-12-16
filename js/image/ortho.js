@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* Orthogonal views of a Z stack (P5-T11). "Add orthogonal views" (Channels ▸ Z section, next to "Add 3D view")

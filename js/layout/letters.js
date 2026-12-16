@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* Panel letters (P3-T3). A lettered panel is an image with `mfcLetter` ({ skip, text }: skipped, or its

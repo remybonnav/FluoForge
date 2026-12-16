@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* Node checks run by `npm test` before the browser suites (alone: `node tests/migrations-regression.mjs`):
    - every migration in js/migrations/ alone, as the pure JSON function it must be;

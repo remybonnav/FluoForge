@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* P5-T1: the 3D viewer follows the channel settings. On a 3-channel, 20-slice 12-bit stack (thin bright dots on a

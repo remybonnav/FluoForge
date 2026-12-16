@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* Headless test runner (`npm test`).
    1. In Node: checks that the version is the same everywhere and tests the release script and the

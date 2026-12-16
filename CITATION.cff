@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use FluoForge to make figures for a publication, please cite it as below."
+title: "FluoForge: publication figures from multichannel microscopy images, in the browser"
+type: software
+authors:
+  - family-names: Bonnavion
+    given-names: Remy
+license: Apache-2.0
+repository-code: "https://github.com/remybonnav/FluoForge"
+url: "https://remybonnav.github.io/FluoForge/"
+abstract: >-
+  FluoForge is a browser-only figure editor for multichannel fluorescence microscopy images.
+  It opens ImageJ/Fiji and OME-TIFF files with their channels and calibration, keeps the raw data editable,
+  and exports TIFF, PNG, SVG and PDF rebuilt from the original pixels, with a figure report for reproducibility.
+  Nothing is installed or uploaded.
+keywords:
+  - microscopy
+  - fluorescence
+  - scientific figures
+  - image visualization
+  - ImageJ
+  - OME-TIFF

@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* Schema 3 → 4 (FluoForge 0.1.9). One addition: an image may carry `mfcCompareGroup`, the number

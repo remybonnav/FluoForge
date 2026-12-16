@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 Remy Bonnavion
 // Cropping, and cropping to a shape.
 import { fitPage, dismissMessages, screenBox, select, newFigure, importFiles, api, place, summary } from '../lib/app.mjs';
 import { COLOURS } from '../lib/stack.mjs';

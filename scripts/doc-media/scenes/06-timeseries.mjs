@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 Remy Bonnavion
 // Time series: the frame slider, and a series montage of the time-lapse.
 import { newFigure, importFiles, select, fitPage, dismissMessages, screenBox, place, press, api, pageRect } from '../lib/app.mjs';
 

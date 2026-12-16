@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* Version bookkeeping (`npm run release`).
 
@@ -33,7 +33,7 @@ const SW_VERSION_RE = /(const VERSION = ')([^']*)(';)/;
 const SW_ASSETS_RE = /(const ASSETS = \[\n)([\s\S]*?)(\];)/;
 /* What the service worker keeps for offline use: the files the app loads or links to. Not the docs, tests or tools
    for development. Each top-level name must also be published by .github/workflows/pages.yml. */
-export const PRECACHE_FILES = ['index.html', 'style.css', 'manifest.webmanifest', 'LICENSE', 'COMMERCIAL-LICENSE.md', 'THIRD-PARTY-NOTICES.md'];
+export const PRECACHE_FILES = ['index.html', 'style.css', 'manifest.webmanifest', 'LICENSE', 'NOTICE', 'THIRD-PARTY-NOTICES.md'];
 export const PRECACHE_DIRS = ['js', 'assets', 'presets', 'tools'];
 
 const read = (root, file) => readFileSync(join(root, file), 'utf8');

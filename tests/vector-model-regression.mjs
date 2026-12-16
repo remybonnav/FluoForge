@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* P3-T10: the pure part of vector panels (js/image/vector-model.js), in Node: an SVG's size on paper,
    its viewBox transform, the embedded face for a font family, CSS scoping and id renaming, external

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* P3-T7: the pure part of rulers, guides and smart guides (js/layout/guides-model.js), in Node: ruler
    ticks in cm, inches and px for the zoom; guides read from docProps; margin and journal column guides;

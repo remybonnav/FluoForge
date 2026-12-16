@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* P6-T8: the spatial helpers of a 3D view (js/image/view3d-helpers-model.js), in Node:
    - they follow the renderer exactly: a uniform stack rendered by renderView is seen only inside the box's outline

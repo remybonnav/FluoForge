@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* Drives the real app in a headless Chromium for the manual's pictures (scripts/doc-media): a local static server for the
    repository, a page of the app, still pictures (PNG or JPEG) and recordings (animated GIF) with a drawn pointer.

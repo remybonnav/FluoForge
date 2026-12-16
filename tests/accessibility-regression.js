@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* Accessibility (P4-T7): roles and labels on toolbars, tabs, dialogs and the layers list; focus kept in dialogs.

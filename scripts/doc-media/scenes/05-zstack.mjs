@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 Remy Bonnavion
 // Z stacks and time series: Z display, slices, frames, series montage.
 import { newFigure, importFiles, api, select, fitPage, dismissMessages, screenBox, place, press } from '../lib/app.mjs';
 

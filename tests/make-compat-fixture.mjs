@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* Builds a fixture for tests/compat/ (`npm run compat-fixture -- …`). Every release adds its own
    fixture before it ships (docs/PROJECT-FORMAT.md).

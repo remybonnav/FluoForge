@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* Installable and offline (P4-T6), step 6 of `npm test`, in Chromium and Firefox. Run alone with
    node tests/run-headless.mjs --suite=offline-install [--browser=chromium].

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* Node checks run by `npm test` before the browser suites (and alone with `node tests/release-regression.mjs`):
    - scripts/release.mjs on a throwaway copy of the files it edits: bump, idempotence, CHANGELOG
@@ -172,10 +172,10 @@ export function runReleaseRegressions() {
 
   const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
   const sections = readme.split('\n').filter(l => /^##+ /.test(l)).map(l => l.replace(/^#+ /, ''));
-  assert('The README keeps only the pitch, the recordings, the quick start, contributing and licence sections', sections.join('|') === 'Why FluoForge|See it in action|Quick start|Run it locally|Contributing|Licence', sections.join(', '));
+  assert('The README keeps only the pitch, the recordings, the quick start, support, contributing and licence sections', sections.join('|') === 'Why FluoForge|See it in action|Quick start|Run it locally|Support FluoForge|Contributing|Licence', sections.join(', '));
   assert('The README has the live link, a screenshot and the manual link',
     readme.includes('https://remybonnav.github.io/FluoForge/') && /!\[[^\]]+\]\(docs\/images\/[^)]+\)/.test(readme) && readme.includes('(docs/MANUAL.md)'));
-  assert('The README is short', readme.split('\n').length <= 60, readme.split('\n').length + ' lines');
+  assert('The README is short', readme.split('\n').length <= 70, readme.split('\n').length + ' lines');
 
   const contributing = readFileSync(join(ROOT, 'CONTRIBUTING.md'), 'utf8');
   const suites = [...readFileSync(join(ROOT, 'tests/browser-regression.html'), 'utf8').matchAll(/data-suite="([^"]+)"/g)].map(m => m[1]);
@@ -199,6 +199,28 @@ export function runReleaseRegressions() {
     /actions\/upload-pages-artifact@/.test(build) && !/deploy-pages@/.test(build) && /cp -r [^\n]+ _site\//.test(build) &&
     /needs: build/.test(deploy) && /actions\/deploy-pages@/.test(deploy) && !/upload-pages-artifact@|actions\/checkout@/.test(deploy) && /environment:\s*\n\s*name: github-pages/.test(deploy),
     `build: ${build.length} chars, deploy: ${deploy.length} chars`);
+
+  // --- Licence (Apache-2.0 from v1.0.0; versions up to v0.1.101 were AGPL-3.0-only) ------------
+  const tracked = spawnSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8' }).stdout.split('\0').filter(Boolean);
+  assert('The file list comes from git', tracked.includes('LICENSE') && tracked.includes('index.html'), tracked.length + ' files');
+  assert('LICENSE is the Apache License 2.0', /^\s*Apache License\s+Version 2\.0, January 2004/.test(readFileSync(join(ROOT, 'LICENSE'), 'utf8')));
+  assert('NOTICE gives the copyright and the licence', /Copyright \(C\) 2026 Remy Bonnavion/.test(readFileSync(join(ROOT, 'NOTICE'), 'utf8')) && /Apache License, Version 2\.0/.test(readFileSync(join(ROOT, 'NOTICE'), 'utf8')));
+  assert('package.json and package-lock.json say Apache-2.0', JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).license === 'Apache-2.0' && JSON.parse(readFileSync(join(ROOT, 'package-lock.json'), 'utf8')).packages[''].license === 'Apache-2.0');
+  const textFiles = tracked.filter(f => /\.(js|mjs|css|html|md|yml|ijm|py|java|json|cff)$/.test(f) && !f.startsWith('assets/vendor/') && !f.startsWith('tests/compat/') && f !== 'CHANGELOG.md');
+  const wrongHeader = [], noHeader = [], oldLinks = [];
+  for (const f of textFiles) {
+    const text = readFileSync(join(ROOT, f), 'utf8');
+    const ids = [...text.matchAll(/SPDX-License-Identifier: ([\w.-]+)/g)].map(m => m[1]);
+    if (ids.some(id => id !== 'Apache-2.0') && f !== 'tests/release-regression.mjs') wrongHeader.push(f); // this file holds the pattern itself
+    if (/^(js|scripts|tools|tests)\/.*\.(js|mjs)$/.test(f) && !/^(\/\*\s*\n\s*\*|\/\/) SPDX-License-Identifier: Apache-2\.0\n/.test(text.replace(/^#!.*\n/, ''))) noHeader.push(f);
+    if (/CLA\.md|COMMERCIAL-LICENSE\.md/.test(text) && f !== 'tests/release-regression.mjs' && f !== 'tests/about-regression.js') oldLinks.push(f);
+  }
+  assert('Every SPDX line says Apache-2.0', wrongHeader.length === 0, wrongHeader.join(', '));
+  assert('Every script in js/, scripts/, tools/ and tests/ starts with the Apache-2.0 header', noHeader.length === 0, noHeader.join(', '));
+  assert('The commercial licence and the CLA are gone, and nothing links to them', !existsSync(join(ROOT, 'COMMERCIAL-LICENSE.md')) && !existsSync(join(ROOT, 'CLA.md')) && oldLinks.length === 0, oldLinks.join(', '));
+  const funding = readFileSync(join(ROOT, '.github/FUNDING.yml'), 'utf8'), citation = readFileSync(join(ROOT, 'CITATION.cff'), 'utf8');
+  assert('The sponsor button (Ko-fi only) and the citation file are set', /^ko_fi: F6J12CIYI5$/m.test(funding) && !/^github:/m.test(funding) && !/github\.com\/sponsors/.test(readFileSync(join(ROOT, 'README.md'), 'utf8'))
+    && /^cff-version: 1\.2\.0$/m.test(citation) && /^license: Apache-2\.0$/m.test(citation) && /family-names: Bonnavion/.test(citation));
 
   const manual = readFileSync(join(ROOT, 'docs/MANUAL.md'), 'utf8');
   assert('The feature details moved from the README are in the manual',

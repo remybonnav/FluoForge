@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* Locks: the layer lock (nothing can be changed) and the position/size lock (moving, scaling and rotating blocked), and the Fabric flags derived from them. */

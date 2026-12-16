@@ -2,20 +2,9 @@
 
 Thank you for your interest in FluoForge.
 
-## Contributor License Agreement
+## Licence of contributions
 
-FluoForge is offered under AGPL-3.0-only and, separately, under a commercial licence (see [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md)). To keep offering the commercial licence, the project needs the right to relicense every contribution.
-
-For that reason, **every outside contribution needs a signed Contributor License Agreement** ([CLA.md](CLA.md)) before it can be merged. This applies to code, documentation, tests and assets.
-
-To sign it:
-
-1. Read [CLA.md](CLA.md).
-2. Fill in your details and sign it.
-3. Send it to the maintainer at remybonnavion42@gmail.com.
-4. Tick the CLA box in the pull request template.
-
-If your employer has rights to your work, your employer must agree to the contribution as well.
+FluoForge is licensed under the [Apache License 2.0](LICENSE). By opening a pull request, you agree that your contribution is licensed under the same terms, as section 5 of the licence says. No separate agreement is needed. If your employer has rights to your work, make sure it agrees to the contribution.
 
 ## Working on the code
 
@@ -29,11 +18,11 @@ If your employer has rights to your work, your employer must agree to the contri
 - New source files start with this header, in the comment syntax of the file type:
 
   ```
-  SPDX-License-Identifier: AGPL-3.0-only
+  SPDX-License-Identifier: Apache-2.0
   Copyright (C) 2026 Remy Bonnavion
   ```
 
-- If you add a third-party library or font, add it to [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) with its version, licence and source. Its licence must be compatible with both AGPL-3.0 and the commercial licence; in practice, a permissive licence. Vendor it in `assets/vendor/` and pin it in `assets/vendor/VERSIONS.md` (version, source URL, SHA-256): the app makes no third-party requests.
+- If you add a third-party library or font, add it to [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) with its version, licence and source. Its licence must allow it to ship with an Apache-2.0 project: in practice, a permissive licence (MIT, BSD, Apache-2.0, ISC, Zlib, CC0, or the OFL for fonts). Not GPL, AGPL or LGPL. Vendor it in `assets/vendor/` and pin it in `assets/vendor/VERSIONS.md` (version, source URL, SHA-256): the app makes no third-party requests.
 
 ## Tests
 

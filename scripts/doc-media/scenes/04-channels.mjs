@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 Remy Bonnavion
 // Channels, contrast and calibration.
 import { newFigure, importFiles, api, select, fitPage, dismissMessages, screenBox, channelRow } from '../lib/app.mjs';
 

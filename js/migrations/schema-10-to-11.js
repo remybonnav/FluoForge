@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* Schema 10 → 11 (FluoForge 0.1.62). One addition: 3D views of a Z stack (PI-T15). An image may carry

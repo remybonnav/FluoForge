@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 Remy Bonnavion
 // Panel letters: the letters on a quick figure, with the Panel letters panel.
 import { exampleFigure, select, fitPage, dismissMessages, press, pageRect } from '../lib/app.mjs';
 

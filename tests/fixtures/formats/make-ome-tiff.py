@@ -1,5 +1,5 @@
 #@ File (label = "Output folder", style = "directory") folder
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0
 # Copyright (C) 2026 Remy Bonnavion
 # Writes ome-tiff.ome.tif with Bio-Formats (Fiji's Jython): 3 channels x 2 slices, uint16, DimensionOrder XYZCT,
 # PhysicalSizeX in nm, channel names and colours, SignificantBits 12.

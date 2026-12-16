@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* Tables for the EPS reader (P3-T10c): PostScript's StandardEncoding and ISOLatin1Encoding (glyph names

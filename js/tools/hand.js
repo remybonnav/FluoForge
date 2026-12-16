@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* Panning the view: dragging scrolls the page in its frame (#canvas-wrap), as the scroll bars do. Nothing is

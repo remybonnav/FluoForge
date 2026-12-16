@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* P6-T7a: orthogonal views and 3D views take their new size after Undo, Redo, reopening and pasting. On a synthetic

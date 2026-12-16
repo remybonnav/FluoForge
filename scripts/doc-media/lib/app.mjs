@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* Shortcuts for the manual's scenes (scripts/doc-media): set a figure up through the app's own automation API
    (window.FluoForge, docs/AGENTS.md) and the file input, so what the pictures show is what the interface makes.

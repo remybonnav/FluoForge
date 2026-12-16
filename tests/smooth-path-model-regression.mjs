@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* P5-T10: smoothing a drawn line (js/tools/smooth-path.js), in Node. A zigzag of many points becomes far fewer
    curves, every drawn point within the tolerance of the curve; a tolerance of 0 keeps every point; a closed line

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Remy Bonnavion
 /* P3-T9a: the pure part of the calibration warnings (js/image/calibration-model.js), in Node: usable
    values, equality allowing for rounding, the warning text and where a value comes from.

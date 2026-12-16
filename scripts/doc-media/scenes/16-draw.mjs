@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 Remy Bonnavion
 // Shapes, pen paths (an arrow) and freehand drawing.
 import { select, fitPage, dismissMessages, screenBox } from '../lib/app.mjs';
 import { stackFigure } from '../lib/stack.mjs';

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 Remy Bonnavion
 // Exporting: the Export menu, the Export dialog, Copy out, the figure report and Check figure.
 import { select, fitPage, dismissMessages, press } from '../lib/app.mjs';
 import { heroFigure } from './01-hero.mjs';

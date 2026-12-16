@@ -1,6 +1,6 @@
 # Third-party notices
 
-FluoForge is licensed under AGPL-3.0-only (see [LICENSE](LICENSE)). It uses the third-party components below, which keep their own licences. All of them are bundled in this repository; the app loads nothing from a CDN. `assets/vendor/VERSIONS.md` pins each file by SHA-256.
+FluoForge is licensed under the Apache License 2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)). It uses the third-party components below, which keep their own licences. All of them are bundled in this repository; the app loads nothing from a CDN. `assets/vendor/VERSIONS.md` pins each file by SHA-256.
 
 Each licence was checked on 2026-11-17 against the component's licence file and `package.json` at the exact version used, or against its bundled licence file and file header.
 
@@ -54,12 +54,12 @@ Each licence was checked on 2026-11-17 against the component's licence file and 
 - **Fire** (checked on 2026-11-19)
   - The 32 control points are those of `ij/plugin/LutLoader.java` in ImageJ 1.x, interpolated to 256 entries the same way. ImageJ 1.x is in the public domain.
 
-## Compatibility with AGPL-3.0 and items to watch
+## Compatibility with Apache-2.0 and items to watch
 
 - **No incompatible licence was found.**
-  - MIT, Zlib, BSD-3-Clause and the MIT option of JSZip are permissive and compatible with AGPL-3.0. Apache-2.0 (pdf.js) is compatible with GPL-3.0 and AGPL-3.0 when, as here, the combined work is distributed under the (A)GPL; its NOTICE-free licence only asks that the licence and notices be kept. So are CC0, the public domain (ImageJ) and the Matplotlib License, which only asks that its notice be kept and changes summarised.
+  - MIT, Zlib, BSD-3-Clause and the MIT option of JSZip are permissive: they can ship in an Apache-2.0 project as long as their notices are kept. pdf.js is itself Apache-2.0, without a NOTICE file. So can CC0, the public domain (ImageJ) and the Matplotlib License, which only asks that its notice be kept and changes summarised.
   - The fonts stay under the OFL 1.1 as separate works. The OFL allows bundling them with software under any licence, provided the fonts themselves are not relicensed and derivative fonts do not use the reserved name "Liberation".
 - **Licence files.** Every bundled library has its licence file next to it in `assets/vendor/`.
 - **JSZip is dual-licensed.** FluoForge uses the MIT option. The GPL-3.0 option is not needed.
 - **svg2pdf.js is modified locally.** The MIT licence allows this. The change is marked in the file, and the original copyright notice is kept in `assets/vendor/LICENSE-svg2pdf.txt`.
-- **Commercial licence.** All of the licences above are permissive, so these components can also be shipped under FluoForge's separate commercial licence, provided their own notices are kept.
+- **Use by companies.** All of the licences above are permissive, so FluoForge and these components can be used, modified and redistributed, also commercially, provided their own notices are kept.

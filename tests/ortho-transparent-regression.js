@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* P6-T7b: a transparent gap and corner for orthogonal views. On a synthetic 2-channel, 8-slice 16-bit stack (as
