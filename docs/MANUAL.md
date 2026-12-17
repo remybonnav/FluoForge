@@ -15,7 +15,7 @@ The figure below was made in FluoForge from two confocal Z stacks with four chan
 
 The rest of this manual shows how.
 
-![Finished example figure: rows A–E and F–J show the nuclei, marker 1, membrane and marker 2 channels of two Z stacks and their merges, with 20 µm scale bars; K is a magnified inset of E with a 10 µm scale bar; L is a 3D view of the first stack with its wireframe box and X/Y/Z axes; M shows orthogonal views of the second stack with a yellow crosshair](images/example-figure.jpg)
+![Finished example figure: rows A–D and E–H show the nuclei, membrane and marker 2 channels of two Z stacks and their merges, named on black bands above the top row, with 20 µm scale bars; I is a magnified inset of D with a 10 µm scale bar; J is a 3D view of the first stack with its wireframe box and X/Y/Z axes; K shows orthogonal views of the second stack with a yellow crosshair](images/example-figure.jpg)
 
 **How to read this manual.**
 - **Screenshots:** red frames and numbered red markers point at what the text explains.
