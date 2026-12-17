@@ -38,6 +38,25 @@ function compatSummary(state) {
   };
 }
 
+/** `state` with each object placed by the origin its fixture recorded (the page in this version's figure).
+    FluoForge places objects by their top-left corner; before 1.0.1 an object saved while it was part of a
+    selection of several was stored with its centre as origin, and it now opens with its top-left origin at the
+    same place (js/project.js, restoreTopObject). Its left/top are given here at the recorded origin, so the
+    comparison still asks for the same place on the page. Uses Fabric, so only in the version under test. */
+function compatAtOrigins(state, expected) {
+  const out = JSON.parse(JSON.stringify(state));
+  (out.objects || []).forEach((obj, i) => {
+    const want = expected && expected.objects && expected.objects[i];
+    if (!want || !want.originX || !want.originY || (want.originX === obj.originX && want.originY === obj.originY)) return;
+    const at = new fabric.Object({ width: obj.width, height: obj.height, strokeWidth: obj.strokeWidth, strokeUniform: obj.strokeUniform,
+      scaleX: obj.scaleX, scaleY: obj.scaleY, angle: obj.angle, skewX: obj.skewX, skewY: obj.skewY, flipX: obj.flipX, flipY: obj.flipY,
+      originX: obj.originX, originY: obj.originY, left: obj.left, top: obj.top });
+    const point = at.translateToOriginPoint(at.getCenterPoint(), want.originX, want.originY);
+    Object.assign(obj, { originX: want.originX, originY: want.originY, left: point.x, top: point.y });
+  });
+  return out;
+}
+
 /** Differences between two summaries, as readable paths ("objects[3].left: 120 ≠ 121"). Numbers may differ by `tolerance`. */
 function compatDifferences(actual, expected, tolerance = 0.02, path = '') {
   if (typeof expected === 'number' && typeof actual === 'number')

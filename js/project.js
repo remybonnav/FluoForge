@@ -103,11 +103,17 @@ const MFC_PROJECT = (() => {
     }
     if (obj.clipPath) json.clipPath = serializeObject(obj.clipPath);
     if (obj.ffUnknownFields) for (const [key, value] of Object.entries(obj.ffUnknownFields)) if (!(key in json)) json[key] = copy(value);
+    // An object of a selection of several is stored with its place on the page, not in the selection. It keeps its
+    // own origin (top-left): before 1.0.1 it was stored with its centre as origin, which the Crop tool and others,
+    // reading left/top as the corner, took for a place half the object away once the state came back (undo, redo,
+    // reopening, a paste). restoreTopObject sets such an object back to its top-left origin.
     if (top && obj.group?.type === 'activeSelection') {
       const m = obj.calcTransformMatrix(), d = fabric.util.qrDecompose(m);
-      Object.assign(json, { originX: 'center', originY: 'center', left: m[4], top: m[5],
-        scaleX: Math.abs(d.scaleX), scaleY: Math.abs(d.scaleY), angle: d.angle,
-        skewX: d.skewX, skewY: 0, flipX: d.scaleX < 0, flipY: d.scaleY < 0 });
+      const page = { scaleX: Math.abs(d.scaleX), scaleY: Math.abs(d.scaleY), angle: d.angle, skewX: d.skewX, skewY: 0, flipX: d.scaleX < 0, flipY: d.scaleY < 0 };
+      const at = new fabric.Object({ width: obj.width, height: obj.height, strokeWidth: obj.strokeWidth, strokeUniform: obj.strokeUniform,
+        originX: obj.originX, originY: obj.originY, ...page });
+      at.setPositionByOrigin(new fabric.Point(m[4], m[5]), 'center', 'center');
+      Object.assign(json, page, { originX: obj.originX, originY: obj.originY, left: at.left, top: at.top });
     }
     return json;
   }
@@ -238,6 +244,20 @@ const MFC_PROJECT = (() => {
     obj.setCoords();
     return obj;
   }
+  /** An object of the figure (not a group's part or a shape crop), restored from its JSON. FluoForge places such
+   *  objects by their top-left corner; one stored with another origin (an object of a selection of several, before
+   *  1.0.1) is set back to its top-left origin at exactly the same place, so the tools that read left/top as its
+   *  corner (Crop, ...) find it where it is drawn. */
+  async function restoreTopObject(json, registry = MFC.getRegistry()) {
+    const obj = await restoreObject(json, registry);
+    if (obj.originX !== 'left' || obj.originY !== 'top') {
+      const center = obj.getCenterPoint();
+      obj.set({ originX: 'left', originY: 'top' });
+      obj.setPositionByOrigin(center, 'center', 'center');
+      obj.setCoords();
+    }
+    return obj;
+  }
   /** The mfcIds of an object, its group's children and their shape crops: its entries in the registry. */
   function idsOf(obj, ids = []) {
     if (obj.mfcId) ids.push(obj.mfcId);
@@ -279,7 +299,7 @@ const MFC_PROJECT = (() => {
           continue;
         }
       }
-      try { objects.push(await restoreObject(json, registry)); }
+      try { objects.push(await restoreTopObject(json, registry)); }
       catch (error) { if (error.name !== 'UnsupportedObject') throw error; unsupported.push({ index, json: copy(json) }); }
     }
     // A moved object takes the step's place and size; one that would not then match the step exactly is rebuilt.
@@ -287,7 +307,7 @@ const MFC_PROJECT = (() => {
       for (const move of moves) {
         move.obj.set(move.props); move.obj.setCoords();
         if (hashText(JSON.stringify(serializeObject(move.obj, true))) !== objectKey(move.json)) {
-          objects[objects.indexOf(move.obj)] = await restoreObject(move.json, registry);
+          objects[objects.indexOf(move.obj)] = await restoreTopObject(move.json, registry);
           move.obj.set(move.was); move.obj.setCoords();
         }
       }
@@ -319,7 +339,7 @@ const MFC_PROJECT = (() => {
     // Prepare before clearing so a missing/corrupt source cannot destroy the working canvas.
     const registry = {}, objects = [], unsupported = [];
     for (const [index, json] of state.objects.entries()) {
-      try { objects.push(await restoreObject(json, registry)); }
+      try { objects.push(await restoreTopObject(json, registry)); }
       catch (error) { if (error.name !== 'UnsupportedObject') throw error; unsupported.push({ index, json: copy(json) }); }
     }
     kept = { schema: state.schema > SCHEMA ? state.schema : null,
@@ -607,7 +627,7 @@ const MFC_PROJECT = (() => {
       return fingerprint(state) !== context.savedFingerprint;
     } catch (_) { return true; } // cannot tell: better to ask than to lose work
   }
-  return { SCHEMA, FORMAT, migrateState, registerSource, sources, captureState, restoreState, restoreObject, serializeObject, fingerprint, objectKey, shareObjects,
+  return { SCHEMA, FORMAT, migrateState, registerSource, sources, captureState, restoreState, restoreObject, restoreTopObject, serializeObject, fingerprint, objectKey, shareObjects,
     referencedSources, prepareSave, buildArchive, commitSave, readArchive, saveProject, loadProject,
     pickAndLoadProject, createProject, createFromTemplate, restoreVersion, showVersions, status, adoptRecovery, hasUnsavedChanges,
     get context() { return context; }, get suspended() { return restoring || busy; } };
