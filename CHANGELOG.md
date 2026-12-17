@@ -4,6 +4,13 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v1.0.1 (2026-12-17)
+
+- **Crop works again on panels after Add labels, Undo or Redo.** The Crop tool could show its border far from the image, about half an image down and to the right, and **Apply Crop** then gave a broken panel.
+  - **When:** after **Redo** of **Add labels**, after **Undo** of something done after adding labels (also when undoing the labels did not help), after reopening a project saved while several objects were selected, and on a pasted copy of several objects.
+  - **The cause:** an object that was part of a selection of several was stored (History step, save, recovered draft, copy) with its centre as its origin. Add labels leaves the panels selected when it records its step. Once such a state came back, the Crop tool read the centre as the image's corner.
+  - **Now:** such objects are stored by their top-left corner, as all others. Projects saved by earlier versions with this problem are repaired when opened: every object keeps its place on the page and the crop works; the next save stores it fixed.
+- Development: `js/project.js`: `serializeObject` stores an object of a selection with its own origin at its place on the page; the new `restoreTopObject` sets an object stored with another origin back to its top-left origin at the same place (opening, Undo, Redo, paste in `js/core/clipboard.js`). `tests/compat-summary.js` (`compatAtOrigins`) compares a fixture's objects at the origin it recorded, so the place on the page is still checked (fixture `v0.1.86-label-sizes` has three labels stored by their centre). New suite `selection-origin-regression`.
 - **README: a Roadmap** with what comes next, as a checklist: opening microscope files (CZI, LIF, ND2, ...) directly, without converting them in Fiji, and video tutorials on YouTube. `release-regression` accepts the new section (and up to 75 lines).
 - **The example figure** at the top of the README and the manual has its channel names on black bands, so the yellow "Marker 2" can be read; the merge's " + " is written in white there. The nuclei are shown in cyan instead of blue, which is brighter and reads on the band. Made with the Text panel's **Box background** on the quick figure's headers. It also leaves out channel 2 (green, "Marker 1"), which shows next to nothing in these stacks: three channel panels and their merge per row, and the inset, 3D view and orthogonal views without it. Development: `exampleFigure` (`scripts/doc-media/lib/app.mjs`) takes the channels to show and their colours; `scripts/doc-media/scenes/01-hero.mjs` uses it.
 

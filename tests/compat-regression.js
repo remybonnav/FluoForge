@@ -51,7 +51,7 @@ async function runCompatRegressions() {
     await MFC.closeDocument();
     await open(file,expected.project);
     const opened=MFC_PROJECT.captureState();
-    const differences=compatDifferences(compatWithoutMeasuredText(compatSummary(opened)),compatWithoutMeasuredText(expected.summary));
+    const differences=compatDifferences(compatWithoutMeasuredText(compatSummary(compatAtOrigins(opened,expected.summary))),compatWithoutMeasuredText(expected.summary));
     assert(`${label}: opens and matches expected.json (${expected.summary.objectCount} objects)`,MFC.hasDocument&&differences.length===0,differences.slice(0,5).join('; '));
     assert(`${fixture.name}: opening shows no newer-version notice`,!/some content may not display/.test(document.getElementById('project-status').textContent));
 
@@ -93,11 +93,11 @@ async function runCompatRegressions() {
     await MFC.closeDocument();
     await open(saved,'saved.fluoforge');
     assert(`${fixture.name}: the saved file reopens with the same figure`,MFC_PROJECT.fingerprint(MFC_PROJECT.captureState())===MFC_PROJECT.fingerprint(opened)&&
-      compatDifferences(compatWithoutMeasuredText(compatSummary(MFC_PROJECT.captureState())),compatWithoutMeasuredText(expected.summary)).length===0);
+      compatDifferences(compatWithoutMeasuredText(compatSummary(compatAtOrigins(MFC_PROJECT.captureState(),expected.summary))),compatWithoutMeasuredText(expected.summary)).length===0);
     if(migrated){
       const original=manifest.versions[0];
       await MFC_PROJECT.restoreVersion(original.id);
-      assert(`${fixture.name}: the kept original version restores to the same figure`,compatDifferences(compatWithoutMeasuredText(compatSummary(MFC_PROJECT.captureState())),compatWithoutMeasuredText(expected.summary)).length===0);
+      assert(`${fixture.name}: the kept original version restores to the same figure`,compatDifferences(compatWithoutMeasuredText(compatSummary(compatAtOrigins(MFC_PROJECT.captureState(),expected.summary))),compatWithoutMeasuredText(expected.summary)).length===0);
     }
   }
 

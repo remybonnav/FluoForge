@@ -64,7 +64,7 @@ export async function pasteSelection({ at = null } = {}) {
   const pasted = [];
   for (const item of items) {
     item.left += 24; item.top += 24;
-    const obj = await MFC_PROJECT.restoreObject(item); canvas.add(obj); pasted.push(obj);
+    const obj = await MFC_PROJECT.restoreTopObject(item); canvas.add(obj); pasted.push(obj);
   }
   if (at && Number.isFinite(at.x) && Number.isFinite(at.y) && pasted.length) centreOn(pasted, at);
   canvas.setActiveObject(pasted.length === 1 ? pasted[0] : new fabric.ActiveSelection(pasted, { canvas }));
