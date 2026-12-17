@@ -4,6 +4,7 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+- **README: a Roadmap** with what comes next, as a checklist: opening microscope files (CZI, LIF, ND2, ...) directly, without converting them in Fiji, and video tutorials on YouTube. `release-regression` accepts the new section (and up to 75 lines).
 - **The example figure** at the top of the README and the manual has its channel names on black bands, so the yellow "Marker 2" can be read; the merge's " + " is written in white there. The nuclei are shown in cyan instead of blue, which is brighter and reads on the band. Made with the Text panel's **Box background** on the quick figure's headers. It also leaves out channel 2 (green, "Marker 1"), which shows next to nothing in these stacks: three channel panels and their merge per row, and the inset, 3D view and orthogonal views without it. Development: `exampleFigure` (`scripts/doc-media/lib/app.mjs`) takes the channels to show and their colours; `scripts/doc-media/scenes/01-hero.mjs` uses it.
 
 ## v1.0.0 (2026-12-16)

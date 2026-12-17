@@ -172,10 +172,10 @@ export function runReleaseRegressions() {
 
   const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
   const sections = readme.split('\n').filter(l => /^##+ /.test(l)).map(l => l.replace(/^#+ /, ''));
-  assert('The README keeps only the pitch, the recordings, the quick start, support, contributing and licence sections', sections.join('|') === 'Why FluoForge|See it in action|Quick start|Run it locally|Support FluoForge|Contributing|Licence', sections.join(', '));
+  assert('The README keeps only the pitch, the recordings, the quick start, the roadmap, support, contributing and licence sections', sections.join('|') === 'Why FluoForge|See it in action|Quick start|Run it locally|Roadmap|Support FluoForge|Contributing|Licence', sections.join(', '));
   assert('The README has the live link, a screenshot and the manual link',
     readme.includes('https://remybonnav.github.io/FluoForge/') && /!\[[^\]]+\]\(docs\/images\/[^)]+\)/.test(readme) && readme.includes('(docs/MANUAL.md)'));
-  assert('The README is short', readme.split('\n').length <= 70, readme.split('\n').length + ' lines');
+  assert('The README is short', readme.split('\n').length <= 75, readme.split('\n').length + ' lines');
 
   const contributing = readFileSync(join(ROOT, 'CONTRIBUTING.md'), 'utf8');
   const suites = [...readFileSync(join(ROOT, 'tests/browser-regression.html'), 'utf8').matchAll(/data-suite="([^"]+)"/g)].map(m => m[1]);
