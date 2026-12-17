@@ -1442,6 +1442,12 @@ Every change is a step in the **History** panel (the Inspector's **History** tab
   - If the browser storage is full, the recovery status says so and drafts pause. Your figure is not affected, so save it to a file. Drafts resume when space is freed.
 - **Recovery**: while you work, the browser keeps recovery checkpoints. If the tab is closed or crashes, FluoForge offers to recover the draft the next time it opens (only when the draft is newer than your last save). Recovery drafts are not a replacement for saving, and they do not become project versions until you save.
 - **Closing with unsaved changes:** closing or reloading the tab asks for confirmation.
+- **Replacing a figure with unsaved changes:** **New figure…**, **New from template…**, **Open project…**, **Open sample figure** and a recent project first ask **Save changes?**
+  - **Save** saves the project (to its file, or to one you choose), then goes on. If the save does not happen, for example because you cancel the file chooser, the figure stays open.
+  - **Don't save** goes on: the changes since the last save are not kept in a project file.
+  - **Cancel** (or Esc) keeps working on the figure.
+  - **Open project** asks once you have chosen the file.
+  - A figure with no changes since it was opened or saved is replaced without the question.
 
 ## 19. Exporting the figure
 

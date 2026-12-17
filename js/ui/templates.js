@@ -230,6 +230,6 @@ export function installTemplates() {
   const open = document.getElementById('btn-new-from-template'), save = document.getElementById('btn-save-template');
   if (!open || !save || open.__mfcTemplates) return;
   open.__mfcTemplates = true;
-  open.addEventListener('click', showTemplateDialog);
+  open.addEventListener('click', () => MFC_PROJECT.replaceFigure('making a figure from a template', showTemplateDialog));
   save.addEventListener('click', () => { try { showSaveTemplateDialog(); } catch (e) { MFC_ERRORS.report(e, { title: 'Could not save the template' }); } });
 }

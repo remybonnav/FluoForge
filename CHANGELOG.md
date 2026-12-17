@@ -4,6 +4,15 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v1.0.2 (2026-12-17)
+
+- **No more lost work when another figure replaces the open one.** **New figure…**, **New from template…**, **Open project…**, **Open sample figure** and a recent project replaced a figure with unsaved changes without asking; only closing the tab asked. They now ask **Save changes?** first:
+  - **Save** saves the project, then goes on; if the save does not happen (the file chooser cancelled), the figure stays open;
+  - **Don't save** goes on;
+  - **Cancel** or Esc keeps the figure.
+  - **Open project** asks once the file is chosen. A figure with nothing unsaved is replaced without the question.
+- Development: `MFC_PROJECT.replaceFigure(doing, go)` (`js/project.js`) asks when `hasUnsavedChanges()`, then runs `go`. It is used by New figure (`js/main.js`), the file input of Open project, `pickAndLoadProject`, New from template (`js/ui/templates.js`), `openSampleFigure` (`js/ui/first-run.js`), `openRecent` (`js/ui/recent.js`) and files the system opens with FluoForge (`js/ui/app-update.js`). `loadProject`, `createProject` and the automation API's `newFigure` do not ask. New suite `unsaved-replace-regression`.
+
 ## v1.0.1 (2026-12-17)
 
 - **Crop works again on panels after Add labels, Undo or Redo.** The Crop tool could show its border far from the image, about half an image down and to the right, and **Apply Crop** then gave a broken panel.
