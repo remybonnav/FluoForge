@@ -99,6 +99,10 @@ export async function newFigureFromFiles(fileList) {
  *  scale bar on the merge and a caption, on a page that fits. A new, unsaved figure like any other. */
 export async function openSampleFigure() {
   if (busy) return false;
+  return MFC_PROJECT.replaceFigure('opening the sample figure', openSample); // unsaved changes: Save, Don't save or Cancel
+}
+async function openSample() {
+  if (busy) return false;
   busy = true;
   const form = ['sb-length', 'sb-color', 'sb-showlabel'].map(id => document.getElementById(id)), saved = form.map(f => f && (f.type === 'checkbox' ? f.checked : f.value));
   try {

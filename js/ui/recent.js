@@ -75,7 +75,7 @@ export async function openRecent(entry) {
     if (error.name === 'NotFoundError') throw new Error(`${entry.name} was moved, renamed or deleted. Use File ▸ Open project… to find it, or remove it from the list.`);
     throw error;
   }
-  await MFC_PROJECT.loadProject(file, entry.handle);
+  await MFC_PROJECT.replaceFigure('opening another project', () => MFC_PROJECT.loadProject(file, entry.handle));
 }
 
 function ago(time) {
