@@ -48,6 +48,13 @@ FluoForge is a static page with no build step. From the project folder, run `pyt
 
 Every library and font is bundled, so it [works offline](docs/MANUAL.md#installing-and-working-offline) and loads nothing from another site. It also [works on a tablet](docs/MANUAL.md#on-a-tablet).
 
+## Roadmap
+
+- [ ] **Open microscope files directly**: CZI, LIF, ND2 and other common formats, without converting them in Fiji first.
+- [ ] **Video tutorials** on YouTube.
+
+Want one of these sooner? See [Support FluoForge](#support-fluoforge).
+
 ## Support FluoForge
 
 FluoForge is free for everyone, companies included, and made by one developer. If it saves your lab or team time:
