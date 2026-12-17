@@ -14,7 +14,7 @@
 
 <p align="center">Nothing to install. Nothing uploaded. Works offline.</p>
 
-![A figure made in FluoForge: single channels and merges of two four-channel Z stacks, a magnified inset, a 3D view and orthogonal views, with scale bars and panel letters](docs/images/example-figure.jpg)
+![A figure made in FluoForge: three channels and their merge for each of two Z stacks, named on black bands, a magnified inset, a 3D view and orthogonal views, with scale bars and panel letters](docs/images/example-figure.jpg)
 
 ## Why FluoForge
 

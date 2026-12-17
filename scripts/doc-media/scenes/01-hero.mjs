@@ -6,7 +6,29 @@ import { exampleFigure, select, deselect, fitPage, dismissMessages, added, press
 /** Builds the full example figure; also used by other scenes. Returns the ids. */
 export async function heroFigure(studio, files) {
   const page = studio.page;
-  const { qf, merges } = await exampleFigure(studio, files, { letters: false, height: 13.6 });
+  // Channel 2 (green, "Marker 1") shows next to nothing in these stacks: the figure leaves it out of the panels and the merges.
+  const { qf, merges } = await exampleFigure(studio, files, { letters: false, height: 15.3, channels: [0, 2, 3] });
+  // The headers on black, as the channel labels' black band: yellow does not read on the white page.
+  // Text panel ▸ Box background, ticked with every header selected (its colour is black by default).
+  await select(studio, qf.headers);
+  await press(studio, '#text-bg-enabled');
+  // On black, the pure blue name and the merge's black " + " do not read either: they are written in white, as
+  // a channel label on a black band writes a colour that would not show (each header's characters recoloured,
+  // as by highlighting them and choosing a Text color). The other names keep their channel's colour.
+  await page.evaluate((ids) => {
+    const dark = c => /^#(000000|0000ff)$/i.test(String(c || ''));
+    for (const o of MFC.getCanvas().getObjects().filter(x => ids.includes(x.mfcId))) {
+      for (let i = 0; i < o.text.length; i++) {
+        const fill = o.getStyleAtPosition(i).fill ?? o.fill;
+        if (dark(fill)) o.setSelectionStyles({ fill: '#ffffff' }, i, i + 1);
+      }
+      if (dark(o.fill)) o.set('fill', '#ffffff');
+      o.dirty = true;
+    }
+    MFC.getCanvas().requestRenderAll();
+    MFC.pushHistory();
+  }, qf.headers);
+  await studio.idle(300);
   // A 3D view of stack A and orthogonal views of stack B, in a bottom row with an inset.
   await select(studio, merges[0]);
   const [v3] = await added(studio, () => press(studio, '#ch-add-view3d', 2500), 'image');
@@ -23,7 +45,10 @@ export async function heroFigure(studio, files) {
   await studio.idle(300);
   const [inset] = await added(studio, () => press(studio, '#inset-create', 800), 'image');
   await press(studio, '#tool-select');
-  const w = 647, top = 875;
+  const w = 647, top = await page.evaluate(ids => { // one gap (12 px) below the quick figure's rows
+    const panels = MFC.getCanvas().getObjects().filter(o => ids.includes(o.mfcId));
+    return Math.ceil(Math.max(...panels.map(o => o.top + o.getScaledHeight()))) + 12;
+  }, qf.panels);
   await place(studio, inset.id, { left: 80, top, width: w });
   await place(studio, v3.id, { left: 80 + w + 12, top, width: w });
   await place(studio, ortho.id, { left: 80 + 2 * (w + 12), top, width: w });
