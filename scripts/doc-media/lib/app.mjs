@@ -66,13 +66,15 @@ export async function dismissMessages(studio) {
 }
 
 /** The example figure of the manual: two stacks as a quick figure (two rows), recoloured, with scale bars and letters.
-    `channels` (from 0) are the channel panels and the merge's channels; all four when left out. */
-export async function exampleFigure(studio, files, { name = 'Example figure', bars = true, letters = true, height = 8.4, channels = null } = {}) {
+    `channels` (from 0) are the channel panels and the merge's channels; all four when left out. `colors` are the
+    four channels' LUTs. */
+export async function exampleFigure(studio, files, { name = 'Example figure', bars = true, letters = true, height = 8.4, channels = null,
+  colors = ['blue', 'green', 'magenta', 'yellow'] } = {}) {
   const page = studio.page;
   await newFigure(studio, { name, width: 18, height });
   const [a, b] = await importFiles(studio, [files.stackA, files.stackB]);
   for (const id of [a.id, b.id]) {
-    for (const [i, color] of [[0, 'blue'], [1, 'green'], [2, 'magenta'], [3, 'yellow']]) await api(page, 'setChannel', id, i, { color });
+    for (const [i, color] of colors.entries()) await api(page, 'setChannel', id, i, { color });
   }
   const qf = await api(page, 'quickFigure', [a.id, b.id], channels ? { gapMm: 1, channels, merges: [channels] } : { gapMm: 1 });
   await studio.idle(600);

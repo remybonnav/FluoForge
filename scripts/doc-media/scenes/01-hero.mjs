@@ -7,12 +7,13 @@ import { exampleFigure, select, deselect, fitPage, dismissMessages, added, press
 export async function heroFigure(studio, files) {
   const page = studio.page;
   // Channel 2 (green, "Marker 1") shows next to nothing in these stacks: the figure leaves it out of the panels and the merges.
-  const { qf, merges } = await exampleFigure(studio, files, { letters: false, height: 15.3, channels: [0, 2, 3] });
+  // The nuclei in cyan rather than blue: brighter in the panels, and their name reads on the black band.
+  const { qf, merges } = await exampleFigure(studio, files, { letters: false, height: 15.3, channels: [0, 2, 3], colors: ['cyan', 'green', 'magenta', 'yellow'] });
   // The headers on black, as the channel labels' black band: yellow does not read on the white page.
   // Text panel ▸ Box background, ticked with every header selected (its colour is black by default).
   await select(studio, qf.headers);
   await press(studio, '#text-bg-enabled');
-  // On black, the pure blue name and the merge's black " + " do not read either: they are written in white, as
+  // On black, the merge's black " + " (and a pure blue name) would not read either: they are written in white, as
   // a channel label on a black band writes a colour that would not show (each header's characters recoloured,
   // as by highlighting them and choosing a Text color). The other names keep their channel's colour.
   await page.evaluate((ids) => {
