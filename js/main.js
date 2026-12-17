@@ -424,7 +424,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   MFC.refreshLayersPanel();
 
   syncDocPropsPanel(MFC.getDocProps());
-  const createDocument = () => showDocPropsModal(props => MFC_PROJECT.createProject(props));
+  const createDocument = () => MFC_PROJECT.replaceFigure('making a new figure', () => showDocPropsModal(props => MFC_PROJECT.createProject(props)));
   document.getElementById('btn-new-document').addEventListener('click', createDocument);
   document.getElementById('empty-create-document').addEventListener('click', createDocument);
   document.getElementById('empty-open-project').addEventListener('click', () => MFC_PROJECT.pickAndLoadProject());
@@ -542,7 +542,8 @@ window.addEventListener('DOMContentLoaded', async () => {
   const projInput = document.getElementById('project-input');
   document.getElementById('btn-load-project').addEventListener('click', () => MFC_PROJECT.pickAndLoadProject());
   projInput.addEventListener('change', (e) => {
-    if (e.target.files[0]) MFC_PROJECT.loadProject(e.target.files[0]).catch(error => MFC_UI.toast(error.message));
+    const file = e.target.files[0];
+    if (file) MFC_PROJECT.replaceFigure('opening another project', () => MFC_PROJECT.loadProject(file)).catch(error => MFC_UI.toast(error.message));
     projInput.value = '';
   });
 

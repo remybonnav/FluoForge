@@ -48,7 +48,9 @@ async function openLaunched(params) {
   try {
     const file = await handle.getFile();
     appUpdateState.launched.push(file.name);
-    await MFC_PROJECT.loadProject(file, handle);
+    let opened = false; // with unsaved changes, the figure stays open if the person chooses Cancel
+    await MFC_PROJECT.replaceFigure('opening ' + file.name, async () => { await MFC_PROJECT.loadProject(file, handle); opened = true; });
+    if (!opened) return;
     if (rest.length) MFC_UI.toast(`Opened ${file.name}. Open the other ${rest.length === 1 ? 'file' : rest.length + ' files'} one at a time.`);
   } catch (error) { MFC_UI.toast('Could not open ' + (handle.name || 'the file') + ': ' + error.message); }
 }

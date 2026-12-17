@@ -570,7 +570,9 @@ const MFC_PROJECT = (() => {
     try {
       if (!window.showOpenFilePicker) { document.getElementById('project-input').click(); return; }
       const [handle] = await window.showOpenFilePicker({ types: OPEN_TYPES });
-      await loadProject(await handle.getFile(), handle);
+      // Asked once the file is chosen: the file chooser needs the click that opened it.
+      const file = await handle.getFile();
+      await replaceFigure('opening another project', () => loadProject(file, handle));
     } catch (error) { if (error.name !== 'AbortError') MFC_UI.toast(error.message); }
   }
   async function createProject(props) {
@@ -627,8 +629,48 @@ const MFC_PROJECT = (() => {
       return fingerprint(state) !== context.savedFingerprint;
     } catch (_) { return true; } // cannot tell: better to ask than to lose work
   }
+  /** Before another figure replaces the open one (New figure, New from template, Open project, the sample figure,
+   *  a recent project, a file the system opens with FluoForge). With nothing unsaved, `go` runs at once. Otherwise
+   *  a dialog asks: Save (then go on, once the save is done), Don't save (go on) or Cancel (keep the figure).
+   *  `doing` ends its question, for example "making a new figure". Resolves to go's result, or false. */
+  function replaceFigure(doing, go) {
+    if (!hasUnsavedChanges()) { try { return Promise.resolve(go()); } catch (error) { return Promise.reject(error); } }
+    if (document.querySelector('.save-changes-modal')) return Promise.resolve(false);
+    return new Promise((resolve, reject) => {
+      const element = (tag, className, text) => { const e = document.createElement(tag); if (className) e.className = className; if (text) e.textContent = text; return e; };
+      const backdrop = element('div', 'modal-backdrop save-changes-modal'), box = element('div', 'modal save-changes');
+      box.setAttribute('role', 'alertdialog'); box.setAttribute('aria-modal', 'true');
+      box.setAttribute('aria-labelledby', 'save-changes-title'); box.setAttribute('aria-describedby', 'save-changes-text');
+      const title = element('h2', null, 'Save changes?'); title.id = 'save-changes-title';
+      const name = MFC.getDocProps().name || 'Untitled Figure';
+      const text = element('p', null, context.currentVersionId
+        ? `“${name}” has changes that are not saved. Save them before ${doing}?`
+        : `“${name}” has not been saved. Save it before ${doing}?`);
+      text.id = 'save-changes-text';
+      const button = (label, id, tip, primary) => { const b = element('button', primary ? 'primary-button' : null, label); b.type = 'button'; b.id = id; b.title = tip; return b; };
+      const discard = button("Don't save", 'save-changes-discard', 'Go on without saving: the changes since the last save are not kept in a project file');
+      const cancel = button('Cancel', 'save-changes-cancel', 'Keep working on this figure (Esc)');
+      const save = button('Save', 'save-changes-save', 'Save the project (to its file, or choose one), then go on', true);
+      const row = element('div', 'btn-row'); row.append(discard, cancel, save);
+      box.append(title, text, row); backdrop.append(box); document.body.append(backdrop);
+      const close = () => backdrop.remove();
+      const goOn = async () => { close(); try { resolve(await go()); } catch (error) { reject(error); } };
+      const keep = () => { close(); resolve(false); };
+      discard.addEventListener('click', goOn);
+      cancel.addEventListener('click', keep);
+      backdrop.addEventListener('click', event => { if (event.target === backdrop) keep(); });
+      backdrop.addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); keep(); } });
+      save.addEventListener('click', async () => {
+        [discard, cancel, save].forEach(b => { b.disabled = true; });
+        await saveProject(false);
+        // Not saved (the file chooser was cancelled, or the save failed and said why): the figure stays open.
+        if (hasUnsavedChanges()) keep(); else goOn();
+      });
+      save.focus();
+    });
+  }
   return { SCHEMA, FORMAT, migrateState, registerSource, sources, captureState, restoreState, restoreObject, restoreTopObject, serializeObject, fingerprint, objectKey, shareObjects,
     referencedSources, prepareSave, buildArchive, commitSave, readArchive, saveProject, loadProject,
-    pickAndLoadProject, createProject, createFromTemplate, restoreVersion, showVersions, status, adoptRecovery, hasUnsavedChanges,
+    pickAndLoadProject, createProject, createFromTemplate, restoreVersion, showVersions, status, adoptRecovery, hasUnsavedChanges, replaceFigure,
     get context() { return context; }, get suspended() { return restoring || busy; } };
 })();

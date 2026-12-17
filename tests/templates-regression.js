@@ -228,6 +228,9 @@ async function runTemplatesRegressions() {
 
     // ================= The dialog =================
     document.getElementById('btn-new-from-template').click();
+    assert('The figure has unsaved changes: From template first asks Save changes? (1.0.2); Don\'t save goes on',
+      !!document.querySelector('.save-changes-modal') && !document.querySelector('.template-backdrop'));
+    document.getElementById('save-changes-discard').click();
     const tdialog = document.querySelector('.template-backdrop');
     const radios = [...tdialog.querySelectorAll('input[name="template"]')];
     assert('From template: a dialog with the five built-ins (titled), a template file button, focus on the first', radios.length === 5 && radios.every(r => r.closest('label').title) &&
@@ -235,6 +238,7 @@ async function runTemplatesRegressions() {
     tdialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     assert('Esc closes it', !document.querySelector('.template-backdrop'));
     document.getElementById('btn-new-from-template').click();
+    document.getElementById('save-changes-discard')?.click(); // still unsaved: Don't save
     document.querySelector('#template-comparison-2x3').checked = true;
     document.querySelector('#template-ok').click();
     await until(() => !document.querySelector('.template-backdrop'), 'the template');

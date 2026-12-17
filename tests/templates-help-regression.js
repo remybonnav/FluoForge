@@ -53,6 +53,7 @@ async function runTemplatesHelpRegressions() {
   try {
     // ================= The From template dialog explains, and shows previews =================
     document.getElementById('btn-new-from-template').click(); await frame();
+    document.getElementById('save-changes-discard')?.click(); await frame(); // unsaved changes (1.0.2): Don't save
     let dialog = document.querySelector('.template-modal');
     const text = dialog.textContent;
     assert('From template says what a template is and keeps: layout, styles and labels, empty frames, no image data',
@@ -154,6 +155,7 @@ async function runTemplatesHelpRegressions() {
 
     // ================= A template file's text stays text; bad files =================
     document.getElementById('btn-new-from-template').click(); await frame();
+    document.getElementById('save-changes-discard')?.click(); await frame(); // unsaved changes (1.0.2): Don't save
     dialog = document.querySelector('.template-modal');
     const hostile = TM.builtInTemplate('comparison-2x3', 300);
     hostile.name = '<img src=x id=hostile-name>Evil';
