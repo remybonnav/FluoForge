@@ -70,7 +70,7 @@ async function runScalebarLockRegressions() {
     assert('A scale bar (saved by 0.1.77) shows only its rotation handle: its corner and side handles are neither drawn nor grabbed, and its scaling is locked',
       locked(bar), drawnHandles(bar));
     await select(img);
-    assert('…an image keeps all its handles', drawnHandles(img) === 'bl,br,mb,ml,mr,mt,mtr,tl,tr' && img.isControlVisible('br') && !img.lockScalingX, drawnHandles(img));
+    assert('…an image keeps its corner and rotation handles (no side handles since 1.0.3, side-handles-regression)', drawnHandles(img) === 'bl,br,mtr,tl,tr' && img.isControlVisible('br') && !img.lockScalingX, drawnHandles(img));
     await select(bar);
     const before = size(bar), rectWidth = rectOf(bar).width;
     for (const [key, dx, dy] of [['br', 60, 30], ['mr', 80, 0], ['tl', -40, -20], ['mb', 0, 25]]) {
@@ -126,7 +126,7 @@ async function runScalebarLockRegressions() {
     const shape = new fabric.Rect({ left: 20, top: 20, width: 40, height: 30, fill: '#00ff00' }); Object.assign(shape, { mfcId: 'lock-shape', mfcType: 'shape', mfcShapeKind: 'rect' });
     canvas.add(shape); MFC.pushHistory();
     await select(img, shape);
-    assert('…a selection without a bar can still be resized (all its handles)', drawnHandles(canvas.getActiveObject()) === 'bl,br,mb,ml,mr,mt,mtr,tl,tr' && !canvas.getActiveObject().lockScalingX, drawnHandles(canvas.getActiveObject()));
+    assert('…a selection without a bar can still be resized (its corners: it holds an image, so no side handles since 1.0.3)', drawnHandles(canvas.getActiveObject()) === 'bl,br,mtr,tl,tr' && !canvas.getActiveObject().lockScalingX, drawnHandles(canvas.getActiveObject()));
     await select(shape, bars()[0]);
     n = steps();
     MFC.groupSelection(); await idle();
