@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="assets/FluoForge-app-icons/apple-touch-icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#07090C">
-<link rel="stylesheet" href="style.css?v=1.0.4">
+<link rel="stylesheet" href="style.css?v=1.0.5">
 </head>
 <body>
 
@@ -60,6 +60,8 @@
   <symbol id="i-zoom-in" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.5 12.5 17 17M6 8.5h5M8.5 6v5"/></symbol>
   <symbol id="i-zoom-out" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.5 12.5 17 17M6 8.5h5"/></symbol>
   <symbol id="i-fit" viewBox="0 0 20 20"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/><rect x="7" y="7" width="6" height="6" rx=".6"/></symbol>
+  <symbol id="i-fit-page" viewBox="0 0 20 20"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/><path d="M7.5 5.5h3.2l1.8 1.8v7.2h-5z"/></symbol>
+  <symbol id="i-fit-all" viewBox="0 0 20 20"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/><rect x="5.5" y="6" width="4.5" height="5.5" rx=".5"/><rect x="11.5" y="9" width="3" height="5" rx=".5"/></symbol>
   <symbol id="i-page-add" viewBox="0 0 20 20"><path d="M11 17.5H5V2.5h6.5L15 6v5M11.5 2.5V6H15M15 13.5v5M12.5 16h5"/></symbol>
   <symbol id="i-copy" viewBox="0 0 20 20"><rect x="6.5" y="3" width="10" height="11.5" rx="1.5"/><path d="M3.5 6.5V16a1.5 1.5 0 0 0 1.5 1.5h8"/></symbol>
   <symbol id="i-prefs" viewBox="0 0 20 20"><path d="M3 5h8M15 5h2M3 10h2M9 10h8M3 15h9M16 15h1"/><circle cx="13" cy="5" r="2"/><circle cx="7" cy="10" r="2"/><circle cx="14" cy="15" r="2"/></symbol>
@@ -140,6 +142,7 @@
           <button type="button" id="menu-zoom-out" role="menuitem" data-action="view.zoom-out"></button>
           <button type="button" id="menu-zoom-reset" role="menuitem" data-action="view.actual-size"></button>
           <button type="button" role="menuitem" data-action="view.fit-page"></button>
+          <button type="button" id="menu-fit-all" role="menuitem" data-action="view.fit-all"></button>
           <button type="button" id="menu-zoom-selection" role="menuitem" data-action="view.fit-selection"></button>
           <hr>
           <button type="button" id="btn-rulers" role="menuitemcheckbox" aria-checked="true" data-action="view.rulers" data-requires-document><svg class="icon menu-check" aria-hidden="true"><use href="#i-check"/></svg></button>
@@ -259,6 +262,7 @@
     <span id="zoom-display" class="zoom-display hint">100%</span>
     <button type="button" id="zoom-in" class="icon-btn" data-requires-document title="Zoom in (+), centred on the selection, if any" aria-label="Zoom in"><svg class="icon" aria-hidden="true"><use href="#i-zoom-in"/></svg></button>
     <button type="button" id="zoom-reset" class="quick-text" data-requires-document title="Reset zoom to 100% (0)">1:1</button>
+    <button type="button" id="zoom-page" class="icon-btn" data-requires-document title="Fit page: zoom so the page in view fits, centred (Ctrl+0)" aria-label="Fit page"><svg class="icon" aria-hidden="true"><use href="#i-fit-page"/></svg></button>
     <button type="button" id="zoom-selection" class="icon-btn" data-requires-document title="Zoom to fit the selection (Shift+2)" aria-label="Fit selection"><svg class="icon" aria-hidden="true"><use href="#i-fit"/></svg></button>
     <span class="quick-sep" aria-hidden="true"></span>
     <select id="page-nav" data-requires-document title="Go to page" aria-label="Go to page" hidden></select>
@@ -1136,14 +1140,14 @@
 <script src="assets/vendor/jszip.min.js"></script>
 
 <!-- ======================= APP ======================= -->
-<script src="js/debug.js?v=1.0.4"></script>
-<script src="js/errors.js?v=1.0.4"></script>
-<script src="js/tiff.js?v=1.0.4"></script>
-<script type="module" src="js/app.js?v=1.0.4"></script>
+<script src="js/debug.js?v=1.0.5"></script>
+<script src="js/errors.js?v=1.0.5"></script>
+<script src="js/tiff.js?v=1.0.5"></script>
+<script type="module" src="js/app.js?v=1.0.5"></script>
 <script defer src="assets/vendor/svg2pdf.umd.min.js"></script>
-<script defer src="js/project.js?v=1.0.4"></script>
-<script defer src="js/autosave.js?v=1.0.4"></script>
-<script defer src="js/export.js?v=1.0.4"></script>
-<script defer src="js/main.js?v=1.0.4"></script>
+<script defer src="js/project.js?v=1.0.5"></script>
+<script defer src="js/autosave.js?v=1.0.5"></script>
+<script defer src="js/export.js?v=1.0.5"></script>
+<script defer src="js/main.js?v=1.0.5"></script>
 </body>
 </html>

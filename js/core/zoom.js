@@ -38,15 +38,33 @@ export function viewRect() {
 export function scrollRange() { return range ? { ...range } : null; }
 
 const shown = o => !o.mfcIsPageBounds && o.visible !== false;
-/** An object's box in document px, from its own absolute transform (also inside a selection or a group). */
+/** An object's box in document px, from its own absolute transform (also inside a selection or a group).
+    The line of an object drawn with strokeUniform keeps its width whatever the object's scale (boxes, ellipses,
+    Pen paths, lines): as in Fabric's own bounding box, it is added to the outline once scaled (and skewed), before
+    the rotation, instead of being scaled with it. Scaled, a flat line stretched by a side handle (a vertical scale
+    of 1716 for a height of 0) counted as thousands of px tall, and the scroll range grew with it (P7-T2). */
 export function absoluteBox(o) {
-  const m = o.calcTransformMatrix(), d = o._getNonTransformedDimensions();
-  let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
-  for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-    const p = fabric.util.transformPoint(new fabric.Point(sx * d.x / 2, sy * d.y / 2), m);
-    left = Math.min(left, p.x); right = Math.max(right, p.x); top = Math.min(top, p.y); bottom = Math.max(bottom, p.y);
+  const m = o.calcTransformMatrix();
+  let corners;
+  if (o.strokeUniform) {
+    const q = fabric.util.qrDecompose(m), line = o.stroke && o.stroke !== 'transparent' ? (o.strokeWidth || 0) : 0;
+    const shape = fabric.util.composeMatrix({ scaleX: q.scaleX, scaleY: q.scaleY, skewX: q.skewX });
+    const w = o.width || 0, h = o.height || 0;
+    const xs = [], ys = [];
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      const p = fabric.util.transformPoint(new fabric.Point(sx * w / 2, sy * h / 2), shape);
+      xs.push(p.x); ys.push(p.y);
+    }
+    const hx = (Math.max(...xs) - Math.min(...xs) + line) / 2, hy = (Math.max(...ys) - Math.min(...ys) + line) / 2;
+    const turn = fabric.util.composeMatrix({ angle: q.angle, translateX: q.translateX, translateY: q.translateY });
+    corners = [[-hx, -hy], [hx, -hy], [hx, hy], [-hx, hy]].map(([x, y]) => fabric.util.transformPoint(new fabric.Point(x, y), turn));
+  } else {
+    const d = o._getNonTransformedDimensions();
+    corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => fabric.util.transformPoint(new fabric.Point(sx * d.x / 2, sy * d.y / 2), m));
   }
-  return { left, top, width: right - left, height: bottom - top };
+  const xs = corners.map(p => p.x), ys = corners.map(p => p.y);
+  const left = Math.min(...xs), top = Math.min(...ys);
+  return { left, top, width: Math.max(...xs) - left, height: Math.max(...ys) - top };
 }
 /** The pages and every object shown ({ left, top, right, bottom }, document px). */
 export function contentBounds() {
@@ -157,6 +175,14 @@ export function zoomToPage(index = currentPageIndex()) {
   setZoom(z, { doc: { x: b.left + b.width / 2, y: b.top + b.height / 2 }, view: { x: wrap.clientWidth / 2, y: wrap.clientHeight / 2 } });
 }
 
+/** Fit all (P7-T2): the pages and every object shown, as large as fits, centred; finds an object lost far away. */
+export function zoomToAll() {
+  if (!documentOpen) return;
+  const c = contentBounds(), wrap = wrapEl(), w = c.right - c.left, h = c.bottom - c.top;
+  const z = 0.92 * Math.min(wrap.clientWidth / Math.max(1, w), wrap.clientHeight / Math.max(1, h));
+  setZoom(z, { doc: { x: c.left + w / 2, y: c.top + h / 2 }, view: { x: wrap.clientWidth / 2, y: wrap.clientHeight / 2 } });
+}
+
 /** Sets the zoom; `anchor` ({ doc, view }) is the document point kept at its place in the view (by default the
     point in the middle of the view; for a figure just opened, the page's corner PAGE_PAD in from the view's). */
 export function setZoom(z, anchor = null) {
@@ -204,6 +230,7 @@ export function fitScrollRange() {
 /** Wires the view to the frame: a scroll moves it, a new size of the visible area resizes the canvas. */
 export function installView() {
   const wrap = wrapEl();
+  document.getElementById('zoom-page')?.addEventListener('click', () => zoomToPage()); // Fit page, the button of the top bar (P7-T2)
   wrap.addEventListener('scroll', () => {
     if (!range) return;
     lastScroll = performance.now();

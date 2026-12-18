@@ -13,7 +13,7 @@ import { canvas, isHelper, registry } from '../core/state.js';
 import { clipboardObj, copySelection, duplicateSelection, pasteSelection } from '../core/clipboard.js';
 import { canReadClipboard, markCopied, pasteFromSystemClipboard } from '../core/paste-external.js';
 import { pushHistory } from '../core/history.js';
-import { zoomToSelection } from '../core/zoom.js';
+import { zoomToAll, zoomToPage, zoomToSelection } from '../core/zoom.js';
 import { copiedDisplaySettings, copyDisplaySettings, pasteDisplaySettings, refreshDisplayButtons } from '../image/display-settings.js';
 import { describeLink, describeUnlink, groupOf, linkImages, unlinkImages } from '../image/comparison.js';
 import { isFrame } from '../layout/frames.js';
@@ -39,6 +39,7 @@ function stackEnds(ctx) {
   return { bottom: !others.some(i => i < Math.max(...at)), top: !others.some(i => i > Math.min(...at)) };
 }
 const what = ctx => (ctx.objects.length > 1 ? 'the selected objects' : 'this object');
+const keysOf = id => () => shortcutText(actionById(id));
 
 // ---- information and editing of one panel ----
 registerAction({ id: 'info', group: 'info', menu: 'default', option: 'Image info… / Plot info…',
@@ -127,6 +128,15 @@ registerAction({ id: 'zoom', group: 'object', menu: 'optional', option: 'Zoom to
   applies: ctx => ctx.objects.length > 0,
   label: 'Zoom to selection', title: 'Zoom to fit the selection in view (Shift+2)',
   run: () => zoomToSelection() });
+// ---- the view, from an empty spot of the page (P7-T2): back to the page, or everything in view ----
+registerAction({ id: 'fit-page', group: 'view', menu: 'default', option: 'Fit page (empty page)',
+  applies: ctx => ctx.objects.length === 0,
+  label: 'Fit page', shortcut: keysOf('view.fit-page'), title: ctx => `Zoom so ${ctx.copy && ctx.copy.page != null ? 'page ' + (ctx.copy.page + 1) : 'the page in view'} fits, centred (Ctrl+0)`,
+  run: ctx => zoomToPage(ctx.copy && ctx.copy.page != null ? ctx.copy.page : undefined) }); // the page right-clicked
+registerAction({ id: 'fit-all', group: 'view', menu: 'default', option: 'Fit all (empty page)',
+  applies: ctx => ctx.objects.length === 0,
+  label: 'Fit all', shortcut: keysOf('view.fit-all'), title: 'Zoom to see the pages and every object, also one far from the page (Shift+1)',
+  run: () => zoomToAll() });
 
 // ---- stacking order ----
 const order = (id, label, title, end, run) => registerAction({ id, group: 'order', menu: 'default', option: label,
@@ -159,7 +169,6 @@ registerAction({ id: 'release-clip', group: 'arrange', menu: 'optional', option:
 // Copy and Paste do what Ctrl+C and Ctrl+V do (edit.copy, edit.paste), for those who use the mouse only.
 // Right-clicked, Paste centres the objects on the point clicked; from the keyboard (Menu key, Shift+F10) it
 // places them where Ctrl+V does.
-const keysOf = id => () => shortcutText(actionById(id));
 registerAction({ id: 'copy', group: 'copy', menu: 'default', option: 'Copy',
   applies: ctx => ctx.objects.length > 0,
   label: 'Copy', shortcut: keysOf('edit.copy'),

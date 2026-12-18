@@ -14,7 +14,7 @@ import { actionById, registerAction } from '../core/actions.js';
 import { copySelection, pasteSelection } from '../core/clipboard.js';
 import { pageIndexForBox } from '../core/pages.js';
 import { canvas, currentTool } from '../core/state.js';
-import { currentPageIndex, scrollToAnchor, zoomToPage } from '../core/zoom.js';
+import { currentPageIndex, scrollToAnchor, zoomToAll } from '../core/zoom.js';
 import { setTool } from '../tools/tool-switch.js';
 import { layerObjects, selectLayer } from './layers.js';
 import { cycleVisionPreview, setVisionPreview } from './vision-preview.js';
@@ -66,7 +66,8 @@ command('Edit', 'edit.copy-external', 'Copy for other software…', { control: '
 command('View', 'view.zoom-in', 'Zoom in', { control: 'zoom-in', keys: ['+', '='], title: 'Zoom in, centred on the selection, if any' });
 command('View', 'view.zoom-out', 'Zoom out', { control: 'zoom-out', keys: ['-', '_'], title: 'Zoom out, centred on the selection, if any' });
 command('View', 'view.actual-size', 'Actual size (100 %)', { control: 'zoom-reset', keys: ['Ctrl+1', '0'], title: 'Zoom to 100 %' });
-command('View', 'view.fit-page', 'Fit page', { keys: ['Ctrl+0'], title: 'Zoom so the page in view fits, centred', run: () => zoomToPage() });
+command('View', 'view.fit-page', 'Fit page', { control: 'zoom-page', keys: ['Ctrl+0'], title: 'Zoom so the page in view fits, centred' });
+command('View', 'view.fit-all', 'Fit all', { keys: ['Shift+1'], title: 'Zoom to see the pages and every object, also one far from the page', run: () => zoomToAll() });
 command('View', 'view.fit-selection', 'Fit selection', { control: 'zoom-selection', keys: ['Shift+2'], title: 'Zoom to fit the selection' });
 command('View', 'view.rulers', 'Rulers', { control: 'btn-rulers', title: 'Show or hide the rulers (in the document unit); drag from a ruler onto the page to make a guide' });
 command('View', 'view.snapping', 'Snapping', { control: 'btn-snap',

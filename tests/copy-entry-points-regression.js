@@ -67,11 +67,20 @@ async function runCopyEntryPointsRegressions() {
 
   const page2 = MFC.pageBounds(1), emptyX = page2.left + page2.width - 20, emptyY = page2.top + page2.height - 20;
   ev = rightClick(emptyX, emptyY);
-  assert('Right-clicking the empty page 2 opens the menu for page 2 and clears the selection', ev.defaultPrevented && items().join() === 'Paste,Copy for other software…,Customise this menu…' &&
+  assert('Right-clicking the empty page 2 opens the menu for page 2 and clears the selection', ev.defaultPrevented && items().join() === 'Fit page,Fit all,Paste,Copy for other software…,Customise this menu…' &&
     /page 2/.test(copyItem().title) && !canvas.getActiveObject(), copyItem() && copyItem().title);
   copyItem().click(); dialog = await waitDialog();
   assert('…and the dialog starts with page 2', dialog.querySelector('#copy-scope-page').checked && /Page 2/.test(dialog.querySelector('#copy-scope-page').parentElement.textContent));
   closeDialog();
+  // Fit page (P7-T2) in that menu fits the page right-clicked, not the one in the middle of the view.
+  MFC.setZoom(3, { doc: { x: 0, y: 0 }, view: { x: 0, y: 0 } });
+  rightClick(emptyX, emptyY);
+  const fitPage = document.querySelector('.context-menu [data-action="fit-page"]');
+  assert('Its Fit page names page 2', fitPage && /page 2/.test(fitPage.title), fitPage && fitPage.title);
+  fitPage.click();
+  { const v = canvas.viewportTransform, w = document.getElementById('canvas-wrap'), z = v[0];
+    const cx = (w.clientWidth / 2 - v[4]) / z, cy = (w.clientHeight / 2 - v[5]) / z;
+    assert('…and fits page 2, centred', Math.abs(cx - (page2.left + page2.width / 2)) < 2 && Math.abs(cy - (page2.top + page2.height / 2)) < 2 && page2.height * z <= w.clientHeight, `${cx},${cy}`); }
 
   const corner = new MouseEvent('contextmenu', { clientX: canvas.upperCanvasEl.getBoundingClientRect().left + 2, clientY: canvas.upperCanvasEl.getBoundingClientRect().top + 2, bubbles: true, cancelable: true, button: 2 });
   canvas.upperCanvasEl.dispatchEvent(corner);
@@ -90,7 +99,7 @@ async function runCopyEntryPointsRegressions() {
   closeDialog();
   canvas.discardActiveObject(); canvas.requestRenderAll(); document.body.focus();
   window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ContextMenu', bubbles: true, cancelable: true }));
-  assert('The Menu key with nothing selected opens the menu for the page', items().join() === 'Paste,Copy for other software…,Customise this menu…' && /page/.test(copyItem().title));
+  assert('The Menu key with nothing selected opens the menu for the page', items().join() === 'Fit page,Fit all,Paste,Copy for other software…,Customise this menu…' && /page/.test(copyItem().title));
   document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
 
   // ---- Looks ----
