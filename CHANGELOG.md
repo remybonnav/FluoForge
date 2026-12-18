@@ -4,6 +4,15 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v1.0.3 (2026-12-18)
+
+- **The side handles change only the width or only the height.** The left, right, top and bottom handles changed both sizes at once. Dragged inwards, the right and bottom handles did nothing, and the left and top handles moved the object instead of shrinking it.
+  - **Now:** a side handle changes one size, from the opposite edge, which stays in place, both ways.
+  - **Corner handles** resize in proportion, keeping the object's current shape; Shift resizes freely, as before.
+  - **Images have no side handles**, so their pixels stay square and a scale bar on them stays true; their corners resize them in proportion. The same goes for calibration bars, and for a group or a selection that holds an image or a text.
+  - **An inset keeps square pixels** when the shape of its outline changes: its width stays and its height follows. Before, it was stretched.
+- Development: `js/core/canvas-events.js` no longer forces the same scale on both axes in `object:scaling`. `keepsProportions` (`js/ui/locks.js`) hides the side controls of images, calibration bars, and groups or selections holding one of them or a text, through `fabric.Control.prototype.getVisibility`. `syncInsetFromContour` (`js/tools/inset.js`) gives the inset one scale and moves its attachments when its height changes. New suite `side-handles-regression`.
+
 ## v1.0.2 (2026-12-17)
 
 - **No more lost work when another figure replaces the open one.** **New figure…**, **New from template…**, **Open project…**, **Open sample figure** and a recent project replaced a figure with unsaved changes without asking; only closing the tab asked. They now ask **Save changes?** first:

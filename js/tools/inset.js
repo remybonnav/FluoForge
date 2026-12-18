@@ -316,11 +316,13 @@ export function syncInsetFromContour(contour) {
   contour.mfcRelW = contour.mfcCropW/src.width;
   contour.mfcRelH = contour.mfcCropH/src.height;
   canvas.getObjects().filter(o => o.mfcIsInset && o.mfcInsetContourId === contour.mfcId).forEach(inset => {
-    const displayW = inset.getScaledWidth(), displayH = inset.getScaledHeight();
+    // The inset keeps its width and square pixels (1.0.3): when the outline's shape changes (a side handle, or
+    // the edge of the image), its height follows, and the image is never stretched.
+    const displayH = inset.getScaledHeight(), scale = inset.getScaledWidth() / contour.mfcCropW;
     inset.set({ cropX: contour.mfcCropX, cropY: contour.mfcCropY,
-      width: contour.mfcCropW, height: contour.mfcCropH,
-      scaleX: displayW / contour.mfcCropW, scaleY: displayH / contour.mfcCropH });
+      width: contour.mfcCropW, height: contour.mfcCropH, scaleX: scale, scaleY: scale });
     inset.setCoords();
+    if (Math.abs(inset.getScaledHeight() - displayH) > 1e-6) syncAttachments(inset); // its scale bar, letter and labels
   });
   canvas.requestRenderAll();
 }
