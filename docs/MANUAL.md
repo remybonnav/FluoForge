@@ -232,6 +232,7 @@ This walk-through makes a two-condition figure from two Z stacks, as in the exam
 
    Arranging its panels:
    - Click a panel's title to collapse it to its title or open it again; the button at the top right collapses them all. Which panels are collapsed is remembered.
+   - **Choosing a tool opens its panel**: its tab, the panel unfolded and scrolled into view, also when it is kept on the left or shown there as an icon. The keyboard focus stays where it was, so the next shortcut still works. A panel you collapsed stays collapsed for next time; the tool opens it again when you choose it.
    - Selecting objects never opens, closes or moves a panel.
    - Drag the Inspector's left edge to make it wider or narrower.
    - In a window narrower than 1100 px the Inspector is a drawer: see [On a tablet](#on-a-tablet).
@@ -294,6 +295,7 @@ FluoForge works on a tablet with a pen, in the browser. The full layout needs a 
   - It slides in over the right of the canvas when you press the **Inspector** button at the right end of the top bar.
   - It slides out with the same button, its **×** or **Esc**.
   - A command that needs one of its panels (Grid, Panel letters, Check figure…) opens it.
+  - Choosing a tool does not open it, so the canvas stays free to draw on; the tool's panel is ready, unfolded, when you open the Inspector.
 - **Phones are not supported**: on a touch screen less than 600 px on its short side, FluoForge says so in a large warning when it starts. **Continue anyway** closes it.
 
 ---

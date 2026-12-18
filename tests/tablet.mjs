@@ -211,10 +211,13 @@ export async function runTablet({ browserType, origin, log }) {
       btn.click(); await settle();
       document.getElementById('inspector-drawer-close').click(); await settle();
       const closedAgain = { ...look(), focus: document.activeElement === btn };
+      MFC.setTool('shape'); await settle(); // choosing a tool shows its panel inside the drawer, but leaves the canvas free (P7-T1)
+      const tool = { ...look(), shape: !document.getElementById('panel-shape').querySelector('.panel-body').hidden, document: MFC.hasDocument };
+      MFC.setTool('select'); await settle();
       MFC_UI.focusPanel('panel-layers', true); await settle(); // an explicit request for a panel (as Grid, Letters, Review… do)
       const requested = { ...look(), layers: document.getElementById('tab-layers').getAttribute('aria-selected') };
       document.getElementById('inspector-drawer-close').click(); await settle();
-      return { closed, opened, escaped, closedAgain, requested, title: btn.title, label: btn.getAttribute('aria-label') };
+      return { closed, opened, escaped, closedAgain, tool, requested, title: btn.title, label: btn.getAttribute('aria-label') };
     });
     assert('Below 1100 px the Inspector is a drawer: hidden at first, out of the Tab order, with an Inspector button in the top bar',
       r.closed.position === 'absolute' && r.closed.visibility === 'hidden' && !r.closed.inView && !r.closed.tabbable && r.closed.button &&
@@ -223,6 +226,8 @@ export async function runTablet({ browserType, origin, log }) {
       r.opened.visibility === 'visible' && r.opened.inView && r.opened.tabbable && r.opened.expanded === 'true' && r.opened.focus, JSON.stringify(r));
     assert('…Escape closes it and gives the focus back to the button; so does its close button',
       r.escaped.visibility === 'hidden' && r.escaped.expanded === 'false' && r.escaped.focus && r.closedAgain.visibility === 'hidden' && r.closedAgain.focus, JSON.stringify(r));
+    assert('…choosing a tool leaves the drawer closed (its panel is unfolded inside, for when the drawer is opened)',
+      r.tool.document && r.tool.visibility === 'hidden' && r.tool.expanded === 'false' && r.tool.shape, JSON.stringify(r.tool));
     assert('…and a command that asks for a panel of the Inspector opens the drawer on it',
       r.requested.visibility === 'visible' && r.requested.inView && r.requested.layers === 'true', JSON.stringify(r));
     await page.setViewportSize({ width: 1400, height: 900 });
