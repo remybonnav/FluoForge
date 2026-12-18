@@ -13,6 +13,7 @@ import { applyLockState, refuseLocked } from '../ui/locks.js';
 import { selectedObjects } from '../ui/selection-bar.js';
 import { pathArrowGeometry, pathStrokeCommands } from './path-arrows.js';
 import { refreshFreehandPanel } from './freehand.js';
+import { installLineControls, removeLineControls } from './line.js';
 
 export { pathArrowGeometry, pathStrokeCommands };
 
@@ -379,6 +380,7 @@ export function buildNodeControls(path) {
 }
 
 export function installPathControls(path) {
+  if(path&&path.mfcShapeKind==='line'){installLineControls(path);return;} // two end handles, never a box (P7-T4)
   if(!path.mfcPathNodes&&(path.mfcShapeKind==='curve'||path.mfcShapeKind==='polyline')){
     const legacy=nodesFromFabricPath(path);path.mfcPathNodes=legacy.nodes;path.mfcPathClosed=legacy.closed;path.mfcShapeKind='path';
   }
@@ -413,7 +415,7 @@ export function modifyPoints(obj=canvas.getActiveObject()) {
   if(obj.mfcShapeKind==='line'){
     line={objectCaching:obj.objectCaching,strokeLineCap:obj.strokeLineCap,strokeLineJoin:obj.strokeLineJoin};
     const parsed=nodesFromFabricPath(obj);
-    obj.mfcShapeKind='path';obj.mfcPathNodes=parsed.nodes;obj.mfcPathClosed=false;installPathControls(obj);
+    removeLineControls(obj);obj.mfcShapeKind='path';obj.mfcPathNodes=parsed.nodes;obj.mfcPathClosed=false;installPathControls(obj);
     line.nodes=JSON.stringify(obj.mfcPathNodes);
   }
   const ok=enterPathEdit(obj);
@@ -424,7 +426,7 @@ function revertToLine(path,line) {
   path.mfcShapeKind='line';
   for(const key of ['mfcPathNodes','mfcPathClosed','mfcArrowStart','mfcArrowEnd','__mfcStandardControls','__mfcSelectedNode','__mfcNodeEdit','_render','_toSVG','__mfcPathRendering','controls'])delete path[key];
   path.set({objectCaching:line.objectCaching,strokeLineCap:line.strokeLineCap,strokeLineJoin:line.strokeLineJoin,hasBorders:true});
-  applyLockState(path);path.setCoords();path.dirty=true;
+  installLineControls(path);applyLockState(path);path.setCoords();path.dirty=true;
 }
 /** The right-click menu's items for the selected path, polyline or line; `at` is the page point clicked (or null). */
 export function pathMenuItems(obj, at=null) {
@@ -456,8 +458,8 @@ export function exitPathEdit(path=canvas.getActiveObject()) {
   const session=editSession&&editSession.path===path?editSession:null;
   if(session){
     editSession=null;
-    // A line whose points were shown but not changed stays a line (and no History step).
-    if(session.line&&!path.mfcPathClosed&&JSON.stringify(path.mfcPathNodes)===session.line.nodes)revertToLine(path,session.line);
+    // A line still of two plain points (moved or not) is a line again, with its end handles (P7-T4); unchanged, no History step.
+    if(session.line&&!path.mfcPathClosed&&path.mfcPathNodes.length===2&&path.mfcPathNodes.every(n=>!n.handleIn&&!n.handleOut))revertToLine(path,session.line);
     pushHistory(); // the whole session, one step (none if nothing changed)
   }
   canvas.requestRenderAll();refreshPathPanel();return true;
