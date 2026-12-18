@@ -425,7 +425,8 @@ export function resetPanelLayout() {
 }
 
 // main.js builds the panels, then asks for them to be placed; it also says which one has the focus and
-// which one was asked for (Grid, Letters, Review…). Page events keep MFC's API as it was (P1-T3).
+// which one was asked for (Grid, Letters, Review…, or a tool chosen). Page events keep MFC's API as it was (P1-T3).
 document.addEventListener('mfc:panels-built', installDock);
 document.addEventListener('mfc:panel-focus', event => dockFocusChanged(event.detail));
 document.addEventListener('mfc:show-panel', event => showPanel(event.detail));
+document.addEventListener('mfc:show-tool-panel', event => showPanel(event.detail)); // a tool was chosen (P7-T1)

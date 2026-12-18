@@ -52,5 +52,7 @@ export function setTool(tool) {
   if (tool === 'legend') legendTool.activate();
   legendTool.refreshPanel();
   annotateTool.refreshPanel();
-  MFC_UI.focusSelection(canvas.getActiveObject(), tool);
+  // Choosing a tool shows its panel, unfolded and in view (P7-T1). The Select and Hand tools have none of their
+  // own: with them, the selected object's panel only gets the emphasis, as a click on the object gives.
+  MFC_UI.focusSelection(canvas.getActiveObject(), tool, tool !== 'select' && tool !== 'hand' ? 'tool' : false);
 }
