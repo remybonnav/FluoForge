@@ -32,11 +32,23 @@ export function holdsScaleBar(o) {
   if (o.mfcType === 'scalebar') return true;
   return (o.type === 'group' || o.type === 'activeSelection') && !!o._objects && o._objects.some(holdsScaleBar);
 }
-// Its resize handles (the corners and the sides) are neither drawn nor grabbed; the rotation handle stays.
+/** Objects that keep their proportions (1.0.3): images, whose pixels must stay square (a scale bar on them stays
+    true), calibration bars, and a group or a selection that holds one of them or a text (stretching it would
+    distort the letters). They have no side handles; their corners resize them in proportion. Everything else (a
+    shape, an inset outline, a text box, a plot) has side handles that change only its width or only its height. */
+export function keepsProportions(o) {
+  if (!o) return false;
+  if (o.mfcType === 'mfcImage' || o.mfcType === 'calibrationBar') return true;
+  return (o.type === 'group' || o.type === 'activeSelection') && !!o._objects &&
+    o._objects.some(c => keepsProportions(c) || c.type === 'textbox' || c.type === 'i-text' || c.type === 'text');
+}
+// A scale bar's resize handles (the corners and the sides) are neither drawn nor grabbed; the rotation handle stays.
 const RESIZE_CONTROLS = new Set(['ml', 'mr', 'mt', 'mb', 'tl', 'tr', 'bl', 'br']);
+const SIDE_CONTROLS = new Set(['ml', 'mr', 'mt', 'mb']);
 const baseControlVisibility = fabric.Control.prototype.getVisibility;
 fabric.Control.prototype.getVisibility = function (object, key) {
   if (RESIZE_CONTROLS.has(key) && holdsScaleBar(object)) return false;
+  if (SIDE_CONTROLS.has(key) && keepsProportions(object)) return false;
   return baseControlVisibility.call(this, object, key);
 };
 export function selectionToolActive() { return currentTool === 'select' || currentTool === 'scalebar' || currentTool === 'legend'; }

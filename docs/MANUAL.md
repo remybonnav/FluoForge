@@ -931,6 +931,9 @@ Use the **Select** tool (`V`).
   - Hold Alt to move freely. The **Snap** item in the View menu turns snapping on and off.
   - Which edges snap, the snap distance, snapping to guides and to equal spacing are set in [Preferences](#preferences).
 - **Resize / rotate**: drag the handles. Hold Shift while rotating to snap to 45°.
+  - **Corner handles** resize in proportion, keeping the object's current shape. Hold Shift to resize freely.
+  - **Side handles** (left, right, top, bottom) change only the width or only the height, from the opposite edge, which stays in place. They work both ways: drag out to enlarge, in to shrink.
+  - **Images have no side handles**, so their pixels stay square and a scale bar on them stays true; resize them by a corner, and change their framing with the [Crop tool](#10-cropping-an-image). The same goes for calibration bars, and for a group or a selection that holds an image or a text.
 - **Exact values**: type **X**, **Y**, **W**, **H** and the rotation **Angle** in the options bar. With **Ratio** ticked, the height follows the width. The two curved arrows rotate by a quarter turn.
 - **Duplicate** (Ctrl+D), **Copy / Paste** (Ctrl+C / Ctrl+V, or **Copy** and **Paste** in the [right-click menu](#the-right-click-menu)), **Delete** (Delete or Backspace). Ctrl+V also pastes pictures and plots copied in other software (see [Pasting from other software](#pasting-from-other-software)).
 

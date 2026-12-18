@@ -166,7 +166,9 @@ export function init() {
     setZoom(zoomLevel * (0.999 ** opt.e.deltaY), zoomAnchor(opt.e));
   });
 
-  // default-locked aspect ratio; Shift unlocks (fabric convention: uniformScaling + key)
+  // The corners keep the proportions; Shift unlocks them (fabric convention: uniformScaling + key). The side
+  // handles change only the width or only the height; objects that must keep their proportions have none
+  // (keepsProportions, js/ui/locks.js).
   canvas.uniformScaling = true;
   canvas.on('object:scaling', (e) => {
     const evt = e.e;
@@ -181,13 +183,6 @@ export function init() {
       return;
     }
 
-    if (evt && evt.shiftKey) {
-      obj.lockUniScaling = false; // free resize while Shift held
-    } else {
-      // enforce uniform scale even if user grabs a side handle
-      const s = Math.max(obj.scaleX, obj.scaleY);
-      obj.scaleX = s; obj.scaleY = s;
-    }
 
     if (hasAttachments(obj)) { syncAttachments(obj); }
     if (obj.mfcType === 'insetContour') { syncInsetFromContour(obj); updateInsetReadout(obj); }
