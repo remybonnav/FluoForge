@@ -4,6 +4,16 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v1.0.4 (2026-12-18)
+
+- **Choosing a tool opens its panel.** Before, choosing a tool (its button or its key) only highlighted its panel. A panel collapsed to its title, on the Layers or History tab, below the fold of Properties or behind an icon of the left side stayed out of sight.
+  - **Now:** the tool's panel is shown on its tab, unfolded and scrolled into view; kept on the left, it is unfolded there, and as an icon it opens beside its icon.
+  - **The focus stays** where it was (on the tool button or the canvas), so the next shortcut still works.
+  - **A panel you collapsed stays collapsed** for next time: the tool opens it again when you choose it.
+  - **Below 1100 px wide** the Inspector drawer stays closed when a tool is chosen, so the canvas stays free; the panel is ready when you open it.
+  - Selecting an object with the Select tool still only highlights its panel.
+- Development: `setTool` (`js/tools/tool-switch.js`) calls `focusSelection(object, tool, 'tool')` for every tool but Select and Hand; `focusPanel` (`js/main.js`) then shows the panel without remembering it as unfolded, through the new `mfc:show-tool-panel` event, which `js/ui/dock.js` handles as `mfc:show-panel` and the tablet drawer ignores. New suite `tool-panel-regression`; `tests/tablet.mjs` checks that a tool keeps the drawer closed.
+
 ## v1.0.3 (2026-12-18)
 
 - **The side handles change only the width or only the height.** The left, right, top and bottom handles changed both sizes at once. Dragged inwards, the right and bottom handles did nothing, and the left and top handles moved the object instead of shrinking it.

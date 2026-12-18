@@ -31,8 +31,11 @@ async function runDevInterfaceRegressions() {
   assert('Active tool highlights its inspector without reordering it',shapePanel.classList.contains('panel-focused')&&shapePanel.style.order==='');
   if(shapePanel.querySelector('.panel-body').hidden)toggle.click();
   toggle.click();assert('Inspector sections collapse',shapePanel.querySelector('.panel-body').hidden&&toggle.getAttribute('aria-expanded')==='false');
-  MFC.setTool('select');MFC.setTool('shape');
-  assert('Tool switching never reopens a collapsed section',shapePanel.querySelector('.panel-body').hidden);
+  MFC.setTool('select');
+  assert('Choosing the Select tool does not reopen a collapsed section',shapePanel.querySelector('.panel-body').hidden);
+  MFC.setTool('shape'); // P7-T1: choosing a tool opens its panel, for now only (tool-panel-regression)
+  assert('Choosing a tool reopens its collapsed section, still remembered as collapsed',!shapePanel.querySelector('.panel-body').hidden&&JSON.parse(localStorage.getItem('fluoforge-collapsed-panels')||'[]').includes('panel-shape'));
+  toggle.click();assert('Inspector sections collapse again',shapePanel.querySelector('.panel-body').hidden);
   toggle.click();assert('Inspector sections reopen',!shapePanel.querySelector('.panel-body').hidden);
   MFC.setTool('path');
   assert('Switching tools prioritizes the new inspector',document.getElementById('panel-path').classList.contains('panel-focused')&&!shapePanel.classList.contains('panel-focused'));

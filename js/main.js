@@ -97,10 +97,18 @@ const MFC_UI = (function () {
       return;
     }
     highlightPanel(panel);
-    // Only an explicit request (Grid, Letters, Review…) shows, opens and reveals a panel: its tab, or its
-    // place on the left when that side shows icons.
-    if (force) { document.dispatchEvent(new CustomEvent('mfc:show-panel', { detail: id })); setPanelExpanded(panel, true); panel.scrollIntoView({ block: 'nearest' }); }
+    // Only an explicit request (Grid, Letters, Review…) or choosing a tool (force 'tool', P7-T1) shows, opens and
+    // reveals a panel: its tab, or its place on the left when that side shows icons. A tool's panel is opened for
+    // now only: the folded state chosen with its title is kept for next time. The keyboard focus does not move.
+    // Only an explicit request opens the Inspector drawer of a narrow window (js/ui/tablet.js): a tool's panel is
+    // shown there when the drawer is opened, which leaves the canvas free to draw with the tool.
+    if (force) {
+      document.dispatchEvent(new CustomEvent(force === 'tool' ? 'mfc:show-tool-panel' : 'mfc:show-panel', { detail: id }));
+      setPanelExpanded(panel, true, force !== 'tool');
+      panel.scrollIntoView({ block: 'nearest' });
+    }
   }
+  /** The panel of the tool or of the selected object gets the emphasis; `force` also shows it (see focusPanel). */
   function focusSelection(object, tool, force = false) {
     const tools = {crop:'panel-crop',text:'panel-text',scalebar:'panel-scalebar',shape:'panel-shape',path:'panel-path',freehand:'panel-path',inset:'panel-inset',legend:'panel-legend',annotate:'panel-annotate'};
     let panel = tool !== 'select' ? tools[tool] : null;
