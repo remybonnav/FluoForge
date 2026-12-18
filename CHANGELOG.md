@@ -4,6 +4,16 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v1.0.5 (2026-12-18)
+
+- **The work area no longer grows out of reach when a line is stretched.** Dragging the top or bottom handle of a horizontal line (or a side handle of a vertical one) gave it a huge hidden scale. The line looked unchanged, but the work area counted it as thousands of pixels tall: the scroll bars grew with each drag and the page was hard to find again.
+  - **Now:** such objects are measured as they are drawn, so the scroll bars stay around the page. Projects saved with a stretched line are measured right when opened.
+  - Lines will stop having box handles altogether (two end points instead) in a coming version.
+- **Fit page has a button** in the top bar, next to Fit selection (Ctrl+0 as before).
+- **View ▸ Fit all** (Shift+1) zooms to see the pages and every object, also one far from the page.
+- **Fit page and Fit all** are also in the right-click menu of an empty spot of the page; there, Fit page fits the page you right-clicked.
+- Development: `absoluteBox` (`js/core/zoom.js`), which sizes the scroll range, adds the line of a `strokeUniform` object to its scaled outline before the rotation, as Fabric's bounding box does, instead of scaling it. New `zoomToAll`, the `zoom-page` button (the `view.fit-page` command's control, wired by `installView`; the `MFC` API is unchanged), the `view.fit-all` command, the `fit-page` and `fit-all` right-click actions (group `view`, empty page only), icons `i-fit-page` and `i-fit-all`. New suite `fit-view-regression`; `context-menu-regression` and `copy-entry-points-regression` expect the two new items (and Fit page on page 2 fits page 2).
+
 ## v1.0.4 (2026-12-18)
 
 - **Choosing a tool opens its panel.** Before, choosing a tool (its button or its key) only highlighted its panel. A panel collapsed to its title, on the Layers or History tab, below the fold of Properties or behind an icon of the left side stayed out of sight.

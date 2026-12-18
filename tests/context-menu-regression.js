@@ -122,7 +122,7 @@ async function runContextMenuRegressions() {
     closeMenu();
     const page = MFC.pageBounds(0);
     got = await rightClick({ x: page.left + page.width - 15, y: page.top + page.height - 15 });
-    assert('The empty page: Paste (P5-T7), Copy for other software, Customise', got === 'Paste,Copy for other software…,Customise this menu…' && !canvas().getActiveObject(), got);
+    assert('The empty page: Fit page, Fit all (P7-T2), Paste (P5-T7), Copy for other software, Customise', got === 'Fit page,Fit all,Paste,Copy for other software…,Customise this menu…' && !canvas().getActiveObject(), got);
     closeMenu();
 
     // ================= every default entry from the keyboard =================
@@ -175,6 +175,13 @@ async function runContextMenuRegressions() {
     await select(text);
     assert('Copy for other software… opens the copy dialog for the selection', await runByKeyboard('copy-external') === 'ran' && document.querySelector('.copy-modal #copy-scope-selection')?.checked);
     $('copy-close').click(); await frame();
+    await select();
+    const Z = await import(new URL('js/core/zoom.js', document.baseURI).href);
+    MFC.setZoom(3, { doc: { x: -2000, y: -1500 }, view: { x: 0, y: 0 } }); await frame();
+    const pageSeen = () => { const v = Z.viewRect(), p = MFC.pageBounds(0); return p.left >= v.left && p.top >= v.top && p.left + p.width <= v.left + v.width && p.top + p.height <= v.top + v.height; };
+    assert('Fit page (P7-T2), with nothing selected, zooms so the page fits', !pageSeen() && await runByKeyboard('fit-page') === 'ran' && pageSeen());
+    MFC.setZoom(3, { doc: { x: -2000, y: -1500 }, view: { x: 0, y: 0 } }); await frame();
+    assert('Fit all (P7-T2) shows the page and every object', await runByKeyboard('fit-all') === 'ran' && pageSeen());
     await select(text);
     assert('Customise this menu… opens Preferences at the menu\'s items', await runByKeyboard('customise') === 'ran' &&
       document.activeElement.closest('.pref-row')?.dataset.key === 'menu.items');
@@ -186,6 +193,7 @@ async function runContextMenuRegressions() {
     const collect = async (...objs) => { await select(...objs); await openByKeyboard(); shownIds().forEach(id => reached.add(id)); closeMenu(); };
     await collect(img1); await collect(cropped); await collect(path); await collect(plot); await collect(img1, byId('img3'));
     await collect(rect, byId('refLine')); await collect(group);
+    await collect(); // nothing selected: the empty page's menu (Fit page, Fit all, P7-T2)
     await select(img1, byId('img3')); await runByKeyboard('link');
     await collect(img1);
     const missing = options.map(a => a.id).filter(id => !reached.has(id));

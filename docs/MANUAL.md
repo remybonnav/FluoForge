@@ -242,7 +242,11 @@ This walk-through makes a two-condition figure from two Z stacks, as in the exam
 **Zoom.**
 - **The − and + buttons** (or the `-`, `+` and `0` keys) zoom around the selected object, or around the centre of the view when nothing is selected.
 - **Ctrl + mouse wheel** zooms around the selection or the cursor.
-- **1:1** returns to 100 %, **Fit selection** (Shift+2) fits the selection in the view, and Ctrl+0 fits the page.
+- **1:1** returns to 100 %.
+- **Fit page** (its button next to Fit selection, or Ctrl+0) fits the page in view, centred.
+- **Fit selection** (Shift+2) fits the selection in the view.
+- **View ▸ Fit all** (Shift+1) fits the pages and every object, also one far from the page.
+- **Lost in the work area?** Fit page brings the page back. Right-clicking an empty spot of the page also offers **Fit page** and **Fit all**.
 
 **Messages** appear in the middle of the window, in large text:
 - **Information** closes after 5 seconds. Click it, its **×** or press **Esc** to close it sooner.
@@ -971,6 +975,7 @@ By default the menu offers:
 - **Replace image…** (or **Fill frame…**) for one image or frame; **Lock position** (or **Unlock position**);
 - **Bring forward**, **Send backward**, **Bring to front**, **Send to back** (an item is greyed out when nothing is in front of or behind the selection; the page always stays behind);
 - **Group** (or **Ungroup** for a group) and **Crop to shape** for an image and a closed shape;
+- **Fit page** and **Fit all**, in the empty page's menu (right-click a spot of the page with no object);
 - **Copy** (for a selection) and **Paste**, also in the empty page's menu: they do what Ctrl+C and Ctrl+V do, for those who use the mouse only (see below);
 - **Copy for other software…**, always last;
 - **Customise this menu…**, which opens [Preferences](#preferences) at the menu's items.
@@ -1714,6 +1719,7 @@ The palette, the shortcut sheet, the menus and the shortcuts all come from one l
 | Ctrl+1 or `0` | Zoom to 100 % |
 | Ctrl+0 | Fit the page in view |
 | Shift+2 | Fit the selection in the view |
+| Shift+1 | Fit all: the pages and every object in view |
 | Ctrl + mouse wheel | Zoom around the selection or the cursor |
 | Shift+V | The next colour-vision preview (Normal, deuteranopia, protanopia, tritanopia, grey-scale) |
 | Arrow keys / Shift+arrows | Nudge by 1 px / 10 px |
