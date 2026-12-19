@@ -15,7 +15,7 @@ import { formatValue, fromPx, stepFor, toPx, unitFor } from '../core/units.js';
 
 /** The fields and the kind of size each holds. */
 export const SIZE_FIELDS = [
-  ['obj-x', 'length'], ['obj-y', 'length'], ['obj-width', 'length'], ['obj-height', 'length'],
+  ['obj-x', 'length'], ['obj-y', 'length'], ['obj-width', 'length'], ['obj-height', 'length'], ['shape-line-length', 'length'],
   ['shape-stroke-width', 'line'], ['path-stroke-width', 'line'], ['inset-stroke-width', 'line'], ['sb-thickness', 'line'], ['text-border-width', 'line'],
   ['sbs-thickness', 'line'], ['sb-label-gap', 'line'], ['sbs-label-gap', 'line'],
   ['text-size', 'font'], ['sb-label-size', 'font'], ['sbs-label-size', 'font']

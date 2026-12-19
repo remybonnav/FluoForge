@@ -7,6 +7,7 @@
 import { pushHistory } from '../core/history.js';
 import { DASH_PRESETS, canvas, currentTool, takeId } from '../core/state.js';
 import { installPathControls } from './path.js';
+import { constrainTo45, refreshLinePanel } from './line.js';
 import { toHexColor } from './text.js';
 import { setTool } from './tool-switch.js';
 import { selectedObjects } from '../ui/selection-bar.js';
@@ -99,7 +100,8 @@ export function moveShapeDrag(opt) {
   }
   if (shapeDrag.kind) {
     const obj = shapeDrag.rect;
-    obj._setPath(pathForDrag(shapeDrag.kind,shapeDrag.startX,shapeDrag.startY,p.x,p.y));
+    const end = opt.e.shiftKey ? constrainTo45(p, { x: shapeDrag.startX, y: shapeDrag.startY }) : p; // Shift: 0°, 45° or 90° (P7-T4)
+    obj._setPath(pathForDrag(shapeDrag.kind,shapeDrag.startX,shapeDrag.startY,end.x,end.y));
     obj.setCoords(); obj.dirty = true; canvas.requestRenderAll();
     return;
   }
@@ -177,6 +179,7 @@ export function refreshShapePanel() {
   const shapes = selectedShapes(), active = shapes[0];
   const isShape = !!active;
   document.getElementById('panel-shape').classList.toggle('hidden', !(isShape || currentTool === 'shape'));
+  refreshLinePanel(); // the Line section, for one selected line (P7-T4)
   if (!isShape) return;
   document.getElementById('shape-stroke-color').value = toHexColor(active.stroke) || '#ffffff';
   document.getElementById('shape-stroke-width').value = active.strokeWidth || 0;

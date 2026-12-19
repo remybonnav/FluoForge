@@ -8,6 +8,7 @@ import { pushHistory } from '../core/history.js';
 import { sendPagesToBack } from '../core/pages.js';
 import { canvas, isHelper, takeId } from '../core/state.js';
 import { scaleBarProps } from '../tools/scalebar.js';
+import { settleLinesInSelection } from '../tools/line.js';
 import { applyLockState, applySelectionLock, refuseLocked, setPositionLock } from './locks.js';
 import { refreshSelectionBar } from './selection-bar.js';
 import { divergedChannels, groupLabel, groupMembers, groupOf, matchGroup, onComparisonChange } from '../image/comparison.js';
@@ -276,6 +277,7 @@ export function ungroupSelection() {
     return;
   }
   active.toActiveSelection();
+  settleLinesInSelection(canvas.getActiveObject()); // a line the group resized is two clean points again (P7-T4)
   canvas.requestRenderAll();
   pushHistory();
   refreshLayersPanel();

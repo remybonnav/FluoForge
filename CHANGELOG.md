@@ -4,6 +4,19 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v1.0.6 (2026-12-18)
+
+- **Lines are two end points, never boxes.** Before, a line from the Shape tool had a box with side, corner and rotation handles: it could only be stretched and turned, a slanted line could not be made exactly horizontal or vertical, and a side handle gave a flat line a huge hidden scale.
+  - **Now:** a selected line shows a handle at each end and no frame, whatever its width.
+    - **Dragging an end** moves that end only. **Shift** keeps it at 0°, 45° or 90° from the other end; it snaps like a moved object (**Alt**: freely); one Undo step.
+    - **Dragging the line** moves it. A click reaches it on its stroke, not in the empty space beside a slanted line.
+  - **Shape panel, Line section:** **Length**, **Angle** (degrees clockwise from the first end), **Horizontal** and **Vertical**, all around the line's middle. The options bar's Angle and quarter turns turn a line around its middle; **W** and **H** stretch it.
+  - **Drawing a line with Shift** keeps it at 0°, 45° or 90°.
+  - **Resizing a selection or a group** that holds a line moves its ends, never its width: when the mouse is released (or the group is ungrouped) the line is two plain points again.
+  - **Lines from older projects** open with the end handles, at the same place and with the same look; a scale they carry is turned into their end points.
+  - **Modify points** on a line that still has two plain points at the end gives back a line (before, moving an end made it a path).
+- Development: new `js/tools/line.js`: `installLineControls` (two `fabric.Control` end handles, no border, a `containsPoint` on the stroke), `normalizeLine` (bakes scale, skew, flip and rotation into the two points, only when the line is not plain), `lineEnds`, `setLineEnds`, `lineLength`, `lineAngle`, `setLineGeometry`, `straightenLine`, `constrainTo45`, `settleLinesInSelection` and the Line section (`refreshLinePanel`, `installLinePanel`). `installPathControls` hands lines to it, so `restoreObject` (`js/project.js`) gives restored lines their handles; the `MFC` API is unchanged. `object:modified` normalizes a line and rebuilds a resized selection holding lines; `selection:updated`/`selection:cleared` normalize the lines let go; `ungroupSelection` settles them. New `snapPoint` (`js/layout/snap.js`). The selection bar's `objectSize` measures a line between its ends; `setObjectAngle` and `rotateSelected` turn a line around its middle. No change to the project format (the format lock is updated for `restoreObject`, no migration). New suite `line-ends-regression`; `path-points-regression` expects a moved line end to stay a line; `fit-view-regression` gives the flat line its old scale directly (a line has no top handle now) and expects it baked when reopened.
+
 ## v1.0.5 (2026-12-18)
 
 - **The work area no longer grows out of reach when a line is stretched.** Dragging the top or bottom handle of a horizontal line (or a side handle of a vertical one) gave it a huge hidden scale. The line looked unchanged, but the work area counted it as thousands of pixels tall: the scroll bars grew with each drag and the page was hard to find again.
