@@ -11,6 +11,7 @@ import { followSourceImage, refreshInsetPanel, hasAttachments, syncAttachments, 
 import { exitPathEdit, refreshPathPanel } from '../tools/path.js';
 import { refreshScaleBarPanel, refreshScaleBarPreview, refreshScaleBarRefList, updateScaleBarsForImage } from '../tools/scalebar.js';
 import { refreshShapePanel } from '../tools/shape.js';
+import { isLine, lineAngle, lineLength, refreshLinePanel, setLineGeometry } from '../tools/line.js';
 import { cropMontageLike } from '../image/montage.js';
 import { relayoutGrids } from '../layout/grid.js';
 import { refreshGridPanel } from '../layout/grid-panel.js';
@@ -69,9 +70,10 @@ function showToolHint(label) {
   const id = TOOL_PANELS[currentTool], place = id ? panelPlace(id) : 'home';
   hint.textContent = tool[1] + (!id ? '' : place === 'left' ? ' Its options are kept open on the left.' : place === 'right' ? ' Its options are kept open at the top of Properties.' : ' Its options are in Properties.');
 }
-/** Width/height a user means by "size": the box itself for text boxes and inset outlines (no stroke), the drawn extent otherwise. */
+/** Width/height a user means by "size": the box itself for text boxes and inset outlines (no stroke), the span between
+    its two ends for a line (P7-T4), the drawn extent otherwise. */
 export function objectSize(o) {
-  if (o.type === 'textbox' || o.mfcType === 'insetContour')
+  if (o.type === 'textbox' || o.mfcType === 'insetContour' || isLine(o))
     return { width: o.width * Math.abs(o.scaleX || 1), height: o.height * Math.abs(o.scaleY || 1) };
   return { width: o.getScaledWidth(), height: o.getScaledHeight() };
 }
@@ -112,9 +114,12 @@ export function refreshSelectionBar() {
   // A side label's length follows its panels: only its thickness, H, can be typed (P6-T6a).
   // A scale bar (or a group holding one) is resized only from the Scale bar panel (P5-T9a).
   const bar = holdsScaleBar(active);
-  setFieldValue('obj-width', Math.round(size.width), locked || multi || bar || !!(active.type === 'textbox' && active.mfcSideLabel && typeof active.mfcSideLabel === 'object'));
-  setFieldValue('obj-height', Math.round(size.height), locked || multi || bar);
-  setFieldValue('obj-angle', multi ? '' : Math.round(active.angle || 0), locked || multi);
+  // A line (P7-T4): a side of 0 (a flat line) cannot be stretched, and Rotation is the line's direction.
+  const line = !multi && isLine(active), flatW = line && size.width < 1e-6, flatH = line && size.height < 1e-6;
+  setFieldValue('obj-width', Math.round(size.width), locked || multi || bar || flatW || !!(active.type === 'textbox' && active.mfcSideLabel && typeof active.mfcSideLabel === 'object'));
+  setFieldValue('obj-height', Math.round(size.height), locked || multi || bar || flatH);
+  setFieldValue('obj-angle', multi ? '' : Math.round(line ? lineAngle(active) : (active.angle || 0)) % 360, locked || multi);
+  refreshLinePanel();
   document.getElementById('obj-lock-aspect').disabled = locked || multi || bar || active.type === 'textbox';
   document.getElementById('obj-rotate-ccw').disabled = locked || multi;
   document.getElementById('obj-rotate-cw').disabled = locked || multi;
@@ -188,6 +193,7 @@ export function uncropImage(img) {
 export function rotateSelected(deltaDeg) {
   const active = canvas.getActiveObject();
   if (!active || active.type === 'activeSelection' || refuseLocked(active, 'rotated')) return;
+  if (isLine(active)) { setLineGeometry(active, lineLength(active), ((lineAngle(active) + deltaDeg) % 360 + 360) % 360); return; } // around its middle (P7-T4)
   let a = ((active.angle || 0) + deltaDeg) % 360;
   if (a < 0) a += 360;
   const center = active.getCenterPoint();
@@ -202,6 +208,7 @@ export function rotateSelected(deltaDeg) {
 export function setObjectAngle(deg) {
   const active = canvas.getActiveObject();
   if (!active || active.type === 'activeSelection' || refuseLocked(active, 'rotated')) { refreshSelectionBar(); return; }
+  if (isLine(active)) { setLineGeometry(active, lineLength(active), ((deg % 360) + 360) % 360); return; } // its direction, around its middle (P7-T4)
   const center = active.getCenterPoint();
   active.set('angle', ((deg % 360) + 360) % 360);
   active.setPositionByOrigin(center, 'center', 'center');
@@ -219,12 +226,17 @@ export function applyObjectSizeFromFields(changed = 'width') {
   if (holdsScaleBar(active)) { refreshSelectionBar(); return; } // resized only from the Scale bar panel (P5-T9a)
   const w = parseFloat(document.getElementById('obj-width').value);
   const h = parseFloat(document.getElementById('obj-height').value);
-  if (!(w > 0) || !(h > 0)) { refreshSelectionBar(); return; }
+  const flatLine = isLine(active) && (active.width < 1e-6 || active.height < 1e-6); // its side of 0 stays 0 (P7-T4)
+  if (!(w > 0 || (flatLine && active.width < 1e-6 && changed === 'height')) || !(h > 0 || (flatLine && active.height < 1e-6 && changed === 'width'))) { refreshSelectionBar(); return; }
   if (active.type === 'textbox') { applyTextBoxSize(changed, changed === 'height' ? h : w); return; }
 
   const current = objectSize(active);
   let targetW = w, targetH = h;
-  if (document.getElementById('obj-lock-aspect').checked) {
+  // A flat line has a side of 0: only its other side stretches (P7-T4); the scale is then baked into its points.
+  if (isLine(active) && (current.width < 1e-6 || current.height < 1e-6)) {
+    if (current.width < 1e-6 && current.height < 1e-6) { refreshSelectionBar(); return; }
+    if (current.width < 1e-6) targetW = current.width = 1; else targetH = current.height = 1;
+  } else if (document.getElementById('obj-lock-aspect').checked) {
     const ratio = current.width / current.height;
     if (changed === 'height') targetW = h * ratio; else targetH = w / ratio;
   }

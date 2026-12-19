@@ -9,7 +9,8 @@
      there closes the path (three points, a Z), in one History step;
    - right-click > Modify points shows the anchors; dragging one, Add point here and Delete point change the
      path without History steps; Escape, a click outside, or undo ends editing in exactly one step;
-   - a Shape-tool line gets Modify points too: changed, it becomes a two-point path; unchanged, it stays a line;
+   - a Shape-tool line gets Modify points too: unchanged, it stays a line; its end moved, it is still a line with
+     its new end (two plain points, P7-T4); with a point added, it becomes a path;
    - undo and redo, save and reopen, and SVG, PDF and TIFF exports keep the closed, edited path. */
 async function runPathPointsRegressions() {
   const checks = [];
@@ -31,6 +32,8 @@ async function runPathPointsRegressions() {
   /** Drags the anchor of point `i` of a path in node editing to page point (x, y). */
   const dragPoint = async (path, i, x, y) => { path.setCoords(); await dragFrom(fromScreen(path.oCoords['a' + i]), x, y); };
   const world = (path, node) => fabric.util.transformPoint(new fabric.Point(node.x - path.pathOffset.x, node.y - path.pathOffset.y), path.calcTransformMatrix());
+  const LN = await import(new URL('js/tools/line.js', document.baseURI).href);
+  const ends = line => LN.lineEnds(line).map(p => `${Math.round(p.x)},${Math.round(p.y)}`).join(' ');
   const points = path => path.mfcPathNodes.map(n => world(path, n)).map(p => `${Math.round(p.x)},${Math.round(p.y)}`).join(' ');
   /** Right-clicks at page point (x, y); returns the menu's items by label. */
   const rightClick = async (x, y) => {
@@ -138,13 +141,21 @@ async function runPathPointsRegressions() {
   (await rightClick(700, 175))['Modify points'].click(); await frame();
   await dragPoint(line, 1, 850, 300);
   await escape();
-  assert('Its end point dragged, it becomes a two-point path, in one History step', line.mfcShapeKind === 'path' && points(line) === '600,100 850,300' && steps() === L + 1, `${points(line)} ${steps() - L}`);
+  assert('Its end point dragged, it is still a line (two plain points, P7-T4) with that end, in one History step',
+    line.mfcShapeKind === 'line' && !('mfcPathNodes' in line) && Object.keys(line.controls).join() === 'p0,p1' && ends(line) === '600,100 850,300' && steps() === L + 1, `${line.mfcShapeKind} ${ends(line)} ${steps() - L}`);
   await MFC.undo(); await frame();
   line = canvas().getObjects().find(o => o.mfcId === lineId);
-  assert('Undo makes it the line again', line.mfcShapeKind === 'line' && !line.mfcPathNodes);
+  assert('Undo puts the end back', line.mfcShapeKind === 'line' && !line.mfcPathNodes && ends(line) === '600,100 800,250', ends(line));
   await MFC.redo(); await frame();
   line = canvas().getObjects().find(o => o.mfcId === lineId);
-  assert('Redo makes it the edited path again', line.mfcShapeKind === 'path' && points(line) === '600,100 850,300');
+  assert('Redo moves it again', line.mfcShapeKind === 'line' && ends(line) === '600,100 850,300', ends(line));
+  (await rightClick(725, 200))['Modify points'].click(); await frame();
+  (await rightClick(725, 200))['Add point here'].click(); await frame();
+  await escape();
+  assert('With a point added, it becomes a path of three points', line.mfcShapeKind === 'path' && line.mfcPathNodes.length === 3, line.mfcShapeKind);
+  await MFC.undo(); await frame();
+  line = canvas().getObjects().find(o => o.mfcId === lineId);
+  assert('…and Undo makes it the line again', line.mfcShapeKind === 'line' && ends(line) === '600,100 850,300', ends(line));
 
   // ================= save and reopen =================
   const next = MFC_PROJECT.prepareSave(true, 'points'), archive = await MFC_PROJECT.buildArchive(next); await MFC_PROJECT.commitSave(next);
@@ -153,7 +164,7 @@ async function runPathPointsRegressions() {
   document.querySelectorAll('.recovery-modal').forEach(m => m.remove());
   await frame();
   path = thePath(); line = canvas().getObjects().find(o => o.mfcId === lineId);
-  assert('Saved and reopened: the closed, edited path and the edited line', path && path.mfcPathClosed && path.path.at(-1)[0] === 'Z' && points(path) === finalPoints && line && points(line) === '600,100 850,300', path && points(path));
+  assert('Saved and reopened: the closed, edited path and the edited line', path && path.mfcPathClosed && path.path.at(-1)[0] === 'Z' && points(path) === finalPoints && line && line.mfcShapeKind === 'line' && ends(line) === '600,100 850,300', path && points(path));
   canvas().setActiveObject(path); await frame();
   (await rightClick(390, 390))['Modify points'].click(); await frame();
   assert('…and its points can be modified again', path.__mfcNodeEdit && path.controls.a2);

@@ -91,6 +91,17 @@ export function snapObjectPosition(obj, options = snapOptions()) {
   guides = options.guides && any ? { x: guideX, y: guideY, marks } : null;
 }
 
+/** A dragged point (a line's end, P7-T4) snaps onto the nearest page, object or guide edge or centre on each axis,
+    within the snap distance, with the same preferences as a moved object; shows the guides. Returns the point. */
+export function snapPoint(p, excludeObj, options = snapOptions()) {
+  if (!options.enabled || !options.edges.length || (!options.toPage && !options.toObjects && !options.toGuides)) { guides = null; return p; }
+  const targets = getSnapTargets(excludeObj, options);
+  if (options.toGuides) targets.push(...snapGuideLines().map(guideTarget));
+  const { dx, dy, guideX, guideY } = computeSnap({ left: p.x, top: p.y, width: 0, height: 0 }, targets, options);
+  guides = options.guides && (guideX !== null || guideY !== null) ? { x: guideX, y: guideY, marks: { x: [], y: [] } } : null;
+  return new fabric.Point(p.x + (dx ?? 0), p.y + (dy ?? 0));
+}
+
 /**
  * Resizing a text box snaps its moving edge (PI-T6): a side handle's edge changes its width, a top or
  * bottom handle's its box height, a corner's moves on the axis that snaps closer and scales the text,

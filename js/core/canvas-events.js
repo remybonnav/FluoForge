@@ -20,6 +20,7 @@ import { endInsetDrag, moveInsetDrag, placeFixedInsetContour, refreshInsetPanel,
 import { beginPathPointer, endPathPointer, enterPathEdit, finishPathDrawing, insertPathNode, movePathPointer, pathDraft, takePathFinishDoubleClick } from '../tools/path.js';
 import { refreshScaleBarPreview } from '../tools/scalebar.js';
 import { endShapeDrag, moveShapeDrag, startShapeDrag } from '../tools/shape.js';
+import { installLinePanel, isLine, normalizeLine, settleLinesInSelection } from '../tools/line.js';
 import { drawKeptTextRange, endTextDrag, forgetTextSelection, moveTextDrag, normalizeTextScale, refreshTextPanel, startTextDrag } from '../tools/text.js';
 import { setTool } from '../tools/tool-switch.js';
 import { onMouseDown as annotateDown, onMouseMove as annotateMove, onMouseUp as annotateUp, onObjectModified as onAnnotationModified, onObjectMoving as onAnnotationMoving, onObjectRemoved as onAnnotationRemoved } from '../tools/annotate.js';
@@ -71,6 +72,7 @@ export function init() {
   installTablet(); // pinch zoom, the Inspector drawer of narrow screens, the phone warning (P4-T8)
   installRailCommands(); // Grid, Quick figure and Series montage on the tool rail (P5-T6)
   installFreehand(); // the Freehand tool's Smoothing and Smooth (P5-T10)
+  installLinePanel(); // the Shape panel's Line section (P7-T4)
 
   canvas.on('object:modified', (e) => {
     const obj = e.target;
@@ -87,6 +89,9 @@ export function init() {
     refreshSelectionBar();
     if (obj && obj.mfcType === 'insetContour') refreshInsetPanel();
     if (currentTool === 'scalebar') refreshScaleBarPreview();
+    // A line is never a box (P7-T4): a scale it was given is baked into its two points, and a resized selection
+    // holding lines is rebuilt so that they are two clean points again.
+    if (obj && obj.type === 'activeSelection') settleLinesInSelection(obj); else if (isLine(obj)) normalizeLine(obj);
     if (!(obj && obj.__mfcNodeEdit)) pushHistory(); // points being modified: one step when editing ends (PI-T5)
   });
   canvas.on('object:resizing', (e) => {
@@ -112,6 +117,8 @@ export function init() {
     refreshSelectionBar();
   });
   canvas.on('selection:created', onSelectionChanged);
+  // A line let go from a selection of several objects takes the selection's scale or rotation: baked into its points (P7-T4).
+  ['selection:updated', 'selection:cleared'].forEach(name => canvas.on(name, e => (e && e.deselected || []).forEach(normalizeLine)));
   canvas.on('selection:updated', onSelectionChanged);
   canvas.on('selection:cleared', onSelectionChanged);
   // A highlighted range belongs to the box it was made in, while it stays selected (B-T2).

@@ -40,7 +40,8 @@ async function runFitViewRegressions() {
     await frame(); document.activeElement?.blur();
     Z.zoomToPage(); await settle();
 
-    // 1. A flat line stretched by its top handle, with the real mouse: the scroll range does not grow.
+    // 1. A flat line with a huge vertical scale (what its top handle gave it before 1.0.6): the scroll range does not grow.
+    // Since P7-T4 a line has no top handle and keeps no scale; a project saved before carries it until it is opened.
     MFC.setTool('shape'); MFC.setShapeKind('line'); await frame();
     mouse('mousedown', client(200, 300)); mouse('mousemove', client(400, 300)); mouse('mousemove', client(600, 300)); mouse('mouseup', client(600, 300), 0);
     await frame(); MFC.setTool('select'); await frame();
@@ -49,11 +50,9 @@ async function runFitViewRegressions() {
     await settle();
     const before = Z.scrollRange(), content = Z.contentBounds();
     canvas.setActiveObject(line); canvas.renderAll(); line.setCoords();
-    const mt = line.oCoords.mt, rect = canvas.upperCanvasEl.getBoundingClientRect(), z = canvas.viewportTransform[0];
-    const at = f => ({ clientX: rect.left + mt.x, clientY: rect.top + mt.y - 40 * z * f });
-    mouse('mousedown', at(0)); mouse('mousemove', at(0.5)); mouse('mousemove', at(1)); mouse('mouseup', at(1), 0);
+    assert('The line has no top handle (P7-T4: two end handles only)', !line.oCoords.mt && Object.keys(line.oCoords).join() === 'p0,p1', Object.keys(line.oCoords).join());
+    line.set({ scaleY: 1716 }); line.setCoords(); // what a 40 px drag of its top handle gave it in 1.0.5 and before
     await settle();
-    assert('Its top handle dragged up 40 px gives it a huge vertical scale (lines become two end points in P7-T4)', line.scaleY > 100, line.scaleY);
     const box = Z.absoluteBox(line), fabricBox = line.getBoundingRect(true, true), after = Z.scrollRange();
     assert('The line is measured as drawn: as tall as its line width, as Fabric\'s own box says',
       near(box.height, line.strokeWidth, 0.5) && near(box.width, fabricBox.width, 0.5) && near(box.top, fabricBox.top, 0.5), JSON.stringify(box));
@@ -80,8 +79,8 @@ async function runFitViewRegressions() {
     document.querySelectorAll('.recovery-modal').forEach(m => m.remove());
     await settle();
     const reopened = canvas.getObjects().filter(o => o.mfcShapeKind === 'line').pop();
-    assert('Saved and opened again, the stretched line keeps its scale and is measured as drawn; the scroll range stays near the page',
-      reopened && reopened.scaleY > 100 && near(Z.absoluteBox(reopened).height, reopened.strokeWidth, 0.5) && Z.contentBounds().top === 0 && Z.contentBounds().bottom === 700,
+    assert('Saved and opened again, the line is two plain points (its scale baked in, P7-T4), measured as drawn; the scroll range stays near the page',
+      reopened && reopened.scaleY === 1 && near(Z.absoluteBox(reopened).height, reopened.strokeWidth, 0.5) && Z.contentBounds().top === 0 && Z.contentBounds().bottom === 700,
       JSON.stringify(Z.contentBounds()));
 
     // 4. Fit page: the button next to Fit selection, Ctrl+0, the View menu.

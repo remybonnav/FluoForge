@@ -936,7 +936,7 @@ Use the **Select** tool (`V`).
   - These lines are on screen only and never exported.
   - Hold Alt to move freely. The **Snap** item in the View menu turns snapping on and off.
   - Which edges snap, the snap distance, snapping to guides and to equal spacing are set in [Preferences](#preferences).
-- **Resize / rotate**: drag the handles. Hold Shift while rotating to snap to 45°.
+- **Resize / rotate**: drag the handles. Hold Shift while rotating to snap to 45°. A line has a handle at each end instead (see [Shapes](#shapes)).
   - **Corner handles** resize in proportion, keeping the object's current shape. Hold Shift to resize freely.
   - **Side handles** (left, right, top, bottom) change only the width or only the height, from the opposite edge, which stays in place. They work both ways: drag out to enlarge, in to shrink.
   - **Images have no side handles**, so their pixels stay square and a scale bar on them stays true; resize them by a corner, and change their framing with the [Crop tool](#10-cropping-an-image). The same goes for calibration bars, and for a group or a selection that holds an image or a text.
@@ -1145,9 +1145,25 @@ The fields remember the last outline, so insets on different images match. **App
 
 Choose **Shape** (`R`), pick **Box**, **Ellipse** or **Line**, and drag on the canvas, including on top of an image.
 - **Squares and circles:** hold Shift (or choose **Square**).
+- **Straight lines:** hold Shift while drawing a line to keep it horizontal, vertical or at 45°.
 - **Style:** set **Stroke color**, **Stroke width**, **Dash style** (solid, dashed, dotted, dash-dot, long dash) and an optional **Fill**.
 - **Editing:** selecting a shape shows the same panel, and its changes apply to every selected shape.
-- **Bending a line:** right-click it and choose **Modify points** to move its ends or bend it. It is edited like a path (see [Pen and paths](#pen-and-paths-arrows-outlines)); once you change it, it becomes a path, which keeps its look and gains the Path panel's options.
+
+**Lines.** A line is never a box, whatever its width:
+- **Selected,** it shows one round handle at each end and no frame.
+- **Drag an end** to move that end only; the other end stays where it is.
+  - Hold **Shift** to keep the line horizontal, vertical or at 45° from the other end.
+  - The end snaps to page, object and guide edges like a moved object; hold **Alt** to drag it freely.
+  - Each drag is one Undo step.
+- **Drag the line itself** to move it. Click on the line: a click in the empty space beside a slanted line does not select it.
+- **The Line section** of the Shape panel, with one line selected:
+  - **Length** and **Angle** (in degrees, clockwise from the line's first end: 0 points right, 90 down);
+  - **Horizontal** and **Vertical** buttons.
+
+  All of them keep the line's middle in place. The options bar's **Angle** and its quarter-turn arrows also turn a line around its middle; **W** and **H** stretch it (a flat line's 0 cannot be typed: use **Length**).
+- **Its width** is only the **Stroke width** setting. Resizing a selection or a group that holds a line moves its ends, never its width, and the line stays two points.
+- **Lines from older versions** open with the same two handles, at the same place and with the same look. A line stretched by a side handle before 1.0.6 is made two plain points again when opened.
+- **Bending a line:** right-click it and choose **Modify points**. It is edited like a path (see [Pen and paths](#pen-and-paths-arrows-outlines)). If you add a point or bend it, it becomes a path, which keeps its look and gains the Path panel's options. If it ends as two plain points, it stays a line.
 
 ![The Shape panel: Rectangle or Square; Box, Ellipse or Line; the stroke colour with its palette, stroke width, dash style and fill](images/shape-panel.png)
 
