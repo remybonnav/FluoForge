@@ -21,6 +21,7 @@ import { beginPathPointer, endPathPointer, enterPathEdit, finishPathDrawing, ins
 import { refreshScaleBarPreview } from '../tools/scalebar.js';
 import { endShapeDrag, moveShapeDrag, startShapeDrag } from '../tools/shape.js';
 import { installLinePanel, isLine, normalizeLine, settleLinesInSelection } from '../tools/line.js';
+import { installFlipButtons } from '../layout/flip.js';
 import { drawKeptTextRange, endTextDrag, forgetTextSelection, moveTextDrag, normalizeTextScale, refreshTextPanel, startTextDrag } from '../tools/text.js';
 import { setTool } from '../tools/tool-switch.js';
 import { onMouseDown as annotateDown, onMouseMove as annotateMove, onMouseUp as annotateUp, onObjectModified as onAnnotationModified, onObjectMoving as onAnnotationMoving, onObjectRemoved as onAnnotationRemoved } from '../tools/annotate.js';
@@ -73,6 +74,7 @@ export function init() {
   installRailCommands(); // Grid, Quick figure and Series montage on the tool rail (P5-T6)
   installFreehand(); // the Freehand tool's Smoothing and Smooth (P5-T10)
   installLinePanel(); // the Shape panel's Line section (P7-T4)
+  installFlipButtons(); // Flip horizontal and vertical in the options bar (P7-T3)
 
   canvas.on('object:modified', (e) => {
     const obj = e.target;

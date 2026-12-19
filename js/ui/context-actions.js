@@ -17,6 +17,7 @@ import { zoomToAll, zoomToPage, zoomToSelection } from '../core/zoom.js';
 import { copiedDisplaySettings, copyDisplaySettings, pasteDisplaySettings, refreshDisplayButtons } from '../image/display-settings.js';
 import { describeLink, describeUnlink, groupOf, linkImages, unlinkImages } from '../image/comparison.js';
 import { isFrame } from '../layout/frames.js';
+import { flipSelection, flipState } from '../layout/flip.js';
 import { cropToShape, cropToShapePair, releaseShapeCrop } from '../tools/crop.js';
 import { pathMenuItems } from '../tools/path.js';
 import { setTool } from '../tools/tool-switch.js';
@@ -148,6 +149,13 @@ order('send-backward', 'Send backward', 'Move {what} one step toward the back', 
 order('bring-to-front', 'Bring to front', 'Move {what} in front of every other object', 'top', o => moveLayerToEdge(o, 'front'));
 order('send-to-back', 'Send to back', 'Move {what} behind every other object (the page stays behind)', 'bottom', o => moveLayerToEdge(o, 'back'));
 
+// ---- flip (P7-T3): greyed, with why, for a text alone ----
+registerAction({ id: 'flip', group: 'arrange', menu: 'default', option: 'Flip horizontal / Flip vertical',
+  applies: ctx => ctx.objects.length > 0,
+  entries: () => [['h', 'Flip horizontal'], ['v', 'Flip vertical']].map(([axis, label]) => {
+    const state = flipState(axis);
+    return { label, title: state.title, enabled: state.ok, run: () => flipSelection(axis) };
+  }) });
 // ---- several objects ----
 registerAction({ id: 'group', group: 'arrange', menu: 'default', option: 'Group / Ungroup',
   applies: ctx => (ctx.active && ctx.active.type === 'activeSelection' && ctx.objects.length > 1) || (ctx.active && ctx.active.type === 'group'),

@@ -236,6 +236,7 @@ export function createInsetFromContour(contourRect) {
     left: srcBox.left + srcBox.width + 30, top: srcBox.top,
     cropX, cropY, width: cropW, height: cropH,
     scaleX: w / cropW, scaleY: h / cropH, // starts at the same on-screen size as the outline; freely resizable afterward
+    flipX: !!srcImg.flipX, flipY: !!srcImg.flipY, // shows its region the way its panel does (P7-T3)
     cornerStyle: 'circle', transparentCorners: false, cornerColor: '#5b8cff', borderColor: '#5b8cff'
   });
   insetImg.mfcId = insetId;
@@ -330,11 +331,23 @@ export function syncInsetFromContour(contour) {
 export function followSourceImage(src) {
   const matrix = src.calcTransformMatrix();
   const d = fabric.util.qrDecompose(matrix);
+  const mirrored = matrix[0] * matrix[3] - matrix[1] * matrix[2] < 0;
+  const upright = mirrored ? fabric.util.qrDecompose(fabric.util.multiplyTransformMatrices(matrix, [-1, 0, 0, 1, 0, 0])) : d;
   canvas.getObjects().filter(o => o.mfcType === 'insetContour' &&
     o.mfcInsetSourceId === src.mfcId && o.mfcCropX != null).forEach(contour => {
     if (contour.group && contour.group.type === 'activeSelection') return;
     const localX = contour.mfcCropX-src.cropX-src.width/2;
     const localY = contour.mfcCropY-src.cropY-src.height/2;
+    if (mirrored) {
+      // A flipped panel (P7-T3): the outline stays an upright box (no negative scale) over the same pixels of the file,
+      // its box exactly where an unflipped panel puts it (its stroke box's corner on the region's corner).
+      contour.set({ angle: upright.angle, scaleX: contour.mfcCropW * upright.scaleX / contour.width, scaleY: contour.mfcCropH * upright.scaleY / contour.height });
+      const dims = contour._getTransformedDimensions(), padX = (dims.x - contour.width * contour.scaleX) / 2, padY = (dims.y - contour.height * contour.scaleY) / 2;
+      const centre = new fabric.Point(localX + contour.mfcCropW / 2 + padX / upright.scaleX, localY + contour.mfcCropH / 2 + padY / upright.scaleY);
+      contour.setPositionByOrigin(fabric.util.transformPoint(centre, matrix), 'center', 'center');
+      contour.setCoords();
+      return;
+    }
     const origin = fabric.util.transformPoint(new fabric.Point(localX,localY),matrix);
     contour.set({ left: origin.x, top: origin.y, angle: d.angle,
       scaleX: contour.mfcCropW*d.scaleX/contour.width,
