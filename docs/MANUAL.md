@@ -949,6 +949,20 @@ With two or more objects selected, the options bar adds **Align** and **Group** 
 
 ![Recording: a rectangle dragged around three panels selects them; Align ▸ Top lines up their tops; Align ▸ Distribute horizontally evens the gaps](images/align.gif)
 
+**Flip horizontal and vertical**
+
+The two mirror buttons next to the quarter-turn arrows in the options bar flip the selection: **Flip horizontal** mirrors it left to right, **Flip vertical** top to bottom. They are also in the **Arrange** menu, the [right-click menu](#the-right-click-menu) and the command palette (Ctrl+K). They have no shortcut.
+- **One object** is mirrored in place, around its centre. A selection of several is mirrored around the selection's centre, so the objects also swap sides.
+- **What is mirrored:** images, plots (SVG, PDF and the other vector panels), shapes, stamps, ROI outlines, paths, lines and groups. A line keeps its two end points, mirrored. A turned object turns the other way: 30° becomes −30°.
+- **Texts are never mirrored**, nor scale bars and calibration bars, which hold text. Selected alone, they cannot be flipped: the commands are greyed out, and their tooltip says why. In a selection or a group, a text keeps reading left to right at its angle and only its place is mirrored, so a label stays next to what it labels. Layout grids, empty frames and inset outlines also only move.
+- **What belongs to a flipped image follows it:**
+  - its marks and ROIs are mirrored with it, so they stay on the same cells; an ROI's label still reads normally, next to its outline;
+  - its inset outlines stay on the same pixels, and its insets flip in place, so they show their region the way the panel does; an inset drawn later on a flipped panel is flipped like it;
+  - its scale bar, panel letter and labels keep their place on the panel (a scale bar in the bottom-right corner stays there);
+  - in a layout grid, each panel is mirrored in its own cell.
+- **Exports:** a flipped image is mirrored in SVG, PDF, TIFF and PNG, recomposited from its source at full resolution like any panel.
+- **Undo** brings the selection back in one step. Flipping twice gives back exactly what you had. A locked object cannot be flipped.
+
 **Locks**
 
 - **Lock position** (options bar, or the crosshair icon in the Layers panel): the object cannot be moved, resized or rotated, but its channels, colours, text and style stay editable. Use it once the layout is final.
@@ -974,6 +988,7 @@ By default the menu offers:
 - **Copy display settings** and **Paste display settings** for images;
 - **Replace image…** (or **Fill frame…**) for one image or frame; **Lock position** (or **Unlock position**);
 - **Bring forward**, **Send backward**, **Bring to front**, **Send to back** (an item is greyed out when nothing is in front of or behind the selection; the page always stays behind);
+- **Flip horizontal** and **Flip vertical** (greyed out for a text, a scale bar or a calibration bar alone);
 - **Group** (or **Ungroup** for a group) and **Crop to shape** for an image and a closed shape;
 - **Fit page** and **Fit all**, in the empty page's menu (right-click a spot of the page with no object);
 - **Copy** (for a selection) and **Paste**, also in the empty page's menu: they do what Ctrl+C and Ctrl+V do, for those who use the mouse only (see below);
@@ -996,7 +1011,7 @@ The menu's items are kept in this browser, for every project, not in the project
 **Pasting from other applications.** When nothing was copied in FluoForge, **Paste** asks the browser for what another application copied (a picture or a plot) and pastes it as Ctrl+V does.
 - Some browsers ask first, or do not allow it from a menu; a message then says to press Ctrl+V.
 - In a browser that cannot read the clipboard at all, **Paste** is greyed out until you copy something in FluoForge, and its tooltip says so.
-- A right-click menu you customised in an earlier version keeps its items: add **Copy** and **Paste** in **Preferences ▸ Context menu**.
+- A right-click menu you customised in an earlier version keeps its items: add **Copy** and **Paste**, or **Flip horizontal / Flip vertical**, in **Preferences ▸ Context menu**.
 
 ### Rulers and guides
 
@@ -1039,7 +1054,8 @@ Cropping is never destructive: the full image stays in the project. **Uncrop** i
 - **Undo:** the change is one step in History.
 - **Linked panels:** insets drawn on it stay on their part of the image, and the panels of a quick figure or series are re-cropped together, as with any crop.
 - **The edge of the image:** a border dragged past it keeps only the part on the image.
-- **Rotated or flipped panels:** they cannot be adjusted. Set the angle back to 0° first, or use **Uncrop**.
+- **Rotated panels:** they cannot be adjusted. Set the angle back to 0° first, or use **Uncrop**.
+- **Flipped panels** can be cropped and adjusted: the whole image is shown flipped the same way, and the crop keeps what the panel shows inside the border.
 
 ### Cropping an image to a shape
 

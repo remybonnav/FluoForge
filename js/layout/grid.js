@@ -175,7 +175,7 @@ export function relayout(grid) {
     }
     if (!isImage(img) || img.group) return;
     const box = at(G.areaBox(g, a));
-    img.set({ angle: 0, skewX: 0, skewY: 0, flipX: false, flipY: false });
+    img.set({ angle: 0, skewX: 0, skewY: 0 }); // a flip stays (P7-T3): the panel is mirrored in its cell
     const current = { cropX: img.cropX || 0, cropY: img.cropY || 0, width: img.width, height: img.height };
     let next = a;
     if (a.mode === 'fill') {

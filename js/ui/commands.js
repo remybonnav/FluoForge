@@ -15,6 +15,7 @@ import { copySelection, pasteSelection } from '../core/clipboard.js';
 import { pageIndexForBox } from '../core/pages.js';
 import { canvas, currentTool } from '../core/state.js';
 import { currentPageIndex, scrollToAnchor, zoomToAll } from '../core/zoom.js';
+import { flipState } from '../layout/flip.js';
 import { setTool } from '../tools/tool-switch.js';
 import { layerObjects, selectLayer } from './layers.js';
 import { cycleVisionPreview, setVisionPreview } from './vision-preview.js';
@@ -100,6 +101,9 @@ for (const [key, label, icon, title] of [['left', 'Align left', 'i-align-left', 
   ['bottom', 'Align bottom', 'i-align-bottom', 'Align the bottom edges'], ['distH', 'Distribute horizontally', 'i-dist-h', 'Equal spaces between the objects, left to right'],
   ['distV', 'Distribute vertically', 'i-dist-v', 'Equal spaces between the objects, top to bottom']])
   command('Arrange', 'arrange.align-' + key, label, { control: 'align-' + key, icon, title });
+// Flip (P7-T3): no shortcut by default (Shift+V is the colour-vision preview); greyed, with why, for a text alone.
+command('Arrange', 'arrange.flip-horizontal', 'Flip horizontal', { control: 'obj-flip-h', icon: 'i-flip-h', title: () => flipState('h').title });
+command('Arrange', 'arrange.flip-vertical', 'Flip vertical', { control: 'obj-flip-v', icon: 'i-flip-v', title: () => flipState('v').title });
 command('Arrange', 'arrange.group', 'Group', { control: 'btn-group', keys: ['Ctrl+G'], title: 'Group the selected objects into one' });
 command('Arrange', 'arrange.ungroup', 'Ungroup', { control: 'btn-ungroup', keys: ['Ctrl+Shift+G'], title: 'Ungroup the selected group' });
 command('Arrange', 'arrange.crop-to-shape', 'Crop to shape', { control: 'btn-crop-shape',

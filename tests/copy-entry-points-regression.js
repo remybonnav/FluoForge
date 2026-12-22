@@ -50,7 +50,7 @@ async function runCopyEntryPointsRegressions() {
   let ev = rightClick(...centre(image));
   // PI-T9: the default menu (js/ui/context-actions.js), then "Customise this menu…".
   assert('Right-clicking an image: Image info… (PI-T8), display settings, the object, order, then Copy for other software… and Customise', ev.defaultPrevented &&
-    items().join() === 'Image info…,Copy display settings,Paste display settings,Replace image…,Lock position,Bring forward,Send backward,Bring to front,Send to back,Copy,Paste,Copy for other software…,Customise this menu…' && document.querySelector('.context-menu .context-separator') && canvas.getActiveObject() === image, items().join());
+    items().join() === 'Image info…,Copy display settings,Paste display settings,Replace image…,Lock position,Bring forward,Send backward,Bring to front,Send to back,Flip horizontal,Flip vertical,Copy,Paste,Copy for other software…,Customise this menu…' && document.querySelector('.context-menu .context-separator') && canvas.getActiveObject() === image, items().join());
   const copyItem = () => [...document.querySelectorAll('.context-menu .context-item')].find(b => b.textContent === 'Copy for other software…');
   assert('The item has a title that names the selection and the shortcut', /the selection/.test(copyItem().title) && /Ctrl\+Shift\+C/.test(copyItem().title));
   copyItem().click(); dialog = await waitDialog();
@@ -60,7 +60,7 @@ async function runCopyEntryPointsRegressions() {
   const shape = canvas.getObjects().find(o => o.mfcType === 'shape' && o.type === 'ellipse');
   canvas.discardActiveObject();
   ev = rightClick(...centre(shape));
-  assert('Right-clicking a shape selects it and opens a menu with Lock position, order and Copy for other software…', ev.defaultPrevented && items().join() === 'Lock position,Bring forward,Send backward,Bring to front,Send to back,Copy,Paste,Copy for other software…,Customise this menu…' &&
+  assert('Right-clicking a shape selects it and opens a menu with Lock position, order and Copy for other software…', ev.defaultPrevented && items().join() === 'Lock position,Bring forward,Send backward,Bring to front,Send to back,Flip horizontal,Flip vertical,Copy,Paste,Copy for other software…,Customise this menu…' &&
     canvas.getActiveObject() === shape && document.querySelector('.context-menu').getAttribute('aria-label') === 'Figure', items().join());
   document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
   assert('Escape closes it', !document.querySelector('.context-menu'));
@@ -93,7 +93,7 @@ async function runCopyEntryPointsRegressions() {
   const menuKey = k => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
   const firstFocused = document.activeElement && document.activeElement.textContent;
   menuKey('End'); menuKey('ArrowUp'); // past Customise this menu… (PI-T9)
-  assert('Shift+F10 with a shape selected opens the menu; End then Up reaches Copy for other software…', items().join() === 'Lock position,Bring forward,Send backward,Bring to front,Send to back,Copy,Paste,Copy for other software…,Customise this menu…' && firstFocused === 'Lock position' && document.activeElement === copyItem(), firstFocused);
+  assert('Shift+F10 with a shape selected opens the menu; End then Up reaches Copy for other software…', items().join() === 'Lock position,Bring forward,Send backward,Bring to front,Send to back,Flip horizontal,Flip vertical,Copy,Paste,Copy for other software…,Customise this menu…' && firstFocused === 'Lock position' && document.activeElement === copyItem(), firstFocused);
   document.activeElement.click(); dialog = await waitDialog();
   assert('Enter on it opens the dialog for the selection', dialog && dialog.querySelector('#copy-scope-selection').checked);
   closeDialog();

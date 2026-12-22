@@ -12,6 +12,7 @@ import { exitPathEdit, refreshPathPanel } from '../tools/path.js';
 import { refreshScaleBarPanel, refreshScaleBarPreview, refreshScaleBarRefList, updateScaleBarsForImage } from '../tools/scalebar.js';
 import { refreshShapePanel } from '../tools/shape.js';
 import { isLine, lineAngle, lineLength, refreshLinePanel, setLineGeometry } from '../tools/line.js';
+import { flipState } from '../layout/flip.js';
 import { cropMontageLike } from '../image/montage.js';
 import { relayoutGrids } from '../layout/grid.js';
 import { refreshGridPanel } from '../layout/grid-panel.js';
@@ -123,6 +124,10 @@ export function refreshSelectionBar() {
   document.getElementById('obj-lock-aspect').disabled = locked || multi || bar || active.type === 'textbox';
   document.getElementById('obj-rotate-ccw').disabled = locked || multi;
   document.getElementById('obj-rotate-cw').disabled = locked || multi;
+  for (const [id, axis] of [['obj-flip-h', 'h'], ['obj-flip-v', 'v']]) { // P7-T3: greyed, with why, for a text alone
+    const flip = flipState(axis, active), button = document.getElementById(id);
+    button.disabled = !flip.ok; button.title = flip.title;
+  }
   const allPositionLocked = objs.length > 0 && objs.every(o => o.mfcPositionLocked);
   const lockBtn = document.getElementById('obj-position-lock');
   lockBtn.classList.toggle('active', allPositionLocked);
@@ -172,9 +177,10 @@ export function uncropImage(img) {
   const cx = img.cropX || 0, cy = img.cropY || 0;
   const before = { cropX: cx, cropY: cy, width: img.width, height: img.height };
   const placed = { left: img.left, top: img.top, width: img.getScaledWidth(), height: img.getScaledHeight() };
+  // A flipped panel (P7-T3) shows its frame mirrored: what lies left of the crop in the file is on its right.
   img.set({
-    left: img.left - cx * img.scaleX,
-    top: img.top - cy * img.scaleY,
+    left: img.left - (img.flipX ? fullW - cx - img.width : cx) * img.scaleX,
+    top: img.top - (img.flipY ? fullH - cy - img.height : cy) * img.scaleY,
     cropX: 0, cropY: 0,
     width: fullW, height: fullH
   });
