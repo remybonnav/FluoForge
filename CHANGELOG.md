@@ -4,6 +4,19 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v1.0.7 (2026-12-19)
+
+- **Flip horizontal and vertical.** Before, there was no command to mirror an object.
+  - **Now:** two mirror buttons next to the quarter turns in the options bar, the same two commands in **Arrange**, the right-click menu and the command palette (Ctrl+K); no shortcut by default.
+    - **One object** is mirrored in place; a selection around its centre. Images, plots, shapes, stamps, ROI outlines, paths, lines and groups are mirrored; a line keeps its two end points; a turned object turns the other way (30° becomes −30°).
+    - **Texts are never mirrored**, nor scale bars and calibration bars: alone they cannot be flipped (the commands are greyed, with a tooltip saying why); in a selection or a group they keep reading left to right and only their place follows.
+    - **What belongs to a flipped image follows it:** its marks and ROIs are mirrored with it, its inset outlines stay on the same pixels, its insets flip in place (a new inset of a flipped panel is flipped like it), its scale bar, letter and labels keep their place on the panel; in a layout grid each panel is mirrored in its cell.
+    - **Exports** (SVG, PDF, TIFF, PNG) of a flipped image are mirrored, recomposited from the source at full resolution. One undo step; flipping twice gives back exactly the same object.
+  - **Crop and Adjust crop work on a flipped panel.** Before, the Crop tool cropped the wrong side of a flipped panel, and Adjust crop and Uncrop refused or misplaced it; now they keep what the panel shows. A rotated panel still cannot be adjusted.
+  - **A layout grid keeps a panel's flip** when it lays the panel out again (before, it took the flip away).
+  - A right-click menu customised in an earlier version keeps its items: add **Flip horizontal / Flip vertical** in Preferences ▸ Context menu.
+- Development: new `js/layout/flip.js` (`flipSelection`, `flipState`, `isFlippable`, `installFlipButtons`): toggles `flipX`/`flipY` and negates the angle around the object's or the selection's centre; a group turns the other way and its contents are mirrored along its own axis; a text in a turned group gets its page matrix back at the mirrored place; lines go through `setLineEnds`. Buttons `obj-flip-h` and `obj-flip-v` (icons `i-flip-h`, `i-flip-v`), commands `arrange.flip-horizontal` and `arrange.flip-vertical`, right-click action `flip` (default, group `arrange`); the `MFC` API is unchanged. `startCrop`, `showWholeImage` and `applyCrop` (`js/tools/crop.js`) and `uncropImage` read the region through the flip; `relayout` (`js/layout/grid.js`) keeps a panel's flips; `followSourceImage` keeps the outline of a flipped panel upright over the same pixels; `createInsetFromContour` copies the panel's flips. `serializeObject` (`js/project.js`) writes an object of a multi-selection with its own flip, instead of a half turn and the other flip (the same look): the format lock is updated, the project format and schema are unchanged (no migration). New suite `flip-regression`; `context-menu-regression` expects the two Flip items (greyed for a text box) and one more separator; `copy-entry-points-regression` and `histogram-display-regression` expect them in the menus they read.
+
 ## v1.0.6 (2026-12-18)
 
 - **Lines are two end points, never boxes.** Before, a line from the Shape tool had a box with side, corner and rotation handles: it could only be stretched and turned, a slanted line could not be made exactly horizontal or vertical, and a side handle gave a flat line a huge hidden scale.

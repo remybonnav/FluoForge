@@ -65,8 +65,9 @@ async function runContextMenuRegressions() {
   };
   const savedStore = localStorage.getItem(P.STORAGE_KEY);
   const toasts = []; const toastEl = $('toast'), watch = new MutationObserver(() => toasts.push(toastEl.textContent)); watch.observe(toastEl, { childList: true, characterData: true, subtree: true });
-  const IMAGE = 'Image info…,Copy display settings,Paste display settings,Replace image…,Lock position,Bring forward,Send backward,Bring to front,Send to back,Copy,Paste,Copy for other software…,Customise this menu…';
+  const IMAGE = 'Image info…,Copy display settings,Paste display settings,Replace image…,Lock position,Bring forward,Send backward,Bring to front,Send to back,Flip horizontal,Flip vertical,Copy,Paste,Copy for other software…,Customise this menu…';
   const ORDER = 'Bring forward,Send backward,Bring to front,Send to back';
+  const FLIP = 'Flip horizontal,Flip vertical'; // P7-T3: for every object, greyed for a text alone
 
   try {
     localStorage.removeItem(P.STORAGE_KEY); P.reloadGlobalPreferences();
@@ -95,7 +96,7 @@ async function runContextMenuRegressions() {
     // ================= the default menu of each kind of selection =================
     let got = await rightClick(img1);
     assert('An image: Image info, display settings, Replace image, Lock position, order, Copy for other software, Customise', got === IMAGE && canvas().getActiveObject() === img1 && menuEl().getAttribute('aria-label') === 'Image', got);
-    assert('Items of different groups are separated', menuEl().querySelectorAll('.context-separator').length === 5, menuEl().querySelectorAll('.context-separator').length);
+    assert('Items of different groups are separated (Flip is a group of its own, P7-T3)', menuEl().querySelectorAll('.context-separator').length === 6, menuEl().querySelectorAll('.context-separator').length);
     assert('Every item is a menu item with a title', [...menuEl().querySelectorAll('.context-item')].every(b => b.getAttribute('role') === 'menuitem' && b.title.length > 10));
     assert('img1 is at the back: Send backward and Send to back are disabled, Bring forward is not', (() => { const b = Object.fromEntries([...menuEl().querySelectorAll('.context-item')].map(x => [x.textContent, x.disabled])); return b['Send backward'] && b['Send to back'] && !b['Bring forward']; })());
     closeMenu();
@@ -103,22 +104,24 @@ async function runContextMenuRegressions() {
     assert('A cropped image also has Adjust crop', got === IMAGE.replace('Image info…,', 'Image info…,Adjust crop,'), got);
     closeMenu();
     got = await rightClick(path);
-    assert('A path: Modify points, Lock position, order, Copy', got === 'Modify points,Lock position,' + ORDER + ',Copy,Paste,Copy for other software…,Customise this menu…' && menuEl().getAttribute('aria-label') === 'Path', got);
+    assert('A path: Modify points, Lock position, order, Copy', got === 'Modify points,Lock position,' + ORDER + ',' + FLIP + ',Copy,Paste,Copy for other software…,Customise this menu…' && menuEl().getAttribute('aria-label') === 'Path', got);
     closeMenu();
     got = await rightClick(plot);
-    assert('A plot: Plot info, Lock position, order, Copy', got === 'Plot info…,Lock position,' + ORDER + ',Copy,Paste,Copy for other software…,Customise this menu…' && menuEl().getAttribute('aria-label') === 'Plot', got);
+    assert('A plot: Plot info, Lock position, order, Copy', got === 'Plot info…,Lock position,' + ORDER + ',' + FLIP + ',Copy,Paste,Copy for other software…,Customise this menu…' && menuEl().getAttribute('aria-label') === 'Plot', got);
     closeMenu();
     got = await rightClick(text);
-    assert('A text box: Lock position, order, Copy', got === 'Lock position,' + ORDER + ',Copy,Paste,Copy for other software…,Customise this menu…' && menuEl().getAttribute('aria-label') === 'Figure', got);
+    assert('A text box: Lock position, order, Copy', got === 'Lock position,' + ORDER + ',' + FLIP + ',Copy,Paste,Copy for other software…,Customise this menu…' && menuEl().getAttribute('aria-label') === 'Figure', got);
+    const flipItems = [...menuEl().querySelectorAll('button')].filter(b => /^Flip /.test(b.textContent.trim()));
+    assert('…its Flip items are greyed, with a title saying why (a text is never mirrored)', flipItems.length === 2 && flipItems.every(b => b.disabled && /never mirrored/.test(b.title)), flipItems.map(b => b.disabled + ' ' + b.title).join(' | '));
     MFC.refreshSelectionBar();
     assert('The menu of an object without images stays open while the selection bar refreshes', !!menuEl());
     canvas().discardActiveObject(); MFC.refreshSelectionBar();
     assert('…and closes once that object is no longer selected', !menuEl());
     await select(rect, ellipse); await openByKeyboard();
-    assert('A box and an ellipse: Lock position, order, Group, Crop to shape', labels() === 'Lock position,' + ORDER + ',Group,Crop to shape,Copy,Paste,Copy for other software…,Customise this menu…', labels());
+    assert('A box and an ellipse: Lock position, order, Group, Crop to shape', labels() === 'Lock position,' + ORDER + ',' + FLIP + ',Group,Crop to shape,Copy,Paste,Copy for other software…,Customise this menu…', labels());
     closeMenu();
     await select(group); await openByKeyboard();
-    assert('A group: Ungroup', labels() === 'Lock position,' + ORDER + ',Ungroup,Copy,Paste,Copy for other software…,Customise this menu…', labels());
+    assert('A group: Ungroup', labels() === 'Lock position,' + ORDER + ',' + FLIP + ',Ungroup,Copy,Paste,Copy for other software…,Customise this menu…', labels());
     closeMenu();
     const page = MFC.pageBounds(0);
     got = await rightClick({ x: page.left + page.width - 15, y: page.top + page.height - 15 });

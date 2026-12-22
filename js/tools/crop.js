@@ -30,8 +30,9 @@ export function startCrop() {
   }
   if (refuseLocked(active, 'cropped')) return;
   const adjusting = isCropped(active);
-  if (adjusting && (((active.angle || 0) % 360 + 360) % 360 > 0.01 || active.flipX || active.flipY || active.skewX || active.skewY)) {
-    MFC_UI.toast('Adjust crop works on a panel that is not rotated or flipped: set its angle to 0° first, or use Uncrop.');
+  // A flipped panel can be adjusted (P7-T3): the whole frame is shown flipped the same way.
+  if (adjusting && (((active.angle || 0) % 360 + 360) % 360 > 0.01 || active.skewX || active.skewY)) {
+    MFC_UI.toast('Adjust crop works on a panel that is not rotated: set its angle to 0° first, or use Uncrop.');
     return;
   }
   cropTargetImg = active;
@@ -57,8 +58,10 @@ export function startCrop() {
 /** Adjust crop: the panel's whole frame on top of it, lined up so the current crop sits on the panel. */
 function showWholeImage(img) {
   const frame = fullFrame(img), sx = img.scaleX, sy = img.scaleY;
+  // Flipped, the frame is mirrored: what lies left of the crop in the file shows on its right.
+  const before = { x: img.flipX ? frame.width - (img.cropX || 0) - img.width : img.cropX || 0, y: img.flipY ? frame.height - (img.cropY || 0) - img.height : img.cropY || 0 };
   const full = new fabric.Image(img.getElement(), {
-    left: img.left - (img.cropX || 0) * sx, top: img.top - (img.cropY || 0) * sy, scaleX: sx, scaleY: sy,
+    left: img.left - before.x * sx, top: img.top - before.y * sy, scaleX: sx, scaleY: sy, flipX: !!img.flipX, flipY: !!img.flipY,
     cropX: 0, cropY: 0, width: frame.width, height: frame.height,
     selectable: false, evented: false, excludeFromExport: true, objectCaching: false, opacity: img.opacity ?? 1
   });
@@ -161,9 +164,9 @@ export function applyCrop() {
   // translate crop rect position into the frame's local (unscaled) coordinate space
   const localLeft = (cropRect.left - base.left) / img.scaleX;
   const localTop = (cropRect.top - base.top) / img.scaleY;
-  const x0 = Math.max(0, localLeft), y0 = Math.max(0, localTop);
-  let width = Math.min(base.width, localLeft + w / img.scaleX) - x0;
-  let height = Math.min(base.height, localTop + h / img.scaleY) - y0;
+  const shownX = Math.max(0, localLeft), shownY = Math.max(0, localTop); // where the region starts as shown
+  let width = Math.min(base.width, localLeft + w / img.scaleX) - shownX;
+  let height = Math.min(base.height, localTop + h / img.scaleY) - shownY;
   if (!(width >= 1 && height >= 1)) { MFC_UI.toast('The crop border must overlap the image.'); return; }
   const before = { cropX: img.cropX || 0, cropY: img.cropY || 0, width: img.width, height: img.height };
   const placed = { left: img.left, top: img.top, width: img.getScaledWidth(), height: img.getScaledHeight() };
@@ -173,10 +176,12 @@ export function applyCrop() {
     width = side / img.scaleX; height = side / img.scaleY;
   }
 
+  // A flipped panel (P7-T3) shows its frame mirrored: the region's place in the file is mirrored too.
+  const x0 = img.flipX ? base.width - shownX - width : shownX, y0 = img.flipY ? base.height - shownY - height : shownY;
   img.set({
     cropX: x0, cropY: y0, width, height,
-    left: adjust ? adjust.placed.left : base.left + x0 * img.scaleX,
-    top: adjust ? adjust.placed.top : base.top + y0 * img.scaleY
+    left: adjust ? adjust.placed.left : base.left + shownX * img.scaleX,
+    top: adjust ? adjust.placed.top : base.top + shownY * img.scaleY
   });
   keepClipOnContent(img, before);
   img.setCoords();

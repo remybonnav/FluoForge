@@ -108,8 +108,20 @@ const MFC_PROJECT = (() => {
     // reading left/top as the corner, took for a place half the object away once the state came back (undo, redo,
     // reopening, a paste). restoreTopObject sets such an object back to its top-left origin.
     if (top && obj.group?.type === 'activeSelection') {
-      const m = obj.calcTransformMatrix(), d = fabric.util.qrDecompose(m);
-      const page = { scaleX: Math.abs(d.scaleX), scaleY: Math.abs(d.scaleY), angle: d.angle, skewX: d.skewX, skewY: 0, flipX: d.scaleX < 0, flipY: d.scaleY < 0 };
+      const m = obj.calcTransformMatrix();
+      // A flipped object keeps its flip (P7-T3): decomposed as it is, a flip would come back as a half turn and the
+      // other flip (the same look, another angle). m = T·R·S·K·F once the flip F is moved past the skew K, which
+      // changes the skew's sign when one axis is flipped.
+      const fx = !!obj.flipX !== !!obj.group.flipX, fy = !!obj.flipY !== !!obj.group.flipY;
+      let page;
+      if (!fx && !fy) {
+        const d = fabric.util.qrDecompose(m);
+        page = { scaleX: Math.abs(d.scaleX), scaleY: Math.abs(d.scaleY), angle: d.angle, skewX: d.skewX, skewY: 0, flipX: d.scaleX < 0, flipY: d.scaleY < 0 };
+      } else {
+        const d = fabric.util.qrDecompose(fabric.util.multiplyTransformMatrices(m, [fx ? -1 : 1, 0, 0, fy ? -1 : 1, 0, 0]));
+        page = { scaleX: Math.abs(d.scaleX), scaleY: Math.abs(d.scaleY), angle: d.angle, skewX: fx !== fy ? -d.skewX : d.skewX, skewY: 0,
+          flipX: fx !== (d.scaleX < 0), flipY: fy !== (d.scaleY < 0) };
+      }
       const at = new fabric.Object({ width: obj.width, height: obj.height, strokeWidth: obj.strokeWidth, strokeUniform: obj.strokeUniform,
         originX: obj.originX, originY: obj.originY, ...page });
       at.setPositionByOrigin(new fabric.Point(m[4], m[5]), 'center', 'center');
