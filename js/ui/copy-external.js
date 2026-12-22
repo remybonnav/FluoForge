@@ -15,6 +15,8 @@
 
 import { canvas } from '../core/state.js';
 import { pageIndexForBox } from '../core/pages.js';
+import { pathArrowGeometry } from '../tools/path-arrows.js';
+import { hasArrowheads } from '../tools/shape-kinds.js';
 
 export const COPY_FORMATS = {
   svg: { label: 'Vector picture (SVG)', help: 'For PowerPoint, Word, Keynote, Inkscape and Illustrator: stays sharp at any size' },
@@ -31,13 +33,34 @@ export function canWrite(type) {
   return type === 'image/png' || type === 'text/plain' || type === 'text/html';
 }
 
+/** The box, widened to hold the arrowheads of lines and paths, which are wider than their line. */
+function withArrowheads(box, objects) {
+  const xs = [box.left, box.left + box.width], ys = [box.top, box.top + box.height];
+  const visit = o => {
+    if (o.type === 'group') return o.getObjects().forEach(visit);
+    if (o.type !== 'path' || !hasArrowheads(o)) return;
+    const m = o.calcTransformMatrix(), pad = o.strokeWidth || 0;
+    for (const atStart of [true, false]) {
+      const kind = atStart ? o.mfcArrowStart : o.mfcArrowEnd;
+      if (kind !== 'arrow' && kind !== 'open') continue;
+      for (const q of pathArrowGeometry(o, atStart) || []) {
+        const p = fabric.util.transformPoint(new fabric.Point(q.x - o.pathOffset.x, q.y - o.pathOffset.y), m), r = kind === 'open' ? pad / 2 : 0;
+        xs.push(p.x - r, p.x + r); ys.push(p.y - r, p.y + r);
+      }
+    }
+  };
+  objects.forEach(visit);
+  const left = Math.min(...xs), top = Math.min(...ys);
+  return { left, top, width: Math.max(...xs) - left, height: Math.max(...ys) - top };
+}
+
 /** The selected top-level objects and their box in document px (rounded outwards), or null. */
 export function selectionArea() {
   const active = canvas && canvas.getActiveObject();
   if (!active) return null;
   const objects = (active.type === 'activeSelection' ? active.getObjects() : [active]).filter(o => o.mfcId && !o.mfcIsPageBounds);
   if (!objects.length) return null;
-  const box = active.getBoundingRect(true, true);
+  const box = withArrowheads(active.getBoundingRect(true, true), objects);
   const left = Math.floor(box.left), top = Math.floor(box.top);
   return { only: new Set(objects.map(o => o.mfcId)), bounds: { left, top, width: Math.ceil(box.left + box.width) - left, height: Math.ceil(box.top + box.height) - top }, count: objects.length };
 }

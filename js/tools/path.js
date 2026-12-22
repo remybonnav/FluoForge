@@ -12,6 +12,7 @@ import { setTool } from './tool-switch.js';
 import { applyLockState, refuseLocked } from '../ui/locks.js';
 import { selectedObjects } from '../ui/selection-bar.js';
 import { pathArrowGeometry, pathStrokeCommands } from './path-arrows.js';
+import { hasArrowheads } from './shape-kinds.js';
 import { refreshFreehandPanel } from './freehand.js';
 import { installLineControls, removeLineControls } from './line.js';
 
@@ -247,6 +248,18 @@ export function cancelPathDrawing() {
   setPathStatus('Unfinished path cancelled.');return true;
 }
 
+/** A group is drawn through a picture of the size of its box, which cuts an arrowhead wider than its line at the edge:
+    a group holding one is drawn directly (P7-T6). Called once at start. */
+export function installArrowsInGroups() {
+  const holdsArrow=g=>g.getObjects().some(o=>o.type==='group'?holdsArrow(o):o.type==='path'&&hasArrowheads(o));
+  const shouldCache=fabric.Group.prototype.shouldCache;
+  fabric.Group.prototype.shouldCache=function(){
+    if(!shouldCache.call(this))return false;
+    if(this.clipPath||!holdsArrow(this))return true;
+    this.ownCaching=false;return false;
+  };
+}
+
 export function installPathRendering(path) {
   if(path.__mfcPathRendering)return;path.__mfcPathRendering=true;path.objectCaching=false;
   const baseRender=path._render;
@@ -380,7 +393,7 @@ export function buildNodeControls(path) {
 }
 
 export function installPathControls(path) {
-  if(path&&path.mfcShapeKind==='line'){installLineControls(path);return;} // two end handles, never a box (P7-T4)
+  if(path&&path.mfcShapeKind==='line'){installLineControls(path);if(hasArrowheads(path))installPathRendering(path);return;} // two end handles, never a box (P7-T4); arrowheads (P7-T6)
   if(!path.mfcPathNodes&&(path.mfcShapeKind==='curve'||path.mfcShapeKind==='polyline')){
     const legacy=nodesFromFabricPath(path);path.mfcPathNodes=legacy.nodes;path.mfcPathClosed=legacy.closed;path.mfcShapeKind='path';
   }
@@ -424,9 +437,10 @@ export function modifyPoints(obj=canvas.getActiveObject()) {
 }
 function revertToLine(path,line) {
   path.mfcShapeKind='line';
-  for(const key of ['mfcPathNodes','mfcPathClosed','mfcArrowStart','mfcArrowEnd','__mfcStandardControls','__mfcSelectedNode','__mfcNodeEdit','_render','_toSVG','__mfcPathRendering','controls'])delete path[key];
+  if(!hasArrowheads(path))for(const key of ['mfcArrowStart','mfcArrowEnd','mfcArrowSize'])delete path[key]; // an arrow keeps its heads (P7-T6)
+  for(const key of ['mfcPathNodes','mfcPathClosed','__mfcStandardControls','__mfcSelectedNode','__mfcNodeEdit','_render','_toSVG','__mfcPathRendering','controls'])delete path[key];
   path.set({objectCaching:line.objectCaching,strokeLineCap:line.strokeLineCap,strokeLineJoin:line.strokeLineJoin,hasBorders:true});
-  installLineControls(path);applyLockState(path);path.setCoords();path.dirty=true;
+  installPathControls(path);applyLockState(path);path.setCoords();path.dirty=true;
 }
 /** The right-click menu's items for the selected path, polyline or line; `at` is the page point clicked (or null). */
 export function pathMenuItems(obj, at=null) {

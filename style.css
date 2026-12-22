@@ -416,7 +416,11 @@ body:not(.document-open) .panel,body:not(.document-open) .inspector-tabs,body:no
 .hint{color:var(--text-dim);font-size:11.5px;line-height:1.4;margin:6px 0 0;}
 .btn-row{display:flex;gap:6px;margin-bottom:8px;}
 .toggle-btn{width:32px;}
-#shape-kinds .toggle-btn{width:auto;flex:1;}
+.toggle-btn.btn-compact{width:auto;} /* Rectangle and Square: their whole name */
+/* A row of icon toggles choosing what a panel draws (P7-T6). */
+.icon-choices{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin-bottom:8px;}
+.icon-choices .toggle-btn{display:flex;align-items:center;justify-content:center;width:auto;min-width:0;height:30px;padding:0;}
+.icon-choices .toggle-btn:focus-visible{outline-offset:1px;}
 .path-wide-button{width:auto;flex:1;}
 .path-edit-actions{flex-wrap:wrap;}
 .path-edit-actions button{flex:1;min-width:92px;}

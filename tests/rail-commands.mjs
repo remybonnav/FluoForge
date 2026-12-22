@@ -139,7 +139,7 @@ export async function runRailCommands({ browserType, origin, log, openPage }) {
     assert('P5-T5: the icons\' text fits inside the icon and is at least 4 px tall at the rail\'s size', icons.fits.every(Boolean), JSON.stringify(icons.fits));
     assert('P5-T5: in all four themes the icons are drawn in the button\'s colour (18 px)', icons.themes.every(t => t.colour && t.size === 18), JSON.stringify(icons.themes));
     assert('P5-T5: the three tools keep their names, titles and shortcuts', icons.labels.join(' # ') === [
-      'Scale bar / S / Scale bar tool (S) / #i-scalebar / S', 'Shape / R / Rectangle/square tool (R): box, ellipse or line / #i-shape / R',
+      'Scale bar / S / Scale bar tool (S) / #i-scalebar / S', 'Shape / R / Shape tool (R): box, rounded box, ellipse, line, arrows, triangle or star / #i-shape / R',
       'Arrows and markers / A / Annotate tool (A): arrows and markers. Select an image first, then click to place arrows, arrowheads, asterisks and markers, or drag for a dashed ROI, linked to the image; also its channel, Z, time or magnification label / #i-arrow / A'].join(' # '), icons.labels.join(' # '));
 
     // ---- the menus are unchanged ----
