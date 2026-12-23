@@ -5,6 +5,7 @@
 /* Undo and redo: one captured state per step, a label worked out from the previous step, and the History panel. */
 
 import { documentOpen } from './state.js';
+import { shapeName } from '../tools/shape-kinds.js';
 
 // Undo, versions and recovery use one recursive serializer, without image bytes.
 // Each step also keeps a label (worked out by comparing it with the previous step)
@@ -64,7 +65,7 @@ export function historyObjectName(json) {
   if (json.mfcType === 'layoutGrid') return 'grid';
   if (json.mfcType === 'imageFrame') return 'empty frame';
   if (json.mfcShapeKind === 'path') return 'path';
-  if (json.mfcType === 'shape') return json.mfcShapeKind || (json.type === 'ellipse' ? 'ellipse' : 'box');
+  if (json.mfcType === 'shape') return shapeName(json) || (json.type === 'ellipse' ? 'ellipse' : 'box');
   if (json.type === 'group') return 'group';
   return json.type || 'object';
 }
@@ -94,7 +95,7 @@ export function historyChangeKind(a, b) {
   if (changed.has('angle')) return 'Rotated';
   if ([...changed].every(k => ['left', 'top'].includes(k))) return 'Moved';
   if (differs(['path', 'mfcPathNodes', 'mfcPathClosed'])) return 'Reshaped';
-  if (differs(['stroke', 'strokeWidth', 'strokeDashArray', 'fill', 'opacity', 'strokeLineCap', 'strokeLineJoin', 'mfcArrowStart', 'mfcArrowEnd', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'underline', 'textAlign', 'mfcVAlign', 'backgroundColor', 'mfcBorderWidth', 'mfcBorderColor'])) return 'Restyled';
+  if (differs(['stroke', 'strokeWidth', 'strokeDashArray', 'fill', 'opacity', 'strokeLineCap', 'strokeLineJoin', 'mfcArrowStart', 'mfcArrowEnd', 'mfcArrowSize', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'underline', 'textAlign', 'mfcVAlign', 'backgroundColor', 'mfcBorderWidth', 'mfcBorderColor'])) return 'Restyled';
   return 'Changed';
 }
 export function describeHistoryStep(prev, next) {

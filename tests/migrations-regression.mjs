@@ -291,6 +291,15 @@ export async function runMigrationRegressions() {
   const v62 = migrateState(deepFrozen({ schema: 11, docProps: { width: 5, height: 5, unit: 'px' }, objects: [{ type: 'image', display: { view3d } }] })).state;
   assert('15→16: a schema-11 project with a 3D view (0.1.62) opens without helpers', v62.schema === CURRENT_SCHEMA && JSON.stringify(v62.objects[0].display.view3d.helpers) === helpersOff);
 
+  // --- schema-16-to-17.js alone (P7-T6) -------------------------------------------------------
+  const { migrate: m1617 } = await import(pathToFileURL(join(ROOT, 'js/migrations/schema-16-to-17.js')).href);
+  const heads = { mfcArrowStart: 'none', mfcArrowEnd: 'arrow' }, bare = { type: 'path', mfcShapeKind: 'line', mfcId: 'l', path: [['M', 0, 0], ['L', 9, 9]] };
+  const v16state = deepFrozen({ schema: 16, docProps: { width: 5, height: 5, unit: 'px' }, nextId: 4, objects: [{ ...bare, ...heads, mfcArrowSize: 50 }, { ...bare }, { type: 'path', mfcShapeKind: 'path', ...heads }, { type: 'group', objects: [{ ...bare, ...heads }] }] });
+  const v17 = m1617(v16state);
+  assert('16→17: a line, also inside a group, loses arrowhead fields that were never drawn; Pen paths keep theirs, nothing else changes and the input is untouched',
+    v17.schema === 17 && v16state.schema === 16 && v16state.objects[0].mfcArrowEnd === 'arrow' &&
+    JSON.stringify(v17.objects) === JSON.stringify([bare, bare, v16state.objects[2], { type: 'group', objects: [bare] }]) && JSON.stringify(v17.docProps) === JSON.stringify(v16state.docProps));
+
   assert('Migrations use no browser objects', !/\b(window|document|fabric|MFC\w*)\b/.test(files.map(f => readFileSync(join(ROOT, 'js/migrations', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n')));
 
   // --- The fixture library ------------------------------------------------------------------

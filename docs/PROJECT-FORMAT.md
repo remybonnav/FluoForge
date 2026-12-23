@@ -144,11 +144,13 @@ Fabric text fields (`text`, `styles` for per-character styling, `fontFamily`, `f
 
 | Field | Meaning |
 |---|---|
-| `mfcShapeKind` | `"rect"`, `"ellipse"`, `"line"` or `"path"`. Projects from before editable paths say `"curve"` or `"polyline"`; they are converted to `"path"` when opened (`installPathControls`). |
+| `mfcShapeKind` | `"rect"` (or absent), `"rounded"`, `"ellipse"`, `"line"`, `"block-arrow"`, `"triangle"`, `"star"`, `"stamp"` or `"path"`. A rounded box is a rect with `rx` and `ry`; a block arrow, a triangle and a star (since 1.0.8) are ordinary closed paths, which older versions draw the same. Projects from before editable paths say `"curve"` or `"polyline"`; they are converted to `"path"` when opened (`installPathControls`). |
 | `path` | Fabric path commands (lines and paths). |
 | `mfcPathNodes` | The editable nodes of a pen path: anchors with optional `handleIn`/`handleOut`. |
 | `mfcPathClosed` | Closed path. |
-| `mfcArrowStart`, `mfcArrowEnd` | Arrowheads. |
+| `mfcArrowStart`, `mfcArrowEnd` | Arrowheads of a pen path and, since schema 17, of a line: `"none"`, `"arrow"` (filled) or `"open"`. A line without heads has neither. |
+| `mfcArrowSize` | Since schema 17: the size of the heads in % (50 to 400); absent means 100. |
+| `mfcStarPoints`, `mfcStarInner` | A star's number of points and inner radius (% of the outer one), read when either is changed. |
 
 ### Calibration bar: `type: "group"`, `mfcType: "calibrationBar"` (schema 3)
 
@@ -289,6 +291,7 @@ A project whose `manifest.version` or `schema` is higher than this version knows
 |---|---|---|
 | before 2026-11-17 | v0.18, v0.19 | Manifest version 2: JSON, gzip or zip with `images/` (section 7). Exact dates are in the history of the earlier repository, which is not part of this one. |
 | before 2026-11-17 | by v0.22 | Manifest version 3 with `versions/`, `sources/` and states of schema 1. |
+| 2026-12-22 | 1.0.8 | Schema 17: a line (`mfcShapeKind: "line"`) may carry arrowheads, `mfcArrowStart`, `mfcArrowEnd` and `mfcArrowSize` (`schema-16-to-17.js`: a line of an older state loses such fields, which were never drawn). 0.1.94 to 1.0.7 open such a project with "some content may not display" and draw the line without heads. |
 | 2026-12-12 | 0.1.94 | Schema 16: `display.view3d` may carry `helpers` (`schema-15-to-16.js`, all off for older 3D views). 0.1.92 and 0.1.93 open such a project with "some content may not display" and draw the view without helpers. |
 | 2026-12-11 | 0.1.92 | Schema 15: `display.ortho` may carry `gapTransparent` (`schema-14-to-15.js`, false for older orthogonal views). 0.1.90 and 0.1.91 open such a project with "some content may not display" and fill the gap and corner with `gapColor`; older versions draw them black. |
 | 2026-12-10 | 0.1.90 | Schema 14: `display.ortho` may carry `gapColor` (`schema-13-to-14.js`, black for older orthogonal views). 0.1.5 to 0.1.89 open such a project with "some content may not display" and draw the gap and corner black. |

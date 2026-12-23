@@ -19,7 +19,8 @@ import { FILE_LUT } from '../image/luts.js';
 export const REPORT_VERSION = 1;
 const Z_LABELS = { max: 'Maximum intensity projection', mean: 'Mean intensity projection', slice: 'Single slice' };
 const FORMATS = { tiff: 'TIFF', raster: 'Raster image' };
-const MASKS = { rect: 'rectangle', ellipse: 'ellipse', circle: 'circle', path: 'path', curve: 'curve', polyline: 'polygon', polygon: 'polygon' };
+const MASKS = { rect: 'rectangle', ellipse: 'ellipse', circle: 'circle', path: 'path', curve: 'curve', polyline: 'polygon', polygon: 'polygon',
+  rounded: 'rounded rectangle', 'block-arrow': 'block arrow', triangle: 'triangle', star: 'star' };
 
 const round = (n, digits = 3) => n == null || !Number.isFinite(n) ? null : Math.round(n * 10 ** digits) / 10 ** digits || 0;
 const num = (n, digits = 3) => n == null ? '' : String(round(n, digits));

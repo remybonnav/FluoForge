@@ -89,6 +89,11 @@ const MFC_EXPORT = (() => {
       const w = obj.width / 2, h = obj.height / 2;
       return [['M',-w,-h],['L',w,-h],['L',w,h],['L',-w,h],['Z']];
     }
+    if (obj.type === 'rect') { // a rounded box (P7-T6), its corners drawn as Fabric does on screen
+      const w = obj.width / 2, h = obj.height / 2, rx = Math.min(obj.rx || 0, w), ry = Math.min(obj.ry || 0, h), k = 1 - 0.5522847498;
+      return [['M',rx-w,-h],['L',w-rx,-h],['C',w-k*rx,-h,w,k*ry-h,w,ry-h],['L',w,h-ry],['C',w,h-k*ry,w-k*rx,h,w-rx,h],
+        ['L',rx-w,h],['C',k*rx-w,h,-w,h-k*ry,-w,h-ry],['L',-w,ry-h],['C',-w,k*ry-h,k*rx-w,-h,rx-w,-h],['Z']];
+    }
     if (obj.type === 'ellipse' || obj.type === 'circle') {
       const rx = obj.type === 'circle' ? obj.radius : obj.rx, ry = obj.type === 'circle' ? obj.radius : obj.ry, k = 0.5522847498;
       return [['M',rx,0],['C',rx,ry*k,rx*k,ry,0,ry],['C',-rx*k,ry,-rx,ry*k,-rx,0],
@@ -114,9 +119,9 @@ const MFC_EXPORT = (() => {
       if (this.strokeDashArray && this.strokeDashArray.length)
         style = style.replace(/stroke-dasharray: [^;]+;/, 'stroke-dasharray: ' + this.strokeDashArray.map(n => fixed(n / groupScale)).join(' ') + ';');
       const markup = ['<path style="' + style + '" d="' + d + '" />\n'];
-      // Pen paths: arrowheads are filled triangles in the same command coordinates.
+      // Pen paths and lines (P7-T6): arrowheads are filled triangles in the same command coordinates.
       // Open arrowheads: a stroked chevron (corner, tip, corner) with the line's width, cap and join, never dashed.
-      if (this.mfcShapeKind === 'path' && MFC.pathArrowGeometry) for (const atStart of [true, false]) {
+      if ((this.mfcShapeKind === 'path' || this.mfcShapeKind === 'line') && MFC.pathArrowGeometry) for (const atStart of [true, false]) {
         const kind = atStart ? this.mfcArrowStart : this.mfcArrowEnd;
         if (kind !== 'arrow' && kind !== 'open') continue;
         const tri = MFC.pathArrowGeometry(this, atStart);
