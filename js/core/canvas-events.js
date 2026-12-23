@@ -22,6 +22,7 @@ import { refreshScaleBarPreview } from '../tools/scalebar.js';
 import { endShapeDrag, moveShapeDrag, startShapeDrag } from '../tools/shape.js';
 import { installLinePanel, isLine, normalizeLine, settleLinesInSelection } from '../tools/line.js';
 import { installShapeOptions } from '../tools/shape-options.js';
+import { installShapeTarget } from '../tools/shape-target.js';
 import { installFlipButtons } from '../layout/flip.js';
 import { drawKeptTextRange, endTextDrag, forgetTextSelection, moveTextDrag, normalizeTextScale, refreshTextPanel, startTextDrag } from '../tools/text.js';
 import { setTool } from '../tools/tool-switch.js';
@@ -76,6 +77,7 @@ export function init() {
   installFreehand(); // the Freehand tool's Smoothing and Smooth (P5-T10)
   installLinePanel(); // the Shape panel's Line section (P7-T4)
   installArrowsInGroups(); // an arrowhead at the edge of a group is drawn whole (P7-T6)
+  installShapeTarget(); // the Shape tool selects the object under the mouse, or draws (P7-T6a)
   installShapeOptions(); // the Shape panel's Arrowheads and Star sections (P7-T6)
   installFlipButtons(); // Flip horizontal and vertical in the options bar (P7-T3)
 
@@ -215,13 +217,14 @@ export function onCanvasMouseDown(opt) {
   }
   if (currentTool === 'freehand') { beginFreehand(canvas.getPointer(opt.e)); return; }
   // Shapes and labels are usually drawn over images: only an existing text box
-  // (clicked to edit it) stops the Text tool, and nothing stops the Shape tool.
+  // (clicked to edit it) stops the Text tool, and only an object that is not an image
+  // (js/tools/shape-target.js) stops the Shape tool: it is selected instead.
   if (currentTool === 'text' && !(opt.target && opt.target.type === 'textbox')) {
     startTextDrag(canvas.getPointer(opt.e)); // a click inserts a text box, a drag draws one of that size (PI-T6)
   } else if (currentTool === 'annotate') {
     annotateDown(canvas.getPointer(opt.e));
   } else if (currentTool === 'shape') {
-    startShapeDrag(canvas.getPointer(opt.e), opt.e);
+    if (!opt.target) startShapeDrag(canvas.getPointer(opt.e), opt.e);
   } else if (currentTool === 'inset' && opt.target && opt.target.mfcType === 'mfcImage') {
     if (document.getElementById('inset-fixed-size').checked) placeFixedInsetContour(canvas.getPointer(opt.e), opt.target);
     else startInsetDrag(canvas.getPointer(opt.e), opt.target);

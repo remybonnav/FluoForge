@@ -12,6 +12,7 @@
      its two end handles, its heads after a flip, Modify points and a group; a plain line has no arrowhead field.
    - Star: points and inner radius, on the selected star (its box unchanged) and the next one.
    - Block arrow, triangle, star and rounded box crop an image; names in Layers and History.
+   - The tool stays on after a shape; an object under the mouse that is not an image is selected instead (P7-T6a).
    - Saved (format 17) and reopened unchanged; SVG, TIFF and PDF exports look as on screen; Copy holds whole heads. */
 async function runShapeToolsRegressions() {
   const checks = [];
@@ -79,8 +80,8 @@ async function runShapeToolsRegressions() {
     const at = { rect: [40, 40], rounded: [200, 40], ellipse: [360, 40], 'block-arrow': [520, 40], triangle: [680, 40], star: [840, 40] };
     for (const [kind, [x, y]] of Object.entries(at)) {
       const before = steps(), o = made[kind] = await draw(kind, x, y, x + 120, y + 80), b = boxOf(o), extra = OUTLINE(kind) ? 0 : o.strokeWidth / 2;
-      assert(`A ${kind} dragged over 120 × 80 fills that box, in one History step, and the Select tool is back`,
-        near(b.x, x + extra, px()) && near(b.y, y + extra, px()) && near(b.w, 120, 2 * px()) && near(b.h, 80, 2 * px()) && steps() === before + 1 && $('tool-select').getAttribute('aria-pressed') === 'true', `${show(o)} steps ${steps() - before}`);
+      assert(`A ${kind} dragged over 120 × 80 fills that box, in one History step, selected, and the Shape tool stays on`,
+        near(b.x, x + extra, px()) && near(b.y, y + extra, px()) && near(b.w, 120, 2 * px()) && near(b.h, 80, 2 * px()) && steps() === before + 1 && canvas.getActiveObject() === o && $('tool-shape').getAttribute('aria-pressed') === 'true', `${show(o)} steps ${steps() - before}`);
     }
     function OUTLINE(kind) { return K.OUTLINE_KINDS.includes(kind); }
     assert('The rounded box has round corners, a fifth of its shorter side', near(made.rounded.rx, made.rounded.height / 5) && near(made.rounded.ry, made.rounded.rx) && made.rounded.rx > 10);
@@ -208,12 +209,63 @@ async function runShapeToolsRegressions() {
 
     // ---- 9. Crop to shape ----
     for (const kind of ['rounded', 'block-arrow', 'triangle', 'star']) {
-      const target = new fabric.Rect({ left: 400, top: 450, width: 200, height: 150, fill: '#888', strokeWidth: 0 }); Object.assign(target, { mfcId: 'shpT' + kind, mfcType: 'shape' }); canvas.add(target);
-      const o = await draw(kind, 440, 480, 560, 570); select(target, o); await frame();
+      const target = new fabric.Rect({ left: 400, top: 450, width: 200, height: 150, fill: '#888', strokeWidth: 0 }); Object.assign(target, { mfcId: 'shpT' + kind, mfcType: 'shape' });
+      const o = await draw(kind, 440, 480, 560, 570); canvas.insertAt(target, 0); select(target, o); await frame();
       const pair = C.cropToShapePair();
       assert(`Crop to shape accepts a ${kind}`, pair && pair.shape === o && await C.cropToShape() && !!target.clipPath && target.clipPath.mfcShapeKind === kind);
       canvas.discardActiveObject(); canvas.remove(target);
     }
+
+    // ---- 10. The tool stays on; an object under the mouse is selected instead (P7-T6a) ----
+    // Before, the Select tool came back after each shape, and an icon chosen then drew nothing.
+    await MFC_PROJECT.createProject({ name: 'Several', width: 1000, height: 700, unit: 'px', dpi: 300 }); await frame();
+    Z.zoomToPage(); await frame();
+    const all = () => canvas.getObjects().length; let base0 = 0; const count = () => all() - base0, on = () => MFC.currentTool === 'shape' && $('tool-shape').getAttribute('aria-pressed') === 'true', act = () => canvas.getActiveObject();
+    const esc = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    const raster = document.createElement('canvas'); raster.width = 300; raster.height = 300; raster.getContext('2d').fillRect(0, 0, 300, 300);
+    await MFC.importFiles([new File([await new Promise(r => raster.toBlob(r))], 'cells.png', { type: 'image/png' })]); await MFC_TIFF.whenIdle();
+    const photo = canvas.getObjects().find(o => o.mfcType === 'mfcImage');
+    photo.set({ left: 500, top: 50, scaleX: 400 / photo.width, scaleY: 400 / photo.height }); photo.setCoords(); canvas.discardActiveObject(); base0 = all() - 1; // the image counts as one, with what importing added
+    MFC.setTool('shape'); icon('rect').click(); $('shape-fill-enabled').checked = false;
+    await drag(40, 40, 200, 140); const box = act(); icon('ellipse').click();
+    assert('After a shape, choosing another icon keeps the tool on and the shape selected', on() && act() === box && pressed() === 'ellipse');
+    await drag(260, 40, 400, 140); const oval = act();
+    assert('…and the next drag draws it, without going back to the toolbar', on() && oval !== box && oval.type === 'ellipse' && count() === 3, count());
+    icon('arrow').click(); await drag(40, 200, 200, 200); const arr = act();
+    assert('…then a third one', on() && L.isLine(arr) && K.hasArrowheads(arr) && count() === 4);
+    let n = steps(); await click(40 + 80, 41);
+    assert('A click on the outline of a shape selects it: nothing is drawn, no History step', act() === box && count() === 4 && steps() === n && on());
+    canvas.discardActiveObject(); const from = box.left; await drag(120, 41, 140, 61);
+    assert('A drag on it moves it, in one step', act() === box && count() === 4 && near(box.left - from, 20, 8) && steps() === n + 1 && on(), box.left - from);
+    await drag(box.aCoords.br.x, box.aCoords.br.y, box.aCoords.br.x + 30, box.aCoords.br.y + 30);
+    assert('A drag on a handle of the selected shape resizes it', act() === box && count() === 4 && box.getScaledWidth() > 170, box.getScaledWidth());
+    icon('line').click(); await drag(90, 90, 150, 110);
+    assert('Inside an unfilled frame, a drag draws', count() === 5 && L.isLine(act()) && on());
+    canvas.remove(act()); canvas.discardActiveObject(); box.set('fill', '#336699'); await click(120, 100);
+    assert('A filled shape is selected anywhere inside', act() === box && count() === 4);
+    oval.set({ fill: '#336699' }); canvas.discardActiveObject(); icon('rect').click(); await drag(262, 42, 270, 52);
+    assert('…but not in the empty corner beside an ellipse', act() !== oval && count() === 5); canvas.remove(act()); canvas.discardActiveObject();
+    icon('rect').click(); await drag(540, 90, 640, 190); const onPhoto = act();
+    assert('Over an image, a drag draws: the image stays where it is', onPhoto !== photo && onPhoto.type === 'rect' && count() === 5 && photo.left === 500 && on());
+    await click(700, 300); assert('…and a click places a shape there', act() !== photo && count() === 6); canvas.remove(act());
+    canvas.discardActiveObject(); await click(590, 91); assert('A shape on the image is selected', act() === onPhoto && count() === 5);
+    canvas.discardActiveObject(); canvas.bringToFront(photo); await drag(590, 91, 660, 150);
+    assert('A shape hidden behind the image is not', act() !== onPhoto && count() === 6); canvas.remove(act()); canvas.bringToFront(onPhoto);
+    const words = new fabric.Textbox('Cell', { left: 40, top: 500, width: 160, fontSize: 40 }); Object.assign(words, { mfcId: 'txtS', mfcType: 'text' }); canvas.add(words); MFC.setTool('shape');
+    await click(80, 520); assert('A text is selected', act() === words && count() === 6);
+    words.exitEditing && words.exitEditing(); canvas.discardActiveObject(); words.mfcLocked = true; MFC.setTool('shape'); await drag(80, 510, 160, 540);
+    assert('A locked object is drawn over', act() !== words && count() === 7); canvas.remove(act()); canvas.discardActiveObject();
+    canvas.upperCanvasEl.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, ...client(300, 400) }));
+    const free = canvas.upperCanvasEl.style.cursor; canvas.upperCanvasEl.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, ...client(80, 200) }));
+    assert('The pointer is a cross where a press draws, and changes over an object', free === 'crosshair' && canvas.upperCanvasEl.style.cursor !== 'crosshair', free + ' ' + canvas.upperCanvasEl.style.cursor);
+    mouse('mousedown', client(300, 400)); mouse('mousemove', client(380, 460)); esc(); mouse('mouseup', client(380, 460), {}, 0); await frame();
+    assert('Esc while drawing drops the shape; the tool stays on', count() === 6 && on());
+    await click(80, 200); esc(); await frame();
+    assert('Esc then goes back to the Select tool, the selection kept', MFC.currentTool === 'select' && act() === arr);
+    icon('star').click(); await drag(260, 400, 360, 500);
+    assert('With the Select tool, an icon of the Shape panel brings the Shape tool back', on() && act().mfcShapeKind === 'star' && count() === 7);
+    MFC.setTool('select'); canvas.setActiveObject(arr); MFC.setTool('shape'); P.modifyPoints(arr); await frame();
+    assert('Modifying points goes to the Select tool, so a click outside ends it without drawing', MFC.currentTool === 'select'); P.exitPathEdit(arr);
   } finally {
     document.querySelectorAll('.context-menu, .recovery-modal').forEach(m => m.remove());
     canvas.discardActiveObject(); MFC.setTool('select');

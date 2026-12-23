@@ -1168,6 +1168,13 @@ Choose **Shape** (`R`), click the icon of a shape in the Shape panel, and drag o
 | **Block arrow** | A wide arrow with an outline and an optional fill. It points right, or left when you drag to the left; turn it with **Angle**. |
 | **Triangle**, **Star** | They fill the box you drag. |
 
+- **Several shapes in a row:** the Shape tool stays on after each shape. Choose another icon if you want, and draw the next one.
+  - The shape you just drew is selected: resize it by its handles or change its style before drawing the next one.
+  - **An object under the mouse is selected instead**, and the same drag moves it. The pointer is a cross where a press draws.
+  - **Images, plots, empty frames and layout grids are drawn over**, and so is a group that holds one. Locked objects are too.
+  - **An unfilled shape or path** is selected by its outline, so you can draw an arrow inside a frame.
+  - **To stop drawing,** press `Esc` or `V` (Select tool). Do this first to select an image, or several objects. `Esc` while dragging drops the shape.
+  - With the Select tool, clicking an icon in the Shape panel brings the Shape tool back.
 - **With the keyboard:** `Tab` to the icons, ← and → to move between them, `Space` to choose.
 - **Squares, circles and regular shapes:** hold Shift (or choose **Square**) for a square, a circle, a triangle with equal sides or a regular star. **Rectangle** and **Square** are greyed for the shapes they mean nothing for.
 - **Straight lines and arrows:** hold Shift while drawing to stay horizontal, vertical or at 45°.
