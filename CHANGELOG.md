@@ -4,6 +4,15 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v1.0.12 (2026-12-23)
+
+- **Workspaces: panel layouts saved under a name.** Before, there was only one layout.
+  - **The Workspace list in the View menu** switches between them, as does the command palette. **(changed)** shows that panels were moved since; the saved workspace stays as it was.
+  - **Save workspace as…** keeps where the panels are, their order, the widths and which are folded; not the theme.
+  - **Manage workspaces…** renames, deletes, exports and imports them (`.ffworkspace.json` files).
+  - **Default** is built in. **Reset panel layout** now also unfolds the panels, so both always give the same layout.
+- Development: new `js/ui/workspaces.js`; new `js/ui/dialog-parts.js`, shared with the template dialogs; `cleanLayout` and `applyPanelLayout` (`js/ui/dock.js`); `unregisterAction` (`js/core/actions.js`); new suite `workspaces-regression`.
+
 ## v1.0.11 (2026-12-23)
 
 - **Templates: as files, or in this browser.** Before, **Save as template…** put a file in the Downloads folder without saying where, so it was hard to find again.

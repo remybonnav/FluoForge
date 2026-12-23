@@ -68,6 +68,7 @@ body{
 .menu-list.menu-right{left:auto;right:0;}
 .menu-list.menu-columns{flex-direction:row;gap:var(--space-2);}
 .menu-column{display:flex;flex-direction:column;min-width:250px;}
+@media (max-width:1100px){.menu-list.menu-columns{flex-wrap:wrap;width:max-content;max-width:min(530px,96vw);}}
 .menu-list [role^=menuitem]{display:flex;align-items:center;gap:var(--space-2);width:100%;text-align:left;background:var(--panel);border:1px solid transparent;
   border-radius:var(--radius-s);padding:6px var(--space-2);font-size:var(--font-m);color:var(--text);white-space:nowrap;}
 .menu-list [role^=menuitem]:hover:not(:disabled),.menu-list [role^=menuitem]:focus-visible{background:var(--accent-dim);border-color:transparent;outline:none;}
@@ -789,6 +790,15 @@ body:not(.document-open) .panel,body:not(.document-open) .inspector-tabs,body:no
 .modal .template-footer > .btn-row{margin:0;}
 .template-footer > .export-error,.template-footer > div:not(.btn-row){margin:0 0 10px;}
 .modal .template-ask .btn-row{margin:8px 0 0;}
+/* Workspaces (P7-T9) */
+.menu-list .workspace-name{max-width:220px;overflow:hidden;text-overflow:ellipsis;}
+.workspace-modal .export-field{margin:12px 0;}
+.workspace-list{list-style:none;margin:12px 0;padding:0;}
+.workspace-row{display:flex;align-items:center;gap:10px;}
+.workspace-row .workspace-name{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600;}
+.workspace-row .workspace-name .hint{font-weight:400;}
+.workspace-item{padding:6px 0 8px;}
+.workspace-row .template-actions{margin-left:0;flex-wrap:nowrap;}
 
 /* Rulers and guides (P3-T7): the rulers lie over the top and left edges of the canvas area. */
 #canvas-area{flex:1;position:relative;display:flex;min-width:0;min-height:0;}

@@ -24,6 +24,19 @@ export default async function (studio, files) {
   await page.click('#menu-view'); await press(studio, '#view-reset-panels', 400);
   await dismissMessages(studio);
 
+  // workspaces.png: the View menu with two saved workspaces, one in use
+  await page.evaluate(async () => {
+    const at = path => import(new URL(path, document.baseURI).href);
+    const [dock, ws] = [await at('js/ui/dock.js'), await at('js/ui/workspaces.js')];
+    dock.movePanel('panel-check', 'right'); ws.saveWorkspace('Review'); dock.resetPanelLayout();
+    dock.movePanel('panel-text', 'left'); dock.movePanel('panel-scalebar', 'left'); ws.saveWorkspace('Labels');
+  });
+  await dismissMessages(studio);
+  await page.click('#menu-view'); await studio.idle(400);
+  await studio.still('workspaces.png', { clip: '#menu-view-list', pad: 8 });
+  await page.keyboard.press('Escape'); await page.click('#menu-view'); await press(studio, '#view-reset-panels', 400);
+  await dismissMessages(studio);
+
   // command-palette.gif: Ctrl+K, type, Enter
   await select(studio, merges[0]);
   const p = await studio.record('command-palette.gif', [0, 0, studio.width, studio.height]);

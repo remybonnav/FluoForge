@@ -11,7 +11,8 @@
    A panel moves by dragging its title bar (or a tool from the rail, or the Layers or History tab), with
    the buttons on its title bar, with Alt+← / Alt+→ / Alt+↑ / Alt+↓ / Alt+Backspace on its title, or from
    View ▸ Panels kept open. The places, the order and the widths are remembered in this browser
-   (localStorage "fluoforge-panel-layout"); View ▸ Reset panel layout puts every panel back.
+   (localStorage "fluoforge-panel-layout"); View ▸ Reset panel layout puts every panel back. Named layouts
+   (View ▸ Workspace, P7-T9) are js/ui/workspaces.js's.
    Whether a panel is open or reduced to its title stays main.js's (its title button). */
 
 import { icon } from './icons.js';
@@ -44,17 +45,19 @@ export const panelName = name;
 let layout = defaults(), order = [], installed = false, flyout = null, focusedId = null;
 
 function defaults() { return { left: [], right: [], icons: false, leftWidth: 300, rightWidth: 330 }; }
-function load() {
+/** A layout with only what this version knows: known panels, each once, and widths within their limits. */
+export function cleanLayout(saved) {
   const out = defaults();
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
-    if (!saved || typeof saved !== 'object') return out;
-    const seen = new Set();
-    for (const side of ['left', 'right']) out[side] = (Array.isArray(saved[side]) ? saved[side] : []).filter(id => NAMES[id] && !seen.has(id) && seen.add(id));
-    out.icons = saved.icons === true;
-    for (const [key, range] of Object.entries(WIDTHS)) if (Number.isFinite(saved[key])) out[key] = clamp(saved[key], range);
-  } catch (_) { /* A damaged layout is replaced by the default one. */ }
+  if (!saved || typeof saved !== 'object') return out;
+  const seen = new Set();
+  for (const side of ['left', 'right']) out[side] = (Array.isArray(saved[side]) ? saved[side] : []).filter(id => Object.hasOwn(NAMES, id) && !seen.has(id) && seen.add(id));
+  out.icons = saved.icons === true;
+  for (const [key, range] of Object.entries(WIDTHS)) if (Number.isFinite(saved[key])) out[key] = clamp(saved[key], range);
   return out;
+}
+function load() {
+  try { return cleanLayout(JSON.parse(localStorage.getItem(STORE) || 'null')); }
+  catch (_) { return defaults(); } // a damaged layout is replaced by the default one
 }
 function save() { try { localStorage.setItem(STORE, JSON.stringify(layout)); } catch (_) { /* Preferences are optional. */ } }
 
@@ -418,10 +421,17 @@ export function installDock() {
   render();
 }
 
-/** View ▸ Reset panel layout: every panel back where it was, the default widths. */
+/** Puts every panel where `saved` says (a workspace). */
+export function applyPanelLayout(saved) { layout = cleanLayout(saved); flyout = null; save(); render(); }
+
+/** View ▸ Reset panel layout, and the Default workspace: every panel back where it was, unfolded, the default widths. */
 export function resetPanelLayout() {
-  layout = defaults(); flyout = null; save(); render();
-  if (typeof MFC_UI !== 'undefined') MFC_UI.toast('Panel layout reset: every panel is back where it was.');
+  applyPanelLayout(null);
+  if (typeof MFC_UI !== 'undefined') {
+    for (const id of order) MFC_UI.setPanelExpanded($(id), true);
+    MFC_UI.toast('Default workspace: every panel is back where it was, unfolded.');
+  }
+  document.dispatchEvent(new CustomEvent('mfc:panels-reset')); // js/ui/workspaces.js: Default is the workspace in use
 }
 
 // main.js builds the panels, then asks for them to be placed; it also says which one has the focus and

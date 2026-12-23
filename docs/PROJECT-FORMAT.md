@@ -226,6 +226,10 @@ A grid label with `mfcFrameSeriesLabel` (`{ frame, word }`) is renamed "Frame 3"
 
 The page frames (`mfcIsPageBounds`), scale bar previews (`mfcIsPreview`) and pen helpers (`mfcIsPathHelper`, `mfcIsPathDraft`) only exist while editing and are not saved; `mfcGrabOffset` belongs to a drag in progress, not to an object.
 
+### Workspaces (`.ffworkspace.json`)
+
+Not a project: a panel layout of the interface, a JSON file with `format: "fluoforge-workspace"`, `version` (1), `name`, `appVersion`, `layout` (`left` and `right`: the ids of the panels kept open on each side, in order; `icons`; `leftWidth` and `rightWidth` in px) and `collapsed` (the ids of the folded panels). Panels and fields a version does not know are ignored when the workspace is used, and kept when it is exported again.
+
 ### Templates (`.fftemplate.json`)
 
 Not a project: a JSON file with `format: "fluoforge-template"`, `version` (1), `name`, `appVersion`, `schema`, `docProps`, `nextId` and `objects`. Its objects are those of a figure state, with every image an empty frame. A template holds no image data: no images, sources, display settings or file names (opening one that does fails). It opens as a new, unsaved figure, migrated from its `schema` like a project.
