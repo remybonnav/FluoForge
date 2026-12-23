@@ -29,7 +29,7 @@ const command = (category, id, label, more = {}) => registerAction({ id, label, 
 // ---------------- File ----------------
 command('File', 'file.new', 'New figure…', { control: 'btn-new-document', global: true, title: 'A new figure: its name, journal, size, resolution and pages' });
 command('File', 'file.new-from-template', 'New from template…', { control: 'btn-new-from-template', global: true,
-  title: 'New figure from a template: five built-in layouts or a template file, with empty frames to drop images into' });
+  title: 'New figure from a template: yours, five built-in layouts or a template file, with empty frames to drop images into' });
 command('File', 'file.open', 'Open project…', { control: 'btn-load-project', global: true, title: 'Open a FluoForge project' });
 command('File', 'file.open-sample', 'Open sample figure', { global: true, run: () => openSampleFigure(),
   title: 'A ready-made figure from a bundled three-channel sample image, to try things out (a new, unsaved figure)' });
@@ -37,7 +37,7 @@ command('File', 'file.save', 'Save project', { control: 'btn-save-project', keys
 command('File', 'file.save-as', 'Save as…', { control: 'btn-save-project-as', keys: ['Ctrl+Shift+S'], title: 'Save to a new file or location, as a new version' });
 command('File', 'file.versions', 'Versions…', { control: 'btn-versions', title: 'Versions of this project kept in this browser' });
 command('File', 'file.save-template', 'Save as template…', { control: 'btn-save-template',
-  title: 'Save this figure\'s layout, styles and labels as a template file, without any image data' });
+  title: 'Save this figure\'s layout, styles and labels as a template, in a file or in this browser, without any image data' });
 command('File', 'file.import', 'Import images and plots…', { control: 'btn-import', global: true,
   title: 'Import TIFF, JPEG, PNG or BMP images, SVG, PDF, EPS, EMF or WMF plots (they stay vector)' });
 command('File', 'file.document', 'Document settings…', { control: 'btn-docprops',

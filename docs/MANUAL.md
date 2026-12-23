@@ -124,9 +124,9 @@ Everything except the name can be changed later in [Document settings](#11-pages
 
 ### Templates
 
-A template is a figure without its images: the layout, styles and labels, with an empty frame where each image was. **File ▸ New from template…** starts a figure from one. Its dialog shows a small preview of each template and explains, in three steps, how to make your own.
+A template is a figure without its images: the layout, styles and labels, with an empty frame where each image was. **File ▸ New from template…** starts a figure from one. Its dialog lists [your own templates](#my-templates) first, then the built-in ones, each with a small preview, and explains in three steps how to make your own.
 
-![The New figure from a template dialog: five built-in templates with their previews, the three steps to make your own, and Open a template file…](images/templates.png)
+![The New figure from a template dialog: My templates with Save as a file…, Rename and Delete, the warning about clearing the site data, then the built-in templates with their previews](images/templates.png)
 
 An empty frame is a dashed box that says what it waits for. Drop an image file on it, or select it and click **Fill frame…** in the options bar. Empty frames are not exported, and the [figure check](#checking-the-figure-before-export) lists them.
 
@@ -140,24 +140,40 @@ Five templates are built in:
 | Time series strip | Five panels of one time series, spread from the first time point to the last. The labels name the frame each panel shows. |
 | Z series strip | Five panels of one Z stack, spread from the first slice to the last, labelled with their slice. |
 
-**File ▸ Save as template…** saves the open figure as a `.fftemplate.json` file.
+**File ▸ Save as template…** saves the open figure as a template, in one of two places:
+- **Save as a file…** makes a `.fftemplate.json` file on disk. Chrome and Edge ask where to save it; other browsers put it in the Downloads folder. A file can be kept, copied to another computer and shared.
+- **Save in this browser** adds it to [My templates](#my-templates), one click away in **New from template…**. If the name is already there, FluoForge asks before replacing it.
+
 - **What it keeps:** the layout, styles and labels: text, shapes, grids, letters and their style, inset outlines, scale bars, comparison groups and quick-figure rows.
 - **What it leaves out:** every image becomes an empty frame, and no image data, file names or pixel sizes are kept.
 - **Channel settings:** a frame remembers its image's channel settings (names, LUTs, ranges, gamma). When you drop a file whose channels have the same names, FluoForge offers to use them again.
-- **The dialog:** a preview of the template, its **Name** (the figure's name by default; it also names the file) and **Save**.
+- **The dialog:** a preview of the template and its **Name** (the figure's name by default; it also names the file).
 
-**Open a template file…** in the From template dialog adds the file to the list as a choice of its own, with its preview, so you can check it before **Create** opens it. A file that is not a template, or that holds image data, is refused with a message.
+#### My templates
+
+The templates saved with **Save in this browser** are listed under **My templates** in the **New from template…** dialog, newest first. Choose one and click **Create**. Each has three buttons:
+- **Save as a file…** makes the same `.fftemplate.json` file as Save as template does.
+- **Rename** changes its name, which is also the name of the figures made from it.
+- **Delete** asks first, then removes it from this browser. Files saved from it are not touched.
+
+> **Templates kept in this browser are deleted if you clear its site data (cache, cookies and site data). Save them as files to keep them.** They are also only in this browser on this computer, and never leave it.
+
+A template that this version cannot open (from a newer FluoForge, for example) stays in the list with the reason. It can still be saved as a file or deleted.
+
+#### Template files
+
+**Open a template file…** in the New from template dialog adds the file to the list as a choice of its own, with its preview, so you can check it before **Create** opens it. A file that is not a template, or that holds image data, is refused with a message.
 
 #### Making and reusing a template
 
 1. **Make**: build a figure with your images, laid out and labelled as you want it.
-2. **Save**: in the **File** menu, choose **Save as template…**, name the template and click **Save**. You get a `.fftemplate.json` file.
-3. **Reuse**: in the **File** menu, choose **New from template…**, then **Open a template file…**, choose the file and click **Create**. Drop an image file on each empty frame (or select a frame and click **Fill frame…**).
+2. **Save**: in the **File** menu, choose **Save as template…**, name the template and click **Save as a file…** (a `.fftemplate.json` file, kept where you save it) or **Save in this browser** (kept in My templates).
+3. **Reuse**: in the **File** menu, choose **New from template…**, choose the template under **My templates** or click **Open a template file…** and choose the file, then click **Create**. Drop an image file on each empty frame (or select a frame and click **Fill frame…**).
 
 *Example.* You make the same figure for every experiment: a 4-channel image as a quick figure (four channels and a merge), with a 20 µm scale bar and the letters A to E.
 1. Build it once with the first experiment's image.
-2. Choose **File ▸ Save as template…** and name it "Four channels".
-3. For the next experiment, choose **File ▸ New from template… ▸ Open a template file…**, then *Four channels.fftemplate.json*, then **Create**.
+2. Choose **File ▸ Save as template…**, name it "Four channels" and click **Save in this browser**.
+3. For the next experiment, choose **File ▸ New from template…**, then *Four channels* under **My templates**, then **Create**.
 4. Drop the new image on one panel. The whole row fills, each panel with its channel, and the scale bar and letters are already in place.
 
 If the new file's channels have the same names, FluoForge offers to keep the LUTs and ranges you used.
