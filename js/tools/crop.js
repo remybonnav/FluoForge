@@ -7,6 +7,7 @@
 import { pushHistory } from '../core/history.js';
 import { canvas, currentTool, takeId } from '../core/state.js';
 import { canvasCorners, hasAttachments, syncAttachments } from './inset.js';
+import { OUTLINE_KINDS } from './shape-kinds.js';
 import { cropMontageLike } from '../image/montage.js';
 import { relayoutGrids } from '../layout/grid.js';
 import { refreshLayersPanel } from '../ui/layers.js';
@@ -211,7 +212,7 @@ export function cancelCrop() {
 // rotates with it, and SVG/PDF export keep it as a vector clipping path. ----
 export function isClosedShape(o) {
   return !!o && o.mfcType === 'shape' && (o.type === 'rect' || o.type === 'ellipse' || o.type === 'circle' ||
-    (o.mfcShapeKind === 'path' && !!o.mfcPathClosed));
+    OUTLINE_KINDS.includes(o.mfcShapeKind) || (o.mfcShapeKind === 'path' && !!o.mfcPathClosed));
 }
 /** The {shape, target} pair a "Crop to shape" would use: exactly two objects, the upper closed shape clips the other. */
 export function cropToShapePair() {
@@ -225,7 +226,7 @@ export function cropToShapePair() {
 }
 export async function cropToShape() {
   const pair = cropToShapePair();
-  if (!pair) { MFC_UI.toast('Select one image (or object) and one closed shape — box, ellipse or closed path — to crop it to that shape.'); return false; }
+  if (!pair) { MFC_UI.toast('Select one image (or object) and one closed shape — box, ellipse, block arrow, triangle, star or closed path — to crop it to that shape.'); return false; }
   const { shape, target } = pair;
   if (refuseLocked(target, 'cropped') || refuseLocked(shape, 'used as a crop')) return false;
   canvas.discardActiveObject(); // back to document coordinates

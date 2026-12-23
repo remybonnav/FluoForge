@@ -216,7 +216,7 @@ This walk-through makes a two-condition figure from two Z stacks, as in the exam
    | **Scale bar** | S | A scale bar. |
    | **Panel label** | L | Channel and condition labels. |
    | **Annotate** | A | Arrows, markers and ROIs. |
-   | **Shape** | R | Boxes, ellipses and lines. |
+   | **Shape** | R | Boxes, ellipses, lines, arrows, triangles and stars. |
    | **Pen / Path** | P | Paths and arrows. |
    | **Freehand** | B | A line drawn by hand. |
 
@@ -1061,7 +1061,7 @@ Cropping is never destructive: the full image stays in the project. **Uncrop** i
 
 To show an image inside a circle, an ellipse or any closed outline:
 
-1. Draw a box, an ellipse (Shift for a circle) or a closed pen path over the image (see [section 14](#14-shapes-paths-and-freehand-drawing)).
+1. Draw a box, a rounded box, an ellipse (Shift for a circle), a block arrow, a triangle, a star or a closed pen path over the image (see [section 14](#14-shapes-paths-and-freehand-drawing)).
 2. Select the image and the shape together. **Crop to shape** appears in the options bar.
 3. Click **Crop to shape**. The image frame is cropped to the shape, and the shape becomes the image's clipping path. It moves, scales and rotates with the image and stays a true vector clip in SVG and PDF.
 
@@ -1159,13 +1159,30 @@ The fields remember the last outline, so insets on different images match. **App
 
 ### Shapes
 
-Choose **Shape** (`R`), pick **Box**, **Ellipse** or **Line**, and drag on the canvas, including on top of an image.
-- **Squares and circles:** hold Shift (or choose **Square**).
-- **Straight lines:** hold Shift while drawing a line to keep it horizontal, vertical or at 45°.
+Choose **Shape** (`R`), click the icon of a shape in the Shape panel, and drag on the canvas, including on top of an image. A click without dragging places one of a default size.
+
+| Icon | What it draws |
+|---|---|
+| **Box**, **Rounded box**, **Ellipse** | A frame around something; a rounded box's corners are a fifth of its shorter side. |
+| **Line**, **Arrow**, **Double arrow** | A line between two points, with no arrowhead, one at its end or one at both ends. Drag from the tail to the tip. |
+| **Block arrow** | A wide arrow with an outline and an optional fill. It points right, or left when you drag to the left; turn it with **Angle**. |
+| **Triangle**, **Star** | They fill the box you drag. |
+
+- **With the keyboard:** `Tab` to the icons, ← and → to move between them, `Space` to choose.
+- **Squares, circles and regular shapes:** hold Shift (or choose **Square**) for a square, a circle, a triangle with equal sides or a regular star. **Rectangle** and **Square** are greyed for the shapes they mean nothing for.
+- **Straight lines and arrows:** hold Shift while drawing to stay horizontal, vertical or at 45°.
 - **Style:** set **Stroke color**, **Stroke width**, **Dash style** (solid, dashed, dotted, dash-dot, long dash) and an optional **Fill**.
 - **Editing:** selecting a shape shows the same panel, and its changes apply to every selected shape.
 
-**Lines.** A line is never a box, whatever its width:
+**Arrowheads.** The **Arrowheads** section shows for lines and arrows:
+- **Start** and **End:** none, filled or open.
+- **Size (%):** 50 to 400. At 100 % a head is 4 times as long as the line is wide, at least 10 px, like the heads of Pen paths.
+- **What it changes:** every selected line, and the next one you draw. An arrow is a line with a head, so you can turn one into the other here at any time.
+- **Older versions** (1.0.7 and before) open such a project with a notice and draw the lines without their heads.
+
+**Stars.** The **Star** section sets the number of **Points** (3 to 12) and the **Inner radius** (10 to 95 % of the outer one: small for thin points), for the selected stars and the next one you draw. A star keeps its box.
+
+**Lines.** A line or an arrow is never a box, whatever its width:
 - **Selected,** it shows one round handle at each end and no frame.
 - **Drag an end** to move that end only; the other end stays where it is.
   - Hold **Shift** to keep the line horizontal, vertical or at 45° from the other end.
@@ -1181,7 +1198,7 @@ Choose **Shape** (`R`), pick **Box**, **Ellipse** or **Line**, and drag on the c
 - **Lines from older versions** open with the same two handles, at the same place and with the same look. A line stretched by a side handle before 1.0.6 is made two plain points again when opened.
 - **Bending a line:** right-click it and choose **Modify points**. It is edited like a path (see [Pen and paths](#pen-and-paths-arrows-outlines)). If you add a point or bend it, it becomes a path, which keeps its look and gains the Path panel's options. If it ends as two plain points, it stays a line.
 
-![The Shape panel: Rectangle or Square; Box, Ellipse or Line; the stroke colour with its palette, stroke width, dash style and fill](images/shape-panel.png)
+![The Shape panel: the nine shape icons; Rectangle or Square; the stroke colour with its palette, stroke width, dash style and fill](images/shape-panel.png)
 
 New shapes and paths start with a yellow stroke. The colour pickers offer bright colours, pastels, darker shades and greys, plus the pure ImageJ channel colours (red, green, blue, magenta, cyan and yellow), so outlines can match a channel exactly.
 

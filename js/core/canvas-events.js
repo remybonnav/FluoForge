@@ -17,10 +17,11 @@ import { fitScrollRange, installView, setZoom, zoomAnchor, zoomLevel } from './z
 import { clearSnapGuides, drawSnapGuides, snapObjectPosition, snapTextResize } from '../layout/snap.js';
 import { cropAspectMode, cropRect, keepCropSquare, syncCropFieldsFromRect } from '../tools/crop.js';
 import { endInsetDrag, moveInsetDrag, placeFixedInsetContour, refreshInsetPanel, startInsetDrag, hasAttachments, syncAttachments, syncInsetFromContour, updateInsetReadout } from '../tools/inset.js';
-import { beginPathPointer, endPathPointer, enterPathEdit, finishPathDrawing, insertPathNode, movePathPointer, pathDraft, takePathFinishDoubleClick } from '../tools/path.js';
+import { beginPathPointer, endPathPointer, enterPathEdit, finishPathDrawing, insertPathNode, installArrowsInGroups, movePathPointer, pathDraft, takePathFinishDoubleClick } from '../tools/path.js';
 import { refreshScaleBarPreview } from '../tools/scalebar.js';
 import { endShapeDrag, moveShapeDrag, startShapeDrag } from '../tools/shape.js';
 import { installLinePanel, isLine, normalizeLine, settleLinesInSelection } from '../tools/line.js';
+import { installShapeOptions } from '../tools/shape-options.js';
 import { installFlipButtons } from '../layout/flip.js';
 import { drawKeptTextRange, endTextDrag, forgetTextSelection, moveTextDrag, normalizeTextScale, refreshTextPanel, startTextDrag } from '../tools/text.js';
 import { setTool } from '../tools/tool-switch.js';
@@ -74,6 +75,8 @@ export function init() {
   installRailCommands(); // Grid, Quick figure and Series montage on the tool rail (P5-T6)
   installFreehand(); // the Freehand tool's Smoothing and Smooth (P5-T10)
   installLinePanel(); // the Shape panel's Line section (P7-T4)
+  installArrowsInGroups(); // an arrowhead at the edge of a group is drawn whole (P7-T6)
+  installShapeOptions(); // the Shape panel's Arrowheads and Star sections (P7-T6)
   installFlipButtons(); // Flip horizontal and vertical in the options bar (P7-T3)
 
   canvas.on('object:modified', (e) => {

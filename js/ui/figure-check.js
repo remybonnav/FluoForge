@@ -14,6 +14,7 @@
 import { canvas, docProps, isHelper, registry } from '../core/state.js';
 import { applyDocProps, pageIndexForBox } from '../core/pages.js';
 import { pushHistory } from '../core/history.js';
+import { shapeName } from '../tools/shape-kinds.js';
 import { panelGeometry } from './figure-report.js';
 import { DEFAULT_PRESET, findingKey, runChecks, summarize } from '../image/figure-check-rules.js';
 import { fontRangeText, presetLimits } from '../core/journal-presets.js';
@@ -88,7 +89,8 @@ function describe(o) {
   if (o.mfcType === 'scalebar') return 'A scale bar';
   if (o.mfcType === 'insetContour') return 'An inset outline';
   if (o.type === 'group') return 'A group';
-  return 'A ' + (o.mfcShapeKind || o.type || 'object');
+  const name = shapeName(o) || o.type || 'object';
+  return (/^a/.test(name) ? 'An ' : 'A ') + name;
 }
 
 /** The check context of the open figure (see js/image/figure-check-rules.js). */

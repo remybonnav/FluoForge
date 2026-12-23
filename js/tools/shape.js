@@ -2,12 +2,15 @@
  * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
-/* Shape tool: rectangles, ellipses, lines and curves drawn by dragging, and the Shape panel. */
+/* Shape tool: boxes, ellipses, lines, arrows, block arrows, triangles and stars drawn by dragging (their outlines:
+   js/tools/shape-kinds.js), and the Shape panel. */
 
 import { pushHistory } from '../core/history.js';
 import { DASH_PRESETS, canvas, currentTool, takeId } from '../core/state.js';
 import { installPathControls } from './path.js';
 import { constrainTo45, refreshLinePanel } from './line.js';
+import { ASPECT_KINDS, LINE_KINDS, OUTLINE_KINDS, cornerRadius, outlineCommands, regularAspect } from './shape-kinds.js';
+import { arrowsForKind, nextArrows, nextStar, refreshShapeOptions, setLineArrows } from './shape-options.js';
 import { toHexColor } from './text.js';
 import { setTool } from './tool-switch.js';
 import { selectedObjects } from '../ui/selection-bar.js';
@@ -15,7 +18,7 @@ import { selectedObjects } from '../ui/selection-bar.js';
 export let shapeAspectMode = 'rect'; // 'rect' | 'square' — used by the shape tool
 
 // ---- shape tool (rectangle/square, drag-to-draw) ----
-export let shapeDrag = null; // { rect, startX, startY }
+export let shapeDrag = null; // { rect: the shape, startX, startY, kind, line }
 export let shapeKind = 'rect';
 
 export function readShapeFormValues() {
@@ -31,7 +34,19 @@ export function readShapeFormValues() {
 
 export function setShapeKind(kind) {
   shapeKind = kind;
-  document.querySelectorAll('[data-shape-kind]').forEach(b => b.classList.toggle('active', b.dataset.shapeKind === kind));
+  arrowsForKind(kind); // Line, Arrow and Double arrow set the heads of the next line
+  showShapeKind(kind);
+}
+/** Presses the icon of `kind`, without changing the arrowheads (they chose it: js/tools/shape-options.js). */
+export function showShapeKind(kind) {
+  shapeKind = kind;
+  document.querySelectorAll('[data-shape-kind]').forEach(b => {
+    const on = b.dataset.shapeKind === kind;
+    b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+  });
+  // Square means nothing for a line, an arrow or a block arrow.
+  for (const id of ['shape-mode-rect', 'shape-mode-square']) document.getElementById(id).disabled = !ASPECT_KINDS.includes(kind);
+  refreshShapeOptions();
 }
 
 export function pathForDrag(kind, x1, y1, x2, y2) {
@@ -44,104 +59,93 @@ export function installCurveControls(path) {
   installPathControls(path);
 }
 
+const LOOK = { strokeUniform: true, cornerStyle: 'circle', transparentCorners: false, cornerColor: '#5b8cff', borderColor: '#5b8cff' };
+const DEFAULT_SIZE = { rect: [150, 100], rounded: [150, 100], ellipse: [150, 100], 'block-arrow': [150, 80], triangle: [120, 120], star: [120, 120] };
+
+/** Puts a block arrow, triangle or star on the box (x, y, w, h); `left`: a block arrow pointing left. */
+function setOutline(o, box, left) {
+  const commands = outlineCommands(o.mfcShapeKind, box, { points: o.mfcStarPoints, inner: o.mfcStarInner, left });
+  o._setPath(commands);
+  o.setPositionByOrigin(new fabric.Point(box.x + box.w / 2, box.y + box.h / 2), 'center', 'center');
+}
+/** Gives the shape being drawn this box (document px). */
+function setShapeBox(o, box, left) {
+  if (OUTLINE_KINDS.includes(o.mfcShapeKind)) setOutline(o, box, left);
+  else if (o.type === 'ellipse') o.set({ left: box.x, top: box.y, rx: Math.max(0.5, box.w / 2), ry: Math.max(0.5, box.h / 2) });
+  else {
+    o.set({ left: box.x, top: box.y, width: box.w, height: box.h });
+    if (o.mfcShapeKind === 'rounded') { const r = cornerRadius(box.w, box.h); o.set({ rx: r, ry: r }); }
+  }
+  o.setCoords(); o.dirty = true;
+}
+/** Another number of points or inner radius for a star, in the box it has now. */
+export function setStar(o, points, inner) {
+  const centre = o.getCenterPoint(), box = { x: 0, y: 0, w: o.width, h: o.height };
+  Object.assign(o, { mfcStarPoints: points, mfcStarInner: inner });
+  o._setPath(outlineCommands('star', box, { points, inner }));
+  o.setPositionByOrigin(centre, 'center', 'center');
+  o.setCoords(); o.dirty = true;
+}
+
 export function startShapeDrag(pointer, evt) {
-  const style = readShapeFormValues();
-  if (shapeKind === 'ellipse') {
-    const ellipse = new fabric.Ellipse({
-      left: pointer.x, top: pointer.y, rx: 0.5, ry: 0.5,
-      stroke: style.stroke, strokeWidth: style.strokeWidth, strokeDashArray: style.strokeDashArray,
-      fill: style.fill, strokeUniform: true,
-      cornerStyle: 'circle', transparentCorners: false, cornerColor: '#5b8cff', borderColor: '#5b8cff'
-    });
-    ellipse.mfcId = 'shp' + takeId(); ellipse.mfcType = 'shape'; ellipse.mfcShapeKind = 'ellipse';
-    canvas.add(ellipse);
-    shapeDrag = { rect: ellipse, startX: pointer.x, startY: pointer.y, ellipse: true };
-    return;
+  const style = readShapeFormValues(), box = { x: pointer.x, y: pointer.y, w: 1, h: 1 };
+  let shape;
+  if (LINE_KINDS.includes(shapeKind)) {
+    shape = new fabric.Path(pathForDrag('line', pointer.x, pointer.y, pointer.x + 1, pointer.y + 1),
+      { ...style, ...LOOK, fill: 'transparent', perPixelTargetFind: false });
+    Object.assign(shape, { mfcId: 'shp' + takeId(), mfcType: 'shape', mfcShapeKind: 'line' });
+    installCurveControls(shape);
+    setLineArrows(shape, nextArrows);
+  } else if (OUTLINE_KINDS.includes(shapeKind)) {
+    shape = new fabric.Path(outlineCommands(shapeKind, box, nextStar), { ...style, ...LOOK });
+    Object.assign(shape, { mfcId: 'shp' + takeId(), mfcType: 'shape', mfcShapeKind: shapeKind },
+      shapeKind === 'star' ? { mfcStarPoints: nextStar.points, mfcStarInner: nextStar.inner } : {});
+  } else if (shapeKind === 'ellipse') {
+    shape = new fabric.Ellipse({ ...style, ...LOOK, left: pointer.x, top: pointer.y, rx: 0.5, ry: 0.5 });
+    Object.assign(shape, { mfcId: 'shp' + takeId(), mfcType: 'shape', mfcShapeKind: 'ellipse' });
+  } else {
+    shape = new fabric.Rect({ ...style, ...LOOK, left: pointer.x, top: pointer.y, width: 1, height: 1 });
+    Object.assign(shape, { mfcId: 'shp' + takeId(), mfcType: 'shape' }, shapeKind === 'rounded' ? { mfcShapeKind: 'rounded' } : {});
   }
-  if (shapeKind !== 'rect') {
-    const path = new fabric.Path(pathForDrag(shapeKind,pointer.x,pointer.y,pointer.x+1,pointer.y+1), {
-      stroke: style.stroke, strokeWidth: style.strokeWidth, strokeDashArray: style.strokeDashArray,
-      fill: 'transparent', strokeUniform: true, perPixelTargetFind: false,
-      cornerStyle: 'circle', transparentCorners: false, cornerColor: '#5b8cff', borderColor: '#5b8cff'
-    });
-    path.mfcId = 'shp' + takeId(); path.mfcType = 'shape'; path.mfcShapeKind = shapeKind;
-    installCurveControls(path);
-    canvas.add(path);
-    shapeDrag = { rect: path, startX: pointer.x, startY: pointer.y, kind: shapeKind };
-    return;
-  }
-  const rect = new fabric.Rect({
-    left: pointer.x, top: pointer.y, width: 1, height: 1,
-    stroke: style.stroke, strokeWidth: style.strokeWidth, strokeDashArray: style.strokeDashArray,
-    fill: style.fill, strokeUniform: true,
-    cornerStyle: 'circle', transparentCorners: false, cornerColor: '#5b8cff', borderColor: '#5b8cff'
-  });
-  rect.mfcId = 'shp' + takeId();
-  rect.mfcType = 'shape';
-  canvas.add(rect);
-  shapeDrag = { rect, startX: pointer.x, startY: pointer.y };
+  canvas.add(shape);
+  shapeDrag = { rect: shape, startX: pointer.x, startY: pointer.y, kind: shapeKind, line: LINE_KINDS.includes(shapeKind) };
 }
 
 /** While a shape is being dragged out: resize it. */
 export function moveShapeDrag(opt) {
   if (!shapeDrag) return;
-  const p = canvas.getPointer(opt.e);
-  if (shapeDrag.ellipse) {
-    let w = p.x - shapeDrag.startX, h = p.y - shapeDrag.startY;
-    if (shapeAspectMode === 'square' || opt.e.shiftKey) {
-      const size = Math.max(Math.abs(w), Math.abs(h));
-      w = (w < 0 ? -1 : 1) * size; h = (h < 0 ? -1 : 1) * size;
-    }
-    shapeDrag.rect.set({ left: w < 0 ? shapeDrag.startX + w : shapeDrag.startX, top: h < 0 ? shapeDrag.startY + h : shapeDrag.startY,
-      rx: Math.max(0.5, Math.abs(w) / 2), ry: Math.max(0.5, Math.abs(h) / 2) });
-    shapeDrag.rect.setCoords();
-    canvas.requestRenderAll();
+  const p = canvas.getPointer(opt.e), { rect: shape, startX, startY, kind } = shapeDrag;
+  if (shapeDrag.line) {
+    const end = opt.e.shiftKey ? constrainTo45(p, { x: startX, y: startY }) : p; // Shift: 0°, 45° or 90° (P7-T4)
+    shape._setPath(pathForDrag('line', startX, startY, end.x, end.y));
+    shape.setCoords(); shape.dirty = true; canvas.requestRenderAll();
     return;
   }
-  if (shapeDrag.kind) {
-    const obj = shapeDrag.rect;
-    const end = opt.e.shiftKey ? constrainTo45(p, { x: shapeDrag.startX, y: shapeDrag.startY }) : p; // Shift: 0°, 45° or 90° (P7-T4)
-    obj._setPath(pathForDrag(shapeDrag.kind,shapeDrag.startX,shapeDrag.startY,end.x,end.y));
-    obj.setCoords(); obj.dirty = true; canvas.requestRenderAll();
-    return;
+  const left = p.x < startX, up = p.y < startY;
+  let w = Math.abs(p.x - startX), h = Math.abs(p.y - startY);
+  if (ASPECT_KINDS.includes(kind) && (shapeAspectMode === 'square' || opt.e.shiftKey)) {
+    const aspect = regularAspect(kind, nextStar);
+    h = Math.max(h, w / aspect); w = h * aspect;
   }
-  let w = p.x - shapeDrag.startX;
-  let h = p.y - shapeDrag.startY;
-  const square = shapeAspectMode === 'square' || opt.e.shiftKey;
-  if (square) {
-    const s = Math.max(Math.abs(w), Math.abs(h));
-    w = (w < 0 ? -1 : 1) * s;
-    h = (h < 0 ? -1 : 1) * s;
-  }
-  shapeDrag.rect.set({
-    left: w < 0 ? shapeDrag.startX + w : shapeDrag.startX,
-    top: h < 0 ? shapeDrag.startY + h : shapeDrag.startY,
-    width: Math.abs(w), height: Math.abs(h)
-  });
-  shapeDrag.rect.setCoords();
+  setShapeBox(shape, { x: left ? startX - w : startX, y: up ? startY - h : startY, w, h }, left);
   canvas.requestRenderAll();
 }
 
 /** Releasing a shape drag: a click places a default-sized shape; then back to Select. */
 export function endShapeDrag() {
   if (!shapeDrag) return;
-  const rect = shapeDrag.rect;
-  if (shapeDrag.ellipse && rect.rx < 2.5 && rect.ry < 2.5) {
-    rect.set({ rx: 75, ry: shapeAspectMode === 'square' ? 75 : 50 });
-    rect.setCoords();
-  }
-  // treat a near-zero drag (a simple click) as "place a default-sized shape here"
-  if (!shapeDrag.kind && !shapeDrag.ellipse && rect.width < 5 && rect.height < 5) {
-    rect.set({ width: 150, height: shapeAspectMode === 'square' ? 150 : 100 });
-    rect.setCoords();
-    canvas.requestRenderAll();
-  }
-  if (shapeDrag.kind && rect.width < 5 && rect.height < 5) {
-    rect._setPath(pathForDrag(shapeDrag.kind,shapeDrag.startX,shapeDrag.startY,shapeDrag.startX+150,shapeDrag.startY+80));
-    rect.setCoords();
+  const { rect: shape, startX, startY, kind, line } = shapeDrag;
+  if (shape.width < 5 && shape.height < 5) { // a near-zero drag is a click
+    if (line) { shape._setPath(pathForDrag('line', startX, startY, startX + 150, startY + 80)); shape.setCoords(); }
+    else {
+      let [w, h] = DEFAULT_SIZE[kind] || DEFAULT_SIZE.rect;
+      if (kind === 'triangle' || kind === 'star') h = w / regularAspect(kind, nextStar);
+      else if (shapeAspectMode === 'square' && ASPECT_KINDS.includes(kind)) h = w;
+      setShapeBox(shape, { x: startX, y: startY, w, h });
+    }
   }
   shapeDrag = null;
-  canvas.setActiveObject(rect);
+  canvas.setActiveObject(shape);
   canvas.requestRenderAll();
   pushHistory();
   refreshShapePanel();
@@ -153,8 +157,9 @@ export function cancelShapeDrag() { if (shapeDrag) { canvas.remove(shapeDrag.rec
 
 export function setShapeAspectMode(mode) {
   shapeAspectMode = mode;
-  document.getElementById('shape-mode-rect').classList.toggle('active', mode === 'rect');
-  document.getElementById('shape-mode-square').classList.toggle('active', mode === 'square');
+  for (const [id, on] of [['shape-mode-rect', mode === 'rect'], ['shape-mode-square', mode === 'square']]) {
+    document.getElementById(id).classList.toggle('active', on); document.getElementById(id).setAttribute('aria-pressed', String(on));
+  }
 }
 
 // Each panel control changes only its own property, on every selected object of the kind.
@@ -180,6 +185,7 @@ export function refreshShapePanel() {
   const isShape = !!active;
   document.getElementById('panel-shape').classList.toggle('hidden', !(isShape || currentTool === 'shape'));
   refreshLinePanel(); // the Line section, for one selected line (P7-T4)
+  refreshShapeOptions(); // the Arrowheads and Star sections (P7-T6)
   if (!isShape) return;
   document.getElementById('shape-stroke-color').value = toHexColor(active.stroke) || '#ffffff';
   document.getElementById('shape-stroke-width').value = active.strokeWidth || 0;

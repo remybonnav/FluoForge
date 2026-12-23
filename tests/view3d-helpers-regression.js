@@ -228,7 +228,7 @@ async function runView3DHelpersRegressions() {
 
     // ---- save and reopen ----
     const state = MFC_PROJECT.captureState(), saved = state.objects.find(o => o.mfcId === view().mfcId).display.view3d.helpers;
-    assert('Saved as schema 16 with display.view3d.helpers', state.schema === 16 && JSON.stringify(saved) === JSON.stringify({ box: { show: true, color: '#ffffff', width: 3 }, axes: { show: true, width: 3 },
+    assert('Saved as schema 16 or later with display.view3d.helpers', state.schema >= 16 && JSON.stringify(saved) === JSON.stringify({ box: { show: true, color: '#ffffff', width: 3 }, axes: { show: true, width: 3 },
       grid: { show: true, color: '#00ffff', width: 3, spacing: null } }), JSON.stringify(saved));
     const before = drawn();
     const next = MFC_PROJECT.prepareSave(true, '3d-helpers'), archive = await MFC_PROJECT.buildArchive(next); await MFC_PROJECT.commitSave(next);

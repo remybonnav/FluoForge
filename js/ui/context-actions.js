@@ -165,7 +165,7 @@ registerAction({ id: 'group', group: 'arrange', menu: 'default', option: 'Group 
   run: ctx => (ctx.active.type === 'group' ? ungroupSelection() : groupSelection()) });
 registerAction({ id: 'crop-to-shape', group: 'arrange', menu: 'default', option: 'Crop to shape',
   applies: () => !!cropToShapePair(),
-  label: 'Crop to shape', title: 'Crop the selected image (or object) to the selected closed shape: box, ellipse or closed path',
+  label: 'Crop to shape', title: 'Crop the selected image (or object) to the selected closed shape: box, ellipse, block arrow, triangle, star or closed path',
   run: () => cropToShape() });
 registerAction({ id: 'release-clip', group: 'arrange', menu: 'optional', option: 'Remove shape crop',
   applies: ctx => !!single(ctx) && !!single(ctx).clipPath,

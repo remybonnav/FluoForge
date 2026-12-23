@@ -59,7 +59,7 @@ export const TOOL_HINTS = {
   scalebar: ['Scale bar tool', 'Select images, choose a corner in the Scale Bar panel and click Attach to corner.'],
   legend: ['Panel label tool', 'Select panels, tick Channel label, Condition label or both, and click Add labels in the Panel label panel.'],
   annotate: ['Annotate tool', 'Select an image, then click to place the chosen mark, or drag for an ROI.'],
-  shape: ['Shape tool', 'Drag on the page to draw a box, an ellipse or a line; hold Shift for a square or a circle.'],
+  shape: ['Shape tool', 'Drag on the page to draw the shape chosen in the Shape panel, or click to place one; hold Shift for a square, a circle or a straight line.'],
   path: ['Pen tool', 'Click to add nodes, drag to curve; double-click or Enter finishes, Esc cancels.']
 };
 function showToolHint(label) {

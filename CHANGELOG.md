@@ -4,6 +4,17 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v1.0.8 (2026-12-22)
+
+- **Shape panel: icons, arrows and new shapes.** Before, three text buttons: Box, Ellipse and Line.
+  - **Nine icons** choose what to draw: **Box**, **Rounded box**, **Ellipse**, **Line**, **Arrow**, **Double arrow**, **Block arrow**, **Triangle** and **Star**. Each draws by dragging, or by a click at a default size; ← and → move between the icons.
+  - **Arrowheads** for lines: **Start** and **End** (none, filled or open) and **Size** (50 to 400 %), on the selected lines and the next one drawn. An arrow keeps the two end handles, Length and Angle of a line.
+  - **Stars:** the number of **Points** (3 to 12) and the **Inner radius**, also for a star already drawn.
+  - **Shift** or **Square** also gives a triangle with equal sides and a regular star. **Crop to shape** also takes a rounded box, a block arrow, a triangle or a star.
+- **Project format 17:** lines may have arrowheads. Older projects open unchanged. 1.0.7 and before open a project saved by this version with "some content may not display", and draw its arrows as plain lines.
+- **Fixed:** **Copy for other software** cut off arrowheads wider than their line at the edge of the selection; a large arrowhead at the edge of a large group was cut off on screen; the **Rectangle** and **Square** buttons did not show their whole name.
+- Development: new `js/tools/shape-kinds.js` (kinds, names and outlines, pure) and `js/tools/shape-options.js` (the Arrowheads and Star sections, `setLineArrows`); `js/tools/path-arrows.js` also reads lines and `mfcArrowSize`; `installArrowsInGroups` (`js/tools/path.js`); rounded boxes are written to SVG and PDF as plain paths; `js/migrations/schema-16-to-17.js`; new suite `shape-tools-regression`.
+
 ## v1.0.7 (2026-12-19)
 
 - **Flip horizontal and vertical.** Before, there was no command to mirror an object.

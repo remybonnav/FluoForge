@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: Apache-2.0
  * Copyright (C) 2026 Remy Bonnavion
  */
-/* Arrowheads of Pen paths: the head triangle at each tip, and the line's commands pulled back inside it.
+/* Arrowheads of Pen paths, and of the Shape tool's lines (P7-T6): the head triangle at each tip, and the line's commands pulled back inside it.
    Pure geometry on a path object (its commands, nodes, line width and scale); path.js re-exports both. */
 
 import { distance, mixPoint, point } from './path.js';
@@ -17,8 +17,14 @@ function arrowScale(path) {
   return { x: Math.abs(s.scaleX) || 1, y: Math.abs(s.scaleY) || 1 };
 }
 
-/** Arrowhead length: 4 × the line width, at least 10 (page px for strokeUniform paths). */
-const arrowSize=path=>Math.max(10,(path.strokeWidth||1)*4);
+/** Arrowhead length: 4 × the line width, at least 10 (page px for strokeUniform paths), × mfcArrowSize % when set. */
+const arrowSize=path=>Math.max(10,(path.strokeWidth||1)*4)*(path.mfcArrowSize>0?path.mfcArrowSize/100:1);
+
+/** The nodes of a Pen path; a line from the Shape tool has none, only its two points. */
+function nodesOf(path) {
+  if(path.mfcPathNodes||path.mfcShapeKind!=='line'||!Array.isArray(path.path))return path.mfcPathNodes||[];
+  return path.path.map(c=>point(c[c.length-2],c[c.length-1]));
+}
 
 /** The tip node and the direction towards it, in page-scaled units: { tip, vx, vy, sx, sy }. The head is
     aimed along the line as drawn under it: from the point of the path one head length (straight distance)
@@ -26,7 +32,7 @@ const arrowSize=path=>Math.max(10,(path.strokeWidth||1)*4);
     bend under the head instead of the tangent at the very tip, which made heads on small or tightly bent
     arrows point away from their line. A path shorter than its head aims from its other end. */
 function arrowFrame(path,atStart) {
-  const nodes=path.mfcPathNodes||[];if(nodes.length<2)return null;
+  const nodes=nodesOf(path);if(nodes.length<2)return null;
   const tip=atStart?nodes[0]:nodes[nodes.length-1];
   const {x:sx,y:sy}=arrowScale(path);
   const walk=walkFromTip(path,atStart,arrowSize(path));
@@ -59,7 +65,7 @@ function walkFromTip(path,atStart,dist) {
 }
 
 /** Arrowhead triangle [tip, corner, corner] in the path's own coordinates. Its length is
-    max(10, 4 × line width) and its half-width 0.45 × that, measured on the page for paths whose line
+    max(10, 4 × line width) × the head size and its half-width 0.45 × that, measured on the page for paths whose line
     width does not scale (and in the path's units otherwise). */
 export function pathArrowGeometry(path,atStart) {
   const f=arrowFrame(path,atStart);if(!f)return null;

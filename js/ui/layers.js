@@ -8,6 +8,7 @@ import { pushHistory } from '../core/history.js';
 import { sendPagesToBack } from '../core/pages.js';
 import { canvas, isHelper, takeId } from '../core/state.js';
 import { scaleBarProps } from '../tools/scalebar.js';
+import { shapeName } from '../tools/shape-kinds.js';
 import { settleLinesInSelection } from '../tools/line.js';
 import { applyLockState, applySelectionLock, refuseLocked, setPositionLock } from './locks.js';
 import { refreshSelectionBar } from './selection-bar.js';
@@ -32,7 +33,7 @@ export function baseLayerLabel(o) {
     const t = (o.text || '').replace(/\n/g, ' ').trim();
     return 'Text: "' + (t.length > 18 ? t.slice(0, 18) + '…' : t || '(empty)') + '"';
   }
-  if (o.mfcType === 'shape') return o.mfcShapeKind === 'path' ? 'Path' : (o.mfcShapeKind ? o.mfcShapeKind[0].toUpperCase() + o.mfcShapeKind.slice(1) : 'Shape');
+  if (o.mfcType === 'shape') return o.mfcShapeKind === 'path' ? 'Path' : (shapeName(o) ? shapeName(o)[0].toUpperCase() + shapeName(o).slice(1) : 'Shape');
   if (o.mfcType === 'scalebar') { const um = scaleBarProps(o).lengthUm; return 'Scale bar' + (um != null ? ' · ' + um + ' µm' : ''); }
   if (o.mfcType === 'insetContour') return 'Inset outline';
   if (o.mfcType === 'calibrationBar') return 'Calibration bar';
