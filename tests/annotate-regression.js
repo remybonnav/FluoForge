@@ -80,6 +80,32 @@ async function runAnnotateRegressions() {
     assert('The auto-labels go on the image selected before the tool', /the selected image/.test($('annotate-status').textContent) && !$('panel-annotate').querySelector('[data-auto-label]').disabled);
     assert('The frame interval is set in the Channels panel only (P3-T9a)', !$('annotate-interval') && !!$('ch-finterval'));
 
+    // ---- the icons (P7-T7; before, a "Click places" list) ----
+    const NAMES = { arrow: 'Filled arrow', 'open-arrow': 'Open arrow', arrowhead: 'Arrowhead only', asterisk: 'Asterisk', circle: 'Dot marker', triangle: 'Triangle marker', star: 'Star marker', 'roi-rect': 'ROI box', 'roi-ellipse': 'ROI ellipse' };
+    const icons = [...$('annotate-places').querySelectorAll('button')], icon = kind => icons.find(b => b.dataset.annotatePlace === kind);
+    const pressed = () => icons.filter(b => b.getAttribute('aria-pressed') === 'true' && b.classList.contains('active')).map(b => b.dataset.annotatePlace).join();
+    const key = k => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+    assert('Nine icons in a toolbar with a name, each with its mark\'s name and a title saying click or drag', $('annotate-places').getAttribute('role') === 'toolbar' && $('annotate-places').getAttribute('aria-label') &&
+      icons.map(b => b.dataset.annotatePlace).join() === Object.keys(NAMES).join() && icons.every(b => b.getAttribute('aria-label') === NAMES[b.dataset.annotatePlace] && b.title.startsWith(NAMES[b.dataset.annotatePlace] + (b.dataset.annotatePlace.startsWith('roi') ? ': drag' : ': click'))));
+    assert('Each has its own drawing, in the text colour only', new Set(icons.map(b => document.querySelector(b.querySelector('use').getAttribute('href')).innerHTML)).size === 9 &&
+      icons.every(b => !/#[0-9a-f]{3}|rgb/i.test(document.querySelector(b.querySelector('use').getAttribute('href')).innerHTML)));
+    assert('The icons show and fit in the panel, the old list does not show', icons.every(b => { const r = b.getBoundingClientRect(), p = $('panel-annotate').getBoundingClientRect(); return r.width >= 24 && r.height >= 24 && r.left >= p.left && r.right <= p.right; }) && !$('annotate-place').getClientRects().length);
+    assert('Filled arrow is pressed first, alone', pressed() === 'arrow');
+    const place0 = img.left;
+    icon('arrow').focus(); icon('arrow').focus(); // twice: headless Firefox can drop the first one
+    key('ArrowRight');
+    assert('The → key moves to the next icon without choosing it or moving the image', document.activeElement === icon('open-arrow') && pressed() === 'arrow' && img.left === place0, JSON.stringify([document.hasFocus(), document.activeElement.id || document.activeElement.outerHTML.slice(0, 90), pressed(), img.left, place0]));
+    key('End'); assert('…End to the last one', document.activeElement === icon('roi-ellipse'));
+    key('ArrowLeft'); document.activeElement.click();
+    assert('Choosing an icon presses it alone, and the hidden field follows', pressed() === 'roi-rect' && $('annotate-place').value === 'roi-rect');
+    MFC.setTool('select'); canvas.setActiveObject(img); MFC.setTool('annotate'); await frame();
+    assert('The choice is remembered when the tool is chosen again', pressed() === 'roi-rect');
+    choose('annotate-place', 'star');
+    assert('A script that sets #annotate-place still chooses the mark: its icon is pressed', pressed() === 'star');
+    $('annotate-place').value = ''; $('annotate-place').dispatchEvent(new Event('change', { bubbles: true }));
+    assert('…and an unknown mark is refused', pressed() === 'star' && $('annotate-place').value === 'star');
+    icon('arrow').click(); document.activeElement.blur();
+
     // ---- no image selected: nothing is placed ----
     const image = () => canvas.getObjects().find(o => o.mfcType === 'mfcImage' && !o.mfcIsInset);
     const toast = MFC_UI.toast, toasts = [];
@@ -93,7 +119,7 @@ async function runAnnotateRegressions() {
 
     // ---- stamps ----
     const select = () => { MFC.setTool('select'); canvas.setActiveObject(image()); };
-    const place = (kind, x, y) => { select(); MFC.setTool('annotate'); choose('annotate-place', kind); const before = canvas.getObjects().slice(); click(x, y); return added(before); };
+    const place = (kind, x, y) => { select(); MFC.setTool('annotate'); icon(kind).click(); const before = canvas.getObjects().slice(); click(x, y); return added(before); };
     let made = place('arrow', 100, 300);
     const arrow = made[0];
     assert('A filled arrow: one editable Pen path, its tip on the point clicked', made.length === 1 && arrow.mfcShapeKind === 'path' && arrow.mfcArrowEnd === 'arrow' &&
@@ -132,7 +158,7 @@ async function runAnnotateRegressions() {
     checks.push('PDF export with open and filled arrows, stamps and markers');
 
     // ---- ROIs ----
-    const roi = (kind, x1, y1, x2, y2) => { select(); MFC.setTool('annotate'); choose('annotate-place', kind); const before = canvas.getObjects().slice(); drag(x1, y1, x2, y2); return added(before); };
+    const roi = (kind, x1, y1, x2, y2) => { select(); MFC.setTool('annotate'); icon(kind).click(); const before = canvas.getObjects().slice(); drag(x1, y1, x2, y2); return added(before); };
     made = roi('roi-rect', 100, 100, 300, 250);
     const rect = made.find(o => o.mfcRoi), rectLabel = made.find(o => o.mfcRoiFor);
     assert('A drag draws a dashed ROI box with a label', made.length === 2 && rect.type === 'rect' && rect.strokeDashArray && rect.strokeDashArray.length === 2 && rectLabel.mfcRoiFor === rect.mfcId);

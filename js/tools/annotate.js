@@ -297,13 +297,26 @@ export function onMouseUp() {
 }
 export function cancelRoi() { if (roiDrag) { canvas.remove(roiDrag.shape); roiDrag = null; } }
 
+/** Chooses what the next click (or, for an ROI, drag) places, and presses its icon (P7-T7). */
+export function setAnnotatePlace(kind) {
+  if (KINDS.includes(kind)) annotateOptions.place = kind;
+  showPlace();
+}
+function showPlace() {
+  document.getElementById('annotate-place').value = annotateOptions.place; // hidden: for scripts that set it
+  document.querySelectorAll('#annotate-places [data-annotate-place]').forEach(b => {
+    const on = b.dataset.annotatePlace === annotateOptions.place;
+    b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+  });
+}
+
 /** Shows the panel while the tool is active, with the options of the next annotation. */
 export function refreshPanel() {
   const panel = document.getElementById('panel-annotate');
   if (!panel) return;
   panel.classList.toggle('hidden', currentTool !== 'annotate');
   if (currentTool !== 'annotate') return;
-  document.getElementById('annotate-place').value = annotateOptions.place;
+  showPlace();
   document.getElementById('annotate-color').value = annotateOptions.color;
   const size = document.getElementById('annotate-size');
   if (document.activeElement !== size) size.value = annotateOptions.sizePt;
@@ -325,7 +338,8 @@ export function deactivate() { cancelRoi(); }
 /** Connects the Annotate panel's controls and the history hook (once, when the editor loads). */
 export function installAnnotate() {
   const on = (id, event, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(event, fn); };
-  on('annotate-place', 'change', e => { if (KINDS.includes(e.target.value)) annotateOptions.place = e.target.value; });
+  document.querySelectorAll('#annotate-places [data-annotate-place]').forEach(b => b.addEventListener('click', () => setAnnotatePlace(b.dataset.annotatePlace)));
+  on('annotate-place', 'change', e => setAnnotatePlace(e.target.value));
   on('annotate-color', 'input', e => { annotateOptions.color = e.target.value; });
   on('annotate-size', 'change', e => { const v = parseFloat(e.target.value); if (v > 0) annotateOptions.sizePt = v; refreshPanel(); });
   on('annotate-roi-dash', 'change', e => { if (e.target.value in DASH_PRESETS) annotateOptions.roiDash = e.target.value; });
