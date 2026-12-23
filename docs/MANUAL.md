@@ -300,9 +300,28 @@ A tool whose panel is kept open has a dot on its button, and the options bar say
 - **Width:** drag the left side's right edge (or press ← and → on it).
 - **Reduce all:** its button reduces its panels to their titles.
 - **As icons:** its **«** button (or **View ▸ Left side as icons**) shows the panels as a column of icons. Click an icon to open its panel beside it; Esc or a click elsewhere closes it.
-- **Remembered:** the layout is kept in this browser; **View ▸ Reset panel layout** puts every panel back where it was.
+- **Remembered:** the layout is kept in this browser; **View ▸ Reset panel layout** puts every panel back where it was, unfolded. To keep several layouts, see [Workspaces](#workspaces).
 
 *Example.* You are adding scale bars and labels to many panels: keep **Scale bar** and **Text** open on the left and **Check figure** at the top of Properties. Their options and the findings stay in view while you select one image after another.
+
+### Workspaces
+
+A workspace is a panel layout saved under a name, for example one for adding labels and one for checking the figure. The **Workspace** list of the **View** menu switches between them.
+
+![The View menu: the Workspace list with Default, Labels (in use) and Review, then Save workspace as… and Manage workspaces…](images/workspaces.png)
+
+- **What it holds:** where each panel is, their order, the left side as icons, the widths of both sides and which panels are folded. It does not hold the theme.
+- **Save one:** arrange the panels, then choose **View ▸ Save workspace as…** and type a name. If the name is already there, FluoForge asks before replacing it.
+- **Switch:** choose it in the **View** menu, or type "workspace" in the [command palette](#21-keyboard-shortcuts) (`Ctrl+K`).
+- **Change one:** moving a panel does not change the saved workspace; the menu shows **(changed)** beside its name. Choose it again to put the panels back, or save it again under the same name to keep the change. Switching does not ask: a layout that was not saved is lost.
+- **Default** is built in: every panel where it was at first, unfolded. It cannot be replaced or deleted.
+
+**View ▸ Manage workspaces…** lists the ones you saved:
+- **Export…** saves one as a `.ffworkspace.json` file, to share it or move it to another computer.
+- **Rename** changes its name. **Delete** asks first; the panels stay where they are.
+- **Import…** adds one from a file. A file that is not a workspace is refused with a message.
+
+> **Workspaces are kept in this browser and are deleted if you clear its site data (cache, cookies and site data). Export them as files to keep them.**
 
 ### On a tablet
 

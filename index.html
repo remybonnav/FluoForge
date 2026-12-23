@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="assets/FluoForge-app-icons/apple-touch-icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#07090C">
-<link rel="stylesheet" href="style.css?v=1.0.11">
+<link rel="stylesheet" href="style.css?v=1.0.12">
 </head>
 <body>
 
@@ -192,6 +192,14 @@
           <hr>
           <button type="button" id="view-dock-icons" role="menuitemcheckbox" aria-checked="false" data-action="view.dock-icons"><svg class="icon menu-check" aria-hidden="true"><use href="#i-check"/></svg></button>
           <button type="button" id="view-reset-panels" role="menuitem" data-action="view.reset-panels"></button>
+        </div>
+        <div class="menu-column" role="none">
+          <div id="view-workspaces" role="group" aria-labelledby="menu-workspaces-heading">
+            <p id="menu-workspaces-heading" class="menu-heading">Workspace</p>
+          </div>
+          <hr>
+          <button type="button" id="view-workspace-save" role="menuitem" data-action="view.workspace-save"></button>
+          <button type="button" id="view-workspace-manage" role="menuitem" data-action="view.workspace-manage"></button>
           <hr>
           <button type="button" id="menu-tour" role="menuitem" data-action="view.tour"></button>
           <button type="button" id="menu-palette" role="menuitem" data-action="view.palette"></button>
@@ -274,6 +282,7 @@
   </nav>
   <input type="file" id="file-input" accept=".tif,.tiff,.jpg,.jpeg,.png,.bmp,.svg,.svgz,.pdf,.eps,.epsf,.epsi,.emf,.emz,.wmf,.wmz,.czi,.lif,.nd2" multiple hidden>
   <input type="file" id="template-input" accept=".json,.fftemplate.json" hidden>
+  <input type="file" id="workspace-input" accept=".json,.ffworkspace.json" hidden>
   <input type="file" id="project-input" accept=".fluoforge,.mfcproj.zip,.zip,.json,.mfcproj.json,.gz,.mfcproj.json.gz" hidden>
 
   <p id="doc-title" class="doc-title"><strong id="doc-title-name">Untitled Figure</strong> <span id="project-status" role="status">Not saved yet</span> <span id="memory-status" class="memory-status"></span></p>
@@ -1204,14 +1213,14 @@
 <script src="assets/vendor/jszip.min.js"></script>
 
 <!-- ======================= APP ======================= -->
-<script src="js/debug.js?v=1.0.11"></script>
-<script src="js/errors.js?v=1.0.11"></script>
-<script src="js/tiff.js?v=1.0.11"></script>
-<script type="module" src="js/app.js?v=1.0.11"></script>
+<script src="js/debug.js?v=1.0.12"></script>
+<script src="js/errors.js?v=1.0.12"></script>
+<script src="js/tiff.js?v=1.0.12"></script>
+<script type="module" src="js/app.js?v=1.0.12"></script>
 <script defer src="assets/vendor/svg2pdf.umd.min.js"></script>
-<script defer src="js/project.js?v=1.0.11"></script>
-<script defer src="js/autosave.js?v=1.0.11"></script>
-<script defer src="js/export.js?v=1.0.11"></script>
-<script defer src="js/main.js?v=1.0.11"></script>
+<script defer src="js/project.js?v=1.0.12"></script>
+<script defer src="js/autosave.js?v=1.0.12"></script>
+<script defer src="js/export.js?v=1.0.12"></script>
+<script defer src="js/main.js?v=1.0.12"></script>
 </body>
 </html>
