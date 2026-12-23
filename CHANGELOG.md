@@ -4,6 +4,15 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v1.0.10 (2026-12-23)
+
+- **Draw several shapes in a row.** Before, the Select tool came back after each shape, and an icon chosen then in the Shape panel drew nothing.
+  - **The Shape tool stays on:** draw, choose another icon if you want, and draw again. The last shape stays selected, so its size and style can be changed in between.
+  - **An object under the mouse is selected instead**, and can be moved in the same drag. Images, plots, empty frames and layout grids are still drawn over. An unfilled shape or path is selected by its outline, so an arrow can be drawn inside a frame. The pointer is a cross where a press draws.
+  - **`Esc` or `V`** goes back to the Select tool, for example to select an image. `Esc` while dragging drops the shape.
+  - With the Select tool, an icon of the Shape panel brings the Shape tool back.
+- Development: new `js/tools/shape-target.js` (what a press with the Shape tool reaches); `chooseShapeKind` and `handleShapeKey` (`js/tools/shape.js`); more checks in `shape-tools-regression`.
+
 ## v1.0.9 (2026-12-23)
 
 - **Annotate panel: icons for the marks.** Before, a **Click places** list, which did not show what each mark looks like.

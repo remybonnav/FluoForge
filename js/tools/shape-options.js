@@ -10,7 +10,7 @@ import { canvas, currentTool } from '../core/state.js';
 import { selectedObjects } from '../ui/selection-bar.js';
 import { isLine } from './line.js';
 import { installPathRendering } from './path.js';
-import { setStar, shapeKind, showShapeKind } from './shape.js';
+import { chooseShapeKind, setStar, shapeKind, showShapeKind } from './shape.js';
 import { ARROW_SIZE, LINE_KINDS, STAR_INNER, STAR_POINTS, hasArrowheads, inRange, lineKindOf } from './shape-kinds.js';
 
 /** The heads of the next line drawn ('none', 'arrow' or 'open'; size in %) and the next star. */
@@ -80,9 +80,10 @@ function changeStar(key, value) {
   refreshShapeOptions();
 }
 
-/** Wires both sections (called once at start). */
+/** Wires the icons and both sections (called once at start). */
 export function installShapeOptions() {
   if (!$('shape-arrow-section')) return;
+  document.querySelectorAll('[data-shape-kind]').forEach(b => b.addEventListener('click', () => chooseShapeKind(b.dataset.shapeKind)));
   $('shape-arrow-start').addEventListener('change', e => changeArrows('start', e.target.value));
   $('shape-arrow-end').addEventListener('change', e => changeArrows('end', e.target.value));
   // A number out of range is brought back into it; anything else puts the value back.

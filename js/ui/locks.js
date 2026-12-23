@@ -59,7 +59,7 @@ export function applyLockState(o) {
   const scale = fixed || holdsScaleBar(o);
   o.set({ lockMovementX: move, lockMovementY: move, lockScalingX: scale, lockScalingY: scale,
     lockRotation: fixed, lockSkewingX: fixed, lockSkewingY: fixed, hasControls: !fixed || !!o.__mfcNodeEdit });
-  o.selectable = !full && selectionToolActive();
+  o.selectable = !full && (selectionToolActive() || currentTool === 'shape'); // the Shape tool selects too (js/tools/shape-target.js)
   o.evented = !full;
   if (o.type === 'textbox') o.editable = !full;
   o.hoverCursor = fixed ? 'pointer' : null;

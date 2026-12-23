@@ -3,7 +3,8 @@
  * Copyright (C) 2026 Remy Bonnavion
  */
 /* Shape tool: boxes, ellipses, lines, arrows, block arrows, triangles and stars drawn by dragging (their outlines:
-   js/tools/shape-kinds.js), and the Shape panel. */
+   js/tools/shape-kinds.js), and the Shape panel. The tool stays on after each shape (P7-T6a); a press on an object
+   that is not an image selects it instead (js/tools/shape-target.js). */
 
 import { pushHistory } from '../core/history.js';
 import { DASH_PRESETS, canvas, currentTool, takeId } from '../core/state.js';
@@ -131,7 +132,7 @@ export function moveShapeDrag(opt) {
   canvas.requestRenderAll();
 }
 
-/** Releasing a shape drag: a click places a default-sized shape; then back to Select. */
+/** Releasing a shape drag: a click places a default-sized shape. The shape is selected and the tool stays, for the next one. */
 export function endShapeDrag() {
   if (!shapeDrag) return;
   const { rect: shape, startX, startY, kind, line } = shapeDrag;
@@ -149,10 +150,22 @@ export function endShapeDrag() {
   canvas.requestRenderAll();
   pushHistory();
   refreshShapePanel();
-  setTool('select');
 }
 
-/** Drops a shape that is still being dragged out (switching tools). */
+/** Choosing a shape's icon in the panel: the Shape tool comes back if another tool is active. */
+export function chooseShapeKind(kind) {
+  if (currentTool !== 'shape') setTool('shape');
+  setShapeKind(kind);
+}
+/** Esc with the Shape tool: drops the shape being drawn, else goes back to the Select tool (the selection stays). */
+export function handleShapeKey(event) {
+  if (event.key !== 'Escape' || currentTool !== 'shape') return false;
+  event.preventDefault();
+  if (shapeDrag) { cancelShapeDrag(); canvas.requestRenderAll(); } else setTool('select');
+  return true;
+}
+
+/** Drops a shape that is still being dragged out (Esc, or switching tools). */
 export function cancelShapeDrag() { if (shapeDrag) { canvas.remove(shapeDrag.rect); shapeDrag = null; } }
 
 export function setShapeAspectMode(mode) {

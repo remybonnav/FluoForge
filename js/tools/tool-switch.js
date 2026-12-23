@@ -34,7 +34,7 @@ export function setTool(tool) {
   cropTool.refreshPanel();
   canvas.isDrawingMode = false;
   canvas.selection = (tool === 'select' || tool === 'scalebar' || tool === 'legend');
-  canvas.defaultCursor = tool === 'path' || tool === 'freehand' ? 'crosshair' : 'default';
+  canvas.defaultCursor = tool === 'path' || tool === 'freehand' || tool === 'shape' ? 'crosshair' : 'default';
   if (tool === 'hand') handTool.activate(); // after the cursor: the Hand shows its own
   canvas.forEachObject(applyLockState);
   if (tool === 'crop') cropTool.activate();
