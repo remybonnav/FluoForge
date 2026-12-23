@@ -46,6 +46,13 @@ export function registerAction(action) {
   return action;
 }
 
+/** Takes an action away (a workspace deleted or renamed). */
+export function unregisterAction(id) {
+  const at = actions.findIndex(a => a.id === id);
+  if (at >= 0) actions.splice(at, 1);
+  byId.delete(id);
+}
+
 export const allActions = () => actions.slice();
 export const actionById = id => byId.get(id) || null;
 /** The ids of the actions the menu shows until the user changes it. */

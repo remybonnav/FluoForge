@@ -86,7 +86,11 @@ for (const [theme, label] of [['light', 'Light · Lavender'], ['sage', 'Light ·
 command('View', 'view.dock-icons', 'Left side as icons', { control: 'view-dock-icons', global: true,
   title: 'Show the panels kept open on the left as a column of icons; each opens beside it' });
 command('View', 'view.reset-panels', 'Reset panel layout', { control: 'view-reset-panels', global: true,
-  title: 'Put every panel back where it was: the panels show in Properties when needed, Layers and History in their tabs' });
+  title: 'Put every panel back where it was, unfolded (the Default workspace): the panels show in Properties when needed, Layers and History in their tabs' });
+command('View', 'view.workspace-save', 'Save workspace as…', { control: 'view-workspace-save', global: true,
+  title: 'Save where the panels are, their widths and which are folded, under a name' });
+command('View', 'view.workspace-manage', 'Manage workspaces…', { control: 'view-workspace-manage', global: true,
+  title: 'Rename, delete, export or import workspaces' });
 command('View', 'view.tour', 'Take the tour', { global: true, run: () => startTourOnFigure(),
   title: 'Five short steps: import, channels, quick figure, scale bar and export (with no figure open, on the sample figure)' });
 command('View', 'view.palette', 'Command palette…', { keys: ['Ctrl+K'], global: true, palette: false,

@@ -19,10 +19,10 @@ import { docProps, getAppVersion } from '../core/state.js';
 import { relayoutGrids } from '../layout/grid.js';
 import { renumberLetters } from '../layout/letters.js';
 import { BUILT_IN, builtInTemplate, FRAME_TYPE, holdsImageData, stateFromTemplate, templateFromState, templatePreview, templateProblems } from '../layout/template-model.js';
+import { askInPlace, button, el, footer, saveTextFile, trapKeys, whereSaved } from './dialog-parts.js';
 import { deleteTemplate, listTemplates, renameTemplate, storeProblem, storeTemplate, templateText } from './template-store.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const el = (tag, className, text) => { const e = document.createElement(tag); if (className) e.className = className; if (text != null) e.textContent = text; return e; };
 /** A paragraph mixing plain text and control names: parts are strings or ['Name'] (shown in bold, class template-control). */
 function helpText(tag, className, parts) {
   const p = el(tag, className);
@@ -91,29 +91,10 @@ export function currentTemplate(name = docProps.name) {
   return t;
 }
 
-const TEMPLATE_EXTENSION = '.fftemplate.json';
-const FILE_TYPES = [{ description: 'FluoForge template', accept: { 'application/json': [TEMPLATE_EXTENSION] } }];
-
-/**
- * Saves a template's text as a file: where the user chooses, with the system Save dialog, or as a download in a
- * browser without one. Resolves to { filename, chosen }, or null when the Save dialog was cancelled.
- */
-export async function saveTemplateFile(name, text) {
-  const filename = (String(name).replace(/[\\/:*?"<>|]+/g, '_').trim() || 'template') + TEMPLATE_EXTENSION;
-  const blob = new Blob([text], { type: 'application/json' });
-  if (!window.showSaveFilePicker) { MFC_EXPORT.download(blob, filename); return { filename, chosen: false }; }
-  let handle;
-  try { handle = await window.showSaveFilePicker({ suggestedName: filename, types: FILE_TYPES }); }
-  catch (error) { if (error.name === 'AbortError') return null; throw error; }
-  const writable = await handle.createWritable();
-  try { await writable.write(blob); await writable.close(); }
-  catch (error) { await writable.abort().catch(() => {}); throw error; }
-  return { filename: handle.name || filename, chosen: true };
-}
+/** Saves a template's text as a file. Resolves to { filename, chosen }, or null when cancelled. */
+export const saveTemplateFile = (name, text) => saveTextFile({ name, text, extension: '.fftemplate.json', description: 'FluoForge template', fallback: 'template' });
 /** Says where a template file went. */
-function toastFile(name, { filename, chosen }, more = '') {
-  MFC_UI.toast(`Saved the template "${name}" as a file on disk: ${filename}, ${chosen ? 'in the folder you chose' : 'in your browser\'s Downloads folder'}.${more}`);
-}
+const toastFile = (name, file, more = '') => MFC_UI.toast(`Saved the template "${name}" ${whereSaved(file)}${more}`);
 
 /** Saves the open figure as a template file. Resolves to the template, or null when nothing was saved. */
 export async function saveAsTemplate(name = docProps.name) {
@@ -146,55 +127,6 @@ export async function readTemplateFile(file) {
   let t;
   try { t = JSON.parse(await file.text()); } catch (_) { throw new Error(`${file.name} is not a template file (it is not JSON).`); }
   return t;
-}
-
-/** Keeps Tab inside a dialog and closes it on Esc. */
-function trapKeys(backdrop, dialog, done) {
-  backdrop.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { e.preventDefault(); done(); return; }
-    if (e.key !== 'Tab') return;
-    const focusable = [...dialog.querySelectorAll('input:checked, input[type=text], button')].filter(c => !c.disabled && c.offsetParent !== null), first = focusable[0], last = focusable[focusable.length - 1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-  });
-}
-
-const button = (id, text, title, className) => { const b = el('button', className, text); b.type = 'button'; if (id) b.id = id; b.title = title; return b; };
-
-/** The bottom of a dialog, in sight while the rest scrolls. */
-const footer = (...parts) => { const f = el('div', 'template-footer'); f.append(...parts); return f; };
-
-/**
- * Asks a question in place, in `box` (hidden while empty): the text, an input when `value` is given, then
- * Cancel and the button `yes`. Esc and Cancel take the question away and call onCancel; onYes(value) runs
- * the answer, and a failure is shown with the question.
- */
-function askInPlace(box, { text, yes, yesTitle, value, onYes, onCancel }) {
-  const asking = value != null;
-  const row = el('div', 'template-ask'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', text);
-  const problem = el('p', 'export-error'); problem.setAttribute('role', 'alert');
-  const no = button(null, 'Cancel', 'Change nothing (Esc)', 'template-ask-cancel'), ok = button(null, yes, yesTitle, 'template-ask-yes');
-  let input = null;
-  if (asking) {
-    input = el('input'); input.type = 'text'; input.value = value; input.maxLength = 120; input.title = text;
-    const label = el('label', 'export-field'); label.append(el('span', null, text), input); row.append(label);
-  } else row.append(el('p', null, text));
-  const buttons = el('div', 'btn-row'); buttons.append(no, ok); row.append(buttons, problem);
-  const close = () => { box.replaceChildren(); box.hidden = true; };
-  const cancel = () => { close(); onCancel(); };
-  const answer = async () => {
-    if (ok.disabled) return;
-    ok.disabled = true; problem.textContent = '';
-    try { await onYes(input ? input.value : undefined, close); }
-    catch (e) { ok.disabled = false; problem.textContent = e.message; if (input) input.focus(); else no.focus(); }
-  };
-  no.addEventListener('click', cancel); ok.addEventListener('click', answer);
-  row.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancel(); }
-    else if (e.key === 'Enter' && e.target === input) { e.preventDefault(); answer(); }
-  });
-  box.hidden = false; box.replaceChildren(row);
-  if (input) { input.focus(); input.select(); } else no.focus();
 }
 
 /** The Save as template dialog: what a template keeps, its name, a preview, and how to reuse it. */
