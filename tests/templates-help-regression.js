@@ -6,7 +6,7 @@
    - Acceptance: a new user can make and reuse a template from the dialog text alone. Both dialogs say
      what a template is and keeps (layout, styles, labels; no image data) and give the three steps;
      the test then does only what the steps say, finding each control by the name the text gives it
-     (Save as template, Save, From template, Open a template file…, Create, Fill frame…), and ends
+     (Save as template, Save as a file…, From template, Open a template file…, Create, Fill frame…), and ends
      with a filled frame;
    - New from template shows a preview of each template: the five built-ins and a template file,
      which becomes a choice of its own before it is opened; previews match the templates;
@@ -44,7 +44,8 @@ async function runTemplatesHelpRegressions() {
   };
   const toasts = [], toast = MFC_UI.toast, download = MFC_EXPORT.download;
   const templateInput = document.getElementById('template-input'), replaceInput = document.getElementById('replace-input');
-  const pickerClicks = { template: 0, replace: 0 };
+  const pickerClicks = { template: 0, replace: 0 }, savePicker = Object.getOwnPropertyDescriptor(window, 'showSaveFilePicker');
+  window.showSaveFilePicker = undefined; // the file is downloaded (the Save dialog: tests/template-store-regression.js)
   let saved = null;
   MFC_UI.toast = message => { toasts.push(String(message)); };
   MFC_EXPORT.download = async (blob, name) => { saved = { name, text: await blob.text() }; };
@@ -62,7 +63,7 @@ async function runTemplatesHelpRegressions() {
     assert('…and the three steps to make, save and reuse one, shown open', steps.length === 3 && /^Make:/.test(steps[0]) && /^Save:/.test(steps[1]) && /^Reuse:/.test(steps[2]) &&
       dialog.querySelector('details.template-help').open, steps.join(' | '));
     const names = [...dialog.querySelectorAll('.template-steps .template-control')].map(s => s.textContent);
-    assert('The steps name the controls to use, in order', names.join() === 'Save as template…,Save,New from template…,Open a template file…,Create,Fill frame…', names.join());
+    assert('The steps name the controls to use, in order', names.join() === 'Save as template…,Save as a file…,Save in this browser,New from template…,My templates,Open a template file…,Create,Fill frame…', names.join());
     assert('…and say they are in the File menu', /^Save: in the File menu/.test(steps[1]) && /^Reuse: in the File menu/.test(steps[2]), steps.join(' | '));
     const choices = [...dialog.querySelectorAll('.template-choice')];
     assert('Each of the five built-in templates has a preview, described for screen readers', choices.length === 5 && choices.every(c => c.querySelector('svg.template-preview[role="img"]')) &&
@@ -86,7 +87,7 @@ async function runTemplatesHelpRegressions() {
 
     // ================= Acceptance: making and reusing a template from the dialog text alone =================
     // The new user has built a figure (the reference figure) and reads the steps; they use only the names they read.
-    const [saveAsName, saveName, fromName, openFileName, createName, fillName] = names;
+    const [saveAsName, saveName, , fromName, , openFileName, createName, fillName] = names;
     document.getElementById('menu-file').click(); await frame(); // the user opens the File menu, as the step says
     let found = buttonNamed(saveAsName);
     assert(`Step 2: "${saveAsName}" is an item of the File menu`, found.length === 1 && found[0].id === 'btn-save-template' && !!found[0].closest('#menu-file-list') && found[0].getAttribute('role') === 'menuitem');
@@ -199,6 +200,7 @@ async function runTemplatesHelpRegressions() {
     dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   } finally {
     MFC_UI.toast = toast; MFC_EXPORT.download = download;
+    if (savePicker) Object.defineProperty(window, 'showSaveFilePicker', savePicker); else delete window.showSaveFilePicker;
     delete templateInput.click; delete replaceInput.click;
     document.querySelectorAll('.template-backdrop, .replace-backdrop').forEach(b => b.remove());
   }

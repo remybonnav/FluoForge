@@ -4,6 +4,15 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v1.0.11 (2026-12-23)
+
+- **Templates: as files, or in this browser.** Before, **Save as template…** put a file in the Downloads folder without saying where, so it was hard to find again.
+  - **Save as a file…** asks where to save it (Chrome and Edge), and the message gives the file's name and place. Other browsers still download it.
+  - **Save in this browser** keeps it in **My templates**, the first list of **New from template…**. Each one has a preview, **Save as a file…**, **Rename** and **Delete** (which asks first). Saving a name that is already there asks before replacing it.
+  - **Both dialogs warn** that clearing the browser's site data deletes the templates kept in it: save them as files to keep them.
+  - The buttons of both dialogs stay in sight while the rest scrolls.
+- Development: new `js/ui/template-store.js` (My templates, in an IndexedDB database of its own); `saveTemplateFile` (`js/ui/templates.js`), and `saveAsTemplate` is now asynchronous; new suite `template-store-regression`.
+
 ## v1.0.10 (2026-12-23)
 
 - **Draw several shapes in a row.** Before, the Select tool came back after each shape, and an icon chosen then in the Shape panel drew nothing.
