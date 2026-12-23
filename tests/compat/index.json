@@ -129,6 +129,7 @@
     { "name": "v1.0.6", "kind": "release", "what": "reference figure saved by FluoForge 1.0.6 (schema 16)" },
     { "name": "v1.0.7", "kind": "release", "what": "reference figure saved by FluoForge 1.0.7 (schema 16)" },
     { "name": "v1.0.8", "kind": "release", "what": "reference figure saved by FluoForge 1.0.8 (schema 17)" },
-    { "name": "v1.0.8-shapes", "kind": "feature", "what": "every shape of the Shape panel (P7-T6): box, rounded box, ellipse, line, arrow, double arrow (open and filled heads, mfcArrowSize 250), block arrow, triangle and an 8-point star (mfcStarInner 60), saved by FluoForge 1.0.8 (schema 17): the export has the arrowheads as vector polygons and a polyline" }
+    { "name": "v1.0.8-shapes", "kind": "feature", "what": "every shape of the Shape panel (P7-T6): box, rounded box, ellipse, line, arrow, double arrow (open and filled heads, mfcArrowSize 250), block arrow, triangle and an 8-point star (mfcStarInner 60), saved by FluoForge 1.0.8 (schema 17): the export has the arrowheads as vector polygons and a polyline" },
+    { "name": "v1.0.9", "kind": "release", "what": "reference figure saved by FluoForge 1.0.9 (schema 17)" }
   ]
 }

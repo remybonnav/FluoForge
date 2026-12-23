@@ -1267,7 +1267,9 @@ Select an image first, then choose **Annotate** (`A`).
 
 ![Recording: the Annotate tool on a selected image; two arrowheads point at cells; an asterisk marks another; an ROI box is dragged and labelled ROI 1; then the Channels and Z position labels are added](images/annotate.gif)
 
-The **Annotate** panel sets what a click places, its **Color** (yellow by default) and **Size** (the height of a mark in pt; an arrow is three times as long):
+The icons at the top of the **Annotate** panel choose what a click places. The one chosen stays pressed, and the tooltip gives the mark's name and says whether to click or drag. With the keyboard, `←` and `→` move between the icons and `Space` chooses. Below them, set the mark's **Color** (yellow by default) and **Size** (its height in pt; an arrow is three times as long).
+
+The marks, in the order of their icons:
 
 - **Filled arrow** and **Open arrow**: a Pen path coming from the upper right, its tip on the point clicked. Edit it afterwards like any path (nodes, arrow ends, width).
 - **Arrowhead only**: a filled head without a line, its tip on the point clicked, as used to point at cells.

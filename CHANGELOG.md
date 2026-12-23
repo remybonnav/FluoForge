@@ -4,6 +4,13 @@ Each release lists what changed for users first, then development changes. New n
 
 ## Unreleased
 
+## v1.0.9 (2026-12-23)
+
+- **Annotate panel: icons for the marks.** Before, a **Click places** list, which did not show what each mark looks like.
+  - **Nine icons** choose what to place: **Filled arrow**, **Open arrow**, **Arrowhead only**, **Asterisk**, **Dot marker**, **Triangle marker**, **Star marker**, **ROI box** and **ROI ellipse**. The tooltip gives the name and says whether to click or drag; ← and → move between the icons.
+  - The marks themselves, their colour and their size are unchanged.
+- Development: `setAnnotatePlace` (`js/tools/annotate.js`); `#annotate-place` stays as a hidden field in step with the icons, for scripts that set it; `annotate-regression` chooses the marks with the icons.
+
 ## v1.0.8 (2026-12-22)
 
 - **Shape panel: icons, arrows and new shapes.** Before, three text buttons: Box, Ellipse and Line.

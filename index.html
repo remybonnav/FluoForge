@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="assets/FluoForge-app-icons/apple-touch-icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#07090C">
-<link rel="stylesheet" href="style.css?v=1.0.8">
+<link rel="stylesheet" href="style.css?v=1.0.9">
 </head>
 <body>
 
@@ -45,6 +45,15 @@
   <symbol id="i-shape-block-arrow" viewBox="0 0 20 20"><path d="M2.5 7.4h7.8V3.8L17.5 10l-7.2 6.2v-3.6H2.5z"/></symbol>
   <symbol id="i-shape-triangle" viewBox="0 0 20 20"><path d="M10 3.5 17.3 16.2H2.7z"/></symbol>
   <symbol id="i-shape-star" viewBox="0 0 20 20"><path d="M10 2.5 12.02 7.91 17.8 8.17 13.28 11.76 14.82 17.33 10 14.14 5.18 17.33 6.72 11.76 2.2 8.17 7.98 7.91z"/></symbol>
+  <symbol id="i-mark-arrow" viewBox="0 0 20 20"><path d="M16.5 3.5 7.5 12.5"/><path d="M3 17 5.26 10.21 9.79 14.74z" fill="currentColor" stroke-width="1"/></symbol>
+  <symbol id="i-mark-open-arrow" viewBox="0 0 20 20"><path d="M16.5 3.5 3.5 16.5M3.5 10v6.5H10"/></symbol>
+  <symbol id="i-mark-arrowhead" viewBox="0 0 20 20"><path d="M4 16 9.23 2.85 17.15 10.77z" fill="currentColor" stroke-width="1"/></symbol>
+  <symbol id="i-mark-asterisk" viewBox="0 0 20 20"><path d="M10 3.2v13.6M4.1 6.6l11.8 6.8M15.9 6.6 4.1 13.4"/></symbol>
+  <symbol id="i-mark-circle" viewBox="0 0 20 20"><circle cx="10" cy="10" r="4.8" fill="currentColor"/></symbol>
+  <symbol id="i-mark-triangle" viewBox="0 0 20 20"><path d="M10 4 16.6 15.6H3.4z" fill="currentColor"/></symbol>
+  <symbol id="i-mark-star" viewBox="0 0 20 20"><path d="M10 2.9 11.93 8.05 17.42 8.29 13.12 11.71 14.58 17.01 10 13.98 5.42 17.01 6.88 11.71 2.58 8.29 8.07 8.05z" fill="currentColor"/></symbol>
+  <symbol id="i-mark-roi-rect" viewBox="0 0 20 20"><rect x="2.8" y="4.5" width="14.4" height="11" stroke-dasharray="2.6 2.4" stroke-linecap="butt"/></symbol>
+  <symbol id="i-mark-roi-ellipse" viewBox="0 0 20 20"><ellipse cx="10" cy="10" rx="7.4" ry="5.8" stroke-dasharray="2.6 2.4" stroke-linecap="butt"/></symbol>
   <symbol id="i-freehand" viewBox="0 0 20 20"><path d="M2.5 15c1.6-5.5 3.6-7.4 5-5.2s1.6 5.6 4 3.6 2.2-8.4 4.6-9.4 2 2.4 1.4 4"/></symbol>
   <symbol id="i-pen" viewBox="0 0 20 20"><path d="M3.5 16.5l1.2-4.3 8.6-8.6a1.6 1.6 0 0 1 2.3 0l.8.8a1.6 1.6 0 0 1 0 2.3l-8.6 8.6zM11.8 5.1l3.1 3.1"/></symbol>
   <symbol id="i-inset" viewBox="0 0 20 20"><rect x="2.5" y="2.5" width="6" height="6" rx=".5"/><rect x="9.5" y="9.5" width="8" height="8" rx=".8"/><path d="M8.5 2.5l9 7M2.5 8.5l7 9" stroke-dasharray="1.5 2"/></symbol>
@@ -851,19 +860,19 @@
     <section id="panel-annotate" class="panel hidden">
       <h3>Annotate</h3>
       <p class="hint">Select an image first, then choose Annotate: click to place the chosen mark, pointing at or centred on the point clicked; drag for an ROI. Marks are linked to the image and move with it; each is an ordinary shape or Pen path afterwards.</p>
-      <label title="What a click (or, for an ROI, a drag) on the figure places">Click places
-        <select id="annotate-place">
-          <option value="arrow">Filled arrow</option>
-          <option value="open-arrow">Open arrow</option>
-          <option value="arrowhead">Arrowhead only</option>
-          <option value="asterisk">Asterisk</option>
-          <option value="circle">Dot marker</option>
-          <option value="triangle">Triangle marker</option>
-          <option value="star">Star marker</option>
-          <option value="roi-rect">ROI box (drag)</option>
-          <option value="roi-ellipse">ROI ellipse (drag)</option>
-        </select>
-      </label>
+      <div class="icon-choices" id="annotate-places" role="toolbar" aria-label="Mark to place">
+        <button type="button" data-annotate-place="arrow" class="toggle-btn active" aria-pressed="true" aria-label="Filled arrow" title="Filled arrow: click where it points"><svg class="icon" aria-hidden="true"><use href="#i-mark-arrow"/></svg></button>
+        <button type="button" data-annotate-place="open-arrow" class="toggle-btn" aria-pressed="false" aria-label="Open arrow" title="Open arrow: click where it points"><svg class="icon" aria-hidden="true"><use href="#i-mark-open-arrow"/></svg></button>
+        <button type="button" data-annotate-place="arrowhead" class="toggle-btn" aria-pressed="false" aria-label="Arrowhead only" title="Arrowhead only: click where it points"><svg class="icon" aria-hidden="true"><use href="#i-mark-arrowhead"/></svg></button>
+        <button type="button" data-annotate-place="asterisk" class="toggle-btn" aria-pressed="false" aria-label="Asterisk" title="Asterisk: click where its centre goes"><svg class="icon" aria-hidden="true"><use href="#i-mark-asterisk"/></svg></button>
+        <button type="button" data-annotate-place="circle" class="toggle-btn" aria-pressed="false" aria-label="Dot marker" title="Dot marker: click where its centre goes"><svg class="icon" aria-hidden="true"><use href="#i-mark-circle"/></svg></button>
+        <button type="button" data-annotate-place="triangle" class="toggle-btn" aria-pressed="false" aria-label="Triangle marker" title="Triangle marker: click where its centre goes"><svg class="icon" aria-hidden="true"><use href="#i-mark-triangle"/></svg></button>
+        <button type="button" data-annotate-place="star" class="toggle-btn" aria-pressed="false" aria-label="Star marker" title="Star marker: click where its centre goes"><svg class="icon" aria-hidden="true"><use href="#i-mark-star"/></svg></button>
+        <button type="button" data-annotate-place="roi-rect" class="toggle-btn" aria-pressed="false" aria-label="ROI box" title="ROI box: drag around the region"><svg class="icon" aria-hidden="true"><use href="#i-mark-roi-rect"/></svg></button>
+        <button type="button" data-annotate-place="roi-ellipse" class="toggle-btn" aria-pressed="false" aria-label="ROI ellipse" title="ROI ellipse: drag around the region"><svg class="icon" aria-hidden="true"><use href="#i-mark-roi-ellipse"/></svg></button>
+      </div>
+      <!-- The choice as a field, never shown: scripts that set #annotate-place still work (P7-T7) -->
+      <select id="annotate-place" hidden title="Mark to place" aria-label="Mark to place"><option value="arrow">Filled arrow</option><option value="open-arrow">Open arrow</option><option value="arrowhead">Arrowhead only</option><option value="asterisk">Asterisk</option><option value="circle">Dot marker</option><option value="triangle">Triangle marker</option><option value="star">Star marker</option><option value="roi-rect">ROI box</option><option value="roi-ellipse">ROI ellipse</option></select>
       <label title="Colour of the next mark, ROI and its label">Color <input type="color" id="annotate-color" value="#ffff00"></label>
       <label title="Height of a mark in points; an arrow is three times as long">Size (pt) <input type="number" id="annotate-size" value="12" min="2" step="1"></label>
       <label title="Line style of the next ROI outline">ROI outline
@@ -1195,14 +1204,14 @@
 <script src="assets/vendor/jszip.min.js"></script>
 
 <!-- ======================= APP ======================= -->
-<script src="js/debug.js?v=1.0.8"></script>
-<script src="js/errors.js?v=1.0.8"></script>
-<script src="js/tiff.js?v=1.0.8"></script>
-<script type="module" src="js/app.js?v=1.0.8"></script>
+<script src="js/debug.js?v=1.0.9"></script>
+<script src="js/errors.js?v=1.0.9"></script>
+<script src="js/tiff.js?v=1.0.9"></script>
+<script type="module" src="js/app.js?v=1.0.9"></script>
 <script defer src="assets/vendor/svg2pdf.umd.min.js"></script>
-<script defer src="js/project.js?v=1.0.8"></script>
-<script defer src="js/autosave.js?v=1.0.8"></script>
-<script defer src="js/export.js?v=1.0.8"></script>
-<script defer src="js/main.js?v=1.0.8"></script>
+<script defer src="js/project.js?v=1.0.9"></script>
+<script defer src="js/autosave.js?v=1.0.9"></script>
+<script defer src="js/export.js?v=1.0.9"></script>
+<script defer src="js/main.js?v=1.0.9"></script>
 </body>
 </html>
