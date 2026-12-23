@@ -18,14 +18,14 @@ export default async function (studio, files) {
   await rec.caption('Annotate (A), with the image selected');
   await rec.click('#tool-annotate', { after: 300 });
   await rec.caption('Arrowhead only: click where it points');
-  await rec.click('#annotate-place', { after: 0 }); await page.selectOption('#annotate-place', 'arrowhead'); await rec.settle(200);
+  await rec.click('#annotate-places [data-annotate-place="arrowhead"]', { after: 200 });
   await rec.click(P(0.62, 0.3), { after: 250 });
   await rec.click(P(0.38, 0.55), { after: 250 });
   await rec.caption('Asterisk marker');
-  await rec.click('#annotate-place', { after: 0 }); await page.selectOption('#annotate-place', 'asterisk'); await rec.settle(200);
+  await rec.click('#annotate-places [data-annotate-place="asterisk"]', { after: 200 });
   await rec.click(P(0.8, 0.7), { after: 300 });
   await rec.caption('ROI box: drag; it is numbered');
-  await rec.click('#annotate-place', { after: 0 }); await page.selectOption('#annotate-place', 'roi-rect'); await rec.settle(200);
+  await rec.click('#annotate-places [data-annotate-place="roi-rect"]', { after: 200 });
   await rec.drag(P(0.12, 0.68), P(0.32, 0.9), { steps: 10, ms: 50, after: 400 });
   await rec.caption('Labels linked to the image: Channels, Z position');
   await rec.click('.annotate-labels [data-auto-label="channels"]', { after: 500 });
