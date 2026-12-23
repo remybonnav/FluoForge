@@ -775,6 +775,20 @@ body:not(.document-open) .panel,body:not(.document-open) .inspector-tabs,body:no
 .template-steps li{margin:3px 0;}
 .template-control{font-weight:600;}
 .template-modal .export-field input[type=text]{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:5px;padding:5px;min-width:0;}
+/* My templates (P7-T8) */
+.template-warning{margin:8px 0 0;padding:6px 8px;border-left:3px solid var(--warning);background:var(--bg);color:var(--text);font-size:12px;line-height:1.4;}
+.template-item{border-bottom:1px solid var(--border);padding:2px 0 8px;margin-bottom:4px;}
+.template-choice strong{overflow-wrap:anywhere;}
+.template-unreadable{cursor:default;}
+.template-actions{display:flex;flex-wrap:wrap;gap:6px;margin-left:133px;}
+.template-actions[hidden]{display:none;}
+.template-ask{border:1px solid var(--border);border-radius:6px;padding:8px 10px;margin:6px 0 0;}
+.template-ask p{margin:0;overflow-wrap:anywhere;}
+.modal.template-modal{scroll-padding:12px 0 72px;}
+.template-footer{position:sticky;bottom:-22px;margin:12px -22px -22px;padding:10px 22px 16px;background:var(--panel);border-top:1px solid var(--border);}
+.modal .template-footer > .btn-row{margin:0;}
+.template-footer > .export-error,.template-footer > div:not(.btn-row){margin:0 0 10px;}
+.modal .template-ask .btn-row{margin:8px 0 0;}
 
 /* Rulers and guides (P3-T7): the rulers lie over the top and left edges of the canvas area. */
 #canvas-area{flex:1;position:relative;display:flex;min-width:0;min-height:0;}

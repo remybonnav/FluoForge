@@ -145,10 +145,11 @@ async function runTemplatesRegressions() {
 
     // ================= Save as template =================
     let saved = null;
-    const download = MFC_EXPORT.download;
+    const download = MFC_EXPORT.download, picker = Object.getOwnPropertyDescriptor(window, 'showSaveFilePicker');
+    window.showSaveFilePicker = undefined; // a browser without the Save dialog: the file is downloaded (the dialog: tests/template-store-regression.js)
     MFC_EXPORT.download = async (blob, name) => { saved = { name, text: await blob.text() }; };
     reg.img1.rawImage.channels[0].color = 'cyan'; // remembered by its frame
-    try { TU.saveAsTemplate(); await until(() => saved, 'the template file'); } finally { MFC_EXPORT.download = download; }
+    try { await TU.saveAsTemplate(); await until(() => saved, 'the template file'); } finally { MFC_EXPORT.download = download; if (picker) Object.defineProperty(window, 'showSaveFilePicker', picker); else delete window.showSaveFilePicker; }
     const template = JSON.parse(saved.text);
     const imagesBefore = canvas.getObjects().filter(o => o.mfcType === 'mfcImage').length;
     assert('Save as template writes a .fftemplate.json file named after the figure', /\.fftemplate\.json$/.test(saved.name) && template.format === 'fluoforge-template' && TM.templateProblems(template).length === 0, saved.name);

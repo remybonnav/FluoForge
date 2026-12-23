@@ -26,7 +26,12 @@ export default async function (studio, files) {
   await page.keyboard.press('Escape');
   await studio.idle(300);
 
-  // templates.png: File ▸ New from template…
+  // templates.png: File ▸ New from template…, with one of My templates
+  await page.evaluate(async () => {
+    const at = path => import(new URL(path, document.baseURI).href);
+    const [store, model] = [await at('js/ui/template-store.js'), await at('js/layout/template-model.js')];
+    await store.storeTemplate({ ...model.builtInTemplate('split-channels', 300), name: 'Four channels' });
+  });
   await page.click('#menu-file'); await page.click('#btn-new-from-template'); await studio.idle(600);
   const t = await page.locator('[role="dialog"]:visible').first().boundingBox();
   await studio.still('templates.png', { clip: [t.x, t.y, t.width, t.height], pad: 8 });
