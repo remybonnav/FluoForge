@@ -562,7 +562,6 @@ window.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('crop-mode-square').addEventListener('click', () => MFC.setCropAspectMode('square'));
 
   // ---- shape panel ----
-  document.querySelectorAll('[data-shape-kind]').forEach(b => b.addEventListener('click', () => MFC.setShapeKind(b.dataset.shapeKind)));
   document.getElementById('shape-mode-rect').addEventListener('click', () => MFC.setShapeAspectMode('rect'));
   document.getElementById('inset-mode-square').addEventListener('click', () => MFC.setInsetAspectMode('square'));
   document.getElementById('inset-mode-rect').addEventListener('click', () => MFC.setInsetAspectMode('rect'));

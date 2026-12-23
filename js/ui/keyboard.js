@@ -15,6 +15,7 @@ import { canvas, documentOpen } from '../core/state.js';
 import { contextOf } from '../image/display-settings.js';
 import { nudgeSelection } from '../layout/snap.js';
 import { handlePathKey } from '../tools/path.js';
+import { handleShapeKey } from '../tools/shape.js';
 
 const typing = el => !!el && (['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName) || el.isContentEditable);
 const canvasWrap = () => document.getElementById('canvas-wrap');
@@ -31,7 +32,7 @@ function onKeyDown(event) {
     return;
   }
   if (el && el.closest && el.closest('.menu-list, .context-menu')) return;
-  if (documentOpen && handlePathKey(event)) return;
+  if (documentOpen && (handlePathKey(event) || handleShapeKey(event))) return;
   if (!action) { nudge(event); return; }
   if (action.dispatch === false || (!documentOpen && !action.global)) return;
   if (action.scope === 'canvas' && el !== canvasWrap()) return;

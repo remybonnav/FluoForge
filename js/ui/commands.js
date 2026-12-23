@@ -179,6 +179,7 @@ gesture('Canvas', 'gesture.constrain', 'Square or circle; 45° for paths and rot
 gesture('Canvas', 'gesture.contained', 'Select only what is fully inside the rectangle', ['Ctrl while dragging a rectangle']);
 gesture('Canvas', 'gesture.context-menu', 'The right-click menu of the selection (or of the page)', ['Menu key', 'Shift+F10']);
 gesture('Canvas', 'gesture.pen-finish', 'Pen tool: finish / cancel the path', ['Enter', 'Escape']);
+gesture('Canvas', 'gesture.shape-finish', 'Shape tool: drop the shape being drawn / back to the Select tool', ['Escape']);
 gesture('Canvas', 'gesture.pen-snap', 'Pen tool: snap to nodes and object edges; editing nodes: break a smooth node', ['Ctrl', 'Alt']);
 gesture('Panels', 'gesture.panel-sides', 'On a panel\'s title: keep it open on the left / at the top of Properties', ['Alt+←', 'Alt+→']);
 gesture('Panels', 'gesture.panel-order', 'On a panel\'s title: move it up or down its side / put it back', ['Alt+↑', 'Alt+↓', 'Alt+Backspace']);

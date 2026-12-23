@@ -458,6 +458,7 @@ export function pathMenuItems(obj, at=null) {
 export function enterPathEdit(path=canvas.getActiveObject()) {
   if(!path||path.mfcShapeKind!=='path')return false;
   if(refuseLocked(path,'reshaped'))return false;
+  if(currentTool==='shape')setTool('select'); // a click outside ends the editing, it does not draw (P7-T6a)
   if(editSession&&editSession.path!==path&&editSession.path.__mfcNodeEdit)exitPathEdit(editSession.path);
   if(!editSession||editSession.path!==path)editSession={path,line:null};
   path.__mfcNodeEdit=true;path.__mfcSelectedNode=Math.min(path.__mfcSelectedNode||0,path.mfcPathNodes.length-1);
